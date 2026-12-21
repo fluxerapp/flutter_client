@@ -73,9 +73,7 @@ class AttachmentVideo extends StatelessWidget {
                     isExpired: attachment.expired ?? false,
                     proxyUrl: attachment.proxyUrl,
                   ),
-                  contentHash: attachment.contentHash,
                   isMatureMedia: attachment.isMatureMedia,
-                  favoritesRolloutOnly: true,
                   child: ChatInlineVideoPlayer(
                     semanticLabel:
                         resolvedMediaAltText(attachment.description) ??

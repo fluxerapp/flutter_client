@@ -1562,22 +1562,6 @@
             }
         }
     },
-    "dmFavoriteDm": "DM को पसंदीदा में जोड़ें",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "DM को पसंदीदा से हटाएँ",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "ग्रुप DM को पसंदीदा में जोड़ें",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "ग्रुप DM को पसंदीदा से हटाएँ",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "दोस्त का उपनाम बदलें",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1869,14 +1853,6 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "पसंदीदा में जोड़ें",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "पसंदीदा से हटाएँ",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "emojiFrequentlyUsed": "अक्सर इस्तेमाल किए गए",
     "@emojiFrequentlyUsed": {
         "description": "Frequently used emojis section."
@@ -1884,10 +1860,6 @@
     "emojiTabGifs": "GIF",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "मीडिया",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "स्टिकर",
     "@emojiTabStickers": {
@@ -1916,10 +1888,6 @@
     "gifPickerFavoritesEmptyTitle": "अभी तक कोई पसंदीदा GIF नहीं है",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "यहां देखने के लिए किसी GIF को स्टार करें।",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "gifPickerTrending": "ट्रेंडिंग GIF",
     "@gifPickerTrending": {
@@ -5383,37 +5351,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "पसंदीदा",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "ऐप में पसंदीदा की दृश्यता को नियंत्रित करें।",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "पसंदीदा चालू करें",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "चालू होने पर, आप चैनलों को पसंदीदा बना सकते हैं और वे पसंदीदा अनुभाग में दिखाई देंगे। बंद होने पर, पसंदीदा से संबंधित सभी यूआई तत्व (बटन, मेनू आइटम) छिपे रहेंगे। आपके मौजूदा पसंदीदा सुरक्षित रहेंगे।",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "पसंदीदा",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "अभी कोई पसंदीदा नहीं",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "चैट हेडर से चैनलों को स्टार करें ताकि वे यहीं रहें।",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "पसंदीदा में आपका स्वागत है",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "आपके पसंदीदा चैनल, DM और ग्रुप तक तुरंत पहुँचने के लिए आपकी निजी जगह। किसी भी चैनल को यहाँ जोड़ने के लिए उस पर स्टार दबाएँ।",
     "@favoritesWelcomeDescription": {
@@ -5422,34 +5370,6 @@
     "favoritesWelcomeTip": "आपके लिए नहीं है? इसे कभी भी बंद कर दें।",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "पसंदीदा बंद करें",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "पसंदीदा में जोड़ा गया",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "पसंदीदा से हटाया गया",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "पसंदीदा छिपाए गए",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "पसंदीदा को म्यूट करें",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "पसंदीदा को अनम्यूट करें",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "पसंदीदा मेन्यू",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "श्रेणी बनाएँ",
     "@favoritesCreateCategory": {
@@ -5490,98 +5410,6 @@
     "favoritesOtherCategory": "अन्य",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "पसंदीदा से हटाएँ",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "पसंदीदा में जोड़ें",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesAddToSavedMedia": "सेव किए गए मीडिया में जोड़ें",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "सेव किए गए मीडिया से हटाएँ",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "सिर्फ़ URL वाले पसंदीदा GIF में जोड़ें",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "सिर्फ़ URL वाले पसंदीदा GIF से हटाएँ",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "सेव किए गए मीडिया में जोड़ें",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "नाम",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "मेरा शानदार मीडिया",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "ऑल्ट टेक्स्ट",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "मीडिया का वर्णन करें",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "टैग",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "मज़ेदार, प्रतिक्रिया, काम",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "सहेजे गए मीडिया को अपडेट नहीं किया जा सका।",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "नाम ज़रूरी है।",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "आप अपने GIF पसंदीदा को कैसे सहेजना चाहेंगे?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "आप स्टार किए गए GIF को केवल-URL पसंदीदा के रूप में सहेज सकते हैं या उन्हें अपने सहेजे गए मीडिया में अपलोड कर सकते हैं। वह चुनें जो आपके उपयोग के तरीके के अनुकूल हो। आप इसे कभी भी सेटिंग्स > एडवांस्ड > मीडिया में बदल सकते हैं।",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "URL-ओनली पसंदीदा (डिफ़ॉल्ट): आपके डिवाइसों में सिंक हो जाते हैं, कोई अपलोड नहीं, सेव किए गए मीडिया के विरुद्ध नहीं गिने जाते। यदि मूल मीडिया का होस्ट उसे हटा देता है तो वह गायब हो सकता है।",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "सहेजा गया मीडिया: अपलोड किया गया, टैग करने योग्य, खोजने योग्य और स्थायी, लेकिन आपकी सहेजे गए मीडिया सीमा के विरुद्ध गिना जाता है।",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "हम केवल एक बार पूछेंगे।",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "केवल यूआरएल का प्रयोग करें (अनुशंसित)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "सहेजे गए मीडिया का उपयोग करें",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
-    },
-    "favoritesHideConfirmTitle": "पसंदीदा छिपाएं",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "इससे सभी पसंदीदा से संबंधित UI तत्व छिप जाएंगे, जिनमें बटन और मेनू आइटम शामिल हैं। आपके मौजूदा पसंदीदा सुरक्षित रहेंगे और इन्हें कभी भी Settings > Advanced > Appearance से फिर से सक्षम किया जा सकता है।",
     "@favoritesHideConfirmDescription": {
@@ -5815,10 +5643,6 @@
     "messagesMediaAutocompleteStickersLabel": "एक्सप्रेशन ऑटो-कम्प्लीट में स्टिकर दिखाएं",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "एक्सप्रेशन ऑटो-कम्प्लीट में सेव किया गया मीडिया दिखाएं",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilitySaturationTitle": "सैचुरेशन",
     "@accessibilitySaturationTitle": {
@@ -8383,10 +8207,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "मीडिया",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "स्टिकर",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -10636,7 +10456,6 @@
     "premiumVerifyEmailToPurchase": "Fluxer Plutonium खरीदने से पहले आपको अपना ईमेल वेरिफाई करना होगा।",
     "premiumPerkCommunities": "कम्युनिटी",
     "premiumPerkMessageCharacterLimit": "मैसेज वर्ण सीमा",
-    "premiumPerkBookmarkedMessages": "बुकमार्क किए गए मैसेज",
     "premiumPerkFileUploadSize": "फ़ाइल अपलोड का साइज़",
     "premiumPerkUseAnimatedEmojis": "एनिमेटेड इमोजी इस्तेमाल करें",
     "premiumPerkVideoQuality": "वीडियो क्वालिटी",
@@ -10661,9 +10480,7 @@
     "storePlutoniumCompareBackgrounds": "सहेजे जा सकने वाले वीडियो कॉल बैकग्राउंड",
     "storePlutoniumCompareCommunities": "आप जिन कम्युनिटी से जुड़ सकते हैं",
     "storePlutoniumCompareCharacters": "एक संदेश में अक्षर",
-    "storePlutoniumCompareBookmarks": "बुकमार्क करने लायक संदेश",
     "storePlutoniumCompareUpload": "अपलोड करने के लिए सबसे बड़ी फ़ाइल",
-    "storePlutoniumCompareSavedMedia": "बाद में सहेजने के लिए मीडिया आइटम",
     "storePlutoniumCompareAnimatedEmoji": "संदेशों में एनिमेटेड इमोजी का उपयोग करें",
     "storePlutoniumCompareCustomEmoji": "किसी भी कम्युनिटी में कस्टम इमोजी और स्टिकर का उपयोग करें",
     "storePlutoniumCompareAvatar": "एनिमेटेड अवतार और प्रोफ़ाइल बैनर",
@@ -11402,16 +11219,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "स्प्लैश स्क्रीन से बाहर निकलते समय लोगो को ज़ूम आउट करें",
     "advancedSettingKeyboardHintsLabel": "कीबोर्ड हिंट",
     "advancedSettingKeyboardHintsDescription": "टूलटिप में कीबोर्ड शॉर्टकट हिंट",
-    "advancedSettingEnableFavoritesLabel": "पसंदीदा चालू करें",
-    "advancedSettingEnableFavoritesDescription": "पूरे ऐप में पसंदीदा दिखाएं",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "वॉइस चैनल में शामिल होने का तरीका",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "कम्युनिटी वॉइस जॉइन के लिए पुष्टि या डबल-क्लिक",
     "advancedSettingRequireDoubleClickJoinLabel": "वॉइस चैनल से जुड़ने के लिए डबल-क्लिक ज़रूरी है",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "वॉइस चैनल में शामिल होने से पहले पुष्टि करें",
     "advancedSettingAutoSendGifsLabel": "चुनने पर GIF अपने आप भेजें",
     "advancedSettingAutoSendGifsDescription": "पुष्टि के बिना सीधे पिकर से GIF भेजें",
-    "advancedSettingSaveGifFavoritesLabel": "GIF पसंदीदा को सेव किए गए मीडिया के तौर पर सेव करें",
-    "advancedSettingSaveGifFavoritesDescription": "चुनें कि स्टार किए गए GIF पसंदीदा कैसे स्टोर किए जाते हैं",
     "advancedSettingMediaButtonsLabel": "मीडिया बटन",
     "advancedSettingMediaButtonsDescription": "मीडिया अटैचमेंट और एम्बेड पर दिखने वाले बटन और इंडिकेटर को कस्टमाइज़ करें",
     "advancedSettingPreuploadAttachmentsLabel": "भेजने से पहले अटैचमेंट अपलोड करें",
@@ -11441,7 +11254,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "अटैचमेंट की समय-सीमा खत्म होने का इंडिकेटर दिखाएं",
     "advancedSettingShowMediaDeleteLabel": "डिलीट बटन दिखाएं",
     "advancedSettingShowMediaDownloadLabel": "डाउनलोड बटन दिखाएं",
-    "advancedSettingShowMediaFavoriteLabel": "पसंदीदा बटन दिखाएं",
     "advancedSettingShowSuppressEmbedsLabel": "एम्बेड छिपाने का बटन दिखाएं",
     "advancedSettingShowMessageActionBarLabel": "मैसेज ऐक्शन बार दिखाएं",
     "advancedSettingShowOnlyMoreButtonLabel": "सिर्फ़ और बटन दिखाएं",
@@ -11450,9 +11262,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "एक्सप्रेशन ऑटो-कम्प्लीट में डिफ़ॉल्ट इमोजी दिखाएं",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "एक्सप्रेशन ऑटो-कम्प्लीट में कस्टम इमोजी दिखाएं",
     "advancedSettingShowStickersAutocompleteLabel": "एक्सप्रेशन ऑटो-कम्प्लीट में स्टिकर दिखाएं",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "एक्सप्रेशन ऑटो-कम्प्लीट में सेव किया गया मीडिया दिखाएं",
     "advancedSettingShowGifsButtonLabel": "GIF बटन दिखाएं",
-    "advancedSettingShowMediaButtonLabel": "मीडिया बटन दिखाएं",
     "advancedSettingShowStickersButtonLabel": "स्टिकर बटन दिखाएं",
     "advancedSettingShowEmojiButtonLabel": "इमोजी बटन दिखाएं",
     "advancedSettingShowSendButtonLabel": "भेजें बटन दिखाएं",
@@ -11632,10 +11442,6 @@
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
     },
-    "quickSwitcherFavoritesLabel": "पसंदीदा",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
-    },
     "quickSwitcherUserSettingsLabel": "यूज़र सेटिंग्स",
     "@quickSwitcherUserSettingsLabel": {
         "description": "Quick switcher settings entry for user settings."
@@ -11647,18 +11453,6 @@
     "quickSwitcherBookmarksLabel": "बुकमार्क",
     "@quickSwitcherBookmarksLabel": {
         "description": "Quick switcher settings entry for bookmarks."
-    },
-    "savedMessagesEmptyTitle": "कोई बुकमार्क नहीं",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "मैसेज बुकमार्क करें ताकि वे बाद के लिए सेव रहें।",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "यहां देखने के लिए और कुछ नहीं है।",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "savedMessagesRemoveTooltip": "बुकमार्क हटाएँ",
     "@savedMessagesRemoveTooltip": {
@@ -15427,7 +15221,6 @@
     "keybindActionFocusComposer": "टेक्स्ट एरिया पर जाएं",
     "keybindActionUploadFile": "फ़ाइल अपलोड करें",
     "keybindActionCopyChannelLink": "चैनल लिंक कॉपी करें",
-    "keybindActionToggleSavedMedia": "सेव किया गया मीडिया टॉगल करें",
     "keybindActionSendVoiceMessage": "वॉइस मैसेज भेजें",
     "keybindActionAnswerCall": "इनकमिंग कॉल का जवाब दें",
     "keybindActionDeclineCall": "इनकमिंग कॉल अस्वीकार करें",
@@ -17188,10 +16981,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "सेव किए गए मीडिया की सीमा पूरी हो गई",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "कंटेंट ब्लॉक किया गया",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18628,15 +18417,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "आप सेव किए गए {count, plural, one {{count} मीडिया आइटम} other {{count} मीडिया आइटम}} की सीमा तक पहुँच गए हैं। नया जोड़ने के लिए कोई एक हटाएँ।",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "इमोजी के नाम में सिर्फ़ अक्षर, संख्याएँ और अंडरस्कोर हो सकते हैं।",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19129,79 +18909,6 @@
     "sensitiveContentAppLockedHint": "यहाँ \"दिखाएँ\" चुनने के लिए, वेब या डेस्कटॉप पर Fluxer खोलें, अपनी सेटिंग्स में \"गोपनीयता\" पर जाएँ और \"iPhone और iPad पर 18+ सामग्री की अनुमति दें\" चालू करें।",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "एडिट करें",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "सेव किया गया मीडिया एडिट करें",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "सेव किया गया मीडिया मिटाएँ",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "\"{name}\" को अपने सेव किए गए मीडिया से हटाएँ?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "सेव किया गया मीडिया मिटाया नहीं जा सका।",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "सेव किया गया मीडिया खोजें",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "सेव किया गया मीडिया उपलब्ध नहीं है",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "कुछ देर में फिर से कोशिश करें।",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "कोई सेव किया गया मीडिया नहीं",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "मैसेज से मीडिया सेव करें, ताकि वह यहाँ दिखे।",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "कोई परिणाम नहीं",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "कोई दूसरा सर्च शब्द या फ़िल्टर आज़माएँ।",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "सभी",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "इमेज",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "वीडियो",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "ऑडियो",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

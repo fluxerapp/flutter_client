@@ -1562,22 +1562,6 @@
             }
         }
     },
-    "dmFavoriteDm": "DM toevoegen aan favorieten",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "DM uit favorieten verwijderen",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "Groeps-DM toevoegen aan favorieten",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "Groeps-DM uit favorieten verwijderen",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "Bijnaam van vriend wijzigen",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1869,14 +1853,6 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "Toevoegen aan favorieten",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "Verwijderen uit favorieten",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "emojiFrequentlyUsed": "Veelgebruikt",
     "@emojiFrequentlyUsed": {
         "description": "Frequently used emojis section."
@@ -1884,10 +1860,6 @@
     "emojiTabGifs": "GIF's",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "Media",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "Stickers",
     "@emojiTabStickers": {
@@ -1916,10 +1888,6 @@
     "gifPickerFavoritesEmptyTitle": "Nog geen favoriete GIF's",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "Ster een GIF om hem hier te zien.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "gifPickerTrending": "Trending GIF's",
     "@gifPickerTrending": {
@@ -5383,37 +5351,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "Favorieten",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "Beheer de zichtbaarheid van favorieten in de hele app.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "Favorieten inschakelen",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "Wanneer ingeschakeld, kun je kanalen favoriet maken en verschijnen ze in de sectie Favorieten. Wanneer uitgeschakeld, worden alle favorietgerelateerde UI-elementen (knoppen, menu-items) verborgen. Je bestaande favorieten blijven behouden.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "Favorieten",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "Nog geen favorieten",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "Sterkanalen vanuit de chatkop om ze hier te bewaren.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "Welkom bij favorieten",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "Jouw persoonlijke plek voor snelle toegang tot kanalen, DM's en groepen die je belangrijk vindt. Tik op de ster bij een kanaal om het hier toe te voegen.",
     "@favoritesWelcomeDescription": {
@@ -5422,34 +5370,6 @@
     "favoritesWelcomeTip": "Niet voor jou? Je kunt het altijd uitschakelen.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "Favorieten uitschakelen",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "Toegevoegd aan favorieten",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "Verwijderd uit favorieten",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "Favorieten verborgen",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "Favorieten dempen",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "Dempen van favorieten opheffen",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "Favorietenmenu",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "Categorie aanmaken",
     "@favoritesCreateCategory": {
@@ -5490,98 +5410,6 @@
     "favoritesOtherCategory": "Overig",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "Verwijderen uit favorieten",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "Toevoegen aan favorieten",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesAddToSavedMedia": "Toevoegen aan opgeslagen media",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "Verwijderen uit opgeslagen media",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "Toevoegen aan GIF-favorieten (alleen URL’s)",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "Verwijderen uit URL-gebaseerde GIF-favorieten",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "Toevoegen aan opgeslagen media",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "Naam",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "Mijn geweldige media",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "Alternatieve tekst",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "Beschrijf het media-item",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "Tags",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "grappig, reactie, werk",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "Kon opgeslagen media niet bijwerken.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "Naam is vereist.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "Hoe slaan we je GIF-favorieten op?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "Je kunt favoriete GIF's opslaan als alleen-URL favorieten of ze uploaden naar je opgeslagen media. Kies de optie die het beste bij jouw gebruik past. Je kunt dit op elk moment wijzigen in Instellingen > Geavanceerd > Media.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "URL-only favorieten (standaard): gesynchroniseerd op al je apparaten, geen upload, telt niet mee voor opgeslagen media. De originele media kunnen verdwijnen als de host ze verwijdert.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "Opgeslagen media: geüpload, tagbaar, doorzoekbaar en persistent, maar telt mee voor je limiet aan opgeslagen media.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "We vragen het maar één keer.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "Gebruik alleen URL (aanbevolen)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "Gebruik opgeslagen media",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
-    },
-    "favoritesHideConfirmTitle": "Favorieten verbergen",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "Dit verbergt alle favorieten-gerelateerde UI-elementen, inclusief knoppen en menu-items. Je bestaande favorieten blijven behouden en kunnen op elk moment opnieuw worden ingeschakeld via Instellingen > Geavanceerd > Uiterlijk.",
     "@favoritesHideConfirmDescription": {
@@ -5815,10 +5643,6 @@
     "messagesMediaAutocompleteStickersLabel": "Toon stickers in suggesties voor expressies",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "Opgeslagen media tonen in suggesties voor expressies",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilitySaturationTitle": "Verzadiging",
     "@accessibilitySaturationTitle": {
@@ -8383,10 +8207,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "Media",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "Stickers",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -10636,7 +10456,6 @@
     "premiumVerifyEmailToPurchase": "Je moet je e-mailadres verifiëren voordat je Fluxer Plutonium kunt kopen.",
     "premiumPerkCommunities": "Communities",
     "premiumPerkMessageCharacterLimit": "Tekenlimiet voor berichten",
-    "premiumPerkBookmarkedMessages": "Opgeslagen berichten",
     "premiumPerkFileUploadSize": "Grootte van bestandsupload",
     "premiumPerkUseAnimatedEmojis": "Geanimeerde emoji's gebruiken",
     "premiumPerkVideoQuality": "Videokwaliteit",
@@ -10661,9 +10480,7 @@
     "storePlutoniumCompareBackgrounds": "Achtergronden voor videogesprekken die je kunt opslaan",
     "storePlutoniumCompareCommunities": "Communities waar je lid van kunt worden",
     "storePlutoniumCompareCharacters": "Tekens in één bericht",
-    "storePlutoniumCompareBookmarks": "Berichten die je kunt opslaan",
     "storePlutoniumCompareUpload": "Grootste bestand dat je kunt uploaden",
-    "storePlutoniumCompareSavedMedia": "Media die je kunt bewaren voor later",
     "storePlutoniumCompareAnimatedEmoji": "Gebruik geanimeerde emoji's in berichten",
     "storePlutoniumCompareCustomEmoji": "Gebruik aangepaste emoji's en stickers in elke community",
     "storePlutoniumCompareAvatar": "Geanimeerde avatar en profielbanner",
@@ -11402,16 +11219,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "Zoom het logo uit bij het verlaten van het welkomstscherm",
     "advancedSettingKeyboardHintsLabel": "Toetsenbordtips",
     "advancedSettingKeyboardHintsDescription": "Sneltoetshints in tooltips",
-    "advancedSettingEnableFavoritesLabel": "Favorieten inschakelen",
-    "advancedSettingEnableFavoritesDescription": "Toon favorieten in de hele app",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Gedrag bij deelnemen aan spraakkanaal",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Bevestiging of dubbelklik bij deelname aan spraakkanalen in communities",
     "advancedSettingRequireDoubleClickJoinLabel": "Dubbelklikken vereist om spraakkanalen te betreden",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "Bevestigen voordat je deelneemt aan spraakkanalen",
     "advancedSettingAutoSendGifsLabel": "GIF's automatisch verzenden zodra je ze selecteert",
     "advancedSettingAutoSendGifsDescription": "GIF's automatisch verzenden vanuit de kiezer zonder bevestiging",
-    "advancedSettingSaveGifFavoritesLabel": "GIF-favorieten opslaan als opgeslagen media",
-    "advancedSettingSaveGifFavoritesDescription": "Kies hoe GIF's die je met een ster als favoriet markeert worden opgeslagen",
     "advancedSettingMediaButtonsLabel": "Mediaknoppen",
     "advancedSettingMediaButtonsDescription": "Pas aan welke knoppen en indicatoren op mediabijlagen en ingesloten inhoud worden weergegeven",
     "advancedSettingPreuploadAttachmentsLabel": "Upload bestanden voordat je ze verzendt",
@@ -11441,7 +11254,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "Vervaldatum bijlagen tonen",
     "advancedSettingShowMediaDeleteLabel": "Verwijderknop tonen",
     "advancedSettingShowMediaDownloadLabel": "Downloadknop tonen",
-    "advancedSettingShowMediaFavoriteLabel": "Favorietknop tonen",
     "advancedSettingShowSuppressEmbedsLabel": "Knop voor het verbergen van ingesloten inhoud tonen",
     "advancedSettingShowMessageActionBarLabel": "Toon berichtenactiebalk",
     "advancedSettingShowOnlyMoreButtonLabel": "Alleen meer-knop weergeven",
@@ -11450,9 +11262,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "Standaardemoji's tonen in suggesties voor expressies",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "Aangepaste emoji's tonen in suggesties voor expressies",
     "advancedSettingShowStickersAutocompleteLabel": "Toon stickers in suggesties voor expressies",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "Opgeslagen media tonen in suggesties voor expressies",
     "advancedSettingShowGifsButtonLabel": "GIF-knop weergeven",
-    "advancedSettingShowMediaButtonLabel": "Mediaknop weergeven",
     "advancedSettingShowStickersButtonLabel": "Stickerknop weergeven",
     "advancedSettingShowEmojiButtonLabel": "Toon emoji-knop",
     "advancedSettingShowSendButtonLabel": "Verzendknop tonen",
@@ -11632,10 +11442,6 @@
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
     },
-    "quickSwitcherFavoritesLabel": "Favorieten",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
-    },
     "quickSwitcherUserSettingsLabel": "Gebruikersinstellingen",
     "@quickSwitcherUserSettingsLabel": {
         "description": "Quick switcher settings entry for user settings."
@@ -11647,18 +11453,6 @@
     "quickSwitcherBookmarksLabel": "Opgeslagen berichten",
     "@quickSwitcherBookmarksLabel": {
         "description": "Quick switcher settings entry for bookmarks."
-    },
-    "savedMessagesEmptyTitle": "Geen opgeslagen berichten",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "Sla berichten op om ze later terug te vinden.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "Hier is niets meer te zien.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "savedMessagesRemoveTooltip": "Verwijderen uit opgeslagen berichten",
     "@savedMessagesRemoveTooltip": {
@@ -15427,7 +15221,6 @@
     "keybindActionFocusComposer": "Focus op het tekstveld",
     "keybindActionUploadFile": "Bestand uploaden",
     "keybindActionCopyChannelLink": "Kanaallink kopiëren",
-    "keybindActionToggleSavedMedia": "Opgeslagen media tonen of verbergen",
     "keybindActionSendVoiceMessage": "Spraakbericht verzenden",
     "keybindActionAnswerCall": "Inkomende oproep beantwoorden",
     "keybindActionDeclineCall": "Inkomende oproep weigeren",
@@ -17156,10 +16949,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "Limiet opgeslagen media bereikt",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "Inhoud geblokkeerd",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18628,15 +18417,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "Je hebt het maximum van {count, plural, one {{count} opgeslagen media-item} other {{count} opgeslagen media-items}} bereikt. Verwijder er een om een nieuwe toe te voegen.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "Emojinamen mogen alleen letters, cijfers en underscores bevatten.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19129,79 +18909,6 @@
     "sensitiveContentAppLockedHint": "Om hier \"Tonen\" te kiezen, open je Fluxer op het web of in de desktop-app, ga je in je instellingen naar \"Privacy\" en schakel je \"18+-inhoud toestaan op iPhone en iPad\" in.",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "Bewerken",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "Opgeslagen media bewerken",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "Opgeslagen media verwijderen",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "\"{name}\" verwijderen uit je opgeslagen media?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "Kon opgeslagen media niet verwijderen.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "Opgeslagen media zoeken",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "Opgeslagen media niet beschikbaar",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "Probeer het over een ogenblik opnieuw.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "Geen opgeslagen media",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "Sla media uit berichten op om ze hier te zien.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "Geen resultaten",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "Probeer een andere zoekterm of een ander filter.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "Alles",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "Afbeeldingen",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "Video's",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "Audio",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF's",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

@@ -22,7 +22,6 @@ import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/providers/dm_providers.dart';
 import 'package:fluxer_app/features/dm/utils/group_dm_display_name.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/role_providers.dart';
 import 'package:fluxer_app/features/guilds/providers/self_assignable_roles_provider.dart';
@@ -35,6 +34,7 @@ import 'package:fluxer_app/features/shell/utils/location_tab_actions.dart';
 import 'package:fluxer_app/features/threads/utils/thread_title.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_guild_acronym.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
+import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -496,15 +496,59 @@ class AppPageJumpLinkMention extends ConsumerWidget {
             color: colors.markupMentionText,
           ),
           SizedBox(width: _mentionInlineGap(style)),
-          _MentionLabel(
-            appPageLabel(
-              l10n,
-              page,
-              favoritesEnabled: ref.watch(favoritesEnabledProvider),
-            ),
-            style: style,
-          ),
+          _MentionLabel(appPageLabel(l10n, page), style: style),
         ],
+      ),
+    );
+  }
+}
+
+class FavoriteLinkMention extends StatelessWidget {
+  const FavoriteLinkMention({
+    required this.filename,
+    required this.onTap,
+    this.baseStyle,
+    super.key,
+  });
+
+  final String filename;
+  final VoidCallback onTap;
+  final TextStyle? baseStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final colors = context.colors;
+    final TextStyle style = _mentionTextStyle(
+      baseStyle ?? context.textStyles.messageText,
+      colors.markupMentionText,
+    );
+    return FluxerTooltip(
+      message: filename,
+      excludeFromSemantics: true,
+      child: Semantics(
+        link: true,
+        label: l10n.favoriteLinkOpen(filename),
+        hint: l10n.favoriteLinkRole,
+        onTap: onTap,
+        excludeSemantics: true,
+        child: _MentionPill(
+          fillColor: colors.markupJumpLinkFill,
+          pressedFillColor: colors.markupJumpLinkHoverFill,
+          onTap: onTap,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              PhosphorIcon(
+                PhosphorIconsFill.star,
+                size: _mentionIconSize(style),
+                color: colors.markupMentionText,
+              ),
+              SizedBox(width: _mentionInlineGap(style)),
+              _MentionLabel(filename, style: style),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -1123,22 +1123,6 @@
     "@dmUnpinGroupDm": {
         "description": "DM context menu action to unpin a group DM."
     },
-    "dmFavoriteDm": "Προσθήκη DM στα αγαπημένα",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "Αφαίρεση DM από τα αγαπημένα",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "Προσθήκη ομαδικής συνομιλίας στα αγαπημένα",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "Αφαίρεση ομαδικής συνομιλίας από τα αγαπημένα",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "Αλλαγή ψευδώνυμου φίλου",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1388,10 +1372,6 @@
     "emojiTabGifs": "GIF",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "Πολυμέσα",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "Αυτοκόλλητα",
     "@emojiTabStickers": {
@@ -4328,37 +4308,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "Αγαπημένα",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "Ελέγξτε την ορατότητα των αγαπημένων σε όλη την εφαρμογή.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "Ενεργοποίηση αγαπημένων",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "Όταν είναι ενεργοποιημένη, μπορείτε να προσθέσετε κανάλια στα αγαπημένα σας και θα εμφανίζονται στην ενότητα Αγαπημένα. Όταν είναι απενεργοποιημένη, όλα τα στοιχεία διεπαφής που σχετίζονται με τα αγαπημένα (κουμπιά, στοιχεία μενού) θα είναι κρυφά. Τα υπάρχοντα αγαπημένα σας θα διατηρηθούν.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "Αγαπημένα",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "Δεν υπάρχουν ακόμη αγαπημένα",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "Καρφιτσώστε κανάλια από την κεφαλίδα συνομιλίας για να τα κρατήσετε εδώ.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "Καλώς ήρθατε στα αγαπημένα",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "Ο προσωπικός σας χώρος για γρήγορη πρόσβαση σε κανάλια, DM και ομάδες που αγαπάτε. Πατήστε το αστεράκι σε οποιοδήποτε κανάλι για να το προσθέσετε εδώ.",
     "@favoritesWelcomeDescription": {
@@ -4367,34 +4327,6 @@
     "favoritesWelcomeTip": "Δεν είναι για εσάς; Απενεργοποιήστε το όποτε θέλετε.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "Απενεργοποίηση αγαπημένων",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "Προστέθηκε στα αγαπημένα",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "Αφαιρέθηκε από τα αγαπημένα",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "Τα Αγαπημένα αποκρύφτηκαν",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "Σίγαση αγαπημένων",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "Κατάργηση σίγασης αγαπημένων",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "Μενού αγαπημένων",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "Δημιουργία κατηγορίας",
     "@favoritesCreateCategory": {
@@ -4435,18 +4367,6 @@
     "favoritesOtherCategory": "Άλλο",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "Αφαίρεση από τα αγαπημένα",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "Προσθήκη στα αγαπημένα",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesHideConfirmTitle": "Απόκρυψη αγαπημένων",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "Αυτό θα αποκρύψει όλα τα στοιχεία διεπαφής που σχετίζονται με τα αγαπημένα, συμπεριλαμβανομένων των κουμπιών και των στοιχείων μενού. Τα υπάρχοντα αγαπημένα σας θα διατηρηθούν και μπορούν να ενεργοποιηθούν ξανά ανά πάσα στιγμή από τις Ρυθμίσεις > Για προχωρημένους > Εμφάνιση.",
     "@favoritesHideConfirmDescription": {
@@ -4668,10 +4588,6 @@
     "messagesMediaAutocompleteStickersLabel": "Εμφάνιση αυτοκόλλητων στην αυτόματη συμπλήρωση εκφράσεων",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "Εμφάνιση αποθηκευμένων πολυμέσων στην αυτόματη συμπλήρωση εκφράσεων",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilityDmMessagePreviewGroupTitle": "Προεπισκοπήσεις μηνυμάτων DM",
     "@accessibilityDmMessagePreviewGroupTitle": {
@@ -6108,10 +6024,6 @@
     "quickSwitcherDirectMessagesLabel": "Απευθείας μηνύματα",
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
-    },
-    "quickSwitcherFavoritesLabel": "Αγαπημένα",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
     },
     "quickSwitcherUserSettingsLabel": "Ρυθμίσεις χρήστη",
     "@quickSwitcherUserSettingsLabel": {
@@ -8579,18 +8491,6 @@
     "dmDebugCategory": "Εντοπισμός σφαλμάτων κατηγορίας",
     "@dmDebugCategory": {
         "description": "Category context menu action to debug category data."
-    },
-    "savedMessagesEmptyTitle": "Χωρίς σελιδοδείκτες",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "Προσθέστε σελιδοδείκτες σε μηνύματα για να τα αποθηκεύσετε για αργότερα.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "Δεν υπάρχει κάτι άλλο εδώ.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "savedMessagesRemoveTooltip": "Κατάργηση σελιδοδείκτη",
     "@savedMessagesRemoveTooltip": {
@@ -11875,21 +11775,9 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "Προσθήκη στα αγαπημένα",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "Αφαίρεση από τα αγαπημένα",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "gifPickerFavoritesEmptyTitle": "Δεν υπάρχουν ακόμα αγαπημένα GIF",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "Κάνε αστέρι ένα GIF για να το δεις εδώ.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "networkErrorMessage": "Κάτι πήγε στραβά. Παρακαλώ, προσπαθήστε ξανά.",
     "@networkErrorMessage": {
@@ -12305,86 +12193,6 @@
     "guildNavbarTemporarilyUnavailable": "προσωρινά μη διαθέσιμο",
     "@guildNavbarTemporarilyUnavailable": {
         "description": "Accessibility label suffix for unavailable guild icons."
-    },
-    "favoritesAddToSavedMedia": "Προσθήκη στα αποθηκευμένα πολυμέσα",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "Αφαίρεση από τα αποθηκευμένα πολυμέσα",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "Προσθήκη στα αγαπημένα GIF που αποθηκεύονται μόνο μέσω URL",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "Αφαίρεση από τα αγαπημένα GIF που αποθηκεύονται μόνο μέσω URL",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "Προσθήκη στα αποθηκευμένα πολυμέσα",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "Όνομα",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "Τα τέλεια πολυμέσα μου",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "Εναλλακτικό κείμενο",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "Περιγράψτε το στοιχείο πολυμέσων",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "Ετικέτες",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "αστείο, αντίδραση, εργασία",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "Αδυναμία ενημέρωσης των αποθηκευμένων πολυμέσων.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "Απαιτείται όνομα.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "Πώς θέλεις να αποθηκεύουμε τα αγαπημένα σου GIF;",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "Μπορείς να αποθηκεύεις τα αγαπημένα σου GIF ως αγαπημένα μόνο με URL ή να τα ανεβάσεις στα αποθηκευμένα μέσα σου. Διάλεξε αυτό που ταιριάζει στον τρόπο που τα χρησιμοποιείς. Μπορείς να το αλλάξεις οποιαδήποτε στιγμή στις Ρυθμίσεις > Για προχωρημένους > Μέσα.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "Αγαπημένα μόνο με URL (προεπιλογή): συγχρονίζονται σε όλες τις συσκευές σας, χωρίς μεταφόρτωση, δεν προσμετρώνται στα αποθηκευμένα μέσα. Το αρχικό μέσο μπορεί να εξαφανιστεί αν ο διακομιστής του το αφαιρέσει.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "Αποθηκευμένα μέσα: μεταφορτωμένα, με δυνατότητα επισήμανσης, αναζήτησης και μόνιμα, αλλά μετρούν στο όριο των αποθηκευμένων μέσων σας.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "Θα σας ρωτήσουμε μόνο μία φορά.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "Χρήση μόνο URL (προτείνεται)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "Χρήση αποθηκευμένων πολυμέσων",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
     },
     "messagesMediaCameraUploadsSectionTitle": "Μεταφορτώσεις κάμερας",
     "@messagesMediaCameraUploadsSectionTitle": {
@@ -13599,10 +13407,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "Πολυμέσα",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "Αυτοκόλλητα",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -14347,7 +14151,6 @@
     "premiumVerifyEmailToPurchase": "Πρέπει να επαληθεύσεις το email σου πριν αγοράσεις το Fluxer Plutonium.",
     "premiumPerkCommunities": "Κοινότητες",
     "premiumPerkMessageCharacterLimit": "Όριο χαρακτήρων μηνύματος",
-    "premiumPerkBookmarkedMessages": "Μηνύματα με σελιδοδείκτη",
     "premiumPerkFileUploadSize": "Μέγεθος αρχείου προς αποστολή",
     "premiumPerkUseAnimatedEmojis": "Χρήση κινούμενων emoji",
     "premiumPerkVideoQuality": "Ποιότητα βίντεο",
@@ -14372,9 +14175,7 @@
     "storePlutoniumCompareBackgrounds": "Αποθηκευμένα φόντα βιντεοκλήσεων",
     "storePlutoniumCompareCommunities": "Κοινότητες στις οποίες μπορείτε να συμμετάσχετε",
     "storePlutoniumCompareCharacters": "Χαρακτήρες σε ένα μήνυμα",
-    "storePlutoniumCompareBookmarks": "Μηνύματα που μπορείτε να αποθηκεύσετε",
     "storePlutoniumCompareUpload": "Μέγιστο μέγεθος αρχείου που μπορείτε να ανεβάσετε",
-    "storePlutoniumCompareSavedMedia": "Στοιχεία πολυμέσων που μπορείτε να αποθηκεύσετε για αργότερα",
     "storePlutoniumCompareAnimatedEmoji": "Χρήση κινούμενων emoji σε μηνύματα",
     "storePlutoniumCompareCustomEmoji": "Χρησιμοποιήστε προσαρμοσμένα emoji και αυτοκόλλητα σε οποιαδήποτε κοινότητα",
     "storePlutoniumCompareAvatar": "Κινούμενο avatar και banner προφίλ",
@@ -14519,16 +14320,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "Σμίκρυνση του λογότυπου κατά την έξοδο από την οθόνη εκκίνησης",
     "advancedSettingKeyboardHintsLabel": "Υποδείξεις πληκτρολογίου",
     "advancedSettingKeyboardHintsDescription": "Υποδείξεις συντομεύσεων πληκτρολογίου στις επεξηγήσεις",
-    "advancedSettingEnableFavoritesLabel": "Ενεργοποίηση αγαπημένων",
-    "advancedSettingEnableFavoritesDescription": "Εμφάνιση των αγαπημένων σε όλη την εφαρμογή",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Συμπεριφορά εισόδου σε φωνητικό κανάλι",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Επιβεβαίωση ή διπλό κλικ για συμμετοχή σε φωνητικά κανάλια της κοινότητας",
     "advancedSettingRequireDoubleClickJoinLabel": "Απαίτηση διπλού κλικ για είσοδο σε φωνητικά κανάλια",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "Επιβεβαίωση πριν την είσοδο σε φωνητικά κανάλια",
     "advancedSettingAutoSendGifsLabel": "Αυτόματη αποστολή GIF όταν επιλεγεί",
     "advancedSettingAutoSendGifsDescription": "Αυτόματη αποστολή GIF από τον επιλογέα χωρίς επιβεβαίωση",
-    "advancedSettingSaveGifFavoritesLabel": "Αποθήκευση αγαπημένων GIF ως αποθηκευμένα πολυμέσα",
-    "advancedSettingSaveGifFavoritesDescription": "Επιλέξτε πώς αποθηκεύονται τα αγαπημένα GIF με αστέρι",
     "advancedSettingMediaButtonsLabel": "Κουμπιά πολυμέσων",
     "advancedSettingMediaButtonsDescription": "Προσαρμόστε ποια κουμπιά και ενδείξεις εμφανίζονται στα συνημμένα πολυμέσα και στις ενσωματώσεις",
     "advancedSettingPreuploadAttachmentsLabel": "Ανέβασμα συνημμένων πριν από την αποστολή",
@@ -14558,7 +14355,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "Εμφάνιση ένδειξης λήξης συνημμένου",
     "advancedSettingShowMediaDeleteLabel": "Εμφάνιση κουμπιού διαγραφής",
     "advancedSettingShowMediaDownloadLabel": "Εμφάνιση κουμπιού λήψης",
-    "advancedSettingShowMediaFavoriteLabel": "Εμφάνιση κουμπιού αγαπημένων",
     "advancedSettingShowSuppressEmbedsLabel": "Εμφάνιση κουμπιού απόκρυψης ενσωματώσεων",
     "advancedSettingShowMessageActionBarLabel": "Εμφάνιση γραμμής ενεργειών μηνύματος",
     "advancedSettingShowOnlyMoreButtonLabel": "Να εμφανίζεται μόνο το κουμπί \"Περισσότερα\"",
@@ -14567,9 +14363,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "Εμφάνιση προεπιλεγμένων emoji στην αυτόματη συμπλήρωση εκφράσεων",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "Εμφάνιση προσαρμοσμένων emoji στην αυτόματη συμπλήρωση εκφράσεων",
     "advancedSettingShowStickersAutocompleteLabel": "Εμφάνιση αυτοκόλλητων στην αυτόματη συμπλήρωση εκφράσεων",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "Εμφάνιση αποθηκευμένων πολυμέσων στην αυτόματη συμπλήρωση εκφράσεων",
     "advancedSettingShowGifsButtonLabel": "Εμφάνιση κουμπιού GIF",
-    "advancedSettingShowMediaButtonLabel": "Εμφάνιση κουμπιού πολυμέσων",
     "advancedSettingShowStickersButtonLabel": "Εμφάνιση κουμπιού αυτοκόλλητων",
     "advancedSettingShowEmojiButtonLabel": "Εμφάνιση κουμπιού emoji",
     "advancedSettingShowSendButtonLabel": "Εμφάνιση κουμπιού αποστολής",
@@ -15464,7 +15258,6 @@
     "keybindActionFocusComposer": "Εστίαση στο πεδίο κειμένου",
     "keybindActionUploadFile": "Ανέβασμα αρχείου",
     "keybindActionCopyChannelLink": "Αντιγραφή συνδέσμου καναλιού",
-    "keybindActionToggleSavedMedia": "Εναλλαγή αποθηκευμένων πολυμέσων",
     "keybindActionSendVoiceMessage": "Αποστολή φωνητικού μηνύματος",
     "keybindActionAnswerCall": "Απάντηση στην εισερχόμενη κλήση",
     "keybindActionDeclineCall": "Απόρριψη εισερχόμενης κλήσης",
@@ -17176,10 +16969,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "Φτάσατε το όριο αποθηκευμένων πολυμέσων",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "Το περιεχόμενο αποκλείστηκε",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18611,15 +18400,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "Έχετε φτάσει το όριο των {count, plural, one {{count} αποθηκευμένου πολυμέσου} other {{count} αποθηκευμένων πολυμέσων}}. Καταργήστε ένα για να προσθέσετε άλλο.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "Τα ονόματα emoji μπορούν να περιέχουν μόνο γράμματα, αριθμούς και κάτω παύλες.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19112,79 +18892,6 @@
     "sensitiveContentAppLockedHint": "Για να επιλέξετε «Εμφάνιση» εδώ, ανοίξτε το Fluxer στο web ή στην εφαρμογή για υπολογιστές, μεταβείτε στο «Απόρρητο» στις ρυθμίσεις σας και ενεργοποιήστε το «Να επιτρέπεται περιεχόμενο 18+ σε iPhone και iPad».",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "Επεξεργασία",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "Επεξεργασία αποθηκευμένων πολυμέσων",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "Διαγραφή αποθηκευμένων πολυμέσων",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "Αφαίρεση του «{name}» από τα αποθηκευμένα πολυμέσα σας;",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "Δεν ήταν δυνατή η διαγραφή των αποθηκευμένων πολυμέσων.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "Αναζήτηση αποθηκευμένων πολυμέσων",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "Τα αποθηκευμένα πολυμέσα δεν είναι διαθέσιμα",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "Δοκιμάστε ξανά σε λίγο.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "Δεν υπάρχουν αποθηκευμένα πολυμέσα",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "Αποθηκεύστε πολυμέσα από μηνύματα για να τα βλέπετε εδώ.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "Κανένα αποτέλεσμα",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "Δοκιμάστε έναν διαφορετικό όρο αναζήτησης ή φίλτρο.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "Όλα",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "Εικόνες",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "Βίντεο",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "Ήχος",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

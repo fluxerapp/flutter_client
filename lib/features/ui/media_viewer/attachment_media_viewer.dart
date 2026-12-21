@@ -839,8 +839,7 @@ class _AttachmentMediaViewerShellState
             ),
           ),
         if (favoriteTarget != null && actionScope != null)
-          SavedMediaFavoriteToolbarButton(
-            message: actionScope.message,
+          MediaFavoriteToolbarButton(
             target: favoriteTarget,
             builder:
                 (
@@ -1050,8 +1049,6 @@ class _AttachmentMediaViewerShellState
             actionScope: widget.actionScope,
             attachmentId: currentItem.attachmentId,
             embedIndex: currentItem.embedIndex,
-            filename: currentItem.filename,
-            fallbackContentHash: currentItem.contentHash,
             attachment: resolvedAttachment,
             forMediaViewerToolbar: true,
           );

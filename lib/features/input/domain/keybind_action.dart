@@ -64,7 +64,7 @@ enum KeybindAction {
   chatFocusTextarea,
   chatUpload,
   chatCopyChannelLink,
-  chatToggleSavedMedia,
+  chatToggleFavorites,
   chatSendVoiceMessage,
   voiceToggleMute,
   voiceToggleDeafen,

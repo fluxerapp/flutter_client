@@ -281,7 +281,7 @@ void registerKeybindHandlers({
       () async => toggleExpressionPicker(ExpressionPickerTab.stickers),
     )
     ..register(
-      KeybindAction.chatToggleSavedMedia,
+      KeybindAction.chatToggleFavorites,
       () async => toggleExpressionPicker(ExpressionPickerTab.memes),
     )
     ..register(KeybindAction.chatTogglePins, () async {

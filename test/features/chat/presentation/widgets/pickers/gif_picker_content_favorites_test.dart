@@ -1,14 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/local_settings/device_flag_provider.dart';
+import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/gif_picker_content.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_gifs_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/gif_provider.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/selection.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart' as sdk;
 import 'package:riverpod/src/framework.dart' show Override;
@@ -39,10 +38,7 @@ FavoriteItemWire _gifWire(String id, String name, String favoritedAt) =>
     );
 
 List<Override> _overrides(FakeFavoriteItemsRepository repository) => <Override>[
-  favoritesEnabledProvider.overrideWithValue(true),
   favoriteItemsRepositoryProvider.overrideWithValue(repository),
-  favoriteMemesProvider.overrideWith((Ref ref) => Stream.value(const [])),
-  favoriteGifsProvider.overrideWith(FavoriteGifs.new),
   activeGifProviderProvider.overrideWith((Ref ref) => GifProviderKind.klipy),
   gifFeaturedProvider(_kLocale).overrideWith(
     (Ref ref) => const GifPickerFeatured(
@@ -120,6 +116,58 @@ void main() {
     );
     await _openFavorites(tester, repository);
     expect(find.text(testL10n.gifPickerFavoritesEmptyTitle), findsOneWidget);
-    expect(find.byTooltip(testL10n.gifPickerImportFavorites), findsNothing);
+  });
+
+  testWidgets('Klipy GIFs only is a menu choice that filters the view', (
+    WidgetTester tester,
+  ) async {
+    final FakeFavoriteItemsRepository repository = FakeFavoriteItemsRepository(
+      state: favoritesStateFixture(total: 1),
+      bootItems: <FavoriteItemWire>[
+        favoriteWireFromJson(
+          favoriteWireJsonFixture(
+            id: '5',
+            kind: 'gif',
+            name: 'Own wave',
+            url: 'https://cdn.example.com/wave.gif',
+          ),
+        ),
+      ],
+    );
+    await _openFavorites(tester, repository);
+    final String name = GifProviderKind.klipy.displayName;
+    expect(
+      find.bySemanticsLabel(testL10n.pickerA11yFavoritedItem('Own wave')),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.bySemanticsLabel(testL10n.gifPickerFavoriteGifOptions),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(testL10n.favoriteItemsOpenFavorites), findsNothing);
+    await tester.tap(find.text(testL10n.gifPickerProviderGifsOnly(name)));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tapAt(Offset.zero);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(
+      ProviderScope.containerOf(
+        tester.element(find.byType(GifPickerContent)),
+      ).read(deviceFlagProvider(LocalSettingKeys.favoritesGifsProviderOnly)),
+      isTrue,
+    );
+    expect(
+      find.text(testL10n.gifPickerFavoriteProviderGifs(name)),
+      findsOneWidget,
+    );
+    expect(
+      find.text(testL10n.gifPickerNoFavoriteProviderGifs(name)),
+      findsOneWidget,
+    );
+    expect(
+      find.text(testL10n.gifPickerTurnOffProviderGifsOnly(name)),
+      findsOneWidget,
+    );
   });
 }

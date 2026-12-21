@@ -88,7 +88,6 @@ class SentExpressionUsage {
   Future<void> recordMessage({
     required String content,
     List<String> stickerIds = const <String>[],
-    String? favoriteMemeId,
   }) async {
     if (content.isNotEmpty) {
       await EmojiRegistry.ensureLoaded();
@@ -105,9 +104,6 @@ class SentExpressionUsage {
       stickerIds.map(_stickerUsageKey),
     );
     await _record(ExpressionUsageKind.sticker, stickerKeys.nonNulls);
-    if (favoriteMemeId != null && favoriteMemeId.isNotEmpty) {
-      await _record(ExpressionUsageKind.meme, [favoriteMemeId]);
-    }
   }
 
   Future<void> recordReaction({required String name, String? emojiId}) async {

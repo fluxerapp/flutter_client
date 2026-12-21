@@ -144,7 +144,7 @@ void main() {
     expect(find.text('Test Community'), findsOneWidget);
     expect(find.text(testL10n.emojiInfoPrivateCommunity), findsOneWidget);
     expect(
-      find.bySemanticsLabel(testL10n.emojiInfoAddToFavorites),
+      find.bySemanticsLabel(testL10n.emojiMenuPinToPicker),
       findsOneWidget,
     );
   });
@@ -295,7 +295,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.bySemanticsLabel(testL10n.emojiInfoAddToFavorites),
+      find.bySemanticsLabel(testL10n.emojiMenuPinToPicker),
       findsOneWidget,
     );
     expect(data.favoriteKeyForGuild(null), isNotNull);

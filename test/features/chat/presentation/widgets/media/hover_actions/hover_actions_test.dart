@@ -8,7 +8,6 @@ import 'package:fluxer_app/features/chat/presentation/widgets/media/hover_action
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:riverpod/src/framework.dart' show Override;
@@ -54,10 +53,7 @@ const MessageActionPermissions _permissions = MessageActionPermissions(
   developerMode: false,
 );
 
-Widget _harness({
-  required List<Override> overrides,
-  bool favoritesRolloutOnly = false,
-}) => pumpFluxerApp(
+Widget _harness({required List<Override> overrides}) => pumpFluxerApp(
   overrides: <Override>[
     inputModalityOverride(touch: false),
     fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
@@ -77,7 +73,6 @@ Widget _harness({
               callbacks: const MessageActionCallbacks(),
             ),
             attachment: _attachment,
-            favoritesRolloutOnly: favoritesRolloutOnly,
             child: SizedBox.fromSize(
               size: _kMediaSize,
               child: const ColoredBox(color: Color(0xFF336699)),
@@ -118,7 +113,6 @@ void main() {
     await tester.pumpWidget(
       _harness(
         overrides: <Override>[
-          favoritesEnabledProvider.overrideWithValue(true),
           favoriteItemsRepositoryProvider.overrideWithValue(repository),
         ],
       ),
@@ -163,7 +157,6 @@ void main() {
     await tester.pumpWidget(
       _harness(
         overrides: <Override>[
-          favoritesEnabledProvider.overrideWithValue(true),
           favoriteItemsRepositoryProvider.overrideWithValue(repository),
         ],
       ),
@@ -187,25 +180,5 @@ void main() {
       findsOneWidget,
     );
     await _drainTimers(tester);
-  });
-
-  testWidgets('rollout-only hover actions stay hidden when favorites is off', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(
-      _harness(
-        favoritesRolloutOnly: true,
-        overrides: <Override>[
-          favoritesEnabledProvider.overrideWithValue(false),
-        ],
-      ),
-    );
-    await tester.pump();
-    await _hover(tester);
-    expect(findTooltipMessage(testL10n.favoritesAddToFavorites), findsNothing);
-    expect(
-      findTooltipMessage(testL10n.favoriteItemsAddToFavorites),
-      findsNothing,
-    );
   });
 }

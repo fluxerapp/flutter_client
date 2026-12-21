@@ -4,7 +4,6 @@ import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/settings/page.dart';
 import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_settings_value_row.dart';
 import 'package:fluxer_app/features/ui/switch_group/fluxer_switch_group.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -55,7 +54,6 @@ Future<FakeFavoriteItemsRepository> _pump(
     pumpFluxerApp(
       overrides: <Override>[
         fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
-        favoritesEnabledProvider.overrideWithValue(true),
         favoriteItemsRepositoryProvider.overrideWithValue(repository),
         favoritesCopiesProvider.overrideWith(() => _FixedCopies(copies)),
         inputModalityOverride(touch: touch),

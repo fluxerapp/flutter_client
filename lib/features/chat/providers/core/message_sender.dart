@@ -27,7 +27,6 @@ import 'package:fluxer_app/features/channels/domain/channel.dart'
 import 'package:fluxer_app/features/channels/providers/read_state_repository_provider.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
 import 'package:fluxer_app/features/chat/domain/api_attachment_metadata.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_poll.dart';
 import 'package:fluxer_app/features/chat/domain/message_upload_send_cancelled_exception.dart';
@@ -117,9 +116,6 @@ class MessageSender {
     clearMessageText: true,
     stickerIds: [sticker.id],
   );
-
-  Future<void> sendFavoriteMemeMessage(FavoriteMeme meme) =>
-      _sendContent('', clearMessageText: true, favoriteMemeId: meme.id);
 
   Future<void> sendFavoriteItemMessage(FavoriteItem item) =>
       _sendContent('', clearMessageText: true, favoriteItemId: item.id);
@@ -457,7 +453,6 @@ class MessageSender {
     String text, {
     required bool clearMessageText,
     List<String> stickerIds = const [],
-    String? favoriteMemeId,
     String? favoriteItemId,
     bool tts = false,
   }) async {
@@ -473,7 +468,6 @@ class MessageSender {
     final String? claimNonce = _claimComposerFiles();
     final String key = <String?>[
       text,
-      favoriteMemeId,
       favoriteItemId,
       ...stickerIds,
     ].join('\u0000');
@@ -490,7 +484,6 @@ class MessageSender {
             claimNonce: claimNonce,
             clearMessageText: clearMessageText,
             stickerIds: stickerIds,
-            favoriteMemeId: favoriteMemeId,
             favoriteItemId: favoriteItemId,
             tts: tts,
           );
@@ -707,7 +700,6 @@ class MessageSender {
         replyMention: replyMention,
         clientNonce: clientNonce,
         stickerIds: const <String>[],
-        favoriteMemeId: null,
         favoriteItemId: null,
         optimisticMessageId: optimisticMessage.id,
         uploadNotifier: uploadNotifier,
@@ -721,7 +713,6 @@ class MessageSender {
     required String? claimNonce,
     required bool clearMessageText,
     List<String> stickerIds = const [],
-    String? favoriteMemeId,
     String? favoriteItemId,
     bool tts = false,
     PollCreateRequest? poll,
@@ -761,7 +752,6 @@ class MessageSender {
               const <PendingAttachment>[];
     if (!hasVisibleContent(text) &&
         stickerIds.isEmpty &&
-        favoriteMemeId == null &&
         favoriteItemId == null &&
         poll == null &&
         pendingAttachments.isEmpty) {
@@ -884,7 +874,6 @@ class MessageSender {
     );
     _ctx.outbox.retrySendOptions[optimisticMessage.id] = RetrySendOptions(
       replyMention: replyMention,
-      favoriteMemeId: favoriteMemeId,
       favoriteItemId: favoriteItemId,
       tts: tts,
       poll: poll,
@@ -929,7 +918,6 @@ class MessageSender {
           replyMention: replyMention,
           clientNonce: clientNonce,
           stickerIds: stickerIds,
-          favoriteMemeId: favoriteMemeId,
           favoriteItemId: favoriteItemId,
           optimisticMessageId: optimisticMessage.id,
           messageFlags: messageFlags,
@@ -949,7 +937,6 @@ class MessageSender {
         replyMention: replyMention,
         clientNonce: clientNonce,
         stickerIds: stickerIds,
-        favoriteMemeId: favoriteMemeId,
         favoriteItemId: favoriteItemId,
         optimisticMessageId: optimisticMessage.id,
         uploadNotifier: uploadNotifier,
@@ -963,16 +950,11 @@ class MessageSender {
   void recordSentExpressions({
     required String content,
     required List<String> stickerIds,
-    required String? favoriteMemeId,
   }) {
     unawaited(
       ref
           .read(sentExpressionUsageProvider)
-          .recordMessage(
-            content: content,
-            stickerIds: stickerIds,
-            favoriteMemeId: favoriteMemeId,
-          ),
+          .recordMessage(content: content, stickerIds: stickerIds),
     );
   }
 
@@ -983,7 +965,6 @@ class MessageSender {
     required bool replyMention,
     required String clientNonce,
     required List<String> stickerIds,
-    required String? favoriteMemeId,
     required String? favoriteItemId,
     required String optimisticMessageId,
     int? messageFlags,
@@ -1002,7 +983,6 @@ class MessageSender {
               replyMention: replyMention,
               clientNonce: clientNonce,
               stickerIds: stickerIds,
-              favoriteMemeId: favoriteMemeId,
               favoriteItemId: favoriteItemId,
               messageFlags: messageFlags,
               tts: tts,
@@ -1010,11 +990,7 @@ class MessageSender {
             ),
       );
       _ctx.outbox.retrySendOptions.remove(optimisticMessageId);
-      recordSentExpressions(
-        content: outgoingText,
-        stickerIds: stickerIds,
-        favoriteMemeId: favoriteMemeId,
-      );
+      recordSentExpressions(content: outgoingText, stickerIds: stickerIds);
       unawaited(
         recordSlowmodeSendOnSuccess(channelId, sent.timestamp, sendStartedAt),
       );
@@ -1077,7 +1053,6 @@ class MessageSender {
     required bool replyMention,
     required String clientNonce,
     required List<String> stickerIds,
-    required String? favoriteMemeId,
     required String? favoriteItemId,
     required String optimisticMessageId,
     required CloudUploadController uploadNotifier,
@@ -1103,7 +1078,7 @@ class MessageSender {
     try {
       final prepared = await uploadNotifier.prepareSessionForSend(
         nonce: clientNonce,
-        favoriteMemePayload: favoriteMemeId != null || favoriteItemId != null,
+        favoritePayload: favoriteItemId != null,
       );
       if (!_ctx.outbox.isMessageUploadSessionActive(clientNonce)) {
         _dropLocalSend(optimisticMessageId, clientNonce);
@@ -1112,7 +1087,6 @@ class MessageSender {
       if (prepared.isEmpty &&
           outgoingText.isEmpty &&
           stickerIds.isEmpty &&
-          favoriteMemeId == null &&
           favoriteItemId == null) {
         _ctx.outbox.finishAttachmentUploadSession(clientNonce, uploadNotifier);
         return;
@@ -1134,7 +1108,6 @@ class MessageSender {
               replyMention: replyMention,
               clientNonce: clientNonce,
               stickerIds: stickerIds,
-              favoriteMemeId: favoriteMemeId,
               favoriteItemId: favoriteItemId,
               attachmentMetadata: prepared.attachmentMetadata,
               attachmentFiles: prepared.attachmentFiles,
@@ -1164,11 +1137,7 @@ class MessageSender {
         return;
       }
       _ctx.outbox.retrySendOptions.remove(optimisticMessageId);
-      recordSentExpressions(
-        content: outgoingText,
-        stickerIds: stickerIds,
-        favoriteMemeId: favoriteMemeId,
-      );
+      recordSentExpressions(content: outgoingText, stickerIds: stickerIds);
       _ctx.outbox.finishAttachmentUploadSession(clientNonce, uploadNotifier);
       unawaited(
         recordSlowmodeSendOnSuccess(channelId, sent.timestamp, sendStartedAt),

@@ -22,9 +22,6 @@ import 'package:fluxer_app/shared/utils/relative_time.dart';
 
 const String _kAuthorToken = '';
 const String _kPlaceToken = '';
-const String _kPlainTitleSeparator = '  ';
-
-enum MentionInboxCardTitle { mention, plain }
 
 class MentionInboxCard extends ConsumerWidget {
   const MentionInboxCard({
@@ -36,8 +33,6 @@ class MentionInboxCard extends ConsumerWidget {
     required this.onRemove,
     this.onReply,
     this.isUnread = false,
-    this.title = MentionInboxCardTitle.mention,
-    this.removeLabel,
     super.key,
   });
 
@@ -49,8 +44,6 @@ class MentionInboxCard extends ConsumerWidget {
   final ValueChanged<String> onRemove;
   final ValueChanged<Message>? onReply;
   final bool isUnread;
-  final MentionInboxCardTitle title;
-  final String? removeLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -83,7 +76,7 @@ class MentionInboxCard extends ConsumerWidget {
             children: <Widget>[
               FluxerBottomSheetMenuItem(
                 icon: PhosphorIconsBold.trash,
-                label: removeLabel ?? l10n.notificationsRemoveNotification,
+                label: l10n.notificationsRemoveNotification,
                 isDanger: true,
                 onTap: () {
                   onRemove(messageId);
@@ -282,16 +275,6 @@ class MentionInboxCard extends ConsumerWidget {
         ? TextStyle(fontWeight: FontWeight.w700, color: colors.textSecondary)
         : nameStyle;
     final String? place = _place(l10n);
-    if (title == MentionInboxCardTitle.plain) {
-      return <InlineSpan>[
-        TextSpan(text: authorName, style: nameStyle),
-        if (place != null)
-          TextSpan(
-            text: '$_kPlainTitleSeparator$place',
-            style: TextStyle(color: colors.textPrimaryMuted),
-          ),
-      ];
-    }
     final bool isReplyPing =
         msg.isReply &&
         (currentUserId == null || !msg.content.contains('<@$currentUserId>'));

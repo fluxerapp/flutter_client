@@ -32,7 +32,6 @@ import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
 import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
 import 'package:fluxer_app/features/auth/providers/current_auth_session_provider.dart';
 import 'package:fluxer_app/features/bookmarks/providers/bookmark_items_provider.dart';
-import 'package:fluxer_app/features/bookmarks/providers/saved_messages_provider.dart';
 import 'package:fluxer_app/features/bookmarks/utils/saved_message_actions.dart';
 import 'package:fluxer_app/features/channels/providers/ack_batcher_provider.dart';
 import 'package:fluxer_app/features/channels/providers/read_state_repository_provider.dart';
@@ -679,15 +678,8 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
         chat.read(chatViewModelProvider.notifier).forgetChannel(channelId);
       }
       ref.read(slowmodeTrackerProvider.notifier).clearChannel(channelId);
-      ref.read(savedMessagesProvider.notifier).handleChannelDelete(channelId);
       ref.read(bookmarkItemsProvider.notifier).markChannelGone(channelId);
       DrawerNavigationCoordinator.leaveDeletedChannel(ref.container, channelId);
-    }),
-    onSavedMessageCreate: (message) => ifMounted(() {
-      ref.read(savedMessagesProvider.notifier).handleSavedCreate(message);
-    }),
-    onSavedMessageDelete: (messageId) => ifMounted(() {
-      ref.read(savedMessagesProvider.notifier).handleMessageDelete(messageId);
     }),
     onPermissionsClearAll: () => ifMounted(() => clearAllPermissionCaches(ref)),
     onMessageCreate: (MessageCreateDispatch dispatch) => ifMounted(() {
@@ -716,19 +708,12 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
           );
         }),
     onMessageDelete: (event) => ifMounted(() {
-      ref
-          .read(savedMessagesProvider.notifier)
-          .handleMessageDelete(event.messageId);
       ref.read(bookmarkItemsProvider.notifier).markMessagesGone(<String>[
         event.messageId,
       ]);
       messageBus.emit(MessageDeleted(event));
     }),
     onMessageDeleteBulk: (event) => ifMounted(() {
-      final SavedMessagesNotifier saved = ref.read(
-        savedMessagesProvider.notifier,
-      );
-      event.ids.forEach(saved.handleMessageDelete);
       ref.read(bookmarkItemsProvider.notifier).markMessagesGone(event.ids);
       messageBus.emit(MessagesDeletedBulk(event));
     }),

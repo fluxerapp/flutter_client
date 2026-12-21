@@ -132,7 +132,7 @@ void main() {
                 'channel-1',
               ).notifier,
             )
-            .prepareSessionForSend(nonce: nonce, favoriteMemePayload: false),
+            .prepareSessionForSend(nonce: nonce, favoritePayload: false),
         throwsA(isA<MessageUploadSendCancelledException>()),
       );
     });
@@ -169,7 +169,7 @@ void main() {
               'channel-1',
             ).notifier,
           )
-          .prepareSessionForSend(nonce: nonce, favoriteMemePayload: false);
+          .prepareSessionForSend(nonce: nonce, favoritePayload: false);
       await pumpEventQueue();
       container
           .read(

@@ -1562,22 +1562,6 @@
             }
         }
     },
-    "dmFavoriteDm": "Thêm tin nhắn trực tiếp vào mục yêu thích",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "Bỏ yêu thích tin nhắn trực tiếp",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "Thêm tin nhắn nhóm vào mục yêu thích",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "Bỏ yêu thích tin nhắn nhóm",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "Đổi biệt danh bạn bè",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1869,14 +1853,6 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "Thêm vào mục yêu thích",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "Xóa khỏi mục yêu thích",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "emojiFrequentlyUsed": "Thường dùng",
     "@emojiFrequentlyUsed": {
         "description": "Frequently used emojis section."
@@ -1884,10 +1860,6 @@
     "emojiTabGifs": "Ảnh GIF",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "Phương tiện",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "Nhãn dán",
     "@emojiTabStickers": {
@@ -1916,10 +1888,6 @@
     "gifPickerFavoritesEmptyTitle": "Chưa có GIF yêu thích nào",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "Gắn sao cho GIF để xem tại đây.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "gifPickerTrending": "GIF thịnh hành",
     "@gifPickerTrending": {
@@ -5383,37 +5351,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "Mục yêu thích",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "Kiểm soát khả năng hiển thị của mục yêu thích trên toàn bộ ứng dụng.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "Bật mục yêu thích",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "Khi bật, bạn có thể đánh dấu kênh yêu thích và chúng sẽ xuất hiện trong mục Yêu thích. Khi tắt, tất cả các yếu tố giao diện người dùng liên quan đến yêu thích (nút, mục menu) sẽ bị ẩn. Các mục yêu thích hiện có của bạn sẽ được giữ nguyên.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "Mục yêu thích",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "Chưa có mục yêu thích",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "Ghim các kênh từ đầu cuộc trò chuyện để giữ chúng ở đây.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "Chào mừng đến với mục yêu thích",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "Không gian riêng của bạn để truy cập nhanh vào các kênh, tin nhắn trực tiếp và nhóm yêu thích. Nhấn vào biểu tượng ngôi sao trên bất kỳ kênh nào để thêm vào đây.",
     "@favoritesWelcomeDescription": {
@@ -5422,34 +5370,6 @@
     "favoritesWelcomeTip": "Không phù hợp với bạn? Tắt bất cứ lúc nào.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "Tắt mục yêu thích",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "Đã thêm vào mục yêu thích",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "Đã xóa khỏi mục yêu thích",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "Đã ẩn mục yêu thích",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "Tắt thông báo mục yêu thích",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "Bật thông báo mục yêu thích",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "Menu Yêu thích",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "Tạo danh mục",
     "@favoritesCreateCategory": {
@@ -5490,98 +5410,6 @@
     "favoritesOtherCategory": "Khác",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "Xóa khỏi mục yêu thích",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "Thêm vào mục yêu thích",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesAddToSavedMedia": "Thêm vào media đã lưu",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "Xóa khỏi media đã lưu",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "Thêm vào GIF yêu thích lưu theo URL",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "Xóa khỏi GIF yêu thích lưu theo URL",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "Thêm vào media đã lưu",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "Tên",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "Ảnh/video tuyệt vời của tôi",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "Văn bản thay thế",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "Mô tả media",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "Thẻ",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "hài hước, phản ứng, công việc",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "Không thể cập nhật phương tiện đã lưu.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "Tên là bắt buộc.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "Chúng tôi nên lưu các GIF yêu thích của bạn như thế nào?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "Bạn có thể lưu GIF yêu thích dưới dạng mục yêu thích chỉ URL hoặc tải chúng lên phương tiện đã lưu của bạn. Chọn tùy chọn phù hợp với cách bạn sử dụng chúng. Bạn có thể thay đổi tùy chọn này bất kỳ lúc nào trong Cài đặt > Nâng cao > Phương tiện.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "Ưu tiên chỉ URL (mặc định): đồng bộ trên các thiết bị của bạn, không tải lên, không tính vào phương tiện đã lưu. Phương tiện gốc có thể biến mất nếu máy chủ của nó xóa đi.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "Phương tiện đã lưu: đã tải lên, có thể gắn thẻ, có thể tìm kiếm và bền vững, nhưng sẽ tính vào giới hạn phương tiện đã lưu của bạn.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "Chúng tôi sẽ chỉ hỏi một lần.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "Sử dụng chỉ URL (khuyến nghị)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "Sử dụng phương tiện đã lưu",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
-    },
-    "favoritesHideConfirmTitle": "Ẩn mục yêu thích",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "Thao tác này sẽ ẩn tất cả các yếu tố giao diện người dùng liên quan đến mục yêu thích, bao gồm nút và mục menu. Các mục yêu thích hiện có của bạn sẽ được giữ nguyên và có thể được bật lại bất kỳ lúc nào từ Cài đặt > Nâng cao > Giao diện.",
     "@favoritesHideConfirmDescription": {
@@ -5815,10 +5643,6 @@
     "messagesMediaAutocompleteStickersLabel": "Hiển thị nhãn dán trong gợi ý biểu cảm",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "Hiển thị media đã lưu trong tự động hoàn tất biểu cảm",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilitySaturationTitle": "Độ bão hòa",
     "@accessibilitySaturationTitle": {
@@ -8383,10 +8207,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "Phương tiện",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "Nhãn dán",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -10636,7 +10456,6 @@
     "premiumVerifyEmailToPurchase": "Bạn cần xác minh email trước khi có thể mua Fluxer Plutonium.",
     "premiumPerkCommunities": "Cộng đồng",
     "premiumPerkMessageCharacterLimit": "Giới hạn ký tự tin nhắn",
-    "premiumPerkBookmarkedMessages": "Tin nhắn đã lưu",
     "premiumPerkFileUploadSize": "Kích thước tệp tải lên",
     "premiumPerkUseAnimatedEmojis": "Dùng biểu tượng cảm xúc động",
     "premiumPerkVideoQuality": "Chất lượng video",
@@ -10661,9 +10480,7 @@
     "storePlutoniumCompareBackgrounds": "Hình nền cuộc gọi video bạn có thể lưu",
     "storePlutoniumCompareCommunities": "Cộng đồng bạn có thể tham gia",
     "storePlutoniumCompareCharacters": "Ký tự trong một tin nhắn",
-    "storePlutoniumCompareBookmarks": "Tin nhắn bạn có thể đánh dấu",
     "storePlutoniumCompareUpload": "Tệp lớn nhất bạn có thể tải lên",
-    "storePlutoniumCompareSavedMedia": "Phương tiện bạn có thể lưu lại để xem sau",
     "storePlutoniumCompareAnimatedEmoji": "Sử dụng biểu tượng cảm xúc động trong tin nhắn",
     "storePlutoniumCompareCustomEmoji": "Sử dụng biểu tượng cảm xúc và nhãn dán tùy chỉnh trong mọi cộng đồng",
     "storePlutoniumCompareAvatar": "Ảnh đại diện và banner hồ sơ động",
@@ -11402,16 +11219,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "Thu nhỏ logo khi rời khỏi màn hình chờ",
     "advancedSettingKeyboardHintsLabel": "Gợi ý bàn phím",
     "advancedSettingKeyboardHintsDescription": "Gợi ý phím tắt trong chú giải công cụ",
-    "advancedSettingEnableFavoritesLabel": "Bật mục yêu thích",
-    "advancedSettingEnableFavoritesDescription": "Hiển thị mục yêu thích trong ứng dụng",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Hành vi khi tham gia kênh thoại",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Xác nhận hoặc nhấp đúp để tham gia kênh thoại cộng đồng",
     "advancedSettingRequireDoubleClickJoinLabel": "Yêu cầu nhấp đúp để vào kênh thoại",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "Xác nhận trước khi vào kênh thoại",
     "advancedSettingAutoSendGifsLabel": "Tự động gửi ảnh GIF khi được chọn",
     "advancedSettingAutoSendGifsDescription": "Tự động gửi ảnh GIF từ bộ chọn mà không cần xác nhận",
-    "advancedSettingSaveGifFavoritesLabel": "Lưu GIF yêu thích vào media đã lưu",
-    "advancedSettingSaveGifFavoritesDescription": "Chọn cách lưu trữ GIF yêu thích đã gắn dấu sao",
     "advancedSettingMediaButtonsLabel": "Nút phương tiện",
     "advancedSettingMediaButtonsDescription": "Tùy chỉnh các nút và chỉ báo hiển thị trên tệp media đính kèm và nội dung nhúng",
     "advancedSettingPreuploadAttachmentsLabel": "Tải lên tệp đính kèm trước khi gửi",
@@ -11441,7 +11254,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "Hiển thị chỉ báo hết hạn tệp đính kèm",
     "advancedSettingShowMediaDeleteLabel": "Hiện nút xoá",
     "advancedSettingShowMediaDownloadLabel": "Hiện nút tải xuống",
-    "advancedSettingShowMediaFavoriteLabel": "Hiện nút yêu thích",
     "advancedSettingShowSuppressEmbedsLabel": "Hiển thị nút tắt nhúng",
     "advancedSettingShowMessageActionBarLabel": "Hiển thị thanh tác vụ tin nhắn",
     "advancedSettingShowOnlyMoreButtonLabel": "Chỉ hiển thị nút thêm",
@@ -11450,9 +11262,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "Hiển thị biểu tượng cảm xúc mặc định trong gợi ý biểu cảm",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "Hiển thị biểu tượng cảm xúc tùy chỉnh trong tự động hoàn tất biểu cảm",
     "advancedSettingShowStickersAutocompleteLabel": "Hiển thị nhãn dán trong gợi ý biểu cảm",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "Hiển thị media đã lưu trong tự động hoàn tất biểu cảm",
     "advancedSettingShowGifsButtonLabel": "Hiện nút GIF",
-    "advancedSettingShowMediaButtonLabel": "Hiện nút phương tiện",
     "advancedSettingShowStickersButtonLabel": "Hiện nút nhãn dán",
     "advancedSettingShowEmojiButtonLabel": "Hiện nút biểu tượng cảm xúc",
     "advancedSettingShowSendButtonLabel": "Hiện nút gửi",
@@ -11632,10 +11442,6 @@
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
     },
-    "quickSwitcherFavoritesLabel": "Mục yêu thích",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
-    },
     "quickSwitcherUserSettingsLabel": "Cài đặt người dùng",
     "@quickSwitcherUserSettingsLabel": {
         "description": "Quick switcher settings entry for user settings."
@@ -11647,18 +11453,6 @@
     "quickSwitcherBookmarksLabel": "Tin nhắn đã lưu",
     "@quickSwitcherBookmarksLabel": {
         "description": "Quick switcher settings entry for bookmarks."
-    },
-    "savedMessagesEmptyTitle": "Không có tin nhắn đã lưu",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "Lưu tin nhắn để xem lại sau.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "Không còn gì khác để xem ở đây.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "savedMessagesRemoveTooltip": "Bỏ lưu tin nhắn",
     "@savedMessagesRemoveTooltip": {
@@ -15427,7 +15221,6 @@
     "keybindActionFocusComposer": "Chuyển tiêu điểm vào vùng nhập văn bản",
     "keybindActionUploadFile": "Tải tệp lên",
     "keybindActionCopyChannelLink": "Sao chép liên kết kênh",
-    "keybindActionToggleSavedMedia": "Bật/tắt media đã lưu",
     "keybindActionSendVoiceMessage": "Gửi tin nhắn thoại",
     "keybindActionAnswerCall": "Trả lời cuộc gọi đến",
     "keybindActionDeclineCall": "Từ chối cuộc gọi đến",
@@ -17188,10 +16981,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "Đã đạt đến giới hạn media đã lưu",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "Nội dung bị chặn",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18628,15 +18417,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "Bạn đã đạt giới hạn {count, plural, other {{count} mục media đã lưu}}. Hãy xóa một mục để thêm mục khác.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "Tên biểu tượng cảm xúc chỉ được dùng chữ cái, chữ số và dấu gạch dưới.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19129,79 +18909,6 @@
     "sensitiveContentAppLockedHint": "Để chọn \"Hiển thị\" tại đây, hãy mở Fluxer trên web hoặc trên máy tính, vào \"Quyền riêng tư\" trong phần cài đặt và bật \"Cho phép nội dung 18+ trên iPhone và iPad\".",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "Chỉnh sửa",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "Chỉnh sửa media đã lưu",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "Xóa media đã lưu",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "Xóa \"{name}\" khỏi media đã lưu của bạn?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "Không thể xóa media đã lưu.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "Tìm kiếm media đã lưu",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "Media đã lưu không khả dụng",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "Thử lại sau giây lát.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "Chưa có media đã lưu",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "Lưu media từ tin nhắn để xem tại đây.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "Không có kết quả",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "Hãy thử từ khóa tìm kiếm hoặc bộ lọc khác.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "Tất cả",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "Hình ảnh",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "Video",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "Âm thanh",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "Ảnh GIF",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

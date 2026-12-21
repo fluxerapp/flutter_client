@@ -23,7 +23,7 @@ class FavoriteToggleSheetMenuItem extends ConsumerWidget {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool favorited = watchFavoriteItem(ref, target) != null;
     return FluxerBottomSheetMenuItem(
-      icon: favorited ? PhosphorIconsFill.star : PhosphorIconsBold.star,
+      icon: PhosphorIconsFill.star,
       label: favorited
           ? l10n.favoriteItemsRemoveFromFavorites
           : l10n.favoriteItemsAddToFavorites,

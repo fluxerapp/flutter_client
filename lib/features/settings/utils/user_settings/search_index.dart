@@ -16,7 +16,6 @@ final class UserSettingsSearchDescriptor {
     this.fieldId,
     this.keywords = const [],
     this.description,
-    this.favoritesOnly,
     this.largeScreensOnly = false,
   });
 
@@ -26,7 +25,6 @@ final class UserSettingsSearchDescriptor {
   final UserSettingsSearchLabel label;
   final List<UserSettingsSearchLabel> keywords;
   final UserSettingsSearchLabel? description;
-  final bool? favoritesOnly;
   final bool largeScreensOnly;
 }
 
@@ -66,7 +64,6 @@ List<UserSettingsSearchDescriptor> _buildDescriptors() {
         label: option.label,
         keywords: option.keywords,
         description: option.description,
-        favoritesOnly: option.favoritesOnly,
         largeScreensOnly: option.largeScreensOnly,
       ),
     );
@@ -146,7 +143,6 @@ final class _UserSettingsSearchOption {
     this.fieldId,
     this.keywords = const [],
     this.description,
-    this.favoritesOnly,
     this.largeScreensOnly = false,
   });
 
@@ -156,7 +152,6 @@ final class _UserSettingsSearchOption {
   final UserSettingsSearchLabel label;
   final List<UserSettingsSearchLabel> keywords;
   final UserSettingsSearchLabel? description;
-  final bool? favoritesOnly;
   final bool largeScreensOnly;
 }
 
@@ -544,7 +539,6 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     description: _l((l10n) => l10n.favoriteItemsShowInSuggestionsText),
     keywords: [
       _l((l10n) => l10n.favoriteItemsTab),
-      _l((l10n) => l10n.advancedSettingShowSavedMediaAutocompleteLabel),
       _l((l10n) => l10n.advancedSettingInputButtonsLabel),
     ],
   ),
@@ -598,7 +592,6 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     label: _l((l10n) => l10n.favoriteItemsYourFavorites),
     keywords: [
       _l((l10n) => l10n.favoriteItemsTab),
-      _l((l10n) => l10n.advancedSettingShowSavedMediaAutocompleteLabel),
       _l((l10n) => l10n.favoriteItemsFilterImages),
       _l((l10n) => l10n.favoriteItemsFilterVideos),
       _l((l10n) => l10n.favoriteItemsKeywordExport),
@@ -967,14 +960,6 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     fieldId: 'advanced-settings-chat',
     label: _l((l10n) => l10n.advancedSettingAutoSendGifsLabel),
     description: _l((l10n) => l10n.advancedSettingAutoSendGifsDescription),
-  ),
-  _UserSettingsSearchOption(
-    id: 'advanced:save-gif-favorites',
-    section: UserSettingsSection.advanced,
-    fieldId: 'advanced-settings-chat',
-    label: _l((l10n) => l10n.advancedSettingSaveGifFavoritesLabel),
-    description: _l((l10n) => l10n.advancedSettingSaveGifFavoritesDescription),
-    favoritesOnly: false,
   ),
   _UserSettingsSearchOption(
     id: 'advanced:media-buttons',

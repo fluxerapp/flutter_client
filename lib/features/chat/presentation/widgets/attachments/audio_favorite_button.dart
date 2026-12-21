@@ -3,7 +3,6 @@ import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/utils/media/favorite_media_utils.dart';
 import 'package:fluxer_app/features/chat/utils/media/save_message_media_favorite.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -22,16 +21,14 @@ class AttachmentAudioFavoriteButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final MessageMediaActionScope? scope = actionScope;
-    if (scope == null || !ref.watch(favoritesEnabledProvider)) {
+    if (scope == null) {
       return const SizedBox.shrink();
     }
-    return SavedMediaFavoriteToolbarButton(
-      message: scope.message,
+    return MediaFavoriteToolbarButton(
       target: MessageMediaFavoriteTarget.forAttachment(
         attachment,
         message: scope.message,
       ),
-      forMediaViewerToolbar: false,
       builder:
           (
             BuildContext context, {

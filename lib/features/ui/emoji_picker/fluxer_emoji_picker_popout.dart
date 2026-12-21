@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_picker_size_provider.dart';
@@ -31,7 +30,6 @@ class FluxerEmojiPickerPopout extends ConsumerStatefulWidget {
     this.onEmojiSelected,
     this.onGifSelected,
     this.onStickerSelected,
-    this.onFavoriteMemeSelected,
     this.onFavoriteItemSelected,
     this.closeOnEmojiSelect = true,
     this.visibleTabs = const [
@@ -56,7 +54,6 @@ class FluxerEmojiPickerPopout extends ConsumerStatefulWidget {
   final ValueChanged<FluxerSelectedEmoji>? onEmojiSelected;
   final ValueChanged<FluxerSelectedGif>? onGifSelected;
   final ValueChanged<StickerEntry>? onStickerSelected;
-  final ValueChanged<FavoriteMemeSelection>? onFavoriteMemeSelected;
   final ValueChanged<FavoriteItemSelection>? onFavoriteItemSelected;
   final bool closeOnEmojiSelect;
   final List<ExpressionPickerTab> visibleTabs;
@@ -426,7 +423,6 @@ class FluxerEmojiPickerPopoutState
                   onStickerSelect: widget.onStickerSelected == null
                       ? null
                       : _handleStickerSelect,
-                  onFavoriteMemeSelect: widget.onFavoriteMemeSelected,
                   onFavoriteItemSelect: widget.onFavoriteItemSelected == null
                       ? null
                       : _handleFavoriteItemSelect,

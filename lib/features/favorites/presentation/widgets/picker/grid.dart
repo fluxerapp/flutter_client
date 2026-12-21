@@ -11,11 +11,14 @@ import 'package:fluxer_app/material_ui.dart';
 class FavoritesGridController {
   _FavoritesGridState? _state;
 
-  bool get hasFocusedTile => _state?._hasFocusedTile ?? false;
-
   void focus(String renderKey) => _state?._focusKey(renderKey);
 
   void focusFirst() => _state?._focusFirst();
+
+  String? neighborOf(String renderKey, FavoriteTileArrow arrow) =>
+      _state?._neighborKey(renderKey, arrow);
+
+  void reveal(String renderKey) => _state?._reveal(renderKey);
 
   Rect? tileRect(String renderKey, RenderBox ancestor) =>
       _state?._tileRect(renderKey, ancestor);
@@ -68,6 +71,7 @@ class FavoritesGrid extends StatefulWidget {
     this.scrollController,
     this.renamingKey,
     this.hintId,
+    this.selectedKey,
     this.canLoadMore = false,
     this.partialCount,
     super.key,
@@ -81,6 +85,7 @@ class FavoritesGrid extends StatefulWidget {
   final ScrollController? scrollController;
   final String? renamingKey;
   final String? hintId;
+  final String? selectedKey;
   final bool canLoadMore;
   final int? partialCount;
   final void Function(FavoriteItem item, {required bool shift}) onActivate;
@@ -118,9 +123,6 @@ class _FavoritesGridState extends State<FavoritesGrid> {
 
   ScrollController get _scroll =>
       widget.scrollController ?? (_ownController ??= ScrollController());
-
-  bool get _hasFocusedTile =>
-      _focusNodes.values.any((FocusNode node) => node.hasFocus);
 
   @override
   void initState() {
@@ -334,10 +336,10 @@ class _FavoritesGridState extends State<FavoritesGrid> {
     return box.localToGlobal(Offset.zero, ancestor: ancestor) & box.size;
   }
 
-  void _onArrow(FavoriteItem item, FavoriteTileArrow arrow) {
-    final _TileSlot? current = _slotOfKey(item.renderKey);
+  String? _neighborKey(String key, FavoriteTileArrow arrow) {
+    final _TileSlot? current = _slotOfKey(key);
     if (current == null) {
-      return;
+      return null;
     }
     _TileSlot? next;
     switch (arrow) {
@@ -376,8 +378,20 @@ class _FavoritesGridState extends State<FavoritesGrid> {
           }
         }
     }
+    return next == null ? null : widget.items[next.index].renderKey;
+  }
+
+  void _onArrow(FavoriteItem item, FavoriteTileArrow arrow) {
+    final String? next = _neighborKey(item.renderKey, arrow);
     if (next != null) {
-      _focusKey(widget.items[next.index].renderKey);
+      _focusKey(next);
+    }
+  }
+
+  void _reveal(String key) {
+    final _TileSlot? slot = _slotOfKey(key);
+    if (slot != null) {
+      _ensureVisible(slot);
     }
   }
 
@@ -551,7 +565,8 @@ class _FavoritesGridState extends State<FavoritesGrid> {
     focusNode: _nodeFor(item.renderKey),
     touch: widget.touch,
     renaming: widget.renamingKey == item.renderKey,
-    highlighted: widget.hintId == item.id,
+    highlighted:
+        widget.hintId == item.id || widget.selectedKey == item.renderKey,
     onActivate: widget.onActivate,
     onHover: widget.onHover,
     onMenu: widget.onMenu,

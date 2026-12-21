@@ -5,15 +5,11 @@ import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/gateway/identify_client_properties.dart';
 import 'package:fluxer_app/core/gateway/presence_coordinator.dart';
 import 'package:fluxer_app/core/gateway/ready_guild_parser.dart';
-import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/core/observability/fluxer_observability.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/router/app_location_persistence.dart';
-import 'package:fluxer_app/core/router/fluxer_router.dart'
-    show currentUserIdProvider;
 import 'package:fluxer_app/core/router/route_kind.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -77,11 +73,6 @@ GatewayConnection gatewayConnection(Ref ref) {
       ref.read(activeGuildIdProvider) ??
       ref.read(identifyInitialGuildIdProvider);
 
-  final bool favoritesEnabled = readFavoritesEnabledFor(
-    ref.read(localSettingsStoreProvider),
-    ref.read(currentUserIdProvider),
-  );
-
   final connection = GatewayConnection(
     token: token,
     dio: dio,
@@ -94,8 +85,8 @@ GatewayConnection gatewayConnection(Ref ref) {
         GatewayIdentifyFlagBits.debounceMessageReactions |
         GatewayIdentifyFlagBits.channelThreads |
         GatewayIdentifyFlagBits.stageChannels |
-        (favoritesEnabled ? GatewayIdentifyFlagBits.favorites : 0),
-    ignoredEvents: favoritesEnabled ? kLegacyFavoritesEvents : const <String>[],
+        GatewayIdentifyFlagBits.favorites,
+    ignoredEvents: kLegacyFavoritesEvents,
     traceAsync: FluxerObservability.instance.traceAsync,
     traceSync: FluxerObservability.instance.traceSync,
     properties: buildGatewayIdentifyProperties(clientProperties),

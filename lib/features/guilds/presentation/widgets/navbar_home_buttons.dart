@@ -72,10 +72,7 @@ class _FavoritesButton extends ConsumerWidget {
       ),
     );
     return _GuildListItem(
-      label: favoriteChannelsLabel(
-        FluxerLocalizations.of(context),
-        favoritesEnabled: ref.watch(favoritesEnabledProvider),
-      ),
+      label: FluxerLocalizations.of(context).favoritesChannelsTitle,
       isSelected: isFavorites,
       icon: PhosphorIconsFill.star,
       mentionCount: mentionCount,

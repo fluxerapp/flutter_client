@@ -31,7 +31,6 @@ import 'package:fluxer_app/features/chat/utils/messages/translate_offer.dart';
 import 'package:fluxer_app/features/chat/utils/messages/web_translation.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/toggle/sheet_menu_item.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/message_targets.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
@@ -727,15 +726,9 @@ List<Widget> _buildAttachmentMenuItems({
       l10n: l10n,
       state: favoriteState,
       hint: attachment.filename,
-      onAction: (MediaFavoriteMenuAction action) {
-        scheduleMediaFavoriteMenuAction(
-          ref: ref,
-          context: context,
-          message: message,
-          state: favoriteState,
-          action: action,
-          beforeAction: closeMenu,
-        );
+      onToggle: () {
+        closeMenu();
+        toggleMediaFavorite(ref, context, favoriteState);
       },
     ),
     if (showMediaDeleteButton &&
@@ -821,15 +814,13 @@ class _MessageBottomSheetBody extends ConsumerWidget {
     await copyToClipboard(context: hostContext, value: url);
   }
 
-  Widget _linkGroup(
-    BuildContext context,
-    String url, {
-    required bool favorites,
-  }) {
+  Widget _linkGroup(BuildContext context, String url) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final FavoriteTarget? favorite = favorites
-        ? messageLinkFavoriteTarget(l10n, message: message, url: url)
-        : null;
+    final FavoriteTarget? favorite = messageLinkFavoriteTarget(
+      l10n,
+      message: message,
+      url: url,
+    );
     return FluxerMenuGroup(
       children: [
         if (favorite != null)
@@ -893,13 +884,11 @@ class _MessageBottomSheetBody extends ConsumerWidget {
               (BuildContext host, WidgetRef _) => task(host),
             ),
           );
-    final bool favoritesEnabled = entries.favoritesEnabled;
     return <Widget>[
       for (final List<Widget> items in <List<Widget>>[
-        if (favoritesEnabled) <Widget>[...entries.favorites.map(item)],
+        <Widget>[...entries.favorites.map(item)],
         <Widget>[...entries.primary.map(item), ...entries.links.map(item)],
         <Widget>[
-          if (!favoritesEnabled) ...entries.favorites.map(item),
           ...entries.manage.map(item),
           ...searchItems,
           ...entries.danger.map(item),
@@ -913,9 +902,7 @@ class _MessageBottomSheetBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final MessageMediaMenuTarget? media = hostRef == null ? null : mediaTarget;
     final String? url = media == null ? linkUrl : null;
-    final bool favoritesEnabled = ref.watch(favoritesEnabledProvider);
-    final List<FavoriteTarget> stickerFavorites =
-        favoritesEnabled && media == null
+    final List<FavoriteTarget> stickerFavorites = media == null
         ? <FavoriteTarget>[
             for (final MessageSticker sticker in message.stickers)
               ?messageStickerFavoriteTarget(message: message, sticker: sticker),
@@ -978,8 +965,7 @@ class _MessageBottomSheetBody extends ConsumerWidget {
                       ),
                   ],
                 ),
-              if (url != null)
-                _linkGroup(context, url, favorites: favoritesEnabled),
+              if (url != null) _linkGroup(context, url),
               ...groups,
             ],
           ),

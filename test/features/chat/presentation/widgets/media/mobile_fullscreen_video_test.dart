@@ -7,13 +7,11 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/video_source.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/mobile_fullscreen_video.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/youtube_webview.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/ui/media_viewer/media_viewer_dismissible.dart';
 import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -25,11 +23,6 @@ import '../../../../../helpers/pump_fluxer_app.dart';
 Widget _wrap(Widget child) {
   final colorTheme = buildDarkColorTheme();
   return ProviderScope(
-    overrides: [
-      favoriteMemesProvider.overrideWith(
-        (Ref ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
-      ),
-    ],
     child: MaterialApp(
       theme: buildFluxerTheme(
         colorTheme: colorTheme,

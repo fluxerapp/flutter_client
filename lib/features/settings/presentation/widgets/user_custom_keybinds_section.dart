@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/presentation/keybind_recorder.dart';
@@ -47,9 +46,8 @@ bool _combosConflict(StoredKeybindCombo a, StoredKeybindCombo b) {
 
 Map<String, String> _conflictLabels(
   FluxerLocalizations l10n,
-  List<CustomKeybindEntry> entries, {
-  required bool favorites,
-}) {
+  List<CustomKeybindEntry> entries,
+) {
   final Map<String, String> result = <String, String>{};
   for (final CustomKeybindEntry target in entries) {
     if (!target.enabled) {
@@ -63,7 +61,7 @@ Map<String, String> _conflictLabels(
         final KeybindAction? action = other.resolvedAction;
         result[target.id] = action == null
             ? l10n.keybindsUnassignedAction
-            : keybindActionLabel(l10n, action, favorites: favorites);
+            : keybindActionLabel(l10n, action);
         break;
       }
     }
@@ -111,11 +109,7 @@ class UserCustomKeybindsSection extends ConsumerWidget {
           }
           final KeybindAction? action = entry.resolvedAction;
           if (action != null &&
-              keybindActionLabel(
-                l10n,
-                action,
-                favorites: ref.watch(favoritesEnabledProvider),
-              ).toLowerCase().contains(query)) {
+              keybindActionLabel(l10n, action).toLowerCase().contains(query)) {
             return true;
           }
           return entry.combo.hasTriggerInput &&
@@ -125,11 +119,7 @@ class UserCustomKeybindsSection extends ConsumerWidget {
               ).any((String chip) => chip.toLowerCase().contains(query));
         })
         .toList(growable: false);
-    final Map<String, String> conflicts = _conflictLabels(
-      l10n,
-      customs,
-      favorites: ref.watch(favoritesEnabledProvider),
-    );
+    final Map<String, String> conflicts = _conflictLabels(l10n, customs);
     final bool hasOverrides =
         preferences.customKeybinds.isNotEmpty ||
         preferences.disableBuiltinKeybinds;
@@ -214,11 +204,7 @@ class _CustomKeybindRow extends ConsumerWidget {
     final KeybindAction? action = entry.resolvedAction;
     final String? actionName = action == null
         ? null
-        : keybindActionLabel(
-            l10n,
-            action,
-            favorites: ref.watch(favoritesEnabledProvider),
-          );
+        : keybindActionLabel(l10n, action);
     final TextStyle hintStyle = context.textStyles.smallText.copyWith(
       color: colors.textTertiary,
     );
@@ -249,11 +235,7 @@ class _CustomKeybindRow extends ConsumerWidget {
                           in assignableKeybindActions())
                         FluxerSelectItem<KeybindAction>(
                           value: option,
-                          label: keybindActionLabel(
-                            l10n,
-                            option,
-                            favorites: ref.watch(favoritesEnabledProvider),
-                          ),
+                          label: keybindActionLabel(l10n, option),
                         ),
                     ],
                     onChanged: (KeybindAction value) => unawaited(

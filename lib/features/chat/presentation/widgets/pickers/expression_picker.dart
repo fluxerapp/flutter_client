@@ -3,12 +3,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/emoji_picker_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/emoji_search_bar.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker_tab_bar.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/pickers/favorite_media_picker_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/gif_picker_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/sticker_picker_content.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/emoji_picker_provider.dart';
@@ -17,7 +15,6 @@ import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provid
 import 'package:fluxer_app/features/chat/utils/composer/expression_grid_navigation.dart';
 import 'package:fluxer_app/features/favorites/domain/selection.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/picker/tab.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -30,17 +27,13 @@ Color expressionPickerSurfaceColor(BuildContext context) =>
     ? context.colors.backgroundPrimary
     : context.colors.backgroundTertiary;
 
-String expressionTabLabel(
-  ExpressionPickerTab tab,
-  FluxerLocalizations l10n, {
-  bool favorites = false,
-}) => switch (tab) {
-  ExpressionPickerTab.gifs => l10n.emojiTabGifs,
-  ExpressionPickerTab.memes =>
-    favorites ? l10n.favoriteItemsTab : l10n.emojiTabMedia,
-  ExpressionPickerTab.stickers => l10n.emojiTabStickers,
-  ExpressionPickerTab.emojis => l10n.emojiTabEmojis,
-};
+String expressionTabLabel(ExpressionPickerTab tab, FluxerLocalizations l10n) =>
+    switch (tab) {
+      ExpressionPickerTab.gifs => l10n.emojiTabGifs,
+      ExpressionPickerTab.memes => l10n.favoriteItemsTab,
+      ExpressionPickerTab.stickers => l10n.emojiTabStickers,
+      ExpressionPickerTab.emojis => l10n.emojiTabEmojis,
+    };
 
 class ExpressionPicker extends ConsumerStatefulWidget {
   const ExpressionPicker({
@@ -63,7 +56,6 @@ class ExpressionPicker extends ConsumerStatefulWidget {
     this.onEmojiSelect,
     this.onGifSelect,
     this.onStickerSelect,
-    this.onFavoriteMemeSelect,
     this.onFavoriteItemSelect,
     this.channelId,
     this.contentSearchHorizontalPadding,
@@ -96,7 +88,6 @@ class ExpressionPicker extends ConsumerStatefulWidget {
   final void Function(String name, String surrogates)? onEmojiSelect;
   final ValueChanged<FluxerSelectedGif>? onGifSelect;
   final ValueChanged<StickerEntry>? onStickerSelect;
-  final ValueChanged<FavoriteMemeSelection>? onFavoriteMemeSelect;
   final ValueChanged<FavoriteItemSelection>? onFavoriteItemSelect;
   final String? channelId;
   final double? contentSearchHorizontalPadding;
@@ -291,7 +282,6 @@ class _ExpressionPickerState extends ConsumerState<ExpressionPicker> {
   Widget _buildTabBar() => ExpressionPickerTabBar(
     tabs: widget.visibleTabs,
     selected: _selectedTab,
-    favorites: ref.watch(favoritesEnabledProvider),
     onSelected: (ExpressionPickerTab tab, {required bool viaKeyboard}) =>
         _selectTab(tab, focusSearch: !viaKeyboard),
   );
@@ -400,11 +390,11 @@ class _ExpressionPickerState extends ConsumerState<ExpressionPicker> {
       return GifPickerContent(
         scrollController: widget.scrollController,
         onClose: widget.onClose,
-        onShowSavedMedia: widget.visibleTabs.contains(ExpressionPickerTab.memes)
-            ? () => _selectTab(ExpressionPickerTab.memes)
-            : null,
         onGifSelect: widget.onGifSelect,
         onFavoriteItemSelect: widget.onFavoriteItemSelect,
+        onOpenFavorites: widget.visibleTabs.contains(ExpressionPickerTab.memes)
+            ? () => _selectTab(ExpressionPickerTab.memes)
+            : null,
         searchHorizontalPadding: widget.contentSearchHorizontalPadding,
         searchTopPadding: widget.contentSearchTopPadding,
         searchBottomPadding: widget.contentSearchBottomPadding,
@@ -431,32 +421,18 @@ class _ExpressionPickerState extends ConsumerState<ExpressionPicker> {
         gridKeyboard: _contentGridKeyboard,
       );
     }
-    if (ref.watch(favoritesEnabledProvider)) {
-      return FavoritesPickerTab(
-        touch: !widget.desktopPopout,
-        onSelect: widget.onFavoriteItemSelect,
-        scrollController: widget.scrollController,
-        searchFocusNode: _searchFocusNode,
-        onSearchActivated: widget.onSearchActivated,
-        sheetDragHandlers: widget.sheetDragHandlers,
-        searchHeaderDecorator: _searchHeaderDecorator,
-        gridKeyboard: _contentGridKeyboard,
-        searchHorizontalPadding: widget.contentSearchHorizontalPadding,
-        searchTopPadding: widget.contentSearchTopPadding,
-        searchBottomPadding: widget.contentSearchBottomPadding,
-      );
-    }
-    return FavoriteMediaPickerContent(
+    return FavoritesPickerTab(
+      touch: !widget.desktopPopout,
+      onSelect: widget.onFavoriteItemSelect,
       scrollController: widget.scrollController,
-      onSelect: widget.onFavoriteMemeSelect,
+      searchFocusNode: _searchFocusNode,
+      onSearchActivated: widget.onSearchActivated,
+      sheetDragHandlers: widget.sheetDragHandlers,
+      searchHeaderDecorator: _searchHeaderDecorator,
+      gridKeyboard: _contentGridKeyboard,
       searchHorizontalPadding: widget.contentSearchHorizontalPadding,
       searchTopPadding: widget.contentSearchTopPadding,
       searchBottomPadding: widget.contentSearchBottomPadding,
-      onSearchActivated: widget.onSearchActivated,
-      searchFocusNode: _searchFocusNode,
-      sheetDragHandlers: widget.sheetDragHandlers,
-      searchHeaderDecorator: _searchHeaderDecorator,
-      desktopPopout: widget.desktopPopout,
     );
   }
 }

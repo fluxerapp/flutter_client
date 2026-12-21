@@ -1123,22 +1123,6 @@
     "@dmUnpinGroupDm": {
         "description": "DM context menu action to unpin a group DM."
     },
-    "dmFavoriteDm": "Pridėti DM prie mėgstamiausių",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "Pašalinti DM iš mėgstamiausių",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "Pridėti grupės DM prie mėgstamiausių",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "Pašalinti grupės DM iš mėgstamiausių",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "Pakeisti draugo slapyvardį",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1388,10 +1372,6 @@
     "emojiTabGifs": "GIF'ai",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "Medija",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "Lipdukai",
     "@emojiTabStickers": {
@@ -4328,37 +4308,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "Mėgstamiausi",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "Valdykite mėgstamiausių matomumą visoje programėlėje.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "Įjungti mėgstamiausius",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "Kai įjungta, galite pažymėti kanalus kaip mėgstamiausius ir jie bus rodomi „Mėgstamiausių“ skiltyje. Kai išjungta, visi su mėgstamiausiais susiję UI elementai (mygtukai, meniu elementai) bus paslėpti. Jūsų esami mėgstamiausi bus išsaugoti.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "Mėgstamiausi",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "Dar nėra mėgstamiausių",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "Pažymėkite kanalus iš pokalbių antraštės, kad jie būtų čia.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "Sveiki atvykę į mėgstamiausius",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "Jūsų asmeninė erdvė, skirta greitai pasiekti mėgstamus kanalus, tiesiogines žinutes ir grupes. Paspauskite žvaigždutę prie bet kurio kanalo, kad jį čia pridėtumėte.",
     "@favoritesWelcomeDescription": {
@@ -4367,34 +4327,6 @@
     "favoritesWelcomeTip": "Netinka? Išjunkite bet kada.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "Išjungti mėgstamiausius",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "Pridėta prie mėgstamiausių",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "Pašalinta iš mėgstamiausių",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "Parankiniai paslėpti",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "Nutildyti mėgstamiausius",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "Įjungti mėgstamiausių garsą",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "Parankinių meniu",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "Sukurti kategoriją",
     "@favoritesCreateCategory": {
@@ -4435,18 +4367,6 @@
     "favoritesOtherCategory": "Kita",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "Pašalinti iš mėgstamiausių",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "Pridėti prie mėgstamiausių",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesHideConfirmTitle": "Slėpti mėgstamiausius",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "Tai paslėps visus su parankiniais susijusius UI elementus, įskaitant mygtukus ir meniu elementus. Jūsų esami parankiniai bus išsaugoti ir bet kada galėsite juos vėl įjungti skiltyje Nustatymai > Išplėstiniai > Išvaizda.",
     "@favoritesHideConfirmDescription": {
@@ -4668,10 +4588,6 @@
     "messagesMediaAutocompleteStickersLabel": "Rodyti lipdukus išraiškų automatiniame pildyme",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "Rodyti išsaugotą mediją išraiškų automatiniame pildyme",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilityDmMessagePreviewGroupTitle": "DM žinučių peržiūros",
     "@accessibilityDmMessagePreviewGroupTitle": {
@@ -6108,10 +6024,6 @@
     "quickSwitcherDirectMessagesLabel": "Tiesioginės žinutės",
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
-    },
-    "quickSwitcherFavoritesLabel": "Mėgstamiausi",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
     },
     "quickSwitcherUserSettingsLabel": "Naudotojo nustatymai",
     "@quickSwitcherUserSettingsLabel": {
@@ -8700,21 +8612,9 @@
     "@createDmCreateNewGroup": {
         "description": "Confirm button to create a new group despite duplicates."
     },
-    "savedMessagesEmptyTitle": "Nėra žymių",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "Pažymėkite žinutes, kad išsaugotumėte jas vėlesniam laikui.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
     "savedMessagesRemoveTooltip": "Pašalinti žymę",
     "@savedMessagesRemoveTooltip": {
         "description": "Tooltip for removing a saved message bookmark."
-    },
-    "savedMessagesEndBody": "Čia daugiau nieko nėra.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "voiceJoinFailedTitle": "Nepavyko prisijungti prie balso",
     "@voiceJoinFailedTitle": {
@@ -11875,21 +11775,9 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "Pridėti prie mėgstamiausių",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "Pašalinti iš mėgstamiausių",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "gifPickerFavoritesEmptyTitle": "Kol kas nėra mėgstamiausių GIF",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "Pažymėkite GIF, kad pamatytumėte jį čia.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "networkErrorMessage": "Panašu, kad kilo problemų. Pabandykite dar kartą.",
     "@networkErrorMessage": {
@@ -12305,86 +12193,6 @@
     "guildNavbarTemporarilyUnavailable": "laikinai nepasiekiama",
     "@guildNavbarTemporarilyUnavailable": {
         "description": "Accessibility label suffix for unavailable guild icons."
-    },
-    "favoritesAddToSavedMedia": "Įtraukti į išsaugotą mediją",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "Pašalinti iš išsaugotos medijos",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "Pridėti prie mėgstamiausių GIF (tik URL)",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "Pašalinti iš mėgstamiausių GIF (tik URL)",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "Įtraukti į išsaugotą mediją",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "Pavadinimas",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "Mano nuostabi medija",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "Alternatyvusis tekstas",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "Aprašykite mediją",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "Žymos",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "juokinga, reakcija, darbas",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "Nepavyko atnaujinti išsaugotos medijos.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "Būtina nurodyti pavadinimą.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "Kaip turėtume išsaugoti jūsų mėgstamus GIF?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "Galite išsaugoti pažymėtus GIF kaip mėgstamiausius tik URL arba įkelti juos į išsaugotą mediją. Pasirinkite tai, kas tinka jūsų naudojimo būdui. Bet kada galite pakeisti tai skiltyje Nustatymai > Papildomi > Medija.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "URL tikri mėgstamiausi (numatytasis): sinchronizuojami visuose jūsų įrenginiuose, neįkeliami, neskaičiuojami į išsaugotą laikmeną. Originali laikmena gali dingti, jei jos priegloba ją pašalins.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "Išsaugota medija: įkelta, galima žymėti, ieškoti ir nuolatinė, tačiau įskaitoma į jūsų išsaugotos medijos limitą.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "Klausiame tik kartą.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "Naudoti tik URL (rekomenduojama)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "Naudoti išsaugotą mediją",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
     },
     "messagesMediaCameraUploadsSectionTitle": "Nuotraukų iš kameros įkėlimas",
     "@messagesMediaCameraUploadsSectionTitle": {
@@ -13599,10 +13407,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "Medija",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "Lipdukai",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -14347,7 +14151,6 @@
     "premiumVerifyEmailToPurchase": "Norėdami įsigyti „Fluxer Plutonium“, turite patvirtinti savo el. paštą.",
     "premiumPerkCommunities": "Bendruomenės",
     "premiumPerkMessageCharacterLimit": "Žinučių simbolių limitas",
-    "premiumPerkBookmarkedMessages": "Pažymėtos žinutės",
     "premiumPerkFileUploadSize": "Įkeliamo failo dydis",
     "premiumPerkUseAnimatedEmojis": "Naudoti animuotus jaustukus",
     "premiumPerkVideoQuality": "Vaizdo kokybė",
@@ -14372,9 +14175,7 @@
     "storePlutoniumCompareBackgrounds": "Vaizdo skambučių fonai, kuriuos galite išsaugoti",
     "storePlutoniumCompareCommunities": "Bendruomenės, prie kurių galite prisijungti",
     "storePlutoniumCompareCharacters": "Simbolių vienoje žinutėje",
-    "storePlutoniumCompareBookmarks": "Žinutės, kurias galite pažymėti",
     "storePlutoniumCompareUpload": "Didžiausias failas, kurį galite įkelti",
-    "storePlutoniumCompareSavedMedia": "Medijos elementai, kuriuos galite išsaugoti vėliau",
     "storePlutoniumCompareAnimatedEmoji": "Naudokite animuotus jaustukus žinutėse",
     "storePlutoniumCompareCustomEmoji": "Naudokite pasirinktinius jaustukus ir lipdukus bet kurioje bendruomenėje",
     "storePlutoniumCompareAvatar": "Animuotas avataras ir profilio reklamjuostė",
@@ -14519,16 +14320,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "Sumažinti logotipą, išeinant iš paleidimo ekrano",
     "advancedSettingKeyboardHintsLabel": "Klaviatūros patarimai",
     "advancedSettingKeyboardHintsDescription": "Sparčiųjų klavišų užuominos patarimuose",
-    "advancedSettingEnableFavoritesLabel": "Įjungti mėgstamiausius",
-    "advancedSettingEnableFavoritesDescription": "Rodyti mėgstamiausius elementus visoje programoje",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Prisijungimo prie balso kanalo veiksena",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Patvirtinimas arba dvigubas spustelėjimas prisijungiant prie bendruomenės balso kanalų",
     "advancedSettingRequireDoubleClickJoinLabel": "Reikalauti dukart spustelėti norint prisijungti prie balso kanalų",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "Patvirtinti prieš prisijungiant prie balso kanalų",
     "advancedSettingAutoSendGifsLabel": "Automatiškai siųsti pasirinktus GIF",
     "advancedSettingAutoSendGifsDescription": "Automatiškai siųsti GIF iš parinkiklio be patvirtinimo",
-    "advancedSettingSaveGifFavoritesLabel": "Įrašyti mėgstamiausius GIF kaip išsaugotą mediją",
-    "advancedSettingSaveGifFavoritesDescription": "Pasirinkite, kaip saugomi žvaigždute pažymėti mėgstamiausi GIF",
     "advancedSettingMediaButtonsLabel": "Medijos mygtukai",
     "advancedSettingMediaButtonsDescription": "Tinkinti, kurie mygtukai ir indikatoriai rodomi medijos prieduose ir įterptuosiuose elementuose",
     "advancedSettingPreuploadAttachmentsLabel": "Įkelti priedus prieš siunčiant",
@@ -14558,7 +14355,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "Rodyti priedo galiojimo pabaigos indikatorių",
     "advancedSettingShowMediaDeleteLabel": "Rodyti ištrynimo mygtuką",
     "advancedSettingShowMediaDownloadLabel": "Rodyti atsisiuntimo mygtuką",
-    "advancedSettingShowMediaFavoriteLabel": "Rodyti mėgstamiausių mygtuką",
     "advancedSettingShowSuppressEmbedsLabel": "Rodyti mygtuką „Slėpti įterptąjį turinį“",
     "advancedSettingShowMessageActionBarLabel": "Rodyti pranešimo veiksmų juostą",
     "advancedSettingShowOnlyMoreButtonLabel": "Rodyti tik mygtuką \"Daugiau\"",
@@ -14567,9 +14363,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "Rodyti numatytuosius jaustukus išraiškų automatiniame pildyme",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "Rodyti pasirinktinius jaustukus išraiškų automatiniame pildyme",
     "advancedSettingShowStickersAutocompleteLabel": "Rodyti lipdukus išraiškų automatiniame pildyme",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "Rodyti išsaugotą mediją išraiškų automatiniame pildyme",
     "advancedSettingShowGifsButtonLabel": "Rodyti GIF mygtuką",
-    "advancedSettingShowMediaButtonLabel": "Rodyti medijos mygtuką",
     "advancedSettingShowStickersButtonLabel": "Rodyti lipdukų mygtuką",
     "advancedSettingShowEmojiButtonLabel": "Rodyti jaustukų mygtuką",
     "advancedSettingShowSendButtonLabel": "Rodyti siuntimo mygtuką",
@@ -15464,7 +15258,6 @@
     "keybindActionFocusComposer": "Fokusuoti teksto lauką",
     "keybindActionUploadFile": "Įkelti failą",
     "keybindActionCopyChannelLink": "Kopijuoti kanalo nuorodą",
-    "keybindActionToggleSavedMedia": "Perjungti išsaugotą mediją",
     "keybindActionSendVoiceMessage": "Siųsti balso žinutę",
     "keybindActionAnswerCall": "Atsiliepti į gaunamą skambutį",
     "keybindActionDeclineCall": "Atmesti gaunamą skambutį",
@@ -17171,10 +16964,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "Pasiektas išsaugotos medijos limitas",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "Turinys užblokuotas",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18611,15 +18400,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "Pasiekėte ribą: {count, plural, one {{count} išsaugotas medijos elementas} few {{count} išsaugoti medijos elementai} other {{count} išsaugotų medijos elementų}}. Pašalinkite vieną, kad galėtumėte pridėti kitą.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "Jaustukų pavadinimuose galima naudoti tik raides, skaičius ir pabraukimo brūkšnius.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19112,79 +18892,6 @@
     "sensitiveContentAppLockedHint": "Norėdami čia pasirinkti „Rodyti“, atidarykite Fluxer žiniatinklyje arba kompiuteryje, nustatymuose eikite į „Privatumas“ ir įjunkite „Leisti 18+ turinį iPhone ir iPad įrenginiuose“.",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "Redaguoti",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "Redaguoti išsaugotą mediją",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "Ištrinti išsaugotą mediją",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "Pašalinti „{name}“ iš išsaugotos medijos?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "Nepavyko ištrinti išsaugotos medijos.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "Ieškoti išsaugotos medijos",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "Išsaugota medija nepasiekiama",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "Bandyti dar kartą po akimirkos.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "Nėra išsaugotos medijos",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "Išsaugokite mediją iš žinučių, kad ji būtų rodoma čia.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "Nėra rezultatų",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "Pabandykite kitą paieškos žodį arba filtrą.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "Visi",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "Vaizdai",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "Vaizdo įrašai",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "Garsas",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF'ai",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

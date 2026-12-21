@@ -13,7 +13,6 @@ import 'package:fluxer_app/features/chat/utils/composer/mention_query.dart';
 import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/favorites/providers/channels_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/friends/domain/friend.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
@@ -205,7 +204,6 @@ class QuickSwitcherLoader {
           .getMembers(selectedGuildId, limit: _kGuildMemberLimit);
     }
     final bool isTouchPrimary = _ref.read(inputModalityProvider);
-    final bool favoritesEnabled = _ref.read(favoritesEnabledProvider);
     final runtimeConfig = _ref.read(instanceRuntimeConfigProvider);
     return buildQuickSwitcherCandidateSets(
       QuickSwitcherBuildInput(
@@ -219,12 +217,10 @@ class QuickSwitcherLoader {
         hasFavorites: favorites.isNotEmpty,
         directMessagesDisabled: runtimeConfig.directMessagesDisabled,
         uniqueUsernames: _ref.read(uniqueUsernamesProvider),
-        favoritesEnabled: favoritesEnabled,
         settingsSections: visibleUserSettingsSearchSections(
           showBilling: _ref.read(premiumBillingNavVisibleProvider),
           showGifts: _ref.read(premiumGiftBillingNavVisibleProvider),
           isTouchPrimary: isTouchPrimary,
-          showFavorites: favoritesEnabled,
         ),
         isTouchPrimary: isTouchPrimary,
         productName: runtimeConfig.productName,

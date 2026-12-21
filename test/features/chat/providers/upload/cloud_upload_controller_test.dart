@@ -37,7 +37,7 @@ void main() {
 
     f.controller.claimForMessage('nonce-1');
     final Future<PreparedAttachments> prepared = f.controller
-        .prepareSessionForSend(nonce: 'nonce-1', favoriteMemePayload: false);
+        .prepareSessionForSend(nonce: 'nonce-1', favoritePayload: false);
     await pumpEventQueue();
     expect(f.client.planRequests, 1);
     expect(f.progressFor('nonce-1'), 50);
@@ -58,7 +58,7 @@ void main() {
     f.controller.claimForMessage('nonce-1');
     unawaited(
       f.controller
-          .prepareSessionForSend(nonce: 'nonce-1', favoriteMemePayload: false)
+          .prepareSessionForSend(nonce: 'nonce-1', favoritePayload: false)
           .then((_) {}, onError: (Object _) {}),
     );
     await pumpEventQueue();
@@ -76,7 +76,7 @@ void main() {
     unawaited(
       f.controller.prepareSessionForSend(
         nonce: 'nonce-1',
-        favoriteMemePayload: false,
+        favoritePayload: false,
       ),
     );
     await pumpEventQueue();

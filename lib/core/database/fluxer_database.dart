@@ -10,7 +10,6 @@ import 'package:fluxer_app/core/database/daos/dm_channel_dao.dart';
 import 'package:fluxer_app/core/database/daos/dm_folder_settings_dao.dart';
 import 'package:fluxer_app/core/database/daos/favorite_channels_dao.dart';
 import 'package:fluxer_app/core/database/daos/favorite_items_dao.dart';
-import 'package:fluxer_app/core/database/daos/favorite_memes_dao.dart';
 import 'package:fluxer_app/core/database/daos/guild_dao.dart';
 import 'package:fluxer_app/core/database/daos/guild_emoji_dao.dart';
 import 'package:fluxer_app/core/database/daos/guild_last_channel_dao.dart';
@@ -42,7 +41,6 @@ import 'package:fluxer_app/core/database/tables/dm_folder_settings.dart';
 import 'package:fluxer_app/core/database/tables/favorite_categories.dart';
 import 'package:fluxer_app/core/database/tables/favorite_channels.dart';
 import 'package:fluxer_app/core/database/tables/favorite_items.dart';
-import 'package:fluxer_app/core/database/tables/favorite_memes.dart';
 import 'package:fluxer_app/core/database/tables/favorite_settings.dart';
 import 'package:fluxer_app/core/database/tables/guild_emojis.dart';
 import 'package:fluxer_app/core/database/tables/guild_last_channels.dart';
@@ -75,7 +73,7 @@ part 'fluxer_database.g.dart';
 
 const int kLastSharedSchemaVersion = 121;
 
-const int kFluxerSchemaVersion = 122;
+const int kFluxerSchemaVersion = 123;
 
 const List<String> _kDeviceTableNames = <String>[
   'auth_sessions',
@@ -115,7 +113,6 @@ class AccountDatabaseOwnerMismatch implements Exception {
     UserGuildSettingsTable,
     UserNotesTable,
     PinnedDmsTable,
-    FavoriteMemesTable,
     FavoriteItemsTable,
     FavoriteItemsVersionTable,
     RtcRegionsTable,
@@ -152,7 +149,6 @@ class AccountDatabaseOwnerMismatch implements Exception {
     UserGuildSettingsDao,
     UserNotesDao,
     PinnedDmsDao,
-    FavoriteMemesDao,
     FavoriteItemsDao,
     RtcRegionsDao,
     GuildEmojiDao,
@@ -270,7 +266,6 @@ class FluxerDatabase extends _$FluxerDatabase {
         await m.createTable(userGuildSettingsTable);
         await m.createTable(userNotesTable);
         await m.createTable(pinnedDmsTable);
-        await m.createTable(favoriteMemesTable);
         await m.createTable(rtcRegionsTable);
       }
       if (from < 11) {
@@ -1885,6 +1880,9 @@ class FluxerDatabase extends _$FluxerDatabase {
           await customStatement('DROP TABLE IF EXISTS $table');
         }
         await _createTableIfNotExists(m, accountMeta);
+      }
+      if (from < 123 && to >= 123) {
+        await customStatement('DROP TABLE IF EXISTS favorite_memes_table');
       }
     },
     beforeOpen: (OpeningDetails details) async {

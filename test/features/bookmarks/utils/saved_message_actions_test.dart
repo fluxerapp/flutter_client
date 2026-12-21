@@ -9,7 +9,6 @@ import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/bookmarks/data/saved_messages_repository.dart';
-import 'package:fluxer_app/features/bookmarks/domain/saved_messages.dart';
 import 'package:fluxer_app/features/bookmarks/providers/saved_messages_provider.dart';
 import 'package:fluxer_app/features/bookmarks/utils/saved_message_actions.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
@@ -24,11 +23,7 @@ import '../../../helpers/test_l10n.dart';
 
 class _FakeSavedMessagesRepository extends SavedMessagesRepository {
   _FakeSavedMessagesRepository(this._db)
-    : super(
-        database: _db,
-        client: FluxerClient(Dio()),
-        currentUserId: 'user-1',
-      );
+    : super(database: _db, client: FluxerClient(Dio()));
 
   final FluxerDatabase _db;
 
@@ -41,15 +36,14 @@ class _FakeSavedMessagesRepository extends SavedMessagesRepository {
   }
 
   @override
+  Future<bool?> fetchSavedState({
+    required String channelId,
+    required String messageId,
+  }) async => null;
+
+  @override
   Future<void> unsaveMessage(String messageId) async {
     await _db.savedMessageDao.removeSavedMessage(messageId);
-  }
-}
-
-class _SilentSavedMessages extends SavedMessagesNotifier {
-  @override
-  SavedMessagesState build() {
-    return const SavedMessagesState(fetched: true, hasMore: false);
   }
 }
 
@@ -70,7 +64,6 @@ void main() {
           savedMessagesRepositoryProvider.overrideWithValue(
             _FakeSavedMessagesRepository(database),
           ),
-          savedMessagesProvider.overrideWith(_SilentSavedMessages.new),
         ],
         child: Consumer(
           builder: (BuildContext context, WidgetRef ref, Widget? child) {

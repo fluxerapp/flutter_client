@@ -90,7 +90,6 @@ class ChannelMenuState {
     this.mutedHint,
     this.vanityUrlCode,
     this.forumNewPostsUnread,
-    this.favoritesEnabled = false,
     this.showOpenInNewTab = false,
   });
 
@@ -121,7 +120,6 @@ class ChannelMenuState {
   final String? mutedHint;
   final String? vanityUrlCode;
   final bool? forumNewPostsUnread;
-  final bool favoritesEnabled;
   final bool showOpenInNewTab;
 }
 
@@ -143,7 +141,6 @@ ChannelMenuState resolveChannelMenuState({
   bool canFollow = false,
   bool canOfferP2pCall = false,
   bool? forumNewPostsUnread,
-  bool favoritesEnabled = false,
   bool tabsShown = false,
 }) {
   final bool isTextChannel = isAnnouncementConvertibleChannel(channel.type);
@@ -199,7 +196,6 @@ ChannelMenuState resolveChannelMenuState({
     showMarkAsRead: isGuildChannel && hasUnread,
     showFavorites: showFavorites && !isThreadOnlyChannel,
     isFavorite: isFavorite,
-    favoritesEnabled: favoritesEnabled,
     showOpenInNewTab: tabsShown && !isVoiceChannel && !isLinkChannel,
     canInvite: inviteCapability.canInvite && !isThreadOnlyChannel,
     useVanityInvite: inviteCapability.useVanityUrl,
@@ -272,11 +268,7 @@ List<ChannelMenuGroup> buildChannelMenuGroups({
   if (state.showFavorites) {
     metaItems.add(
       ChannelMenuEntry(
-        label: toggleFavoriteChannelLabel(
-          l10n,
-          favorited: state.isFavorite,
-          favoritesEnabled: state.favoritesEnabled,
-        ),
+        label: toggleFavoriteChannelLabel(l10n, favorited: state.isFavorite),
         icon: state.isFavorite
             ? PhosphorIconsFill.star
             : PhosphorIconsBold.star,

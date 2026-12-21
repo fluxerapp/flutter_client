@@ -53,7 +53,6 @@ final List<Override> kSideScopedProviders = <Override>[
   pendingComposerBackspaceProvider,
   pendingGifSelectionProvider,
   pendingStickerSelectionProvider,
-  pendingFavoriteMemeSelectionProvider,
   pendingFavoriteItemSelectionProvider,
   attachmentPanelProvider,
   attachmentGalleryControllerProvider,

@@ -2,11 +2,7 @@ import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/domain/keybind_section.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 
-String keybindActionLabel(
-  FluxerLocalizations l10n,
-  KeybindAction action, {
-  bool favorites = false,
-}) {
+String keybindActionLabel(FluxerLocalizations l10n, KeybindAction action) {
   switch (action) {
     case KeybindAction.systemToggleShortcutsOverlay:
       return l10n.keybindActionShowShortcutsList;
@@ -133,10 +129,8 @@ String keybindActionLabel(
       return l10n.keybindActionUploadFile;
     case KeybindAction.chatCopyChannelLink:
       return l10n.keybindActionCopyChannelLink;
-    case KeybindAction.chatToggleSavedMedia:
-      return favorites
-          ? l10n.favoriteItemsToggleShortcut
-          : l10n.keybindActionToggleSavedMedia;
+    case KeybindAction.chatToggleFavorites:
+      return l10n.favoriteItemsToggleShortcut;
     case KeybindAction.chatSendVoiceMessage:
       return l10n.keybindActionSendVoiceMessage;
     case KeybindAction.voiceToggleMute:

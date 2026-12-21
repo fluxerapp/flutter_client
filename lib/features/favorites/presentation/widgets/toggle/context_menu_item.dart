@@ -24,7 +24,7 @@ class FavoriteToggleContextMenuItem extends ConsumerWidget {
       label: favorited
           ? l10n.favoriteItemsRemoveFromFavorites
           : l10n.favoriteItemsAddToFavorites,
-      icon: favorited ? PhosphorIconsFill.star : PhosphorIconsBold.star,
+      icon: PhosphorIconsFill.star,
       onTap: () {
         toggleFavoriteTarget(ref, l10n, target);
         onClose();

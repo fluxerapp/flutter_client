@@ -110,9 +110,7 @@ class EmbedVideo extends StatelessWidget {
                   actionScope: videoActionScope,
                   embedIndex: embedIndex,
                   downloadUrl: video.proxyUrl ?? video.url,
-                  contentHash: video.contentHash,
                   isMatureMedia: embed.isMatureMedia,
-                  favoritesRolloutOnly: true,
                   child: media,
                 );
           return Container(

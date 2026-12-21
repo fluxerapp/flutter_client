@@ -157,7 +157,8 @@ void main() {
             ChannelHeaderOverflowSlot.pins: l10n.channelHeaderPinnedMessages,
             ChannelHeaderOverflowSlot.notifications: l10n.notificationSettings,
             ChannelHeaderOverflowSlot.members: l10n.channelHeaderHideMembers,
-            ChannelHeaderOverflowSlot.favorites: l10n.favoritesAddToFavorites,
+            ChannelHeaderOverflowSlot.favorites:
+                l10n.favoritesAddToFavoriteChannels,
           };
 
       for (final ChannelHeaderOverflowSlot slot in _allSlots) {
@@ -212,7 +213,7 @@ void main() {
     expect(items, <String>[
       l10n.notificationSettings,
       l10n.channelHeaderHideMembers,
-      l10n.favoritesAddToFavorites,
+      l10n.favoritesAddToFavoriteChannels,
     ]);
     expect(
       tester

@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:sqlite3/sqlite3.dart';
 
-const int _expectedSchemaVersion = 122;
+const int _expectedSchemaVersion = 123;
 
 const int _guardedBaselineVersion = 67;
 
@@ -276,6 +276,25 @@ void main() {
           row['detail'] as String,
       ];
       expect(plan.join(' '), contains('idx_messages_channel_snowflake'));
+    });
+
+    test('upgrade drops the old favorite memes table', () async {
+      final Database raw = sqlite3.openInMemory();
+      addTearDown(raw.close);
+      await _stampCurrentSchemaAsVersion(raw, 122);
+      raw.execute(
+        'CREATE TABLE favorite_memes_table '
+        '(id TEXT NOT NULL PRIMARY KEY, data TEXT NOT NULL)',
+      );
+
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
+      );
+      addTearDown(db.close);
+      await db.customSelect('SELECT 1').get();
+
+      expect(_userVersion(raw), _expectedSchemaVersion);
+      expect(_schemaTables(raw), isNot(contains('favorite_memes_table')));
     });
 
     test('upgrade drops the local mention filter table', () async {
@@ -711,11 +730,16 @@ void main() {
       expect(_userVersion(raw), _expectedSchemaVersion);
     });
 
-    test('the last upgrade moves device tables out', () async {
+    test('the account split moves device tables out', () async {
       final Database raw = sqlite3.openInMemory();
       addTearDown(raw.close);
       await _stampCurrentSchemaAsVersion(raw, 105);
-      raw.execute('ALTER TABLE recent_instances DROP COLUMN url');
+      raw
+        ..execute('ALTER TABLE recent_instances DROP COLUMN url')
+        ..execute(
+          'CREATE TABLE favorite_memes_table '
+          '(id TEXT NOT NULL PRIMARY KEY, data TEXT NOT NULL)',
+        );
 
       final FluxerDatabase shared = FluxerDatabase.beforeSplit(
         NativeDatabase.opened(raw, closeUnderlyingOnClose: false),
@@ -735,6 +759,7 @@ void main() {
       expect(_userVersion(raw), _expectedSchemaVersion);
       expect(_schemaTables(raw), contains('account_meta'));
       for (final String table in <String>[
+        'favorite_memes_table',
         'auth_sessions',
         'mobile_push_registrations',
         'recent_instances',

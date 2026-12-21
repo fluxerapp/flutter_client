@@ -46,7 +46,6 @@ const int kMessageFocusTextareaPriority = 50;
 const int kChatMarkChannelReadPriority = 10;
 
 List<DefaultKeybind> buildDefaultKeybinds({
-  bool favorites = false,
   bool tabs = false,
   bool accounts = false,
 }) {
@@ -423,13 +422,9 @@ List<DefaultKeybind> buildDefaultKeybinds({
       combo: KeybindCombo(key: 'l', ctrlOrMeta: true, shift: true),
       section: KeybindSection.chat,
     ),
-    DefaultKeybind(
-      action: KeybindAction.chatToggleSavedMedia,
-      combo: KeybindCombo(
-        key: favorites ? 'f' : 'g',
-        ctrlOrMeta: true,
-        shift: true,
-      ),
+    const DefaultKeybind(
+      action: KeybindAction.chatToggleFavorites,
+      combo: KeybindCombo(key: 'f', ctrlOrMeta: true, shift: true),
       section: KeybindSection.chat,
     ),
     const DefaultKeybind(

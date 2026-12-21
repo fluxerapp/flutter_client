@@ -332,7 +332,7 @@ class ComposerAutocompleteFieldState
         await _syncStickers(trigger, generation);
         return;
       case ComposerAutocompleteTriggerKind.meme:
-        _syncMemes(trigger, generation);
+        unawaited(_syncFavoriteItems(trigger, generation));
         return;
     }
   }
@@ -1296,44 +1296,6 @@ class ComposerAutocompleteFieldState
     );
   }
 
-  void _syncMemes(ComposerAutocompleteTrigger trigger, int generation) {
-    if (ref.read(favoritesEnabledProvider)) {
-      unawaited(_syncFavoriteItems(trigger, generation));
-      return;
-    }
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final String q = trigger.matchedText.trim().toLowerCase();
-    final List<FavoriteMeme> all =
-        ref.read(favoriteMemesProvider).value ?? const <FavoriteMeme>[];
-    final List<FavoriteMeme> filtered = all.where((FavoriteMeme m) {
-      if (q.isEmpty) {
-        return true;
-      }
-      if (m.name.toLowerCase().contains(q)) {
-        return true;
-      }
-      return m.tags.any((String t) => t.toLowerCase().contains(q));
-    }).toList();
-    final List<FavoriteMeme> limited = filtered.length > kMentionResultLimit
-        ? filtered.sublist(0, kMentionResultLimit)
-        : filtered;
-    if (generation != _syncGeneration) {
-      return;
-    }
-    _setRows(
-      limited
-          .map(
-            (FavoriteMeme m) => _ComposerRow(
-              title: m.name,
-              onApply: () => _applyMeme(m),
-              mediaPreviewUrl: m.url,
-            ),
-          )
-          .toList(),
-      heading: l10n.composerAutocompleteMediaHeading,
-    );
-  }
-
   Future<void> _syncFavoriteItems(
     ComposerAutocompleteTrigger trigger,
     int generation,
@@ -1344,8 +1306,7 @@ class ComposerAutocompleteFieldState
     final List<FavoriteItem> local;
     if (query.isEmpty) {
       final Map<String, int> ranks =
-          ref.read(favoriteMemeUsageRanksProvider).value ??
-          const <String, int>{};
+          ref.read(favoriteUsageRanksProvider).value ?? const <String, int>{};
       final List<FavoriteItem> frecent =
           collection.items
               .where((FavoriteItem item) => (ranks[item.id] ?? 0) > 0)
@@ -1535,7 +1496,7 @@ class ComposerAutocompleteFieldState
           return;
         }
         if (commandName == '/saved') {
-          _syncMemes(
+          await _syncFavoriteItems(
             _slashSlotTrigger(
               kind: ComposerAutocompleteTriggerKind.meme,
               query: query,
@@ -2138,12 +2099,6 @@ class ComposerAutocompleteFieldState
 
   void _applySticker(StickerEntry sticker) {
     widget.onSelectSticker?.call(sticker);
-    widget.slashSession?.clear();
-    _afterApply();
-  }
-
-  void _applyMeme(FavoriteMeme meme) {
-    widget.onSelectMeme?.call(meme);
     widget.slashSession?.clear();
     _afterApply();
   }

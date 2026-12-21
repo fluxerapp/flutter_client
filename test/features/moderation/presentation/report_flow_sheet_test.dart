@@ -18,12 +18,10 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/accessibility/providers/effective_motion_preferences_provider.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
 import 'package:fluxer_app/features/chat/providers/messages/saved_message_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/translation_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/friends/data/friend_repository.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/friends/providers/friend_providers.dart';
@@ -238,9 +236,6 @@ class _Harness {
           isMessageSavedProvider(
             '222222222222222222',
           ).overrideWith((ref) => Stream.value(false)),
-          favoriteMemesProvider.overrideWith(
-            (ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
-          ),
           messageTranslationAvailableProvider.overrideWith(
             (ref) => Future<bool>.value(false),
           ),

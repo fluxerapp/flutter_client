@@ -18,7 +18,6 @@ import 'package:fluxer_app/core/synced_preferences/generated/fluxer/user/prefere
     as pb;
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/expression_usage_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_gifs_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_dart/export.dart';
@@ -168,7 +167,6 @@ void main() {
     expect(serverA.favoriteGifs.entries, hasLength(5));
     expect(serverA.accessibility.showFavorites, isFalse);
     expect(serverA.hasSidebar(), isFalse);
-    expect(container.read(favoriteGifsProvider).entries, hasLength(5));
     expect(container.read(appearancePreferencesProvider).showFavorites, false);
     expect(await database.userPreferencesDao.getFavoriteEmojiKeys(_userA), [
       'unicode:heart',

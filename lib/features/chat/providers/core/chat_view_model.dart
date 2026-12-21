@@ -5,7 +5,6 @@ import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/domain/message_translation.dart';
 import 'package:fluxer_app/features/chat/domain/pagination_pump_policy.dart';
@@ -278,9 +277,6 @@ class ChatViewModel extends _$ChatViewModel {
 
   Future<void> sendStickerMessage(StickerEntry sticker) =>
       _ctx.sender.sendStickerMessage(sticker);
-
-  Future<void> sendFavoriteMemeMessage(FavoriteMeme meme) =>
-      _ctx.sender.sendFavoriteMemeMessage(meme);
 
   Future<void> sendFavoriteItemMessage(FavoriteItem item) =>
       _ctx.sender.sendFavoriteItemMessage(item);

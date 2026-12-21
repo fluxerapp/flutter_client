@@ -62,7 +62,7 @@ const Map<KeybindSection, List<KeybindAction>> kShortcutSectionDisplayOrder =
         KeybindAction.chatToggleEmoji,
         KeybindAction.chatToggleGif,
         KeybindAction.chatToggleSticker,
-        KeybindAction.chatToggleSavedMedia,
+        KeybindAction.chatToggleFavorites,
         KeybindAction.chatSendVoiceMessage,
         KeybindAction.chatTogglePins,
         KeybindAction.chatToggleInbox,

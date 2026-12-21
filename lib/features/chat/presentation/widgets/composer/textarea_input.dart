@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/autocomplete_field.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/large_layout.dart';
@@ -51,11 +50,6 @@ class ChannelTextareaInput extends ConsumerWidget {
         );
       },
       onSelectSticker: c.insert.handleStickerSelection,
-      onSelectMeme: (FavoriteMeme meme) {
-        c.insert.handleFavoriteMemeSelection(
-          FavoriteMemeSelection(meme: meme, autoSend: true),
-        );
-      },
       onSelectFavoriteItem: (FavoriteItem item) {
         c.insert.handleFavoriteItemSelection(
           FavoriteItemSelection(item: item, autoSend: true),

@@ -19,7 +19,6 @@ class QuickSwitcherBuildInput {
     required this.hasFavorites,
     this.directMessagesDisabled = false,
     this.uniqueUsernames = false,
-    this.favoritesEnabled = false,
     this.settingsSections = const <UserSettingsSection>{},
     this.isTouchPrimary = false,
     this.productName = InstanceConstants.defaultProductName,
@@ -35,7 +34,6 @@ class QuickSwitcherBuildInput {
   final bool hasFavorites;
   final bool directMessagesDisabled;
   final bool uniqueUsernames;
-  final bool favoritesEnabled;
   final Set<UserSettingsSection> settingsSections;
   final bool isTouchPrimary;
   final String productName;

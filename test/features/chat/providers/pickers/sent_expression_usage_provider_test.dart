@@ -112,14 +112,13 @@ void main() {
   });
 
   group('SentExpressionUsage', () {
-    test('records every emoji, sticker and meme in a sent message', () async {
+    test('records every emoji and sticker in a sent message', () async {
       final ProviderContainer container = await _container();
       await container
           .read(sentExpressionUsageProvider)
           .recordMessage(
             content: ':heart: :heart: <:blob:111> <:gone:999>',
             stickerIds: ['222', '333'],
-            favoriteMemeId: 'm1',
           );
 
       expect(await _counts(container, ExpressionUsageKind.emoji), {
@@ -129,7 +128,6 @@ void main() {
       expect(await _counts(container, ExpressionUsageKind.sticker), {
         'g2:222': 1,
       });
-      expect(await _counts(container, ExpressionUsageKind.meme), {'m1': 1});
       expect(
         await ExpressionUsageKind.emoji.readPending(
           container.read(fluxerDatabaseProvider).userPreferencesDao,

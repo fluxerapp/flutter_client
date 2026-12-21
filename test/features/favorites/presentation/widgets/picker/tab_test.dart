@@ -2,7 +2,11 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/local_settings/device_flag_provider.dart';
+import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
+import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
+import 'package:fluxer_app/features/chat/providers/pickers/gif_provider.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/selection.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/picker/inspector.dart';
@@ -12,6 +16,7 @@ import 'package:fluxer_app/features/favorites/providers/intro_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:riverpod/src/framework.dart' show Override;
 
 import '../../../../../helpers/test_l10n.dart';
 import '../../../support/favorite_fixtures.dart';
@@ -214,6 +219,120 @@ void main() {
     await tester.pump();
     expect(selections.last.item.id, '2');
     expect(selections.last.autoSend, isFalse);
+  });
+
+  testWidgets('arrow keys in the search box pick a tile and Enter sends it', (
+    WidgetTester tester,
+  ) async {
+    final List<FavoriteItemSelection> selections = <FavoriteItemSelection>[];
+    await pumpFavoritesPicker(
+      tester,
+      touch: false,
+      items: _items(),
+      child: () => _desktopPicker(onSelect: selections.add),
+    );
+    await tester.showKeyboard(find.byType(EditableText).first);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    expect(
+      tester
+          .widget<FavoriteTile>(
+            find.byWidgetPredicate(
+              (Widget widget) =>
+                  widget is FavoriteTile && widget.item.name == 'Thumbs up',
+            ),
+          )
+          .highlighted,
+      isTrue,
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(selections.single.item.id, '4');
+    expect(selections.single.autoSend, isTrue);
+  });
+
+  testWidgets('Enter in the tag editor saves tags and does not send', (
+    WidgetTester tester,
+  ) async {
+    final List<FavoriteItemSelection> selections = <FavoriteItemSelection>[];
+    final FakeFavoriteItemsRepository repository = await pumpFavoritesPicker(
+      tester,
+      touch: false,
+      items: _items(),
+      child: () => _desktopPicker(onSelect: selections.add),
+    );
+    await tester.tap(_tileNamed('Sunset'), buttons: kSecondaryButton);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text(testL10n.favoriteItemsEditTags));
+    await tester.pump(const Duration(milliseconds: 300));
+    final Finder field = find.descendant(
+      of: find.bySemanticsLabel(testL10n.favoriteItemsEditTags),
+      matching: find.byType(EditableText),
+    );
+    await tester.enterText(field, 'sky, dusk');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(selections, isEmpty);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(repository.edits.single.id, '1');
+    expect(selections, isEmpty);
+    await _settleToasts(tester);
+  });
+
+  testWidgets('hidden provider GIFs explain themselves and can come back', (
+    WidgetTester tester,
+  ) async {
+    Map<String, Object?> klipy(String slug) => <String, Object?>{
+      'type': 'provider',
+      'channel_id': null,
+      'message_id': null,
+      'attachment_id': null,
+      'embed_index': null,
+      'embed_media': null,
+      'provider': 'klipy',
+      'slug': slug,
+      'url': 'https://klipy.com/gifs/$slug',
+    };
+    await pumpFavoritesPicker(
+      tester,
+      touch: false,
+      items: <FavoriteItemWire>[
+        favoritePickerWire('1', 'gif', 'Wave', source: klipy('wave')),
+        favoritePickerWire('2', 'gif', 'Nod', source: klipy('nod')),
+      ],
+      overrides: <Override>[
+        activeGifProviderProvider.overrideWith(
+          (Ref ref) => GifProviderKind.klipy,
+        ),
+      ],
+      child: _desktopPicker,
+    );
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(find.byType(FavoritesPickerTab)),
+    );
+    final provider = deviceFlagProvider(
+      LocalSettingKeys.favoritesPickerShowProviderGifs,
+    );
+    container.read(provider.notifier).set(value: false);
+    await tester.pump();
+    await tester.pump();
+    final String name = GifProviderKind.klipy.displayName;
+    expect(find.byType(FavoriteTile), findsNothing);
+    expect(
+      find.text(testL10n.favoriteItemsProviderGifsHidden(name)),
+      findsOneWidget,
+    );
+    expect(
+      find.text(testL10n.favoriteItemsAllProviderGifs(name)),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(testL10n.favoriteItemsShowProviderGifs(name)));
+    await tester.pump();
+    await tester.pump();
+    expect(container.read(provider), isTrue);
+    expect(find.byType(FavoriteTile), findsNWidgets(2));
   });
 
   testWidgets('remove from the item menu unfavorites the item', (

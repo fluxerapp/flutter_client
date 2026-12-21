@@ -6,39 +6,33 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/l10n/api_locale.dart';
-import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
+import 'package:fluxer_app/core/local_settings/device_flag_provider.dart';
+import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/data/favorite_media_repository.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_gif_entry.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/domain/picker_grid_metrics.dart';
-import 'package:fluxer_app/features/chat/presentation/modals/import_favorite_gifs_modal.dart';
-import 'package:fluxer_app/features/chat/presentation/sheets/favorite_gif_first_time_prompt_sheet.dart';
-import 'package:fluxer_app/features/chat/presentation/widgets/composer/wide_composer_layout.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_segmented_tabs.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/search_input.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_gifs_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/gif_provider.dart';
-import 'package:fluxer_app/features/chat/utils/media/favorite_state.dart';
 import 'package:fluxer_app/features/chat/utils/media/gif_category_grid_layout.dart';
-import 'package:fluxer_app/features/chat/utils/media/gif_media_selection.dart';
 import 'package:fluxer_app/features/chat/utils/media/gif_preview_playback_policy.dart';
+import 'package:fluxer_app/features/chat/utils/media/gif_share_id.dart';
 import 'package:fluxer_app/features/chat/utils/media/klipy_utils.dart';
+import 'package:fluxer_app/features/chat/utils/media/tenor_utils.dart';
 import 'package:fluxer_app/features/favorites/domain/collection.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/selection.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/toggle_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/gif_targets.dart';
-import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
+import 'package:fluxer_app/features/favorites/utils/provider_gifs.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
+import 'package:fluxer_app/features/ui/action_menu/fluxer_action_menu.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
+import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/media/gif_tile_media.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -46,10 +40,8 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/expandable_sheet_gestures.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
-import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
-import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart' as sdk;
 
 const _kSearchDebounce = Duration(milliseconds: 400);
@@ -92,64 +84,17 @@ class _PickerGridMetricsScope extends InheritedWidget {
 enum _GifPickerView { landing, trending, favorites }
 
 class _GifFavoriteLookup {
-  _GifFavoriteLookup({
-    required List<FavoriteMeme> memes,
-    required Iterable<FavoriteGifEntry> urlFavorites,
-    required this.saveAsSavedMedia,
-    this.favoriteItems,
-  }) : _urlFavoriteUrls = urlFavorites.map((entry) => entry.url).toSet(),
-       _klipyBySlug = <String, FavoriteMeme>{},
-       _tenorBySlugId = <String, FavoriteMeme>{} {
-    for (final meme in memes) {
-      final klipySlug = meme.klipySlug?.trim();
-      if (klipySlug != null && klipySlug.isNotEmpty) {
-        _klipyBySlug.putIfAbsent(klipySlug, () => meme);
-      }
+  const _GifFavoriteLookup(this.favoriteItems);
 
-      final tenorSlugId = meme.tenorSlugId?.trim();
-      if (tenorSlugId != null && tenorSlugId.isNotEmpty) {
-        _tenorBySlugId.putIfAbsent(tenorSlugId, () => meme);
-      }
-    }
-  }
+  final FavoritesCollection favoriteItems;
 
-  final bool saveAsSavedMedia;
-  final FavoritesCollection? favoriteItems;
-  final Set<String> _urlFavoriteUrls;
-  final Map<String, FavoriteMeme> _klipyBySlug;
-  final Map<String, FavoriteMeme> _tenorBySlugId;
-
-  bool get usesFavoriteItems => favoriteItems != null;
-
-  FavoriteItem? favoriteItemForGif(GifPickerGif gif) =>
-      favoriteItems?.findByKeys(gifPickerFavoriteTarget(gif).keys);
-
-  bool isFavorite(GifPickerGif gif) {
-    if (usesFavoriteItems) {
-      return favoriteItemForGif(gif) != null;
-    }
-    return isGifFavoriteActive(
-      hasUrlOnlyFavorite: hasUrlFavorite(favoriteGifUrl(gif)),
-      hasSavedMediaFavorite: favoriteMemeForGif(gif) != null,
-      saveAsSavedMedia: saveAsSavedMedia,
-    );
-  }
-
-  bool hasUrlFavorite(String url) => _urlFavoriteUrls.contains(url);
-
-  FavoriteMeme? favoriteMemeForGif(GifPickerGif gif) {
-    final shareId = gifShareId(gif);
-    return switch (gif.provider) {
-      GifProviderKind.klipy => _klipyBySlug[shareId],
-      GifProviderKind.tenor => _tenorBySlugId[shareId],
-    };
-  }
+  bool isFavorite(GifPickerGif gif) =>
+      favoriteItems.findByKeys(gifPickerFavoriteTarget(gif).keys) != null;
 }
 
 class GifPickerContent extends ConsumerStatefulWidget {
   const GifPickerContent({
     required this.onClose,
-    this.onShowSavedMedia,
     this.onGifSelect,
     this.searchHorizontalPadding,
     this.searchTopPadding,
@@ -161,12 +106,13 @@ class GifPickerContent extends ConsumerStatefulWidget {
     this.desktopPopout = false,
     this.scrollController,
     this.onFavoriteItemSelect,
+    this.onOpenFavorites,
     super.key,
   });
 
   final ValueChanged<FavoriteItemSelection>? onFavoriteItemSelect;
+  final VoidCallback? onOpenFavorites;
   final VoidCallback onClose;
-  final VoidCallback? onShowSavedMedia;
   final ValueChanged<FluxerSelectedGif>? onGifSelect;
   final double? searchHorizontalPadding;
   final double? searchTopPadding;
@@ -187,11 +133,25 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
   Timer? _searchDebounce;
   String _debouncedQuery = '';
   _GifPickerView _view = _GifPickerView.landing;
+  bool _favoritesMenuOpen = false;
 
   @override
   void initState() {
     super.initState();
     _searchController.addListener(_onSearchChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final FavoriteItemsNotifier favorites = ref.read(
+        favoriteItemsProvider.notifier,
+      );
+      unawaited(
+        ref.read(favoriteItemsProvider).loadFailed
+            ? favorites.retryLoad()
+            : favorites.ensureLoaded(),
+      );
+    });
   }
 
   @override
@@ -297,18 +257,6 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
   }
 
   void _onFavoritesTileTap() {
-    final bool saveAsSavedMedia =
-        !ref.read(favoritesEnabledProvider) &&
-        ref.read(advancedPreferencesProvider).saveGifFavoritesAsSavedMedia;
-    final bool hasUrlFavorites = ref
-        .read(favoriteGifsProvider)
-        .entries
-        .isNotEmpty;
-    final VoidCallback? onShowSavedMedia = widget.onShowSavedMedia;
-    if (saveAsSavedMedia && !hasUrlFavorites && onShowSavedMedia != null) {
-      onShowSavedMedia();
-      return;
-    }
     _searchDebounce?.cancel();
     _searchController.clear();
     setState(() {
@@ -373,9 +321,7 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
                 child: Semantics(
                   header: true,
                   child: Text(
-                    _view == _GifPickerView.trending
-                        ? l10n.gifPickerTrending
-                        : l10n.gifPickerFavorites,
+                    _headerTitle(l10n, provider),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.textStyles.channelName.copyWith(
@@ -386,28 +332,20 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
                   ),
                 ),
               ),
-              if (_view == _GifPickerView.favorites &&
-                  !ref.watch(favoritesEnabledProvider)) ...<Widget>[
-                WideComposerMouseButton(
-                  icon: PhosphorIconsRegular.uploadSimple,
-                  tooltip: l10n.gifPickerImportFavorites,
-                  onPressed: () =>
-                      unawaited(showImportFavoriteGifsModal(context)),
+              if (_view == _GifPickerView.favorites)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    end: PickerSearchAddonButton.endInset(context),
+                  ),
+                  child: PickerSearchAddonButton(
+                    icon: PhosphorIconsBold.dotsThree,
+                    label: l10n.gifPickerFavoriteGifOptions,
+                    hasPopup: true,
+                    active: _favoritesMenuOpen,
+                    onPressed: (Rect anchor) =>
+                        unawaited(_openFavoriteGifsMenu(anchor, provider)),
+                  ),
                 ),
-                WideComposerMouseButton(
-                  icon: PhosphorIconsRegular.downloadSimple,
-                  tooltip: l10n.gifPickerExportFavorites,
-                  onPressed: ref.watch(favoriteGifsProvider).entries.isEmpty
-                      ? null
-                      : () => unawaited(
-                          exportFavoriteGifUrls(
-                            context,
-                            ref.read(favoriteGifsProvider).entries,
-                          ),
-                        ),
-                ),
-                const SizedBox(width: 8),
-              ],
             ],
           ),
         ),
@@ -447,37 +385,103 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
     return handlers.wrapChrome(decorated);
   }
 
+  bool get _providerGifsOnly =>
+      ref.watch(deviceFlagProvider(LocalSettingKeys.favoritesGifsProviderOnly));
+
+  String _headerTitle(FluxerLocalizations l10n, GifProviderKind? provider) {
+    if (_view == _GifPickerView.trending) {
+      return l10n.gifPickerTrending;
+    }
+    return _providerGifsOnly && provider != null
+        ? l10n.gifPickerFavoriteProviderGifs(provider.displayName)
+        : l10n.gifPickerFavorites;
+  }
+
+  Future<void> _openFavoriteGifsMenu(
+    Rect anchor,
+    GifProviderKind? provider,
+  ) async {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final VoidCallback? openFavorites = widget.onOpenFavorites;
+    setState(() => _favoritesMenuOpen = true);
+    await FluxerActionMenu.showReactive(
+      context,
+      position: anchor.bottomRight,
+      anchorRect: anchor,
+      placement: FluxerDesktopPlacement.belowEnd,
+      sheetTitle: l10n.gifPickerFavoriteGifOptions,
+      builder: (BuildContext _, WidgetRef menuRef, VoidCallback close) {
+        final NotifierProvider<DeviceFlagSetting, bool> providerOnly =
+            deviceFlagProvider(LocalSettingKeys.favoritesGifsProviderOnly);
+        return fluxerMenuGroups(<List<Widget>>[
+          if (openFavorites != null)
+            <Widget>[
+              FluxerMenuItem(
+                label: l10n.favoriteItemsOpenFavorites,
+                icon: PhosphorIconsFill.star,
+                onPressed: () {
+                  close();
+                  openFavorites();
+                },
+              ),
+            ],
+          if (provider != null)
+            <Widget>[
+              FluxerMenuCheckboxItem(
+                label: l10n.gifPickerProviderGifsOnly(provider.displayName),
+                isChecked: menuRef.watch(providerOnly),
+                onPressed: menuRef.read(providerOnly.notifier).toggle,
+              ),
+            ],
+        ]);
+      },
+    );
+    if (mounted) {
+      setState(() => _favoritesMenuOpen = false);
+    }
+  }
+
   Widget _buildBody(BuildContext context, sdk.Locale locale) {
-    final favoriteMemes =
-        ref.watch(favoriteMemesProvider).value ?? const <FavoriteMeme>[];
-    final saveAsSavedMedia = ref.watch(
-      advancedPreferencesProvider.select(
-        (state) => state.saveGifFavoritesAsSavedMedia,
-      ),
-    );
-    final urlFavorites = ref.watch(favoriteGifsProvider).entries;
-    final bool favoritesEnabled = ref.watch(favoritesEnabledProvider);
-    final FavoritesCollection? favoriteItems = favoritesEnabled
-        ? ref.watch(favoriteItemsProvider)
-        : null;
-    final FavoriteItem? newestFavoriteGif = favoriteItems?.items
+    final FavoritesCollection favoriteItems = ref.watch(favoriteItemsProvider);
+    final List<FavoriteItem> favoriteGifs = favoriteItems.items
         .where((FavoriteItem item) => item.kind == sdk.FavoriteKind.gif)
-        .firstOrNull;
-    final favoriteLookup = _GifFavoriteLookup(
-      memes: favoriteMemes,
-      urlFavorites: urlFavorites,
-      saveAsSavedMedia: saveAsSavedMedia,
-      favoriteItems: favoriteItems,
-    );
-    if (_view == _GifPickerView.favorites && favoriteItems != null) {
+        .toList(growable: false);
+    final bool providerOnly = _providerGifsOnly;
+    final List<FavoriteItem> shownGifs = providerOnly
+        ? favoriteGifs.where(isProviderGif).toList(growable: false)
+        : favoriteGifs;
+    final FavoriteItem? newestFavoriteGif = shownGifs.firstOrNull;
+    final favoriteLookup = _GifFavoriteLookup(favoriteItems);
+    if (_view == _GifPickerView.favorites) {
       final Map<GifPickerGif, FavoriteItem> byGif =
           <GifPickerGif, FavoriteItem>{
-            for (final FavoriteItem item in favoriteItems.items)
-              if (item.kind == sdk.FavoriteKind.gif)
-                gifPickerGifFromFavorite(item): item,
+            for (final FavoriteItem item in shownGifs)
+              gifPickerGifFromFavorite(item): item,
           };
       if (byGif.isEmpty) {
         final l10n = FluxerLocalizations.of(context);
+        final bool loadFailed =
+            favoriteItems.loadFailed && !favoriteItems.isLoaded;
+        if (loadFailed) {
+          return _GifEmptyState(
+            title: l10n.gifPickerLoadFailedTitle,
+            description: l10n.gifPickerLoadFailedBody,
+          );
+        }
+        if (!favoriteItems.isLoaded || favoriteItems.state?.ready == false) {
+          return const _GifLoadingState();
+        }
+        final GifProviderKind? provider = ref
+            .watch(activeGifProviderProvider)
+            .value;
+        if (providerOnly && favoriteGifs.isNotEmpty && provider != null) {
+          return _GifEmptyState(
+            title: l10n.gifPickerNoFavoriteProviderGifs(provider.displayName),
+            description: l10n.gifPickerTurnOffProviderGifsOnly(
+              provider.displayName,
+            ),
+          );
+        }
         return _GifEmptyState(
           title: l10n.gifPickerFavoritesEmptyTitle,
           description: l10n.gifPickerFavoritesEmptyDescription,
@@ -487,25 +491,6 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
         scrollController: widget.scrollController,
         gifs: byGif.keys.toList(),
         onGifTap: (GifPickerGif gif) => _selectFavoriteItem(byGif[gif]!),
-        isGifFavorite: favoriteLookup.isFavorite,
-        onGifLongPress: (gif) => _showGifActions(gif, favoriteLookup),
-      );
-    }
-    if (_view == _GifPickerView.favorites) {
-      if (urlFavorites.isEmpty) {
-        final l10n = FluxerLocalizations.of(context);
-        return _GifEmptyState(
-          title: l10n.gifPickerFavoritesEmptyTitle,
-          description: l10n.gifPickerFavoritesEmptyDescription,
-        );
-      }
-      final favoriteGifs = urlFavorites.reversed
-          .map(_favoriteEntryToPickerGif)
-          .toList();
-      return _GifGrid(
-        scrollController: widget.scrollController,
-        gifs: favoriteGifs,
-        onGifTap: (gif) => _selectGif(gif, locale),
         isGifFavorite: favoriteLookup.isFavorite,
         onGifLongPress: (gif) => _showGifActions(gif, favoriteLookup),
       );
@@ -548,13 +533,9 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
       data: (data) => _FeaturedGifLanding(
         scrollController: widget.scrollController,
         featured: data,
-        favoritePreview: favoriteItems != null
-            ? (newestFavoriteGif == null
-                  ? null
-                  : gifPickerGifFromFavorite(newestFavoriteGif))
-            : urlFavorites.isEmpty
+        favoritePreview: newestFavoriteGif == null
             ? null
-            : _favoriteEntryToPickerGif(urlFavorites.last),
+            : gifPickerGifFromFavorite(newestFavoriteGif),
         onFavoritesTap: _onFavoritesTileTap,
         onTrendingTap: _showTrending,
         onCategoryTap: _setSearchTerm,
@@ -564,34 +545,6 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
         description: FluxerLocalizations.of(context).gifPickerLoadFailedBody,
       ),
       loading: () => const _GifLoadingState(),
-    );
-  }
-
-  GifPickerGif _favoriteEntryToPickerGif(FavoriteGifEntry entry) {
-    final String? klipySlug = extractKlipySlug(entry.url);
-    final String slug = klipySlug ?? extractTenorSlugId(entry.url) ?? '';
-    final media = sdkMediaFromFavoriteGif(entry.media);
-    final preview = gifPreviewMediaForPicker(
-      src: entry.proxyUrl,
-      proxySrc: entry.proxyUrl,
-      width: entry.width,
-      height: entry.height,
-      media: media,
-    );
-    return GifPickerGif(
-      provider: klipySlug != null
-          ? GifProviderKind.klipy
-          : GifProviderKind.tenor,
-      id: slug,
-      title: '',
-      url: entry.url,
-      src: preview.src,
-      proxySrc: preview.proxySrc,
-      width: preview.width > 0 ? preview.width : entry.width,
-      height: preview.height > 0 ? preview.height : entry.height,
-      slug: slug,
-      media: media,
-      placeholder: entry.placeholder,
     );
   }
 
@@ -652,10 +605,9 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
         builder: (sheetContext, close) => _GifActionsSheet(
           gif: gif,
           isFavorite: favoriteLookup.isFavorite(gif),
-          usesFavoriteItems: favoriteLookup.usesFavoriteItems,
           onToggleFavorite: () {
             close();
-            unawaited(_toggleGifFavorite(gif, favoriteLookup));
+            _toggleGifFavorite(gif);
           },
           onCopyLink: () {
             close();
@@ -666,68 +618,12 @@ class _GifPickerContentState extends ConsumerState<GifPickerContent> {
     );
   }
 
-  Future<void> _toggleGifFavorite(
-    GifPickerGif gif,
-    _GifFavoriteLookup favoriteLookup,
-  ) async {
-    if (favoriteLookup.usesFavoriteItems) {
-      toggleFavoriteTarget(
-        ref,
-        FluxerLocalizations.of(context),
-        gifPickerFavoriteTarget(gif),
-      );
-      return;
-    }
-    try {
-      final String url = favoriteGifUrl(gif);
-      final notifier = ref.read(favoriteGifsProvider.notifier);
-      final hasUrlFavorite = favoriteLookup.hasUrlFavorite(url);
-      if (hasUrlFavorite) {
-        notifier.removeByUrl(url);
-      }
-
-      if (favoriteLookup.saveAsSavedMedia) {
-        final repository = ref.read(favoriteMediaRepositoryProvider);
-        final favorite = favoriteLookup.favoriteMemeForGif(gif);
-        if (favorite != null) {
-          await repository.deleteFavoriteMeme(favorite);
-        } else {
-          await repository.createFromGif(gif);
-        }
-        return;
-      }
-
-      if (hasUrlFavorite) {
-        return;
-      }
-
-      final bool seenPrompt = ref
-          .read(favoriteGifsProvider)
-          .seenFirstTimePrompt;
-      Future<void> addFavorite() async {
-        notifier.addFromGif(gif);
-      }
-
-      if (!seenPrompt && mounted) {
-        await showFavoriteGifFirstTimePrompt(
-          context: context,
-          onConfirm: addFavorite,
-        );
-        return;
-      }
-      await addFavorite();
-    } on Object catch (error) {
-      if (mounted) {
-        await showApiError(
-          context,
-          ApiErrorAction.saveFavoriteMedia,
-          error,
-          details: ApiErrorDetails(
-            count: ref.read(instanceLimitProvider(LimitKeys.maxFavoriteMemes)),
-          ),
-        );
-      }
-    }
+  void _toggleGifFavorite(GifPickerGif gif) {
+    toggleFavoriteTarget(
+      ref,
+      FluxerLocalizations.of(context),
+      gifPickerFavoriteTarget(gif),
+    );
   }
 }
 
@@ -1006,7 +902,6 @@ class _CategoryGridState extends State<_CategoryGrid> {
           viewportHeight: viewportHeight,
         );
         final animatedImagePlaybackIndexes = _allowedCategoryPreviewIndexes(
-          tileWidth: tileWidth,
           tileHeight: tileHeight,
           columnCount: columnCount,
           metrics: metrics,
@@ -1085,7 +980,6 @@ class _CategoryGridState extends State<_CategoryGrid> {
   }
 
   Set<int> _allowedCategoryPreviewIndexes({
-    required double tileWidth,
     required double tileHeight,
     required int columnCount,
     required PickerGridMetrics metrics,
@@ -1095,41 +989,32 @@ class _CategoryGridState extends State<_CategoryGrid> {
     final rowStride = tileHeight + metrics.gap;
     final viewportBottom = scrollOffset + viewportHeight;
 
-    return gifAnimatedImagePreviewPlaybackPolicy.allowedVideoIndexes(
+    return visibleGifPreviewIndexes(
       candidates: _categoryPreviewCandidates(
-        tileWidth: tileWidth,
         tileHeight: tileHeight,
         rowStride: rowStride,
         columnCount: columnCount,
-        metrics: metrics,
       ),
       viewportTop: scrollOffset,
       viewportBottom: viewportBottom,
-      isScrollActive: false,
     );
   }
 
   Iterable<GifPreviewPlaybackCandidate> _categoryPreviewCandidates({
-    required double tileWidth,
     required double tileHeight,
     required double rowStride,
     required int columnCount,
-    required PickerGridMetrics metrics,
   }) sync* {
     for (var index = 0; index < widget.categories.length; index++) {
       final category = widget.categories[index];
       if (category.previewUrl.isEmpty && category.sourceUrl.isEmpty) {
         continue;
       }
-      final row = index ~/ columnCount;
-      final column = index % columnCount;
-      final top = row * rowStride;
-      final left = metrics.laneLeft(column, tileWidth);
+      final top = (index ~/ columnCount) * rowStride;
       yield GifPreviewPlaybackCandidate(
         index: index,
         top: top,
         bottom: top + tileHeight,
-        left: left,
       );
     }
   }
@@ -1318,14 +1203,13 @@ class _VirtualMasonryGridState extends State<_VirtualMasonryGrid> {
     required List<_MasonryPosition> positions,
     required double viewportTop,
     required double viewportBottom,
-  }) => gifAnimatedImagePreviewPlaybackPolicy.allowedVideoIndexes(
+  }) => visibleGifPreviewIndexes(
     candidates: _playbackCandidatesForPositions(positions).where((candidate) {
       final item = widget.items[candidate.index];
       return _isAnimatedImagePlaybackCandidate(item);
     }),
     viewportTop: viewportTop,
     viewportBottom: viewportBottom,
-    isScrollActive: false,
   );
 
   Iterable<GifPreviewPlaybackCandidate> _playbackCandidatesForPositions(
@@ -1335,7 +1219,6 @@ class _VirtualMasonryGridState extends State<_VirtualMasonryGrid> {
       index: position.index,
       top: position.top,
       bottom: position.bottom,
-      left: position.left,
     ),
   );
 
@@ -1792,14 +1675,12 @@ class _GifActionsSheet extends StatelessWidget {
     required this.isFavorite,
     required this.onToggleFavorite,
     required this.onCopyLink,
-    this.usesFavoriteItems = false,
   });
 
   final GifPickerGif gif;
   final bool isFavorite;
   final VoidCallback onToggleFavorite;
   final VoidCallback onCopyLink;
-  final bool usesFavoriteItems;
 
   @override
   Widget build(BuildContext context) {
@@ -1828,17 +1709,13 @@ class _GifActionsSheet extends StatelessWidget {
           const SizedBox(height: 16),
           if (isFavorite)
             FluxerButton.secondary(
-              label: usesFavoriteItems
-                  ? l10n.favoriteItemsRemoveFromFavorites
-                  : l10n.favoritesRemoveFromFavorites,
+              label: l10n.favoriteItemsRemoveFromFavorites,
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             )
           else
             FluxerButton.primary(
-              label: usesFavoriteItems
-                  ? l10n.favoriteItemsAddToFavorites
-                  : l10n.favoritesAddToFavorites,
+              label: l10n.favoriteItemsAddToFavorites,
               size: FluxerButtonSize.small,
               onPressed: onToggleFavorite,
             ),

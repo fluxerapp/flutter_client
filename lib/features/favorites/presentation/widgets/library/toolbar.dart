@@ -127,13 +127,13 @@ class FavoritesLibraryToolbar extends StatelessWidget {
         ? FluxerButtonSize.compact
         : FluxerButtonSize.small;
     final Widget uploadButton = FluxerButton.secondary(
-      label: l10n.favoriteItemsUploadFile,
+      label: l10n.favoriteItemsUploadFiles,
       size: buttonSize,
       fitContent: true,
       onPressed: onUpload,
     );
     final Widget linkButton = FluxerButton.secondary(
-      label: l10n.favoriteItemsAddFromLink,
+      label: l10n.favoriteItemsAddFromLinks,
       size: buttonSize,
       fitContent: true,
       onPressed: onAddLink,
@@ -160,14 +160,14 @@ class FavoritesLibraryToolbar extends StatelessWidget {
                 children: <Widget>[
                   Expanded(
                     child: FluxerButton.secondary(
-                      label: l10n.favoriteItemsUploadFile,
+                      label: l10n.favoriteItemsUploadFiles,
                       size: buttonSize,
                       onPressed: onUpload,
                     ),
                   ),
                   Expanded(
                     child: FluxerButton.secondary(
-                      label: l10n.favoriteItemsAddFromLink,
+                      label: l10n.favoriteItemsAddFromLinks,
                       size: buttonSize,
                       onPressed: onAddLink,
                     ),

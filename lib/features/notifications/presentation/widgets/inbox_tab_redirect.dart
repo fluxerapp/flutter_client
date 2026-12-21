@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/router/route_names.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/notifications/domain/inbox_tab.dart';
 import 'package:fluxer_app/features/notifications/providers/inbox_tab_request_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
@@ -36,9 +35,7 @@ class _InboxTabRedirectState extends ConsumerState<InboxTabRedirect> {
 
   @override
   Widget build(BuildContext context) {
-    final bool redirect =
-        ref.watch(favoritesEnabledProvider) && !isMobileLayout(context);
-    if (!redirect) {
+    if (isMobileLayout(context)) {
       _redirecting = false;
       return widget.child;
     }

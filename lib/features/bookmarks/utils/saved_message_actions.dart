@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
@@ -10,14 +9,11 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/bookmarks/data/saved_messages_repository.dart';
 import 'package:fluxer_app/features/bookmarks/providers/saved_messages_provider.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_dart/constants.dart';
-import 'package:fluxer_dart/export.dart'
-    show FluxerClient, MessageResponseSchema;
 
 Future<void> toggleSavedMessageBookmark({
   required WidgetRef ref,
@@ -29,13 +25,12 @@ Future<void> toggleSavedMessageBookmark({
     savedMessagesRepositoryProvider,
   );
   final FluxerDatabase database = ref.read(fluxerDatabaseProvider);
-  if (ref.read(favoritesEnabledProvider) &&
-      (_savedStateIsStale(database, messageId) ||
-          _checksOf(database).refreshes.containsKey(messageId))) {
-    await refreshSavedState(ref, channelId: channelId, messageId: messageId);
+  if (_savedStateIsStale(database, messageId) ||
+      _checksOf(database).refreshes.containsKey(messageId)) {
+    await _refreshSavedState(ref, channelId: channelId, messageId: messageId);
   }
   if (await database.savedMessageDao.isSaved(messageId)) {
-    await unsaveMessageBookmark(ref: ref, l10n: l10n, messageId: messageId);
+    await _unsaveMessageBookmark(ref: ref, l10n: l10n, messageId: messageId);
     return;
   }
   try {
@@ -47,12 +42,11 @@ Future<void> toggleSavedMessageBookmark({
   _showBookmarkToast(ref, l10n, added: true);
 }
 
-Future<void> unsaveMessageBookmark({
+Future<void> _unsaveMessageBookmark({
   required WidgetRef ref,
   required FluxerLocalizations l10n,
   required String messageId,
 }) async {
-  ref.read(savedMessagesProvider.notifier).handleMessageDelete(messageId);
   try {
     await ref.read(savedMessagesRepositoryProvider).unsaveMessage(messageId);
   } on Object catch (error) {
@@ -121,7 +115,7 @@ void _noteSavedStateChecked(FluxerDatabase database, String messageId) {
   checkedAt[messageId] = DateTime.now();
 }
 
-Future<void> refreshSavedState(
+Future<void> _refreshSavedState(
   WidgetRef ref, {
   required String channelId,
   required String messageId,
@@ -133,28 +127,27 @@ Future<void> refreshSavedState(
     return inFlight;
   }
   final Future<void> refresh = _requestSavedState(
-    ref.read(fluxerClientProvider),
+    ref.read(savedMessagesRepositoryProvider),
     database,
     channelId: channelId,
     messageId: messageId,
-  ).whenComplete(() => refreshes.remove(messageId));
+  );
   refreshes[messageId] = refresh;
+  unawaited(refresh.whenComplete(() => refreshes.remove(messageId)));
   return refresh;
 }
 
 Future<void> _requestSavedState(
-  FluxerClient client,
+  SavedMessagesRepository repository,
   FluxerDatabase database, {
   required String channelId,
   required String messageId,
 }) async {
   try {
-    final MessageResponseSchema message = await client.channels.getMessage(
+    final bool? saved = await repository.fetchSavedState(
       channelId: channelId,
       messageId: messageId,
-      withSaved: 'true',
     );
-    final bool? saved = message.saved;
     if (saved == null) {
       return;
     }
@@ -162,7 +155,7 @@ Future<void> _requestSavedState(
     if (saved) {
       await database.savedMessageDao.addSavedMessage(messageId);
     } else {
-      await database.savedMessageDao.removeSavedMessages(<String>[messageId]);
+      await database.savedMessageDao.removeSavedMessage(messageId);
     }
   } on Object catch (error) {
     talker.warning('[Bookmarks] Saved state refresh failed: $error');
@@ -173,12 +166,15 @@ void refreshSavedStateIfStale(WidgetRef ref, Message message) {
   final FluxerDatabase database = ref.read(fluxerDatabaseProvider);
   if (message.deliveryState != MessageDeliveryState.sent ||
       !message.supportsInteractiveActions ||
-      !ref.read(favoritesEnabledProvider) ||
       !_savedStateIsStale(database, message.id)) {
     return;
   }
   _noteSavedStateChecked(database, message.id);
   unawaited(
-    refreshSavedState(ref, channelId: message.channelId, messageId: message.id),
+    _refreshSavedState(
+      ref,
+      channelId: message.channelId,
+      messageId: message.id,
+    ),
   );
 }

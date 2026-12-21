@@ -313,7 +313,6 @@ class AttachmentMediaGrid extends ConsumerWidget {
           isExpired: attachment.expired ?? false,
           proxyUrl: attachment.proxyUrl,
         ),
-        contentHash: attachment.contentHash,
         isMatureMedia: attachment.isMatureMedia,
         child: SpoilerOverlay(
           isSpoiler: attachment.isSpoiler,

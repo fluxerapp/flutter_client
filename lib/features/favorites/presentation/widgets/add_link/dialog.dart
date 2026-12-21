@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
-import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
+import 'package:fluxer_app/features/favorites/presentation/widgets/add_link/failures.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
+import 'package:fluxer_app/features/favorites/providers/links_provider.dart';
+import 'package:fluxer_app/features/favorites/utils/links.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
@@ -14,48 +16,33 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
-String? parseFavoriteLink(String value) {
-  final Uri? uri = Uri.tryParse(value.trim());
-  if (uri == null || !uri.hasAuthority || uri.host.isEmpty) {
-    return null;
-  }
-  return uri.scheme == 'http' || uri.scheme == 'https' ? uri.toString() : null;
-}
-
-FavoriteTarget favoriteLinkTarget(String url) => FavoriteTarget(
-  source: const FavoriteUrlSource(),
-  url: url,
-  proxyUrl: url,
-  width: 0,
-  height: 0,
-  contentType: '',
-  name: filenameFromUrl(url) ?? '',
-  nameGenerated: true,
-  isGifv: false,
-);
-
-Future<void> showAddFavoriteLink(BuildContext context) {
+Future<void> showAddFavoriteLinks(
+  BuildContext context, {
+  List<String> links = const <String>[],
+  List<FavoriteLinkFailure> failures = const <FavoriteLinkFailure>[],
+}) {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
   final ProviderContainer container = ProviderScope.containerOf(
     context,
     listen: false,
   );
-  final _AddLinkForm form = _AddLinkForm(container, l10n);
+  final _AddLinksForm form = _AddLinksForm(
+    container,
+    l10n,
+    text: links.join('\n'),
+    failures: failures,
+  );
   final Future<void> shown;
   if (usesDesktopPointerUi(context) || !isMobileLayout(context)) {
     shown = FluxerModal.show<void>(
       context,
-      title: l10n.favoriteItemsAddFromLink,
+      title: l10n.favoriteItemsAddFromLinks,
       centered: true,
       useRootNavigator: true,
       builder: (BuildContext _, VoidCallback close) =>
-          _AddLinkField(form: form, onSubmit: close),
+          _AddLinksBody(form: form),
       actionsBuilder: (void Function([void]) pop) => <Widget>[
-        FluxerButton.primary(
-          label: l10n.favoriteItemsLinkAdd,
-          fitContent: true,
-          onPressed: () => form.submit(pop),
-        ),
+        _AddButton(form: form, onSubmit: pop),
         FluxerButton.secondary(
           label: l10n.cancel,
           fitContent: true,
@@ -66,7 +53,7 @@ Future<void> showAddFavoriteLink(BuildContext context) {
   } else {
     shown = FluxerBottomSheet.show<void>(
       context,
-      title: l10n.favoriteItemsAddFromLink,
+      title: l10n.favoriteItemsAddFromLinks,
       useRootNavigator: true,
       builder: (BuildContext _, VoidCallback close) => FluxerBottomSheetContent(
         child: Column(
@@ -74,11 +61,8 @@ Future<void> showAddFavoriteLink(BuildContext context) {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: context.layout.s4,
           children: <Widget>[
-            _AddLinkField(form: form, onSubmit: close),
-            FluxerButton.primary(
-              label: l10n.favoriteItemsLinkAdd,
-              onPressed: () => form.submit(close),
-            ),
+            _AddLinksBody(form: form),
+            _AddButton(form: form, onSubmit: close, expand: true),
           ],
         ),
       ),
@@ -87,26 +71,74 @@ Future<void> showAddFavoriteLink(BuildContext context) {
   return shown.whenComplete(form.dispose);
 }
 
-class _AddLinkForm {
-  _AddLinkForm(this._container, this._l10n);
+void addFavoriteLinks(
+  ProviderContainer container,
+  FluxerLocalizations l10n,
+  List<String> links,
+) {
+  if (links.isEmpty) {
+    return;
+  }
+  if (links.length == 1) {
+    unawaited(
+      container
+          .read(favoriteItemsProvider.notifier)
+          .favorite(l10n, favoriteLinkTarget(links.single)),
+    );
+    return;
+  }
+  container
+      .read(favoriteLinksProvider.notifier)
+      .add(
+        l10n,
+        links,
+        onFailed: (List<FavoriteLinkFailure> failures) {
+          final BuildContext? context = rootNavigatorKey.currentContext;
+          if (context == null || !context.mounted) {
+            return;
+          }
+          unawaited(
+            showAddFavoriteLinks(
+              context,
+              links: <String>[
+                for (final FavoriteLinkFailure failure in failures) failure.url,
+              ],
+              failures: failures,
+            ),
+          );
+        },
+      );
+}
+
+class _AddLinksForm {
+  _AddLinksForm(
+    this._container,
+    this._l10n, {
+    required String text,
+    required this.failures,
+  }) : controller = TextEditingController(text: text);
 
   final ProviderContainer _container;
   final FluxerLocalizations _l10n;
-  final TextEditingController controller = TextEditingController();
+  final TextEditingController controller;
+  final List<FavoriteLinkFailure> failures;
   final ValueNotifier<String?> error = ValueNotifier<String?>(null);
 
+  List<String> get links => parseFavoriteLinks(controller.text);
+
+  bool get tooMany => links.length > kMaxFavoriteLinksPerAdd;
+
   void submit(VoidCallback close) {
-    final String? url = parseFavoriteLink(controller.text);
-    if (url == null) {
+    final List<String> parsed = links;
+    if (parsed.isEmpty) {
       error.value = _l10n.favoriteItemsLinkInvalid;
       return;
     }
+    if (parsed.length > kMaxFavoriteLinksPerAdd) {
+      return;
+    }
     close();
-    unawaited(
-      _container
-          .read(favoriteItemsProvider.notifier)
-          .favorite(_l10n, favoriteLinkTarget(url)),
-    );
+    addFavoriteLinks(_container, _l10n, parsed);
   }
 
   void dispose() {
@@ -115,25 +147,75 @@ class _AddLinkForm {
   }
 }
 
-class _AddLinkField extends StatelessWidget {
-  const _AddLinkField({required this.form, required this.onSubmit});
+class _AddButton extends StatelessWidget {
+  const _AddButton({
+    required this.form,
+    required this.onSubmit,
+    this.expand = false,
+  });
 
-  final _AddLinkForm form;
+  final _AddLinksForm form;
   final VoidCallback onSubmit;
+  final bool expand;
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<String?>(
-    valueListenable: form.error,
-    builder: (BuildContext context, String? error, Widget? _) => FluxerInput(
-      controller: form.controller,
-      label: FluxerLocalizations.of(context).favoriteItemsLinkLabel,
-      autofocus: true,
-      keyboardType: TextInputType.url,
-      autocorrect: false,
-      textInputAction: TextInputAction.done,
-      errorText: error,
-      onChanged: (_) => form.error.value = null,
-      onSubmitted: (_) => form.submit(onSubmit),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: form.controller,
+    builder: (BuildContext context, Widget? _) => FluxerButton.primary(
+      label: FluxerLocalizations.of(context).favoriteItemsLinkAdd,
+      fitContent: !expand,
+      onPressed: form.tooMany ? null : () => form.submit(onSubmit),
     ),
   );
+}
+
+class _AddLinksBody extends StatelessWidget {
+  const _AddLinksBody({required this.form});
+
+  final _AddLinksForm form;
+
+  static const int _kMinLines = 4;
+  static const int _kMaxLines = 10;
+
+  @override
+  Widget build(BuildContext context) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge(<Listenable>[form.controller, form.error]),
+      builder: (BuildContext context, Widget? _) {
+        final List<String> links = form.links;
+        final Set<String> present = links.toSet();
+        final List<FavoriteLinkFailure> pending = <FavoriteLinkFailure>[
+          for (final FavoriteLinkFailure failure in form.failures)
+            if (present.contains(failure.url)) failure,
+        ];
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: context.layout.s3,
+          children: <Widget>[
+            FluxerInput.multiline(
+              controller: form.controller,
+              label: l10n.favoriteItemsLinksLabel,
+              hint: l10n.favoriteItemsLinksPlaceholder,
+              autofocus: true,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              enableSuggestions: false,
+              minLines: _kMinLines,
+              maxLines: _kMaxLines,
+              errorText: links.length > kMaxFavoriteLinksPerAdd
+                  ? l10n.favoriteItemsTooManyLinks(kMaxFavoriteLinksPerAdd)
+                  : form.error.value,
+              helperText: form.controller.text.trim().isEmpty
+                  ? null
+                  : l10n.favoriteItemsLinkCount(links.length),
+              onChanged: (_) => form.error.value = null,
+            ),
+            if (pending.isNotEmpty) FavoriteLinkFailureList(failures: pending),
+          ],
+        );
+      },
+    );
+  }
 }

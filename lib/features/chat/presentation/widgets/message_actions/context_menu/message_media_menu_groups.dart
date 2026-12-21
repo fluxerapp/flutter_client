@@ -39,7 +39,6 @@ List<List<Widget>> buildMessageMediaMenuGroups({
 
   final String? reverseQuery = entries.reverseImageQuery;
   final List<List<Widget>> moreGroups = <List<Widget>>[
-    if (!entries.favoritesEnabled) entries.favorites.map(row).toList(),
     entries.manage.map(row).toList(),
     if (reverseQuery != null)
       buildSearchProviderMenuItems(
@@ -67,25 +66,11 @@ List<List<Widget>> buildMessageMediaMenuGroups({
           label: l10n.chatMediaMoreActions,
           submenuBuilder: (BuildContext _) => moreItems,
         );
-  if (entries.favoritesEnabled) {
-    return <List<Widget>>[
-      <Widget>[
-        ...entries.favorites.map(row),
-        ...entries.primary.map(row),
-        ...entries.links.map(row),
-        ?moreSubmenu,
-      ],
-    ];
-  }
-
   return <List<Widget>>[
     <Widget>[
-      for (final MessageMediaMenuEntry entry in entries.primary)
-        row(entry, withIcon: false),
-    ],
-    <Widget>[
-      for (final MessageMediaMenuEntry entry in entries.links)
-        row(entry, withIcon: false),
+      ...entries.favorites.map(row),
+      ...entries.primary.map(row),
+      ...entries.links.map(row),
       ?moreSubmenu,
     ],
   ];

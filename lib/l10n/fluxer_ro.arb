@@ -1562,22 +1562,6 @@
             }
         }
     },
-    "dmFavoriteDm": "Adaugă DM-ul la favorite",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "Elimină DM-ul din favorite",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "Adaugă DM-ul de grup la favorite",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "Elimină DM-ul de grup din favorite",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "Schimbă pseudonimul prietenului",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1869,14 +1853,6 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "Adaugă la favorite",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "Elimină din favorite",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "emojiFrequentlyUsed": "Folosite frecvent",
     "@emojiFrequentlyUsed": {
         "description": "Frequently used emojis section."
@@ -1884,10 +1860,6 @@
     "emojiTabGifs": "GIF-uri",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "Media",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "Stickere",
     "@emojiTabStickers": {
@@ -1916,10 +1888,6 @@
     "gifPickerFavoritesEmptyTitle": "Încă nu ai GIF-uri favorite",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "Salvează un GIF pentru a-l vedea aici.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "gifPickerTrending": "GIF-uri populare",
     "@gifPickerTrending": {
@@ -5383,37 +5351,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "Favorite",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "Controlează vizibilitatea elementelor favorite în întreaga aplicație.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "Activează favoritele",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "Când este activată, poți marca canalele ca favorite și acestea vor apărea în secțiunea Favorite. Când este dezactivată, toate elementele UI legate de favorite (butoane, elemente de meniu) vor fi ascunse. Favoritele tale existente vor fi păstrate.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "Favorite",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "Nicio favorită încă",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "Marchează canalele din antetul conversației pentru a le păstra aici.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "Bun venit la favorite",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "Spațiul tău personal pentru acces rapid la canalele, DM-urile și grupurile tale preferate. Apasă pe steluța de lângă orice canal pentru a-l adăuga aici.",
     "@favoritesWelcomeDescription": {
@@ -5422,34 +5370,6 @@
     "favoritesWelcomeTip": "Nu e pentru tine? O poți dezactiva oricând.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "Dezactivează favoritele",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "Adăugat la favorite",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "Eliminat din favorite",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "Favoritele au fost ascunse",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "Pune favoritele pe silențios",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "Scoate favoritele de pe silențios",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "Meniu favorite",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "Creează categorie",
     "@favoritesCreateCategory": {
@@ -5490,98 +5410,6 @@
     "favoritesOtherCategory": "Altele",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "Elimină din favorite",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "Adaugă la favorite",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesAddToSavedMedia": "Adaugă la media salvată",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "Elimină din media salvată",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "Adaugă la favoritele GIF salvate doar prin URL",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "Elimină din favoritele GIF salvate doar prin URL",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "Adaugă la media salvată",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "Nume",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "Media mea grozavă",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "Text alternativ",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "Descrie media",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "Etichete",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "amuzant, reacție, muncă",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "Nu am putut actualiza media salvată.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "Numele este obligatoriu.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "Cum să salvăm GIF-urile tale favorite?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "Poți salva GIF-urile marcate ca favorite doar cu URL sau le poți încărca în media salvată. Alege opțiunea care se potrivește modului în care le folosești. O poți schimba oricând în Setări > Avansat > Media.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "Favorite doar cu URL (implicit): sincronizate pe toate dispozitivele tale, fără încărcare, nu se contorizează la spațiul de stocare media. Media originală poate dispărea dacă gazda o elimină.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "Media salvate: încărcate, etichetabile, căutabile și persistente, dar se contorizează la limita de media salvată.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "Vom întreba o singură dată.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "Folosește doar URL (recomandat)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "Folosește media salvată",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
-    },
-    "favoritesHideConfirmTitle": "Ascunde favoritele",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "Aceasta va ascunde toate elementele UI legate de favorite, inclusiv butoanele și elementele de meniu. Favoritele tale existente vor fi păstrate și pot fi reactivate oricând din Setări > Avansat > Aspect.",
     "@favoritesHideConfirmDescription": {
@@ -5815,10 +5643,6 @@
     "messagesMediaAutocompleteStickersLabel": "Afișează stickere în completarea automată a expresiilor",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "Afișează media salvată în completarea automată a expresiilor",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilitySaturationTitle": "Saturație",
     "@accessibilitySaturationTitle": {
@@ -8383,10 +8207,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "Media",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "Stickere",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -10636,7 +10456,6 @@
     "premiumVerifyEmailToPurchase": "Trebuie să îți verifici emailul înainte de a putea achiziționa Fluxer Plutonium.",
     "premiumPerkCommunities": "Comunități",
     "premiumPerkMessageCharacterLimit": "Limită de caractere mesaj",
-    "premiumPerkBookmarkedMessages": "Mesaje salvate",
     "premiumPerkFileUploadSize": "Dimensiune fișier încărcat",
     "premiumPerkUseAnimatedEmojis": "Folosește emoji animate",
     "premiumPerkVideoQuality": "Calitatea video",
@@ -10661,9 +10480,7 @@
     "storePlutoniumCompareBackgrounds": "Fundaluri pentru apeluri video pe care le poți salva",
     "storePlutoniumCompareCommunities": "Comunități la care te poți alătura",
     "storePlutoniumCompareCharacters": "Caractere într-un singur mesaj",
-    "storePlutoniumCompareBookmarks": "Mesaje pe care le poți salva",
     "storePlutoniumCompareUpload": "Cel mai mare fișier pe care îl poți încărca",
-    "storePlutoniumCompareSavedMedia": "Elemente media pe care le poți salva pentru mai târziu",
     "storePlutoniumCompareAnimatedEmoji": "Folosește emoji animate în mesaje",
     "storePlutoniumCompareCustomEmoji": "Folosește emojiuri și stickere personalizate în orice comunitate",
     "storePlutoniumCompareAvatar": "Avatar animat și banner de profil",
@@ -11402,16 +11219,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "Micșorează logo-ul la ieșirea din ecranul de pornire",
     "advancedSettingKeyboardHintsLabel": "Indicații de tastatură",
     "advancedSettingKeyboardHintsDescription": "Indicații pentru comenzile rapide de la tastatură în tooltip-uri",
-    "advancedSettingEnableFavoritesLabel": "Activează favoritele",
-    "advancedSettingEnableFavoritesDescription": "Afișează favoritele în toată aplicația",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Comportamentul la intrarea în canalul vocal",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Confirmare sau dublu clic pentru a intra în canalele vocale ale comunităților",
     "advancedSettingRequireDoubleClickJoinLabel": "Solicită dublu clic pentru a te alătura canalelor vocale",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "Confirmă înainte de a te alătura canalelor vocale",
     "advancedSettingAutoSendGifsLabel": "Trimite automat GIF-urile când sunt selectate",
     "advancedSettingAutoSendGifsDescription": "Trimite automat GIF-uri din selector, fără confirmare",
-    "advancedSettingSaveGifFavoritesLabel": "Salvează GIF-urile favorite ca media salvată",
-    "advancedSettingSaveGifFavoritesDescription": "Alege cum sunt stocate GIF-urile marcate ca favorite",
     "advancedSettingMediaButtonsLabel": "Butoane media",
     "advancedSettingMediaButtonsDescription": "Personalizează ce butoane și indicatori apar pe atașamentele media și pe încorporări",
     "advancedSettingPreuploadAttachmentsLabel": "Încarcă atașamente înainte de a trimite",
@@ -11441,7 +11254,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "Afișează indicatorul de expirare a atașamentelor",
     "advancedSettingShowMediaDeleteLabel": "Afișează butonul de ștergere",
     "advancedSettingShowMediaDownloadLabel": "Afișează butonul de descărcare",
-    "advancedSettingShowMediaFavoriteLabel": "Afișează butonul de favorite",
     "advancedSettingShowSuppressEmbedsLabel": "Afișează butonul de suprimare a încorporărilor",
     "advancedSettingShowMessageActionBarLabel": "Afișează bara de acțiuni a mesajelor",
     "advancedSettingShowOnlyMoreButtonLabel": "Afișează doar butonul \"Mai multe\"",
@@ -11450,9 +11262,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "Afișează emoji implicite în completarea automată a expresiilor",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "Afișează emoji personalizate în completarea automată a expresiilor",
     "advancedSettingShowStickersAutocompleteLabel": "Afișează stickere în completarea automată a expresiilor",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "Afișează media salvată în completarea automată a expresiilor",
     "advancedSettingShowGifsButtonLabel": "Afișează butonul GIF-uri",
-    "advancedSettingShowMediaButtonLabel": "Afișează butonul media",
     "advancedSettingShowStickersButtonLabel": "Afișează butonul de stickere",
     "advancedSettingShowEmojiButtonLabel": "Afișează butonul de emoji",
     "advancedSettingShowSendButtonLabel": "Afișează butonul de trimitere",
@@ -11632,10 +11442,6 @@
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
     },
-    "quickSwitcherFavoritesLabel": "Favorite",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
-    },
     "quickSwitcherUserSettingsLabel": "Setări utilizator",
     "@quickSwitcherUserSettingsLabel": {
         "description": "Quick switcher settings entry for user settings."
@@ -11647,18 +11453,6 @@
     "quickSwitcherBookmarksLabel": "Mesaje salvate",
     "@quickSwitcherBookmarksLabel": {
         "description": "Quick switcher settings entry for bookmarks."
-    },
-    "savedMessagesEmptyTitle": "Niciun mesaj salvat",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "Salvează mesajele ca să le regăsești mai târziu.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "Nu mai sunt alte elemente de afișat.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "savedMessagesRemoveTooltip": "Elimină din mesaje salvate",
     "@savedMessagesRemoveTooltip": {
@@ -15427,7 +15221,6 @@
     "keybindActionFocusComposer": "Focalizează zona de text",
     "keybindActionUploadFile": "Încarcă un fișier",
     "keybindActionCopyChannelLink": "Copiază linkul canalului",
-    "keybindActionToggleSavedMedia": "Comută media salvată",
     "keybindActionSendVoiceMessage": "Trimite mesaj vocal",
     "keybindActionAnswerCall": "Răspunde la apelul primit",
     "keybindActionDeclineCall": "Refuză apelul primit",
@@ -17171,10 +16964,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "Limita de media salvată a fost atinsă",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "Conținut blocat",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18628,15 +18417,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "Ai ajuns la limita de {count, plural, one {{count} element media salvat} few {{count} elemente media salvate} other {{count} de elemente media salvate}}. Elimină unul ca să adaugi altul.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "Numele emoji-urilor pot conține doar litere, cifre și underscore.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19129,79 +18909,6 @@
     "sensitiveContentAppLockedHint": "Pentru a alege „Afișare” aici, deschide Fluxer pe web sau pe desktop, mergi la „Confidențialitate” în setări și activează „Permite conținut 18+ pe iPhone și iPad”.",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "Editează",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "Editează media salvată",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "Șterge media salvată",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "Elimini „{name}” din media salvată?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "Nu am putut șterge elementul din media salvată.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "Caută în media salvată",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "Media salvată nu este disponibilă",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "Încearcă din nou peste un moment.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "Niciun element media salvat",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "Salvează media din mesaje pentru a le vedea aici.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "Niciun rezultat",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "Încearcă alt termen de căutare sau alt filtru.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "Toate",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "Imagini",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "Videoclipuri",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "Audio",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF-uri",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

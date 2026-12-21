@@ -70,7 +70,6 @@ mixin _ChannelMenuActions {
       hasUnread: hasUnread,
       showFavorites: showFavorites,
       isFavorite: isFavorite,
-      favoritesEnabled: ref.read(favoritesEnabledProvider),
       tabsShown: ShellTabStrip.showsTabs(context),
       isMuted: isMuted,
       developerMode: developerMode,

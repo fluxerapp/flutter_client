@@ -6,29 +6,22 @@ import 'package:fluxer_app/features/settings/utils/user_settings/user_settings_s
 
 import '../../helpers/test_l10n.dart';
 
-List<UserSettingsSection?> _sections({
-  required bool showFavorites,
-}) => <UserSettingsSection?>[
+List<UserSettingsSection?> _sections() => <UserSettingsSection?>[
   for (final UserSettingsDesktopNavEntry entry in buildUserSettingsDesktopNav(
     showBilling: false,
     showGiveFeedback: false,
     showHelp: false,
     showJoinFluxerLabs: false,
     isTouchPrimary: false,
-    showFavorites: showFavorites,
   ))
     entry.section,
 ];
 
 void main() {
-  test('the Favorites tab follows Messages and media only when enabled', () {
-    final List<UserSettingsSection?> enabled = _sections(showFavorites: true);
-    final int chat = enabled.indexOf(UserSettingsSection.chat);
-    expect(enabled[chat + 1], UserSettingsSection.favorites);
-    expect(
-      _sections(showFavorites: false),
-      isNot(contains(UserSettingsSection.favorites)),
-    );
+  test('the Favorites tab follows Messages and media', () {
+    final List<UserSettingsSection?> sections = _sections();
+    final int chat = sections.indexOf(UserSettingsSection.chat);
+    expect(sections[chat + 1], UserSettingsSection.favorites);
     expect(
       indexForUserSettingsSection(
         UserSettingsSection.favorites,
@@ -38,23 +31,16 @@ void main() {
         showJoinFluxerLabs: false,
         isTouchPrimary: false,
       ),
-      isNull,
+      isNotNull,
     );
   });
 
-  test('settings search finds favorites sections only when enabled', () {
-    List<UserSettingsSearchHit> search(String query, {required bool on}) =>
-        searchVisibleUserSettings(
-          l10n: testL10n,
-          query: query,
-          showBilling: false,
-          isTouchPrimary: false,
-          showFavorites: on,
-        );
-
-    final List<UserSettingsSearchHit> hits = search(
-      testL10n.favoriteItemsKeywordExport,
-      on: true,
+  test('settings search finds favorites sections', () {
+    final List<UserSettingsSearchHit> hits = searchVisibleUserSettings(
+      l10n: testL10n,
+      query: testL10n.favoriteItemsKeywordExport,
+      showBilling: false,
+      isTouchPrimary: false,
     );
     expect(
       hits.any(
@@ -63,20 +49,6 @@ void main() {
             hit.fieldId == 'favorites-transfer',
       ),
       isTrue,
-    );
-    expect(
-      search(testL10n.favoriteItemsKeywordExport, on: false).any(
-        (UserSettingsSearchHit hit) =>
-            hit.section == UserSettingsSection.favorites,
-      ),
-      isFalse,
-    );
-    expect(
-      search(testL10n.advancedSettingSaveGifFavoritesLabel, on: true).any(
-        (UserSettingsSearchHit hit) =>
-            hit.label == testL10n.advancedSettingSaveGifFavoritesLabel,
-      ),
-      isFalse,
     );
   });
 

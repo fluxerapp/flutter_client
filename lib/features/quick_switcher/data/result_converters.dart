@@ -101,7 +101,7 @@ String? _resolveChannelSubtitle(
   String? viewContext,
 ) {
   if (viewContext == 'favorites') {
-    return l10n.quickSwitcherFavoritesLabel;
+    return l10n.favoritesChannelsTitle;
   }
   return subtitle;
 }

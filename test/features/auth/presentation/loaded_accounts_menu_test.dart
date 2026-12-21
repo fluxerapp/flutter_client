@@ -5,7 +5,6 @@ import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/features/auth/domain/account_entry.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/account_menu/loaded_accounts.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/account_menu/row.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/shell/providers/account_rail_available_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -28,7 +27,6 @@ void main() {
         overrides: [
           ...accountEntriesOverrides(entries),
           accountRailAvailableProvider.overrideWithValue(barAvailable),
-          favoritesEnabledProvider.overrideWithValue(false),
         ],
         child: MediaQuery(
           data: const MediaQueryData(size: Size(1200, 900)),

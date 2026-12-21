@@ -426,54 +426,41 @@ void main() {
       );
     });
 
-    for (final bool favoritesEnabled in <bool>[false, true]) {
-      test('names the favorite toggle for favorites on: $favoritesEnabled', () {
-        ChannelMenuEntry entryFor({required bool isFavorite}) {
-          final ChannelMenuState state = resolveChannelMenuState(
-            channel: textChannel,
-            guild: guild,
-            parentCategory: null,
-            permissionBits: PermissionBits.viewChannel,
-            hasUnread: false,
-            showFavorites: true,
-            isFavorite: isFavorite,
-            favoritesEnabled: favoritesEnabled,
-            isMuted: false,
-            developerMode: false,
-            matureAccess: MatureAccess.allowed,
-            hasAgreedToMatureContent: false,
-            voiceChannelJoinRequiresDoubleClick: false,
-          );
-          return <ChannelMenuEntry>[
-            for (final ChannelMenuGroup group in buildChannelMenuGroups(
-              l10n: l10n,
-              state: state,
-            ))
-              ...group,
-          ].singleWhere(
-            (ChannelMenuEntry entry) =>
-                entry.action == ChannelMenuAction.toggleFavorite,
-          );
-        }
+    test('names the favorite toggle Favorite channels', () {
+      ChannelMenuEntry entryFor({required bool isFavorite}) {
+        final ChannelMenuState state = resolveChannelMenuState(
+          channel: textChannel,
+          guild: guild,
+          parentCategory: null,
+          permissionBits: PermissionBits.viewChannel,
+          hasUnread: false,
+          showFavorites: true,
+          isFavorite: isFavorite,
+          isMuted: false,
+          developerMode: false,
+          matureAccess: MatureAccess.allowed,
+          hasAgreedToMatureContent: false,
+          voiceChannelJoinRequiresDoubleClick: false,
+        );
+        return <ChannelMenuEntry>[
+          for (final ChannelMenuGroup group in buildChannelMenuGroups(
+            l10n: l10n,
+            state: state,
+          ))
+            ...group,
+        ].singleWhere(
+          (ChannelMenuEntry entry) =>
+              entry.action == ChannelMenuAction.toggleFavorite,
+        );
+      }
 
-        final ChannelMenuEntry add = entryFor(isFavorite: false);
-        final ChannelMenuEntry remove = entryFor(isFavorite: true);
-        expect(
-          add.label,
-          favoritesEnabled
-              ? l10n.favoritesAddToFavoriteChannels
-              : l10n.favoritesAddToFavorites,
-        );
-        expect(
-          remove.label,
-          favoritesEnabled
-              ? l10n.favoritesRemoveFromFavoriteChannels
-              : l10n.favoritesRemoveFromFavorites,
-        );
-        expect(add.icon, PhosphorIconsBold.star);
-        expect(remove.icon, PhosphorIconsFill.star);
-      });
-    }
+      final ChannelMenuEntry add = entryFor(isFavorite: false);
+      final ChannelMenuEntry remove = entryFor(isFavorite: true);
+      expect(add.label, l10n.favoritesAddToFavoriteChannels);
+      expect(remove.label, l10n.favoritesRemoveFromFavoriteChannels);
+      expect(add.icon, PhosphorIconsBold.star);
+      expect(remove.icon, PhosphorIconsFill.star);
+    });
   });
 
   group('thread-only channel menu', () {

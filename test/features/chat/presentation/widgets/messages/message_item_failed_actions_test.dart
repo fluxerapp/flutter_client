@@ -13,13 +13,11 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_action_bar.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
 import 'package:fluxer_app/features/chat/providers/messages/saved_message_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/translation_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/time_format_providers.dart';
@@ -81,9 +79,6 @@ Widget _app(Widget child, {required bool touchPrimary}) {
         const AppearancePreferencesState(),
       ),
       isMessageSavedProvider('m1').overrideWith((ref) => Stream.value(false)),
-      favoriteMemesProvider.overrideWith(
-        (ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
-      ),
       messageTranslationAvailableProvider.overrideWith(
         (ref) => Future<bool>.value(false),
       ),

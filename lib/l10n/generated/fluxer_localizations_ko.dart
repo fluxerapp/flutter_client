@@ -1448,18 +1448,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   }
 
   @override
-  String get dmFavoriteDm => 'DM 즐겨찾기';
-
-  @override
-  String get dmUnfavoriteDm => 'DM 즐겨찾기 해제';
-
-  @override
-  String get dmFavoriteGroupDm => '그룹 DM 즐겨찾기';
-
-  @override
-  String get dmUnfavoriteGroupDm => '그룹 DM 즐겨찾기 해제';
-
-  @override
   String get dmChangeFriendNickname => '친구 닉네임 변경';
 
   @override
@@ -1681,19 +1669,10 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get emojiInfoVerifiedCommunity => '인증된 커뮤니티';
 
   @override
-  String get emojiInfoAddToFavorites => '즐겨찾기에 추가';
-
-  @override
-  String get emojiInfoRemoveFromFavorites => '즐겨찾기에서 삭제';
-
-  @override
   String get emojiFrequentlyUsed => '자주 사용함';
 
   @override
   String get emojiTabGifs => 'GIF';
-
-  @override
-  String get emojiTabMedia => '미디어';
 
   @override
   String get emojiTabStickers => '스티커';
@@ -1717,7 +1696,8 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get gifPickerFavoritesEmptyTitle => '아직 즐겨찾는 GIF가 없습니다';
 
   @override
-  String get gifPickerFavoritesEmptyDescription => 'GIF에 별표를 표시하면 여기에 표시됩니다.';
+  String get gifPickerFavoritesEmptyDescription =>
+      'Add a GIF to Favorites to see it here.';
 
   @override
   String get gifPickerTrending => '인기 GIF';
@@ -5163,30 +5143,27 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       '홈 화면에 지금 활동 중을 표시하면 음성 채널에 있는 친구를 확인할 수 있습니다. 미리보기, 채널 정보, 이미 참여 중인 사람, 빠르게 참여하는 방법까지 볼 수 있습니다.';
 
   @override
-  String get lookAndFeelFavoritesSectionTitle => '즐겨찾기';
+  String get lookAndFeelFavoritesSectionTitle => 'Favorite channels';
 
   @override
   String get lookAndFeelFavoritesSectionDescription =>
       '앱 전체에서 즐겨찾기의 표시 여부를 제어합니다.';
 
   @override
-  String get lookAndFeelEnableFavoritesLabel => '즐겨찾기 사용';
+  String get lookAndFeelEnableFavoritesLabel => 'Show Favorite channels';
 
   @override
   String get lookAndFeelEnableFavoritesDescription =>
       '활성화하면 채널을 즐겨찾기에 추가할 수 있으며 즐겨찾기 섹션에 표시됩니다. 비활성화하면 즐겨찾기 관련 UI 요소(버튼, 메뉴 항목)가 모두 숨겨집니다. 기존 즐겨찾기는 유지됩니다.';
 
   @override
-  String get favoritesTitle => '즐겨찾기';
-
-  @override
-  String get favoritesEmptyTitle => '아직 즐겨찾기가 없습니다';
+  String get favoritesEmptyTitle => 'No favorite channels yet';
 
   @override
   String get favoritesEmptyDescription => '채팅 헤더에서 채널을 별표 표시하여 여기에 보관하세요.';
 
   @override
-  String get favoritesWelcomeTitle => '즐겨찾기에 오신 것을 환영합니다';
+  String get favoritesWelcomeTitle => 'Welcome to Favorite channels';
 
   @override
   String get favoritesWelcomeDescription =>
@@ -5196,25 +5173,25 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get favoritesWelcomeTip => '마음에 들지 않으세요? 언제든지 끌 수 있습니다.';
 
   @override
-  String get favoritesDisableButton => '즐겨찾기 비활성화';
+  String get favoritesDisableButton => 'Hide Favorite channels';
 
   @override
-  String get favoritesAddedToast => '즐겨찾기에 추가됨';
+  String get favoritesAddedToast => 'Added to Favorite channels';
 
   @override
-  String get favoritesRemovedToast => '즐겨찾기에서 삭제됨';
+  String get favoritesRemovedToast => 'Removed from Favorite channels';
 
   @override
-  String get favoritesHiddenToast => '즐겨찾기 숨김';
+  String get favoritesHiddenToast => 'Favorite channels hidden';
 
   @override
-  String get favoritesMute => '즐겨찾기 알림 끄기';
+  String get favoritesMute => 'Mute Favorite channels';
 
   @override
-  String get favoritesUnmute => '즐겨찾기 알림 켜기';
+  String get favoritesUnmute => 'Unmute Favorite channels';
 
   @override
-  String get favoritesHeaderMenu => '즐겨찾기 메뉴';
+  String get favoritesHeaderMenu => 'Open Favorite channels menu';
 
   @override
   String get favoritesCreateCategory => '카테고리 만들기';
@@ -5247,132 +5224,10 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get favoritesOtherCategory => '기타';
 
   @override
-  String get favoritesRemoveFromFavorites => '즐겨찾기에서 삭제';
-
-  @override
-  String get favoritesAddToFavorites => '즐겨찾기에 추가';
-
-  @override
-  String get favoritesAddToSavedMedia => '저장된 미디어에 추가';
-
-  @override
-  String get favoritesRemoveFromSavedMedia => '저장된 미디어에서 제거';
-
-  @override
-  String get favoritesAddToUrlOnlyGifFavorites => 'URL 전용 GIF 즐겨찾기에 추가';
-
-  @override
-  String get favoritesRemoveFromUrlOnlyGifFavorites => 'URL 전용 GIF 즐겨찾기에서 제거';
-
-  @override
-  String get savedMediaAddTitle => '저장된 미디어에 추가';
-
-  @override
-  String get savedMediaFormNameLabel => '이름';
-
-  @override
-  String get savedMediaFormNameHint => '내 멋진 미디어';
-
-  @override
-  String get savedMediaFormAltTextLabel => '대체 텍스트';
-
-  @override
-  String get savedMediaFormAltTextHint => '미디어를 설명해 주세요';
-
-  @override
-  String get savedMediaFormTagsLabel => '태그';
-
-  @override
-  String get savedMediaFormTagsHint => '재미, 반응, 업무';
-
-  @override
-  String get savedMediaSaveError => '저장된 미디어를 업데이트할 수 없습니다.';
-
-  @override
-  String get savedMediaNameRequired => '이름을 입력해 주세요.';
-
-  @override
-  String get savedMediaEdit => '편집';
-
-  @override
-  String get savedMediaEditTitle => '저장된 미디어 편집';
-
-  @override
-  String get savedMediaDeleteTitle => '저장된 미디어 삭제';
-
-  @override
-  String savedMediaDeleteConfirm(String name) {
-    return '저장된 미디어에서 \"$name\"을(를) 삭제할까요?';
-  }
-
-  @override
-  String get savedMediaDeleteFailed => '저장된 미디어를 삭제하지 못했습니다.';
-
-  @override
-  String get savedMediaSearchHint => '저장된 미디어 검색';
-
-  @override
-  String get savedMediaUnavailableTitle => '저장된 미디어를 사용할 수 없음';
-
-  @override
-  String get savedMediaUnavailableBody => '잠시 후에 다시 시도해 주세요.';
-
-  @override
-  String get savedMediaEmptyTitle => '저장된 미디어 없음';
-
-  @override
-  String get savedMediaEmptyBody => '메시지의 미디어를 저장하면 여기에 표시됩니다.';
-
-  @override
-  String get savedMediaNoResultsTitle => '결과 없음';
-
-  @override
-  String get savedMediaNoResultsBody => '다른 검색어나 필터를 사용해 보세요.';
-
-  @override
-  String get savedMediaFilterAll => '전체';
-
-  @override
-  String get savedMediaFilterImages => '이미지';
-
-  @override
-  String get savedMediaFilterVideos => '동영상';
-
-  @override
-  String get savedMediaFilterAudio => '오디오';
-
-  @override
-  String get savedMediaFilterGifs => 'GIF';
-
-  @override
   String get savedMediaGifBadge => 'GIF';
 
   @override
-  String get gifFavoriteFirstTimeTitle => 'GIF 즐겨찾기를 어떻게 저장할까요?';
-
-  @override
-  String get gifFavoriteFirstTimeDescription =>
-      '별표 표시한 GIF를 URL만 저장된 즐겨찾기로 저장하거나 저장된 미디어에 업로드할 수 있습니다. 사용 방식에 맞는 것을 선택하세요. 설정 > 고급 > 미디어에서 언제든지 변경할 수 있습니다.';
-
-  @override
-  String get gifFavoriteFirstTimeUrlOnlyDetails =>
-      'URL 전용 즐겨찾기(기본값): 기기 간 동기화되며, 업로드되지 않고 저장된 미디어에 포함되지 않습니다. 원본 미디어가 호스트에서 삭제될 경우 사라질 수 있습니다.';
-
-  @override
-  String get gifFavoriteFirstTimeSavedMediaDetails =>
-      '저장된 미디어: 업로드, 태그 지정, 검색 및 영구 저장이 가능하지만 저장된 미디어 제한에 포함됩니다.';
-
-  @override
-  String get gifFavoriteFirstTimeHint => '한 번만 여쭤볼게요.';
-
-  @override
-  String get gifFavoriteFirstTimeUseUrlOnly => 'URL만 사용 (권장)';
-
-  @override
-  String get gifFavoriteFirstTimeUseSavedMedia => '저장된 미디어 사용';
-
-  @override
-  String get favoritesHideConfirmTitle => '즐겨찾기 숨기기';
+  String get favoritesHideConfirmTitle => 'Hide Favorite channels';
 
   @override
   String get favoritesHideConfirmDescription =>
@@ -5566,9 +5421,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get messagesMediaAutocompleteStickersLabel => '표현 자동 완성에 스티커 표시';
-
-  @override
-  String get messagesMediaAutocompleteSavedMediaLabel => '표현 자동 완성에 저장된 미디어 표시';
 
   @override
   String get accessibilitySaturationTitle => '채도';
@@ -8051,9 +7903,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get composerAutocompleteOptionalArgumentsHeading => '선택적 인수';
-
-  @override
-  String get composerAutocompleteMediaHeading => '미디어';
 
   @override
   String get composerAutocompleteStickersHeading => '스티커';
@@ -10693,9 +10542,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get premiumPerkMessageCharacterLimit => '메시지 글자 수 제한';
 
   @override
-  String get premiumPerkBookmarkedMessages => '북마크한 메시지';
-
-  @override
   String get premiumPerkFileUploadSize => '파일 업로드 크기';
 
   @override
@@ -10743,13 +10589,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get storePlutoniumCompareCharacters => '단일 메시지당 글자 수';
 
   @override
-  String get storePlutoniumCompareBookmarks => '북마크할 수 있는 메시지';
-
-  @override
   String get storePlutoniumCompareUpload => '업로드할 수 있는 가장 큰 파일';
-
-  @override
-  String get storePlutoniumCompareSavedMedia => '나중에 저장할 수 있는 미디어 항목';
 
   @override
   String get storePlutoniumCompareAnimatedEmoji => '메시지에서 애니메이션 이모티콘 사용';
@@ -12056,10 +11896,11 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get advancedSettingKeyboardHintsDescription => '툴팁에 키보드 단축키 힌트 표시';
 
   @override
-  String get advancedSettingEnableFavoritesLabel => '즐겨찾기 사용';
+  String get advancedSettingEnableFavoritesLabel => 'Show Favorite channels';
 
   @override
-  String get advancedSettingEnableFavoritesDescription => '앱 전체에서 즐겨찾기 표시';
+  String get advancedSettingEnableFavoritesDescription =>
+      'Show Favorite channels in the community list and menus';
 
   @override
   String get advancedSettingVoiceChannelJoinBehaviorLabel => '음성 채널 참여 방식';
@@ -12080,12 +11921,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get advancedSettingAutoSendGifsDescription => 'GIF 선택기에서 확인 없이 자동 전송';
-
-  @override
-  String get advancedSettingSaveGifFavoritesLabel => 'GIF 즐겨찾기를 저장된 미디어로 저장';
-
-  @override
-  String get advancedSettingSaveGifFavoritesDescription => '즐겨찾는 GIF 저장 방식 선택';
 
   @override
   String get advancedSettingMediaButtonsLabel => '미디어 버튼';
@@ -12185,7 +12020,8 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get advancedSettingShowMediaDownloadLabel => '다운로드 버튼 표시';
 
   @override
-  String get advancedSettingShowMediaFavoriteLabel => '즐겨찾기 버튼 표시';
+  String get advancedSettingShowMediaFavoriteLabel =>
+      'Show Add to Favorites button on media';
 
   @override
   String get advancedSettingShowSuppressEmbedsLabel => '임베드 숨기기 버튼 표시';
@@ -12214,14 +12050,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get advancedSettingShowStickersAutocompleteLabel => '표현 자동 완성에 스티커 표시';
 
   @override
-  String get advancedSettingShowSavedMediaAutocompleteLabel =>
-      '표현 자동 완성에 저장된 미디어 표시';
-
-  @override
   String get advancedSettingShowGifsButtonLabel => 'GIF 버튼 표시';
-
-  @override
-  String get advancedSettingShowMediaButtonLabel => '미디어 버튼 표시';
 
   @override
   String get advancedSettingShowStickersButtonLabel => '스티커 버튼 표시';
@@ -12611,9 +12440,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get quickSwitcherDirectMessagesLabel => 'DM';
 
   @override
-  String get quickSwitcherFavoritesLabel => '즐겨찾기';
-
-  @override
   String get quickSwitcherUserSettingsLabel => '사용자 설정';
 
   @override
@@ -12623,13 +12449,8 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get quickSwitcherBookmarksLabel => '북마크';
 
   @override
-  String get savedMessagesEmptyTitle => '북마크 없음';
-
-  @override
-  String get savedMessagesEmptyBody => '나중에 다시 보고 싶은 메시지는 북마크에 저장하세요.';
-
-  @override
-  String get savedMessagesEndBody => '더 이상 볼 내용이 없습니다.';
+  String get savedMessagesEmptyBody =>
+      'Bookmark a message to find it here later.';
 
   @override
   String get savedMessagesRemoveTooltip => '북마크 삭제';
@@ -16334,9 +16155,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get keybindActionCopyChannelLink => '채널 링크 복사';
 
   @override
-  String get keybindActionToggleSavedMedia => '저장된 미디어 전환';
-
-  @override
   String get keybindActionSendVoiceMessage => '음성 메시지 보내기';
 
   @override
@@ -17414,19 +17232,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       other: '$count개',
     );
     return '북마크가 $_temp0에 도달했습니다. 새로 추가하려면 하나를 삭제하세요.';
-  }
-
-  @override
-  String get savedMediaLimitTitle => '저장된 미디어 한도에 도달했습니다';
-
-  @override
-  String savedMediaLimitMessage(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count개',
-    );
-    return '저장된 미디어 항목이 최대 한도인 $_temp0에 도달했습니다. 새로 추가하려면 하나를 삭제하세요.';
   }
 
   @override
@@ -18741,12 +18546,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get reactionTooltipViewAll => 'Click to view all reactions';
 
   @override
-  String get emojiMenuFavorite => 'Favorite emoji';
-
-  @override
-  String get emojiMenuUnfavorite => 'Unfavorite emoji';
-
-  @override
   String get emojiMenuCopyUrl => 'Copy emoji URL';
 
   @override
@@ -18754,12 +18553,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get emojiMenuCopyId => 'Copy emoji ID';
-
-  @override
-  String get stickerMenuFavorite => 'Favorite sticker';
-
-  @override
-  String get stickerMenuUnfavorite => 'Unfavorite sticker';
 
   @override
   String get stickerMenuCopyId => 'Copy sticker ID';
@@ -18790,79 +18583,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   @override
   String stickerClonedToast(String stickerName, String targetName) {
     return 'Cloned sticker $stickerName to $targetName';
-  }
-
-  @override
-  String get gifPickerImportFavorites => 'Import GIFs';
-
-  @override
-  String get gifPickerExportFavorites => 'Export GIF URLs';
-
-  @override
-  String get gifExportFailed => 'Couldn\'t export GIF URLs';
-
-  @override
-  String get gifImportTitle => 'Import favorite GIFs';
-
-  @override
-  String get gifImportUrlsLabel => 'GIF URLs';
-
-  @override
-  String get gifImportInstructions => 'Paste GIF URLs below, one per line.';
-
-  @override
-  String get gifImportLimitReached => 'You\'re at the favorite GIF limit.';
-
-  @override
-  String get gifImportStart => 'Import';
-
-  @override
-  String get gifImportCancel => 'Cancel import';
-
-  @override
-  String get gifImportClose => 'Close';
-
-  @override
-  String get gifImportDone => 'Done';
-
-  @override
-  String get gifImportMore => 'Import more';
-
-  @override
-  String get gifImportBackground =>
-      'You can close this modal. The import will continue in the background.';
-
-  @override
-  String gifImportProgress(
-    int processedCount,
-    int totalCount,
-    int importedCount,
-  ) {
-    return 'Importing… $processedCount / $totalCount processed, $importedCount added.';
-  }
-
-  @override
-  String gifImportComplete(int importedCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      importedCount,
-      locale: localeName,
-      other: 'Import complete. Added $importedCount GIFs.',
-      one: 'Import complete. Added 1 GIF.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String gifImportCompleteWithSkipped(int importedCount, int skippedCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      importedCount,
-      locale: localeName,
-      other:
-          'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
-      one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -20531,18 +20251,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   }
 
   @override
-  String pickerA11ySavedMediaItem(String name, String type) {
-    String _temp0 = intl.Intl.selectLogic(type, {
-      'image': '$name, image',
-      'gif': '$name, GIF',
-      'video': '$name, video',
-      'audio': '$name, audio',
-      'other': '$name',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String pickerA11yGalleryPhoto(int position, int total) {
     final intl.NumberFormat positionNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -22200,6 +21908,135 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get favoriteItemsSizeUnitTerabyte => 'TB';
 
   @override
+  String favoriteLinkOpen(String filename) {
+    return 'Open $filename';
+  }
+
+  @override
+  String get favoriteLinkRole => 'favorite link';
+
+  @override
+  String favoriteItemsShowProviderGifs(String gifProviderName) {
+    return 'Show $gifProviderName GIFs';
+  }
+
+  @override
+  String favoriteItemsProviderGifsHidden(String gifProviderName) {
+    return '$gifProviderName GIFs are hidden';
+  }
+
+  @override
+  String favoriteItemsAllProviderGifs(String gifProviderName) {
+    return 'All your favorites are $gifProviderName GIFs.';
+  }
+
+  @override
+  String gifPickerFavoriteProviderGifs(String gifProviderName) {
+    return 'Favorite $gifProviderName GIFs';
+  }
+
+  @override
+  String get gifPickerFavoriteGifOptions => 'Favorite GIF options';
+
+  @override
+  String gifPickerProviderGifsOnly(String gifProviderName) {
+    return '$gifProviderName GIFs only';
+  }
+
+  @override
+  String gifPickerNoFavoriteProviderGifs(String gifProviderName) {
+    return 'No favorite $gifProviderName GIFs';
+  }
+
+  @override
+  String gifPickerTurnOffProviderGifsOnly(String gifProviderName) {
+    return 'Turn off $gifProviderName GIFs only in the menu to see all your favorite GIFs.';
+  }
+
+  @override
+  String get favoriteItemsLinksPlaceholder => 'Paste one or more links';
+
+  @override
+  String favoriteItemsLinkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count links',
+      one: '$count link',
+      zero: 'No links found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoriteItemsTooManyLinks(int max) {
+    return 'You can add up to $max links at a time. Remove some and try again.';
+  }
+
+  @override
+  String favoriteItemsLinksFailedIntro(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'These links couldn\'t be added. Fix them or remove them, then try again.',
+      one: 'This link couldn\'t be added. Fix it or remove it, then try again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favoriteItemsLinksFailedList => 'Links that couldn\'t be added';
+
+  @override
+  String get favoriteItemsLinkReasonInvalid => 'This is not a valid link.';
+
+  @override
+  String favoriteItemsLinkReasonUnsupported(String productName) {
+    return '$productName couldn\'t open this link.';
+  }
+
+  @override
+  String get favoriteItemsLinkReasonBlocked => 'Blocked by our safety systems.';
+
+  @override
+  String get favoriteItemsLinkReasonFailed =>
+      'Something went wrong. Try again.';
+
+  @override
+  String favoriteItemsAddingLink(int done, int total) {
+    return 'Adding link $done of $total';
+  }
+
+  @override
+  String get favoriteItemsAddingLinksSpoken => 'Adding links to Favorites';
+
+  @override
+  String favoriteItemsLinksAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count links to Favorites',
+      one: 'Added $count link to Favorites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoriteItemsLinksAlreadyFavorite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count links were already in your Favorites',
+      one: '$count link was already in your Favorites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favoriteItemsLinksCancelled => 'Stopped adding links';
+
+  @override
   String get favoriteItemsAddToFavorites => 'Add to Favorites';
 
   @override
@@ -22216,16 +22053,16 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       'Remove from Favorite channels';
 
   @override
-  String get emojiMenuPinToTop => 'Pin to top';
+  String get emojiMenuPinToPicker => 'Pin to emoji picker';
 
   @override
-  String get emojiMenuUnpinFromTop => 'Unpin from top';
+  String get emojiMenuUnpinFromPicker => 'Unpin from emoji picker';
 
   @override
-  String get stickerMenuPinToTop => 'Pin to top';
+  String get stickerMenuPinToPicker => 'Pin to sticker picker';
 
   @override
-  String get stickerMenuUnpinFromTop => 'Unpin from top';
+  String get stickerMenuUnpinFromPicker => 'Unpin from sticker picker';
 
   @override
   String get bookmarksSearchPlaceholder => 'Search bookmarks';
@@ -22237,11 +22074,11 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get bookmarksNoLongerAvailable => 'No longer available';
 
   @override
-  String get bookmarksEditedAfterSave => 'Edited after you saved it';
+  String get bookmarksEditedAfterSave => 'Edited after you bookmarked it';
 
   @override
   String bookmarksSavedOn(String date) {
-    return 'Saved $date';
+    return 'Bookmarked $date';
   }
 
   @override
@@ -22286,7 +22123,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get bookmarksLostAccess =>
-      'You lost access to this saved message. Remove?';
+      'You lost access to this bookmarked message. Remove the bookmark?';
 
   @override
   String get bookmarksRemove => 'Remove';
@@ -22478,7 +22315,7 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       'Everything you add shows up in this tab. Tap one to send it, or press and hold it to rename or tag it.';
 
   @override
-  String get favoriteItemsUploadFile => 'Upload file';
+  String get favoriteItemsUploadFiles => 'Upload files';
 
   @override
   String get favoriteItemsDropToAdd => 'Drop files to add them to Favorites';
@@ -22545,10 +22382,10 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get favoriteItemsUploadCancelled => 'Upload cancelled';
 
   @override
-  String get favoriteItemsAddFromLink => 'Add from link';
+  String get favoriteItemsAddFromLinks => 'Add from links';
 
   @override
-  String get favoriteItemsLinkLabel => 'Link';
+  String get favoriteItemsLinksLabel => 'Links';
 
   @override
   String get favoriteItemsLinkAdd => 'Add';

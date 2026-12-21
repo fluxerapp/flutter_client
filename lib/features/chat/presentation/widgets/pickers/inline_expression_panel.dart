@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_picker.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/expression_segmented_tabs.dart';
@@ -17,7 +16,6 @@ import 'package:fluxer_app/features/chat/providers/pickers/sticker_picker_provid
 import 'package:fluxer_app/features/chat/utils/composer/emoji_picker_precache.dart';
 import 'package:fluxer_app/features/chat/utils/composer/expression_tabs.dart';
 import 'package:fluxer_app/features/favorites/domain/selection.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -37,7 +35,6 @@ class ExpressionPanelContent extends ConsumerStatefulWidget {
     this.onEmojiSelect,
     this.onGifSelect,
     this.onStickerSelect,
-    this.onFavoriteMemeSelect,
     this.onFavoriteItemSelect,
     this.onSearchActivated,
     this.sheetDragHandlers,
@@ -50,7 +47,6 @@ class ExpressionPanelContent extends ConsumerStatefulWidget {
   final void Function(String name, String surrogates)? onEmojiSelect;
   final ValueChanged<FluxerSelectedGif>? onGifSelect;
   final ValueChanged<StickerEntry>? onStickerSelect;
-  final ValueChanged<FavoriteMemeSelection>? onFavoriteMemeSelect;
   final ValueChanged<FavoriteItemSelection>? onFavoriteItemSelect;
   final VoidCallback? onSearchActivated;
   final FocusNode searchFocusNode;
@@ -183,7 +179,6 @@ class _ExpressionPanelContentState extends ConsumerState<ExpressionPanelContent>
               onEmojiSelect: widget.onEmojiSelect,
               onGifSelect: widget.onGifSelect,
               onStickerSelect: widget.onStickerSelect,
-              onFavoriteMemeSelect: widget.onFavoriteMemeSelect,
               onFavoriteItemSelect: widget.onFavoriteItemSelect,
               onTabChanged: (ExpressionPickerTab tab) {
                 if (tab != selectedTab) {
@@ -251,12 +246,10 @@ class _ExpressionPanelContentState extends ConsumerState<ExpressionPanelContent>
     List<ExpressionPickerTab> visibleTabs,
   ) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final bool favorites = ref.watch(favoritesEnabledProvider);
     return ExpressionSegmentedTabs(
       tabs: visibleTabs,
       selected: selectedTab,
-      labelOf: (ExpressionPickerTab tab) =>
-          expressionTabLabel(tab, l10n, favorites: favorites),
+      labelOf: (ExpressionPickerTab tab) => expressionTabLabel(tab, l10n),
       onSelected: (ExpressionPickerTab tab) {
         if (widget.scrollController.hasClients) {
           widget.scrollController.jumpTo(0);

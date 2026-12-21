@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/deep_links/app_page_links.dart';
@@ -15,6 +17,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_m
 import 'package:fluxer_app/features/chat/utils/channel_jump_navigator.dart';
 import 'package:fluxer_app/features/chat/utils/messages/spoiler_utils.dart';
 import 'package:fluxer_app/features/emoji/presentation/widgets/message_emoji/message_emoji_interaction.dart';
+import 'package:fluxer_app/features/favorites/utils/link_marker.dart';
 import 'package:fluxer_app/features/gifts/utils/gift_code_utils.dart';
 import 'package:fluxer_app/features/guilds/utils/invites/link_navigator.dart';
 import 'package:fluxer_app/features/profile/presentation/user_profile_sheet.dart';
@@ -157,6 +160,14 @@ Widget? _fluxerLinkWidgetBuilder(
   );
   if (appPage != null) {
     return AppPageJumpLinkMention(page: appPage, baseStyle: style);
+  }
+  final String? favoriteFilename = favoriteLinkFilename(href);
+  if (favoriteFilename != null) {
+    return FavoriteLinkMention(
+      filename: favoriteFilename,
+      baseStyle: style,
+      onTap: () => unawaited(_fluxerOnTapLink(context, href)),
+    );
   }
   final String resolvedHref = _resolvedHref(href);
   final ChannelJumpLink? link = parseChannelJumpLink(resolvedHref);

@@ -1,5 +1,3 @@
-import 'package:fluxer_app/features/chat/domain/favorite_gif_entry.dart';
-
 const Set<String> _signatureFieldNames = {'ex', 'is', 'hm', 'uc'};
 
 String formDecodeQueryName(String name) {
@@ -38,22 +36,3 @@ String stripAttachmentSignature(String url) {
   }
   return '$base?${preserved.join('&')}$fragment';
 }
-
-FavoriteGifEntry stripFavoriteGifEntrySignatures(FavoriteGifEntry entry) =>
-    FavoriteGifEntry(
-      url: stripAttachmentSignature(entry.url),
-      proxyUrl: stripAttachmentSignature(entry.proxyUrl),
-      width: entry.width,
-      height: entry.height,
-      contentType: entry.contentType,
-      placeholder: entry.placeholder,
-      media: {
-        for (final MapEntry(:key, :value) in entry.media.entries)
-          key: FavoriteGifMediaFormat(
-            src: stripAttachmentSignature(value.src),
-            proxySrc: stripAttachmentSignature(value.proxySrc),
-            width: value.width,
-            height: value.height,
-          ),
-      },
-    );

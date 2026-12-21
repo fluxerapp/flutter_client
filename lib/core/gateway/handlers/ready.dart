@@ -6,7 +6,6 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/gateway/event_handler.dart';
 import 'package:fluxer_app/core/gateway/handlers/context.dart';
 import 'package:fluxer_app/core/gateway/handlers/members.dart';
-import 'package:fluxer_app/core/gateway/handlers/user.dart';
 import 'package:fluxer_app/core/gateway/presence_store.dart';
 import 'package:fluxer_app/core/gateway/ready_guild_parser.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
@@ -128,7 +127,6 @@ class ReadyHandler {
         await _gateway.database.userGuildSettingsDao.clearAll();
         await _gateway.database.userNotesDao.clearAll();
         await _gateway.database.pinnedDmsDao.clearAll();
-        await _gateway.database.favoriteMemesDao.clearAll();
         await _gateway.database.rtcRegionsDao.clearAll();
         await _gateway.database.guildEmojiDao.clearAll();
         await _gateway.database.guildStickerDao.clearAll();
@@ -560,13 +558,6 @@ class ReadyHandler {
           ),
       ];
       await _gateway.database.pinnedDmsDao.replaceAll(companions);
-    }
-
-    final favoriteMemes = event.favoriteMemes;
-    if (favoriteMemes != null) {
-      await _gateway.database.favoriteMemesDao.replaceAll(
-        favoriteMemeCompanions(favoriteMemes),
-      );
     }
 
     final rtcRegions = event.rtcRegions;

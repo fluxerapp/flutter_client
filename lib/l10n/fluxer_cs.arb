@@ -1123,22 +1123,6 @@
     "@dmUnpinGroupDm": {
         "description": "DM context menu action to unpin a group DM."
     },
-    "dmFavoriteDm": "Přidat soukromou konverzaci do oblíbených",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "Odebrat soukromou konverzaci z oblíbených",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "Přidat skupinovou konverzaci do oblíbených",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "Odebrat skupinovou konverzaci z oblíbených",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "Změnit přezdívku přítele",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1388,10 +1372,6 @@
     "emojiTabGifs": "GIFy",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "Média",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "Samolepky",
     "@emojiTabStickers": {
@@ -4328,37 +4308,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "Oblíbené",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "Ovládejte viditelnost oblíbených položek v celé aplikaci.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "Zapnout oblíbené",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "Když je tato funkce povolena, můžete označit kanály jako oblíbené a zobrazí se v sekci Oblíbené. Když je zakázána, skryjí se všechny prvky uživatelského rozhraní související s oblíbenými (tlačítka, položky nabídky). Vaše stávající oblíbené položky budou zachovány.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "Oblíbené",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "Zatím žádné oblíbené položky",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "Označte kanály hvězdičkou v záhlaví chatu, abyste je měli zde.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "Vítejte v oblíbených",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "Váš osobní prostor pro rychlý přístup k oblíbeným kanálům, soukromým i skupinovým konverzacím. Kliknutím na hvězdičku u libovolného kanálu ho sem přidáte.",
     "@favoritesWelcomeDescription": {
@@ -4367,34 +4327,6 @@
     "favoritesWelcomeTip": "Nelíbí se vám? Kdykoli to můžete vypnout.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "Vypnout oblíbené",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "Přidáno k oblíbeným",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "Odebráno z oblíbených",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "Oblíbené skryty",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "Ztlumit oblíbené",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "Zrušit ztlumení oblíbených",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "Nabídka Oblíbených",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "Vytvořit kategorii",
     "@favoritesCreateCategory": {
@@ -4435,18 +4367,6 @@
     "favoritesOtherCategory": "Jiné",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "Odebrat z oblíbených",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "Přidat k oblíbeným",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesHideConfirmTitle": "Skrýt oblíbené",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "Tímto skryjete všechny prvky uživatelského rozhraní související s oblíbenými, včetně tlačítek a položek nabídky. Vaše stávající oblíbené položky budou zachovány a lze je kdykoli znovu povolit v Nastavení > Pokročilé > Vzhled.",
     "@favoritesHideConfirmDescription": {
@@ -4668,10 +4588,6 @@
     "messagesMediaAutocompleteStickersLabel": "Zobrazovat samolepky v automatickém doplňování výrazů",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "Zobrazovat uložená média v automatickém doplňování výrazů",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilityDmMessagePreviewGroupTitle": "Náhledy zpráv v soukromých chatech",
     "@accessibilityDmMessagePreviewGroupTitle": {
@@ -6108,10 +6024,6 @@
     "quickSwitcherDirectMessagesLabel": "Přímé zprávy",
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
-    },
-    "quickSwitcherFavoritesLabel": "Oblíbené",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
     },
     "quickSwitcherUserSettingsLabel": "Uživatelské nastavení",
     "@quickSwitcherUserSettingsLabel": {
@@ -8844,14 +8756,6 @@
     "@channelDetailsSearchContentSticker": {
         "description": "Content filter label for stickers."
     },
-    "savedMessagesEmptyBody": "Uložte si zprávy do záložek, abyste se k nim mohli později vrátit.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "Už tu nic dalšího není.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
-    },
     "savedMessagesRemoveTooltip": "Odebrat záložku",
     "@savedMessagesRemoveTooltip": {
         "description": "Tooltip for removing a saved message bookmark."
@@ -9639,10 +9543,6 @@
     "languageAndTimeTimeFormatSectionTitle": "Formát času",
     "@languageAndTimeTimeFormatSectionTitle": {
         "description": "Settings section title for time format preference."
-    },
-    "savedMessagesEmptyTitle": "Žádné záložky",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
     },
     "guildSettingsRolesNoPermissionsFound": "Nenalezena žádná oprávnění",
     "@guildSettingsRolesNoPermissionsFound": {
@@ -11875,21 +11775,9 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "Přidat k oblíbeným",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "Odebrat z oblíbených",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "gifPickerFavoritesEmptyTitle": "Zatím žádné oblíbené GIFy",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "Připněte si GIF a uvidíte ho tady.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "networkErrorMessage": "Něco se pokazilo. Zkuste to znovu.",
     "@networkErrorMessage": {
@@ -12305,86 +12193,6 @@
     "guildNavbarTemporarilyUnavailable": "dočasně nedostupné",
     "@guildNavbarTemporarilyUnavailable": {
         "description": "Accessibility label suffix for unavailable guild icons."
-    },
-    "favoritesAddToSavedMedia": "Přidat k uloženým médiím",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "Odstranit z uložených médií",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "Přidat mezi oblíbené GIFy uložené pouze jako URL",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "Odebrat z oblíbených GIFů uložených pouze jako URL",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "Přidat k uloženým médiím",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "Název",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "Moje super média",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "Alternativní text",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "Popište médium",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "Štítky",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "vtipné, reakce, práce",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "Nepodařilo se aktualizovat uložená média.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "Je potřeba zadat název.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "Jak si přejete ukládat oblíbené GIFy?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "Oblíbené GIFy můžete ukládat jako oblíbené pouze s adresou URL nebo je nahrát do svého uloženého média. Vyberte si možnost, která vám nejlépe vyhovuje. Kdykoli ji můžete změnit v Nastavení > Pokročilé > Média.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "Oblíbené položky pouze z URL (výchozí): synchronizované napříč vašimi zařízeními, bez nahrávání, nepočítá se do uložených médií. Původní média mohou zmizet, pokud je jejich hostitel odstraní.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "Uložená média: nahraná, označená štítky, prohledávatelná a trvalá, ale započítávají se do limitu vašich uložených médií.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "Zeptáme se jen jednou.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "Použít jen URL (doporučeno)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "Použít uložená média",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
     },
     "messagesMediaCameraUploadsSectionTitle": "Nahrávání z fotoaparátu",
     "@messagesMediaCameraUploadsSectionTitle": {
@@ -13599,10 +13407,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "Média",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "Samolepky",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -14347,7 +14151,6 @@
     "premiumVerifyEmailToPurchase": "Před nákupem Fluxer Plutonium si musíte ověřit svůj e-mail.",
     "premiumPerkCommunities": "Komunity",
     "premiumPerkMessageCharacterLimit": "Limit znaků zprávy",
-    "premiumPerkBookmarkedMessages": "Zprávy se záložkou",
     "premiumPerkFileUploadSize": "Velikost nahrávaného souboru",
     "premiumPerkUseAnimatedEmojis": "Používat animované emoji",
     "premiumPerkVideoQuality": "Kvalita videa",
@@ -14372,9 +14175,7 @@
     "storePlutoniumCompareBackgrounds": "Video pozadí, která si můžete uložit",
     "storePlutoniumCompareCommunities": "Komunity, ke kterým se můžete připojit",
     "storePlutoniumCompareCharacters": "Znaků v jedné zprávě",
-    "storePlutoniumCompareBookmarks": "Zprávy, které si můžete uložit do záložek",
     "storePlutoniumCompareUpload": "Největší soubor, který můžete nahrát",
-    "storePlutoniumCompareSavedMedia": "Média, která si můžete uložit na později",
     "storePlutoniumCompareAnimatedEmoji": "Používat animované emoji ve zprávách",
     "storePlutoniumCompareCustomEmoji": "Používejte vlastní emoji a samolepky v jakékoli komunitě",
     "storePlutoniumCompareAvatar": "Animovaný avatar a profilový banner",
@@ -14519,16 +14320,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "Přiblížit logo při opouštění úvodní obrazovky",
     "advancedSettingKeyboardHintsLabel": "Nápověda klávesnice",
     "advancedSettingKeyboardHintsDescription": "Nápověda klávesových zkratek v popiscích",
-    "advancedSettingEnableFavoritesLabel": "Zapnout oblíbené",
-    "advancedSettingEnableFavoritesDescription": "Zobrazovat oblíbené položky v celé aplikaci",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Chování při připojení k hlasovému kanálu",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Potvrzení nebo dvojité kliknutí pro připojení k hlasovým kanálům komunity",
     "advancedSettingRequireDoubleClickJoinLabel": "Vyžadovat dvojklik pro připojení k hlasovým kanálům",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "Vyžadovat potvrzení před připojením k hlasovým kanálům",
     "advancedSettingAutoSendGifsLabel": "Automaticky odesílat GIFy po výběru",
     "advancedSettingAutoSendGifsDescription": "Automaticky odesílat GIFy z výběru bez potvrzení",
-    "advancedSettingSaveGifFavoritesLabel": "Ukládat oblíbené GIFy jako uložená média",
-    "advancedSettingSaveGifFavoritesDescription": "Vyberte, jak se ukládají oblíbené GIFy s hvězdičkou",
     "advancedSettingMediaButtonsLabel": "Tlačítka médií",
     "advancedSettingMediaButtonsDescription": "Přizpůsobte si, která tlačítka a indikátory se zobrazují na mediálních přílohách a vloženém obsahu",
     "advancedSettingPreuploadAttachmentsLabel": "Nahrávat přílohy před odesláním",
@@ -14558,7 +14355,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "Zobrazit indikátor vypršení přílohy",
     "advancedSettingShowMediaDeleteLabel": "Zobrazit tlačítko smazat",
     "advancedSettingShowMediaDownloadLabel": "Zobrazit tlačítko pro stažení",
-    "advancedSettingShowMediaFavoriteLabel": "Zobrazit tlačítko pro přidání do oblíbených",
     "advancedSettingShowSuppressEmbedsLabel": "Zobrazit tlačítko pro skrytí vloženého obsahu",
     "advancedSettingShowMessageActionBarLabel": "Zobrazit panel akcí zpráv",
     "advancedSettingShowOnlyMoreButtonLabel": "Zobrazit jen tlačítko \"více\"",
@@ -14567,9 +14363,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "Zobrazovat výchozí emoji v automatickém doplňování výrazů",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "Zobrazovat vlastní emoji v automatickém doplňování výrazů",
     "advancedSettingShowStickersAutocompleteLabel": "Zobrazovat samolepky v automatickém doplňování výrazů",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "Zobrazovat uložená média v automatickém doplňování výrazů",
     "advancedSettingShowGifsButtonLabel": "Zobrazit tlačítko GIFů",
-    "advancedSettingShowMediaButtonLabel": "Zobrazit tlačítko médií",
     "advancedSettingShowStickersButtonLabel": "Zobrazit tlačítko samolepek",
     "advancedSettingShowEmojiButtonLabel": "Zobrazit tlačítko emoji",
     "advancedSettingShowSendButtonLabel": "Zobrazit tlačítko Odeslat",
@@ -15464,7 +15258,6 @@
     "keybindActionFocusComposer": "Přesunout fokus do textového pole",
     "keybindActionUploadFile": "Nahrát soubor",
     "keybindActionCopyChannelLink": "Kopírovat odkaz na kanál",
-    "keybindActionToggleSavedMedia": "Zobrazit nebo skrýt uložená média",
     "keybindActionSendVoiceMessage": "Odeslat hlasovou zprávu",
     "keybindActionAnswerCall": "Přijmout příchozí hovor",
     "keybindActionDeclineCall": "Odmítnout příchozí hovor",
@@ -17162,10 +16955,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "Dosažen limit uložených médií",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "Obsah zablokován",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18611,15 +18400,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "Dosáhli jste limitu {count, plural, one {{count} uložené mediální položky} few {{count} uložených mediálních položek} other {{count} uložených mediálních položek}}. Pokud chcete přidat další, jednu odeberte.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "Názvy emoji mohou obsahovat pouze písmena, číslice a podtržítka.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19112,79 +18892,6 @@
     "sensitiveContentAppLockedHint": "Pokud zde chcete vybrat „Zobrazit“, otevřete Fluxer na webu nebo v aplikaci pro počítač, v nastavení přejděte do „Soukromí“ a zapněte „Povolit obsah 18+ na iPhonu a iPadu“.",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "Upravit",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "Upravit uložená média",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "Smazat uložená média",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "Odebrat „{name}“ z uložených médií?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "Uložená média se nepodařilo smazat.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "Hledat uložená média",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "Uložená média nejsou k dispozici",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "Zkuste to znovu za chvíli.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "Žádná uložená média",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "Uložte si média ze zpráv a zobrazí se tady.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "Žádné výsledky",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "Zkuste jiný hledaný výraz nebo filtr.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "Vše",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "Obrázky",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "Videa",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "Zvuk",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIFy",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

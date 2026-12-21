@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/settings/domain/premium_page_info.dart';
 import 'package:fluxer_app/features/settings/domain/premium_perk.dart';
 import 'package:fluxer_app/features/settings/domain/premium_perk_row.dart';
@@ -63,7 +62,6 @@ class _PremiumStorePerksState extends ConsumerState<PremiumStorePerks> {
       l10n: l10n,
       limits: info.limits,
       ios: ios,
-      favoritesEnabled: ref.watch(favoritesEnabledProvider),
       uniqueUsernames: info.uniqueUsernames,
       selfHosted: info.selfHosted,
     );

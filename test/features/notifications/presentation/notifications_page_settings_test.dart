@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/features/bookmarks/presentation/widgets/saved_messages_body.dart';
+import 'package:fluxer_app/features/bookmarks/presentation/widgets/list/feed.dart';
 import 'package:fluxer_app/features/notifications/presentation/notifications_page.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/user_settings_search_field.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -61,7 +61,7 @@ void main() {
     await tester.tap(find.byTooltip('Bookmarks'));
     await _settle(tester);
 
-    expect(find.byType(SavedMessagesBody), findsOneWidget);
+    expect(find.byType(BookmarksList), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 30));

@@ -3,7 +3,6 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/settings/transfer_section.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/transfer_provider.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -41,7 +40,6 @@ Future<void> _pump(WidgetTester tester, FavoritesTransferState transfer) async {
     pumpFluxerApp(
       overrides: <Override>[
         fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
-        favoritesEnabledProvider.overrideWithValue(true),
         favoriteItemsRepositoryProvider.overrideWithValue(repository),
         favoritesTransferProvider.overrideWith(() => _FixedTransfer(transfer)),
         inputModalityOverride(touch: true),

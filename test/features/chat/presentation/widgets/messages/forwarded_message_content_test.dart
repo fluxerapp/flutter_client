@@ -13,7 +13,6 @@ import 'package:fluxer_app/features/chat/presentation/widgets/attachments/attach
 import 'package:fluxer_app/features/chat/presentation/widgets/embeds/embed_image.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/forwarded_message_content.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/sticker_image.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/chat/utils/media/save_message_media_favorite.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_media_viewer.dart';
@@ -161,9 +160,7 @@ void main() {
 
       await tester.pumpWidget(
         _buildTestApp(
-          overrides: [
-            favoriteMemesProvider.overrideWith((ref) => Stream.value(const [])),
-          ],
+          overrides: [],
           child: _content(
             snapshot: snapshot,
             renderEmbeds: false,
@@ -181,7 +178,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(AttachmentMediaViewerShell), findsOneWidget);
-      expect(find.byType(SavedMediaFavoriteToolbarButton), findsOneWidget);
+      expect(find.byType(MediaFavoriteToolbarButton), findsOneWidget);
       await releaseTestWidgetTree(tester);
     },
   );

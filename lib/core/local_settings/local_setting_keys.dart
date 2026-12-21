@@ -320,8 +320,12 @@ abstract final class LocalSettingKeys {
         codec: NullableDoubleSettingCodec(),
       );
 
-  static const AccountFlag favoritesRolloutEnabled = AccountFlag(
-    'favorites_rollout_enabled',
+  static const DeviceFlag favoritesGifsProviderOnly = DeviceFlag(
+    'favorites_gifs_provider_only',
+  );
+  static const DeviceFlag favoritesPickerShowProviderGifs = DeviceFlag(
+    'favorites_picker_show_provider_gifs',
+    defaultValue: true,
   );
   static const DeviceSettingKey<String?> favoritesPickerSort =
       DeviceSettingKey<String?>(

@@ -10,7 +10,6 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/chat/domain/cloud_composer_attachments.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/gif_selection.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/menus/composer_attach_source_menu.dart';
@@ -280,16 +279,6 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
         }
         ref.read(pendingStickerSelectionProvider.notifier).consume();
         _ctx.insert.handleStickerSelection(pending);
-      })
-      ..listen<FavoriteMemeSelection?>(pendingFavoriteMemeSelectionProvider, (
-        _,
-        pending,
-      ) {
-        if (pending == null) {
-          return;
-        }
-        ref.read(pendingFavoriteMemeSelectionProvider.notifier).consume();
-        _ctx.insert.handleFavoriteMemeSelection(pending);
       })
       ..listen<int>(favoritesPickerRequestProvider, (int? previous, int next) {
         if (previous != null && next != previous) {

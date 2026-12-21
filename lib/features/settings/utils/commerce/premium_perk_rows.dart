@@ -22,7 +22,6 @@ List<PremiumPerkRow> premiumPerkRows({
   required FluxerLocalizations l10n,
   required PremiumTierLimits limits,
   required bool ios,
-  required bool favoritesEnabled,
   required bool uniqueUsernames,
   required bool selfHosted,
 }) {
@@ -109,22 +108,6 @@ List<PremiumPerkRow> premiumPerkRows({
       LimitKeys.maxGuilds,
       number,
     ),
-    if (!favoritesEnabled) ...[
-      ?numeric(
-        PremiumPerk.bookmarks,
-        PhosphorIconsFill.bookmarkSimple,
-        l10n.storePlutoniumCompareBookmarks,
-        LimitKeys.maxBookmarks,
-        number,
-      ),
-      ?numeric(
-        PremiumPerk.savedMedia,
-        PhosphorIconsFill.images,
-        l10n.storePlutoniumCompareSavedMedia,
-        LimitKeys.maxFavoriteMemes,
-        number,
-      ),
-    ],
     if (!ios)
       ?numeric(
         PremiumPerk.videoBackgrounds,

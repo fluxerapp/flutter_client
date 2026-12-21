@@ -697,7 +697,6 @@ class Outbox {
         replyMention: options?.replyMention ?? true,
         clientNonce: uploadNonce,
         stickerIds: message.stickers.map((MessageSticker s) => s.id).toList(),
-        favoriteMemeId: options?.favoriteMemeId,
         favoriteItemId: options?.favoriteItemId,
         optimisticMessageId: message.id,
         uploadNotifier: ref.read(
@@ -740,7 +739,6 @@ class Outbox {
                     stickerIds: message.stickers
                         .map((MessageSticker s) => s.id)
                         .toList(),
-                    favoriteMemeId: options?.favoriteMemeId,
                     favoriteItemId: options?.favoriteItemId,
                     messageFlags: message.flags,
                     tts: options?.tts ?? false,
@@ -755,7 +753,6 @@ class Outbox {
         _ctx.sender.recordSentExpressions(
           content: message.content,
           stickerIds: message.stickers.map((MessageSticker s) => s.id).toList(),
-          favoriteMemeId: options?.favoriteMemeId,
         );
       }
       commitDeliveredOptimisticSend(

@@ -16,7 +16,6 @@ import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
 import 'package:fluxer_app/features/favorites/providers/intro_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/picker_request_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/autofill.dart';
 import 'package:fluxer_app/features/favorites/utils/file_size.dart';
 import 'package:fluxer_app/features/favorites/utils/map_limited.dart';
@@ -32,7 +31,15 @@ const int _kPutBackConcurrency = 4;
 const int _kBulkDeleteChunk = 100;
 const Duration _kUrlRefreshMinDelay = Duration(minutes: 1);
 
-enum FavoriteRestoreOutcome { restored, unchanged, mismatch, tooLarge, failed }
+enum FavoriteRestoreOutcome {
+  restored,
+  unchanged,
+  mismatch,
+  tooLarge,
+  failed;
+
+  bool get hasFileAgain => this == restored || this == unchanged;
+}
 
 class FavoriteEdit {
   const FavoriteEdit({this.name, this.altText, this.tags});
@@ -89,16 +96,10 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
     _urlRefreshTimer = null;
     _refreshingUrls = false;
     _forbiddenRetried.clear();
-    ref
-      ..onDispose(() {
-        _cacheWriteTimer?.cancel();
-        _urlRefreshTimer?.cancel();
-      })
-      ..listen<bool>(favoritesEnabledProvider, (bool? previous, bool next) {
-        if (next && previous == false) {
-          unawaited(hydrateFromCache().then((_) => ensureLoaded()));
-        }
-      });
+    ref.onDispose(() {
+      _cacheWriteTimer?.cancel();
+      _urlRefreshTimer?.cancel();
+    });
     scheduleMicrotask(() {
       if (ref.mounted) {
         unawaited(hydrateFromCache());
@@ -106,8 +107,6 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
     });
     return FavoritesCollection();
   }
-
-  bool get _enabled => ref.read(favoritesEnabledProvider);
 
   bool hasNonce(String nonce) => _optimisticByNonce.containsKey(nonce);
 
@@ -450,7 +449,7 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
   }
 
   Future<void> ensureLoaded() async {
-    if (!_enabled || state.state != null) {
+    if (state.state != null) {
       return;
     }
     final int generation = _syncGeneration;
@@ -479,7 +478,7 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
 
   Future<void> hydrateFromCache() async {
     final String? userId = ref.read(currentUserIdProvider);
-    if (!_enabled || userId == null || state.isLoaded) {
+    if (userId == null || state.isLoaded) {
       return;
     }
     final int generation = _syncGeneration;
@@ -494,9 +493,6 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
   }
 
   void handleReady(sdk.FavoritesStateResponse? remote) {
-    if (!_enabled) {
-      return;
-    }
     if (remote != null) {
       unawaited(_syncCollection(remote));
       return;
@@ -540,7 +536,7 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
     state = state.copyWith(state: () => remote);
   }
 
-  String _newNonce() {
+  String newNonce() {
     final BigInt candidate = BigInt.parse(
       snowflakeFromDateTime(DateTime.now()),
     );
@@ -578,7 +574,7 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
     bool quiet = false,
     String? nonce,
   }) async {
-    final String resolvedNonce = nonce ?? _newNonce();
+    final String resolvedNonce = nonce ?? newNonce();
     final FavoritesIntroNotifier intro = ref.read(
       favoritesIntroProvider.notifier,
     );
@@ -685,7 +681,7 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
     final List<({FavoriteItem item, String nonce})> pending =
         <({FavoriteItem item, String nonce})>[
           for (final FavoriteItem item in items)
-            (item: item, nonce: _newNonce()),
+            (item: item, nonce: newNonce()),
         ];
     _insertOptimistic(<({String nonce, FavoriteItemWire wire})>[
       for (final ({FavoriteItem item, String nonce}) entry in pending)

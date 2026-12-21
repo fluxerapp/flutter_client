@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/pickers/search_input.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/input/domain/cheatsheet_section.dart';
 import 'package:fluxer_app/features/input/domain/default_keybind.dart';
 import 'package:fluxer_app/features/input/presentation/widgets/cheatsheet/cheatsheet_style.dart';
@@ -66,7 +65,6 @@ class _KeyboardShortcutsCheatsheetBodyState
     final KeybindPreferencesState preferences = ref.watch(
       keybindPreferencesProvider,
     );
-    final bool favorites = ref.watch(favoritesEnabledProvider);
     final List<KeybindCheatsheetSectionData> sections =
         <KeybindCheatsheetSectionData>[];
     for (final ShortcutSectionRows group in groupShortcutRowsBySection(
@@ -74,7 +72,7 @@ class _KeyboardShortcutsCheatsheetBodyState
     )) {
       final List<KeybindCheatsheetRowData> rows = <KeybindCheatsheetRowData>[
         for (final List<DefaultKeybind> merged in group.rows)
-          ?_row(l10n, preferences, merged, favorites: favorites),
+          ?_row(l10n, preferences, merged),
       ];
       if (rows.isNotEmpty) {
         sections.add(
@@ -131,9 +129,8 @@ class _KeyboardShortcutsCheatsheetBodyState
   KeybindCheatsheetRowData? _row(
     FluxerLocalizations l10n,
     KeybindPreferencesState preferences,
-    List<DefaultKeybind> merged, {
-    required bool favorites,
-  }) {
+    List<DefaultKeybind> merged,
+  ) {
     final List<List<String>> groups = <List<String>>[
       for (final DefaultKeybind entry in merged)
         ...effectiveKeybindChipGroups(
@@ -146,11 +143,7 @@ class _KeyboardShortcutsCheatsheetBodyState
       return null;
     }
     return KeybindCheatsheetRowData(
-      label: keybindActionLabel(
-        l10n,
-        merged.first.action,
-        favorites: favorites,
-      ),
+      label: keybindActionLabel(l10n, merged.first.action),
       groups: groups,
     );
   }

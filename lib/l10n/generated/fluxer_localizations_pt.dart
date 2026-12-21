@@ -1517,18 +1517,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   }
 
   @override
-  String get dmFavoriteDm => 'Favoritar conversa';
-
-  @override
-  String get dmUnfavoriteDm => 'Remover de favoritos';
-
-  @override
-  String get dmFavoriteGroupDm => 'Favoritar MP de grupo';
-
-  @override
-  String get dmUnfavoriteGroupDm => 'Remover de favoritos conversa em grupo';
-
-  @override
   String get dmChangeFriendNickname => 'Alterar apelido do amigo';
 
   @override
@@ -1763,19 +1751,10 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get emojiInfoVerifiedCommunity => 'Comunidade verificada';
 
   @override
-  String get emojiInfoAddToFavorites => 'Adicionar aos favoritos';
-
-  @override
-  String get emojiInfoRemoveFromFavorites => 'Remover dos favoritos';
-
-  @override
   String get emojiFrequentlyUsed => 'Utilizados com frequência';
 
   @override
   String get emojiTabGifs => 'GIFs';
-
-  @override
-  String get emojiTabMedia => 'Multimédia';
 
   @override
   String get emojiTabStickers => 'Figurinhas';
@@ -1800,7 +1779,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get gifPickerFavoritesEmptyDescription =>
-      'Marque um GIF com estrela para vê-lo aqui.';
+      'Add a GIF to Favorites to see it here.';
 
   @override
   String get gifPickerTrending => 'GIFs em alta';
@@ -5386,31 +5365,28 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Mostra «Ativo agora» no ecrã inicial para destacar os amigos que estão ativos na chamada de voz. Verás uma pré-visualização, o contexto do canal, quem já está presente e uma forma rápida de te juntares à conversa.';
 
   @override
-  String get lookAndFeelFavoritesSectionTitle => 'Favoritos';
+  String get lookAndFeelFavoritesSectionTitle => 'Favorite channels';
 
   @override
   String get lookAndFeelFavoritesSectionDescription =>
       'Controlar a visibilidade dos favoritos em toda a aplicação.';
 
   @override
-  String get lookAndFeelEnableFavoritesLabel => 'Ativar favoritos';
+  String get lookAndFeelEnableFavoritesLabel => 'Show Favorite channels';
 
   @override
   String get lookAndFeelEnableFavoritesDescription =>
       'Quando ativado, você pode favoritar canais e eles aparecerão na seção Favoritos. Quando desativado, todos os elementos de UI relacionados a favoritos (botões, itens de menu) serão ocultados. Seus favoritos existentes serão preservados.';
 
   @override
-  String get favoritesTitle => 'Favoritos';
-
-  @override
-  String get favoritesEmptyTitle => 'Nenhum favorito ainda';
+  String get favoritesEmptyTitle => 'No favorite channels yet';
 
   @override
   String get favoritesEmptyDescription =>
       'Marca canais a partir do cabeçalho do chat para os meter aqui.';
 
   @override
-  String get favoritesWelcomeTitle => 'Bem-vindo aos favoritos';
+  String get favoritesWelcomeTitle => 'Welcome to Favorite channels';
 
   @override
   String get favoritesWelcomeDescription =>
@@ -5421,25 +5397,25 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Não é para ti? Desativa a qualquer momento.';
 
   @override
-  String get favoritesDisableButton => 'Desativar favoritos';
+  String get favoritesDisableButton => 'Hide Favorite channels';
 
   @override
-  String get favoritesAddedToast => 'Adicionado aos Favoritos';
+  String get favoritesAddedToast => 'Added to Favorite channels';
 
   @override
-  String get favoritesRemovedToast => 'Removido dos Favoritos';
+  String get favoritesRemovedToast => 'Removed from Favorite channels';
 
   @override
-  String get favoritesHiddenToast => 'Favoritos ocultos';
+  String get favoritesHiddenToast => 'Favorite channels hidden';
 
   @override
-  String get favoritesMute => 'Silenciar favoritos';
+  String get favoritesMute => 'Mute Favorite channels';
 
   @override
-  String get favoritesUnmute => 'Ativar som dos favoritos';
+  String get favoritesUnmute => 'Unmute Favorite channels';
 
   @override
-  String get favoritesHeaderMenu => 'Menu de favoritos';
+  String get favoritesHeaderMenu => 'Open Favorite channels menu';
 
   @override
   String get favoritesCreateCategory => 'Criar categoria';
@@ -5472,139 +5448,10 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get favoritesOtherCategory => 'Outros';
 
   @override
-  String get favoritesRemoveFromFavorites => 'Remover dos Favoritos';
-
-  @override
-  String get favoritesAddToFavorites => 'Adicionar aos Favoritos';
-
-  @override
-  String get favoritesAddToSavedMedia => 'Adicionar à mídia salva';
-
-  @override
-  String get favoritesRemoveFromSavedMedia => 'Remover da mídia salva';
-
-  @override
-  String get favoritesAddToUrlOnlyGifFavorites =>
-      'Adicionar aos GIFs favoritos só por URL';
-
-  @override
-  String get favoritesRemoveFromUrlOnlyGifFavorites =>
-      'Remover dos GIFs favoritos só por URL';
-
-  @override
-  String get savedMediaAddTitle => 'Adicionar à mídia salva';
-
-  @override
-  String get savedMediaFormNameLabel => 'Nome';
-
-  @override
-  String get savedMediaFormNameHint => 'Minha mídia incrível';
-
-  @override
-  String get savedMediaFormAltTextLabel => 'Texto alternativo';
-
-  @override
-  String get savedMediaFormAltTextHint => 'Descreva a mídia';
-
-  @override
-  String get savedMediaFormTagsLabel => 'Tags';
-
-  @override
-  String get savedMediaFormTagsHint => 'engraçado, reação, trabalho';
-
-  @override
-  String get savedMediaSaveError => 'Não foi possível atualizar a mídia salva.';
-
-  @override
-  String get savedMediaNameRequired => 'O nome é obrigatório.';
-
-  @override
-  String get savedMediaEdit => 'Editar';
-
-  @override
-  String get savedMediaEditTitle => 'Editar mídia salva';
-
-  @override
-  String get savedMediaDeleteTitle => 'Excluir mídia salva';
-
-  @override
-  String savedMediaDeleteConfirm(String name) {
-    return 'Remover \"$name\" das suas mídias salvas?';
-  }
-
-  @override
-  String get savedMediaDeleteFailed =>
-      'Não foi possível excluir a mídia salva.';
-
-  @override
-  String get savedMediaSearchHint => 'Pesquisar mídias salvas';
-
-  @override
-  String get savedMediaUnavailableTitle => 'Mídias salvas indisponíveis';
-
-  @override
-  String get savedMediaUnavailableBody =>
-      'Tente novamente em alguns instantes.';
-
-  @override
-  String get savedMediaEmptyTitle => 'Nenhuma mídia salva';
-
-  @override
-  String get savedMediaEmptyBody =>
-      'Salve mídias das mensagens para vê-las aqui.';
-
-  @override
-  String get savedMediaNoResultsTitle => 'Nenhum resultado';
-
-  @override
-  String get savedMediaNoResultsBody =>
-      'Tente outro termo de pesquisa ou filtro.';
-
-  @override
-  String get savedMediaFilterAll => 'Todas';
-
-  @override
-  String get savedMediaFilterImages => 'Imagens';
-
-  @override
-  String get savedMediaFilterVideos => 'Vídeos';
-
-  @override
-  String get savedMediaFilterAudio => 'Áudio';
-
-  @override
-  String get savedMediaFilterGifs => 'GIFs';
-
-  @override
   String get savedMediaGifBadge => 'GIF';
 
   @override
-  String get gifFavoriteFirstTimeTitle =>
-      'Como devemos salvar seus GIFs favoritos?';
-
-  @override
-  String get gifFavoriteFirstTimeDescription =>
-      'Você pode guardar os GIFs marcados com estrela como favoritos só por URL ou enviá-los para sua mídia salva. Escolha a opção que combina com seu uso. Você pode mudar isso a qualquer momento em Configurações > Avançado > Mídia.';
-
-  @override
-  String get gifFavoriteFirstTimeUrlOnlyDetails =>
-      'Favoritos só por URL (padrão): sincronizados entre seus dispositivos, sem upload e sem contar para a mídia salva. A mídia original pode desaparecer se o site que a hospeda removê-la.';
-
-  @override
-  String get gifFavoriteFirstTimeSavedMediaDetails =>
-      'Mídia salva: enviada, com tags, pesquisável e permanente, mas conta para o seu limite de mídia salva.';
-
-  @override
-  String get gifFavoriteFirstTimeHint => 'Só perguntaremos uma vez.';
-
-  @override
-  String get gifFavoriteFirstTimeUseUrlOnly => 'Usar só URL (recomendado)';
-
-  @override
-  String get gifFavoriteFirstTimeUseSavedMedia => 'Usar mídia salva';
-
-  @override
-  String get favoritesHideConfirmTitle => 'Ocultar favoritos';
+  String get favoritesHideConfirmTitle => 'Hide Favorite channels';
 
   @override
   String get favoritesHideConfirmDescription =>
@@ -5817,10 +5664,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   @override
   String get messagesMediaAutocompleteStickersLabel =>
       'Mostrar figurinhas no autocompletar de expressões';
-
-  @override
-  String get messagesMediaAutocompleteSavedMediaLabel =>
-      'Mostrar conteúdo multimédia guardado no autocompletar de expressões';
 
   @override
   String get accessibilitySaturationTitle => 'Saturação';
@@ -8411,9 +8254,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   @override
   String get composerAutocompleteOptionalArgumentsHeading =>
       'Argumentos opcionais';
-
-  @override
-  String get composerAutocompleteMediaHeading => 'Mídia';
 
   @override
   String get composerAutocompleteStickersHeading => 'Figurinhas';
@@ -11160,9 +11000,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Limite de caracteres por mensagem';
 
   @override
-  String get premiumPerkBookmarkedMessages => 'Mensagens salvas';
-
-  @override
   String get premiumPerkFileUploadSize => 'Tamanho de envio de arquivos';
 
   @override
@@ -11215,15 +11052,8 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Caracteres em uma única mensagem';
 
   @override
-  String get storePlutoniumCompareBookmarks => 'Mensagens que você pode salvar';
-
-  @override
   String get storePlutoniumCompareUpload =>
       'Maior arquivo que você pode enviar';
-
-  @override
-  String get storePlutoniumCompareSavedMedia =>
-      'Itens de mídia que você pode salvar para depois';
 
   @override
   String get storePlutoniumCompareAnimatedEmoji =>
@@ -12583,11 +12413,11 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Dicas de atalhos de teclado nas dicas de ferramenta';
 
   @override
-  String get advancedSettingEnableFavoritesLabel => 'Ativar favoritos';
+  String get advancedSettingEnableFavoritesLabel => 'Show Favorite channels';
 
   @override
   String get advancedSettingEnableFavoritesDescription =>
-      'Mostrar favoritos em toda a aplicação';
+      'Show Favorite channels in the community list and menus';
 
   @override
   String get advancedSettingVoiceChannelJoinBehaviorLabel =>
@@ -12612,14 +12442,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   @override
   String get advancedSettingAutoSendGifsDescription =>
       'Enviar GIFs do seletor automaticamente, sem confirmação';
-
-  @override
-  String get advancedSettingSaveGifFavoritesLabel =>
-      'Salvar GIFs favoritos como mídia salva';
-
-  @override
-  String get advancedSettingSaveGifFavoritesDescription =>
-      'Escolha como os GIFs favoritados com estrela são armazenados';
 
   @override
   String get advancedSettingMediaButtonsLabel => 'Botões de mídia';
@@ -12732,7 +12554,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get advancedSettingShowMediaFavoriteLabel =>
-      'Mostrar botão de favoritar';
+      'Show Add to Favorites button on media';
 
   @override
   String get advancedSettingShowSuppressEmbedsLabel =>
@@ -12767,14 +12589,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Mostrar stickers no autocompletar de expressões';
 
   @override
-  String get advancedSettingShowSavedMediaAutocompleteLabel =>
-      'Mostrar mídia salva no autocompletar de expressões';
-
-  @override
   String get advancedSettingShowGifsButtonLabel => 'Mostrar botão de GIFs';
-
-  @override
-  String get advancedSettingShowMediaButtonLabel => 'Mostrar botão de mídia';
 
   @override
   String get advancedSettingShowStickersButtonLabel =>
@@ -13199,9 +13014,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get quickSwitcherDirectMessagesLabel => 'Mensagens diretas';
 
   @override
-  String get quickSwitcherFavoritesLabel => 'Favoritos';
-
-  @override
   String get quickSwitcherUserSettingsLabel => 'Definições do utilizador';
 
   @override
@@ -13211,14 +13023,8 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get quickSwitcherBookmarksLabel => 'Favoritos';
 
   @override
-  String get savedMessagesEmptyTitle => 'Nenhum item salvo';
-
-  @override
   String get savedMessagesEmptyBody =>
-      'Salve mensagens para vê-las mais tarde.';
-
-  @override
-  String get savedMessagesEndBody => 'Não há mais nada para ver aqui.';
+      'Bookmark a message to find it here later.';
 
   @override
   String get savedMessagesRemoveTooltip => 'Remover item salvo';
@@ -17115,9 +16921,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get keybindActionCopyChannelLink => 'Copiar link do canal';
 
   @override
-  String get keybindActionToggleSavedMedia => 'Abrir ou fechar a mídia salva';
-
-  @override
   String get keybindActionSendVoiceMessage => 'Enviar mensagem de voz';
 
   @override
@@ -18263,20 +18066,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       one: '$count mensagem salva',
     );
     return 'Você está com $_temp0. Remova uma para adicionar outra.';
-  }
-
-  @override
-  String get savedMediaLimitTitle => 'Limite de mídia salva atingido';
-
-  @override
-  String savedMediaLimitMessage(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count itens de mídia salvos',
-      one: '$count item de mídia salvo',
-    );
-    return 'Você atingiu o limite de $_temp0. Remova um para adicionar outro.';
   }
 
   @override
@@ -19626,12 +19415,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get reactionTooltipViewAll => 'Click to view all reactions';
 
   @override
-  String get emojiMenuFavorite => 'Favorite emoji';
-
-  @override
-  String get emojiMenuUnfavorite => 'Unfavorite emoji';
-
-  @override
   String get emojiMenuCopyUrl => 'Copy emoji URL';
 
   @override
@@ -19639,12 +19422,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get emojiMenuCopyId => 'Copy emoji ID';
-
-  @override
-  String get stickerMenuFavorite => 'Favorite sticker';
-
-  @override
-  String get stickerMenuUnfavorite => 'Unfavorite sticker';
 
   @override
   String get stickerMenuCopyId => 'Copy sticker ID';
@@ -19675,79 +19452,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   @override
   String stickerClonedToast(String stickerName, String targetName) {
     return 'Cloned sticker $stickerName to $targetName';
-  }
-
-  @override
-  String get gifPickerImportFavorites => 'Import GIFs';
-
-  @override
-  String get gifPickerExportFavorites => 'Export GIF URLs';
-
-  @override
-  String get gifExportFailed => 'Couldn\'t export GIF URLs';
-
-  @override
-  String get gifImportTitle => 'Import favorite GIFs';
-
-  @override
-  String get gifImportUrlsLabel => 'GIF URLs';
-
-  @override
-  String get gifImportInstructions => 'Paste GIF URLs below, one per line.';
-
-  @override
-  String get gifImportLimitReached => 'You\'re at the favorite GIF limit.';
-
-  @override
-  String get gifImportStart => 'Import';
-
-  @override
-  String get gifImportCancel => 'Cancel import';
-
-  @override
-  String get gifImportClose => 'Close';
-
-  @override
-  String get gifImportDone => 'Done';
-
-  @override
-  String get gifImportMore => 'Import more';
-
-  @override
-  String get gifImportBackground =>
-      'You can close this modal. The import will continue in the background.';
-
-  @override
-  String gifImportProgress(
-    int processedCount,
-    int totalCount,
-    int importedCount,
-  ) {
-    return 'Importing… $processedCount / $totalCount processed, $importedCount added.';
-  }
-
-  @override
-  String gifImportComplete(int importedCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      importedCount,
-      locale: localeName,
-      other: 'Import complete. Added $importedCount GIFs.',
-      one: 'Import complete. Added 1 GIF.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String gifImportCompleteWithSkipped(int importedCount, int skippedCount) {
-    String _temp0 = intl.Intl.pluralLogic(
-      importedCount,
-      locale: localeName,
-      other:
-          'Import complete. Added $importedCount GIFs, skipped $skippedCount (duplicates or over the limit).',
-      one:
-          'Import complete. Added 1 GIF, skipped $skippedCount (duplicates or over the limit).',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -21416,18 +21120,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   }
 
   @override
-  String pickerA11ySavedMediaItem(String name, String type) {
-    String _temp0 = intl.Intl.selectLogic(type, {
-      'image': '$name, image',
-      'gif': '$name, GIF',
-      'video': '$name, video',
-      'audio': '$name, audio',
-      'other': '$name',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String pickerA11yGalleryPhoto(int position, int total) {
     final intl.NumberFormat positionNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -23085,6 +22777,135 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get favoriteItemsSizeUnitTerabyte => 'TB';
 
   @override
+  String favoriteLinkOpen(String filename) {
+    return 'Open $filename';
+  }
+
+  @override
+  String get favoriteLinkRole => 'favorite link';
+
+  @override
+  String favoriteItemsShowProviderGifs(String gifProviderName) {
+    return 'Show $gifProviderName GIFs';
+  }
+
+  @override
+  String favoriteItemsProviderGifsHidden(String gifProviderName) {
+    return '$gifProviderName GIFs are hidden';
+  }
+
+  @override
+  String favoriteItemsAllProviderGifs(String gifProviderName) {
+    return 'All your favorites are $gifProviderName GIFs.';
+  }
+
+  @override
+  String gifPickerFavoriteProviderGifs(String gifProviderName) {
+    return 'Favorite $gifProviderName GIFs';
+  }
+
+  @override
+  String get gifPickerFavoriteGifOptions => 'Favorite GIF options';
+
+  @override
+  String gifPickerProviderGifsOnly(String gifProviderName) {
+    return '$gifProviderName GIFs only';
+  }
+
+  @override
+  String gifPickerNoFavoriteProviderGifs(String gifProviderName) {
+    return 'No favorite $gifProviderName GIFs';
+  }
+
+  @override
+  String gifPickerTurnOffProviderGifsOnly(String gifProviderName) {
+    return 'Turn off $gifProviderName GIFs only in the menu to see all your favorite GIFs.';
+  }
+
+  @override
+  String get favoriteItemsLinksPlaceholder => 'Paste one or more links';
+
+  @override
+  String favoriteItemsLinkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count links',
+      one: '$count link',
+      zero: 'No links found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoriteItemsTooManyLinks(int max) {
+    return 'You can add up to $max links at a time. Remove some and try again.';
+  }
+
+  @override
+  String favoriteItemsLinksFailedIntro(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'These links couldn\'t be added. Fix them or remove them, then try again.',
+      one: 'This link couldn\'t be added. Fix it or remove it, then try again.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favoriteItemsLinksFailedList => 'Links that couldn\'t be added';
+
+  @override
+  String get favoriteItemsLinkReasonInvalid => 'This is not a valid link.';
+
+  @override
+  String favoriteItemsLinkReasonUnsupported(String productName) {
+    return '$productName couldn\'t open this link.';
+  }
+
+  @override
+  String get favoriteItemsLinkReasonBlocked => 'Blocked by our safety systems.';
+
+  @override
+  String get favoriteItemsLinkReasonFailed =>
+      'Something went wrong. Try again.';
+
+  @override
+  String favoriteItemsAddingLink(int done, int total) {
+    return 'Adding link $done of $total';
+  }
+
+  @override
+  String get favoriteItemsAddingLinksSpoken => 'Adding links to Favorites';
+
+  @override
+  String favoriteItemsLinksAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count links to Favorites',
+      one: 'Added $count link to Favorites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String favoriteItemsLinksAlreadyFavorite(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count links were already in your Favorites',
+      one: '$count link was already in your Favorites',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get favoriteItemsLinksCancelled => 'Stopped adding links';
+
+  @override
   String get favoriteItemsAddToFavorites => 'Add to Favorites';
 
   @override
@@ -23101,16 +22922,16 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Remove from Favorite channels';
 
   @override
-  String get emojiMenuPinToTop => 'Pin to top';
+  String get emojiMenuPinToPicker => 'Pin to emoji picker';
 
   @override
-  String get emojiMenuUnpinFromTop => 'Unpin from top';
+  String get emojiMenuUnpinFromPicker => 'Unpin from emoji picker';
 
   @override
-  String get stickerMenuPinToTop => 'Pin to top';
+  String get stickerMenuPinToPicker => 'Pin to sticker picker';
 
   @override
-  String get stickerMenuUnpinFromTop => 'Unpin from top';
+  String get stickerMenuUnpinFromPicker => 'Unpin from sticker picker';
 
   @override
   String get bookmarksSearchPlaceholder => 'Search bookmarks';
@@ -23122,11 +22943,11 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get bookmarksNoLongerAvailable => 'No longer available';
 
   @override
-  String get bookmarksEditedAfterSave => 'Edited after you saved it';
+  String get bookmarksEditedAfterSave => 'Edited after you bookmarked it';
 
   @override
   String bookmarksSavedOn(String date) {
-    return 'Saved $date';
+    return 'Bookmarked $date';
   }
 
   @override
@@ -23171,7 +22992,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get bookmarksLostAccess =>
-      'You lost access to this saved message. Remove?';
+      'You lost access to this bookmarked message. Remove the bookmark?';
 
   @override
   String get bookmarksRemove => 'Remove';
@@ -23363,7 +23184,7 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'Everything you add shows up in this tab. Tap one to send it, or press and hold it to rename or tag it.';
 
   @override
-  String get favoriteItemsUploadFile => 'Upload file';
+  String get favoriteItemsUploadFiles => 'Upload files';
 
   @override
   String get favoriteItemsDropToAdd => 'Drop files to add them to Favorites';
@@ -23430,10 +23251,10 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get favoriteItemsUploadCancelled => 'Upload cancelled';
 
   @override
-  String get favoriteItemsAddFromLink => 'Add from link';
+  String get favoriteItemsAddFromLinks => 'Add from links';
 
   @override
-  String get favoriteItemsLinkLabel => 'Link';
+  String get favoriteItemsLinksLabel => 'Links';
 
   @override
   String get favoriteItemsLinkAdd => 'Add';
@@ -25862,18 +25683,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
   }
 
   @override
-  String get dmFavoriteDm => 'Favoritar conversa';
-
-  @override
-  String get dmUnfavoriteDm => 'Remover conversa direta dos favoritos';
-
-  @override
-  String get dmFavoriteGroupDm => 'Favoritar conversa em grupo';
-
-  @override
-  String get dmUnfavoriteGroupDm => 'Remover conversa em grupo dos favoritos';
-
-  @override
   String get dmChangeFriendNickname => 'Alterar apelido do amigo';
 
   @override
@@ -26105,19 +25914,10 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
   String get emojiInfoVerifiedCommunity => 'Comunidade verificada';
 
   @override
-  String get emojiInfoAddToFavorites => 'Adicionar aos favoritos';
-
-  @override
-  String get emojiInfoRemoveFromFavorites => 'Remover dos favoritos';
-
-  @override
   String get emojiFrequentlyUsed => 'Usados com frequência';
 
   @override
   String get emojiTabGifs => 'GIFs';
-
-  @override
-  String get emojiTabMedia => 'Mídia';
 
   @override
   String get emojiTabStickers => 'Figurinhas';
@@ -26139,10 +25939,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
 
   @override
   String get gifPickerFavoritesEmptyTitle => 'Nenhum GIF favorito ainda';
-
-  @override
-  String get gifPickerFavoritesEmptyDescription =>
-      'Marque um GIF para vê-lo aqui.';
 
   @override
   String get gifPickerTrending => 'GIFs em alta';
@@ -29581,31 +29377,16 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
       'Mostre a seção Ativos agora na tela inicial para encontrar amigos em canais de voz. Você verá uma prévia, informações do canal, quem está lá e um atalho para participar.';
 
   @override
-  String get lookAndFeelFavoritesSectionTitle => 'Favoritos';
-
-  @override
   String get lookAndFeelFavoritesSectionDescription =>
       'Controle a visibilidade dos favoritos em todo o aplicativo.';
-
-  @override
-  String get lookAndFeelEnableFavoritesLabel => 'Ativar favoritos';
 
   @override
   String get lookAndFeelEnableFavoritesDescription =>
       'Quando ativado, você pode favoritar canais e eles aparecerão na seção Favoritos. Quando desativado, todos os elementos de UI relacionados a favoritos (botões, itens de menu) serão ocultados. Seus favoritos existentes serão preservados.';
 
   @override
-  String get favoritesTitle => 'Favoritos';
-
-  @override
-  String get favoritesEmptyTitle => 'Nenhum favorito ainda';
-
-  @override
   String get favoritesEmptyDescription =>
       'Marque canais do cabeçalho do chat para mantê-los aqui.';
-
-  @override
-  String get favoritesWelcomeTitle => 'Boas-vindas aos favoritos';
 
   @override
   String get favoritesWelcomeDescription =>
@@ -29614,27 +29395,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
   @override
   String get favoritesWelcomeTip =>
       'Não é para você? Desative a qualquer momento.';
-
-  @override
-  String get favoritesDisableButton => 'Desativar favoritos';
-
-  @override
-  String get favoritesAddedToast => 'Adicionado aos favoritos';
-
-  @override
-  String get favoritesRemovedToast => 'Removido dos favoritos';
-
-  @override
-  String get favoritesHiddenToast => 'Favoritos ocultos';
-
-  @override
-  String get favoritesMute => 'Silenciar favoritos';
-
-  @override
-  String get favoritesUnmute => 'Reativar notificações dos favoritos';
-
-  @override
-  String get favoritesHeaderMenu => 'Menu de favoritos';
 
   @override
   String get favoritesCreateCategory => 'Criar categoria';
@@ -29667,139 +29427,7 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
   String get favoritesOtherCategory => 'Outro';
 
   @override
-  String get favoritesRemoveFromFavorites => 'Remover dos favoritos';
-
-  @override
-  String get favoritesAddToFavorites => 'Adicionar aos favoritos';
-
-  @override
-  String get favoritesAddToSavedMedia => 'Adicionar às mídias salvas';
-
-  @override
-  String get favoritesRemoveFromSavedMedia => 'Remover das mídias salvas';
-
-  @override
-  String get favoritesAddToUrlOnlyGifFavorites =>
-      'Adicionar aos GIFs favoritos por URL';
-
-  @override
-  String get favoritesRemoveFromUrlOnlyGifFavorites =>
-      'Remover dos GIFs favoritos salvos por URL';
-
-  @override
-  String get savedMediaAddTitle => 'Adicionar às mídias salvas';
-
-  @override
-  String get savedMediaFormNameLabel => 'Nome';
-
-  @override
-  String get savedMediaFormNameHint => 'Minha mídia incrível';
-
-  @override
-  String get savedMediaFormAltTextLabel => 'Texto alternativo';
-
-  @override
-  String get savedMediaFormAltTextHint => 'Descreva a mídia';
-
-  @override
-  String get savedMediaFormTagsLabel => 'Tags';
-
-  @override
-  String get savedMediaFormTagsHint => 'engraçado, reação, trabalho';
-
-  @override
-  String get savedMediaSaveError => 'Não foi possível atualizar a mídia salva.';
-
-  @override
-  String get savedMediaNameRequired => 'O nome é obrigatório.';
-
-  @override
-  String get savedMediaEdit => 'Editar';
-
-  @override
-  String get savedMediaEditTitle => 'Editar mídia salva';
-
-  @override
-  String get savedMediaDeleteTitle => 'Excluir mídia salva';
-
-  @override
-  String savedMediaDeleteConfirm(String name) {
-    return 'Remover \"$name\" das suas mídias salvas?';
-  }
-
-  @override
-  String get savedMediaDeleteFailed =>
-      'Não foi possível excluir a mídia salva.';
-
-  @override
-  String get savedMediaSearchHint => 'Pesquisar mídias salvas';
-
-  @override
-  String get savedMediaUnavailableTitle => 'Mídias salvas indisponíveis';
-
-  @override
-  String get savedMediaUnavailableBody =>
-      'Tente novamente em alguns instantes.';
-
-  @override
-  String get savedMediaEmptyTitle => 'Nenhuma mídia salva';
-
-  @override
-  String get savedMediaEmptyBody =>
-      'Salve mídias das mensagens para vê-las aqui.';
-
-  @override
-  String get savedMediaNoResultsTitle => 'Nenhum resultado';
-
-  @override
-  String get savedMediaNoResultsBody =>
-      'Tente outro termo de pesquisa ou filtro.';
-
-  @override
-  String get savedMediaFilterAll => 'Todas';
-
-  @override
-  String get savedMediaFilterImages => 'Imagens';
-
-  @override
-  String get savedMediaFilterVideos => 'Vídeos';
-
-  @override
-  String get savedMediaFilterAudio => 'Áudio';
-
-  @override
-  String get savedMediaFilterGifs => 'GIFs';
-
-  @override
   String get savedMediaGifBadge => 'GIF';
-
-  @override
-  String get gifFavoriteFirstTimeTitle =>
-      'Como devemos salvar seus GIFs favoritos?';
-
-  @override
-  String get gifFavoriteFirstTimeDescription =>
-      'Você pode armazenar GIFs favoritados como favoritos apenas com URL ou enviá-los para sua mídia salva. Escolha a opção que melhor se adapta ao seu uso. Você pode alterá-la a qualquer momento em Configurações > Avançado > Mídia.';
-
-  @override
-  String get gifFavoriteFirstTimeUrlOnlyDetails =>
-      'Favoritos somente com URL (padrão): sincronizados entre seus dispositivos, sem upload, não contam para a mídia salva. A mídia original pode desaparecer se o host a remover.';
-
-  @override
-  String get gifFavoriteFirstTimeSavedMediaDetails =>
-      'Mídia salva: enviada, com tags, pesquisável e persistente, mas conta para o seu limite de mídia salva.';
-
-  @override
-  String get gifFavoriteFirstTimeHint => 'Só perguntaremos uma vez.';
-
-  @override
-  String get gifFavoriteFirstTimeUseUrlOnly => 'Usar apenas URL (recomendado)';
-
-  @override
-  String get gifFavoriteFirstTimeUseSavedMedia => 'Usar mídia salva';
-
-  @override
-  String get favoritesHideConfirmTitle => 'Ocultar favoritos';
 
   @override
   String get favoritesHideConfirmDescription =>
@@ -30009,10 +29637,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
   @override
   String get messagesMediaAutocompleteStickersLabel =>
       'Mostrar figurinhas no preenchimento automático de expressões';
-
-  @override
-  String get messagesMediaAutocompleteSavedMediaLabel =>
-      'Mostrar mídias salvas no preenchimento automático de expressões';
 
   @override
   String get accessibilitySaturationTitle => 'Saturação';
@@ -32299,9 +31923,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
       'Argumentos opcionais';
 
   @override
-  String get composerAutocompleteMediaHeading => 'Mídia';
-
-  @override
   String get composerAutocompleteStickersHeading => 'Figurinhas';
 
   @override
@@ -34428,9 +34049,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
       'Limite de caracteres da mensagem';
 
   @override
-  String get premiumPerkBookmarkedMessages => 'Mensagens salvas';
-
-  @override
   String get premiumPerkFileUploadSize => 'Tamanho de arquivo para envio';
 
   @override
@@ -34483,15 +34101,8 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
       'Caracteres em uma única mensagem';
 
   @override
-  String get storePlutoniumCompareBookmarks => 'Mensagens que você pode salvar';
-
-  @override
   String get storePlutoniumCompareUpload =>
       'Maior arquivo que você pode enviar';
-
-  @override
-  String get storePlutoniumCompareSavedMedia =>
-      'Itens de mídia que você pode salvar para mais tarde';
 
   @override
   String get storePlutoniumCompareAnimatedEmoji =>
@@ -35326,13 +34937,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
       'Atalhos de teclado nas dicas de ferramentas';
 
   @override
-  String get advancedSettingEnableFavoritesLabel => 'Ativar favoritos';
-
-  @override
-  String get advancedSettingEnableFavoritesDescription =>
-      'Mostrar favoritos em todo o aplicativo';
-
-  @override
   String get advancedSettingVoiceChannelJoinBehaviorLabel =>
       'Comportamento ao entrar no canal de voz';
 
@@ -35355,14 +34959,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
   @override
   String get advancedSettingAutoSendGifsDescription =>
       'Enviar GIFs automaticamente do seletor sem confirmação';
-
-  @override
-  String get advancedSettingSaveGifFavoritesLabel =>
-      'Salvar GIFs favoritos como mídias salvas';
-
-  @override
-  String get advancedSettingSaveGifFavoritesDescription =>
-      'Escolha como os GIFs favoritos marcados com estrela são armazenados';
 
   @override
   String get advancedSettingMediaButtonsLabel => 'Botões de mídia';
@@ -35476,10 +35072,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
       'Mostrar botão de download';
 
   @override
-  String get advancedSettingShowMediaFavoriteLabel =>
-      'Mostrar botão de favorito';
-
-  @override
   String get advancedSettingShowSuppressEmbedsLabel =>
       'Mostrar botão para ocultar conteúdos incorporados';
 
@@ -35512,14 +35104,7 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
       'Mostrar figurinhas no preenchimento automático de expressões';
 
   @override
-  String get advancedSettingShowSavedMediaAutocompleteLabel =>
-      'Mostrar mídias salvas no preenchimento automático de expressões';
-
-  @override
   String get advancedSettingShowGifsButtonLabel => 'Mostrar botão de GIFs';
-
-  @override
-  String get advancedSettingShowMediaButtonLabel => 'Mostrar botão de mídia';
 
   @override
   String get advancedSettingShowStickersButtonLabel =>
@@ -35911,9 +35496,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
   String get quickSwitcherDirectMessagesLabel => 'Mensagens diretas';
 
   @override
-  String get quickSwitcherFavoritesLabel => 'Favoritos';
-
-  @override
   String get quickSwitcherUserSettingsLabel => 'Configurações de usuário';
 
   @override
@@ -35921,16 +35503,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
 
   @override
   String get quickSwitcherBookmarksLabel => 'Mensagens salvas';
-
-  @override
-  String get savedMessagesEmptyTitle => 'Nenhuma mensagem salva';
-
-  @override
-  String get savedMessagesEmptyBody =>
-      'Salve mensagens para encontrá-las depois.';
-
-  @override
-  String get savedMessagesEndBody => 'Não há mais nada para ver aqui.';
 
   @override
   String get savedMessagesRemoveTooltip => 'Remover das mensagens salvas';
@@ -39775,9 +39347,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
   String get keybindActionCopyChannelLink => 'Copiar link do canal';
 
   @override
-  String get keybindActionToggleSavedMedia => 'Abrir ou fechar mídias salvas';
-
-  @override
   String get keybindActionSendVoiceMessage => 'Enviar mensagem de voz';
 
   @override
@@ -40884,20 +40453,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
       one: '$count mensagem salva',
     );
     return 'Você tem $_temp0. Remova uma para adicionar outra.';
-  }
-
-  @override
-  String get savedMediaLimitTitle => 'Limite de mídias salvas atingido';
-
-  @override
-  String savedMediaLimitMessage(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count itens de mídia salvos',
-      one: '$count item de mídia salvo',
-    );
-    return 'Você atingiu o limite de $_temp0. Remova um para adicionar outro.';
   }
 
   @override

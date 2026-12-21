@@ -5,8 +5,6 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/desktop_sidebar_header_surface.dart';
 import 'package:fluxer_app/features/favorites/presentation/widgets/favorites_list_context_menu.dart';
 import 'package:fluxer_app/features/favorites/providers/channels_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
-import 'package:fluxer_app/features/favorites/utils/channel_labels.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -44,10 +42,7 @@ class FavoritesHeader extends ConsumerWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              favoriteChannelsLabel(
-                l10n,
-                favoritesEnabled: ref.watch(favoritesEnabledProvider),
-              ),
+              l10n.favoritesChannelsTitle,
               style: context.textStyles.channelName,
               overflow: TextOverflow.ellipsis,
             ),
@@ -140,10 +135,7 @@ class _DesktopFavoritesHeaderState
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            favoriteChannelsLabel(
-              l10n,
-              favoritesEnabled: ref.watch(favoritesEnabledProvider),
-            ),
+            l10n.favoritesChannelsTitle,
             style: context.textStyles.channelName.copyWith(
               color: colors.textPrimary,
               height: 20 / 16,

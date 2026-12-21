@@ -110,6 +110,37 @@ class FavoriteItemsRepository {
     return favoriteWireFromJson(response.toJson());
   }
 
+  Future<({FavoriteItemWire wire, bool created})> addLink(
+    FavoriteTarget target,
+    String nonce, {
+    CancelToken? cancelToken,
+  }) async {
+    for (int attempt = 0; ; attempt++) {
+      try {
+        final Response<Map<String, dynamic>> response = await _dio
+            .post<Map<String, dynamic>>(
+              '/users/@me/favorites',
+              data: buildFavoriteRequest(target, nonce).toJson(),
+              cancelToken: cancelToken,
+            );
+        return (
+          wire: favoriteWireFromJson(response.data!),
+          created: response.statusCode != 200,
+        );
+      } on Object catch (error) {
+        if (attempt >= _kRestoreRetries ||
+            !isRetryableRequestError(error) ||
+            (cancelToken?.isCancelled ?? false)) {
+          rethrow;
+        }
+        await Future.any(<Future<Object?>>[
+          Future<void>.delayed(retryBackoff(_kRestoreRetryDelay, attempt)),
+          ?cancelToken?.whenCancel,
+        ]);
+      }
+    }
+  }
+
   Future<({FavoriteItemWire wire, bool created})> importItem(
     Map<String, Object?> body,
   ) async {

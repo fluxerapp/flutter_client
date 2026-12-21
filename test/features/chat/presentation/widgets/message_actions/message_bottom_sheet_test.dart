@@ -10,13 +10,11 @@ import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/bookmarks/data/saved_messages_repository.dart';
 import 'package:fluxer_app/features/bookmarks/providers/saved_messages_provider.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/message_bottom_sheet.dart';
 import 'package:fluxer_app/features/chat/providers/messages/saved_message_provider.dart';
 import 'package:fluxer_app/features/chat/providers/messages/translation_provider.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/settings/domain/search_provider/built_in_engines.dart';
@@ -37,11 +35,7 @@ import '../../../../../helpers/test_l10n.dart';
 
 class _FakeSavedMessagesRepository extends SavedMessagesRepository {
   _FakeSavedMessagesRepository(this._db)
-    : super(
-        database: _db,
-        client: FluxerClient(Dio()),
-        currentUserId: 'user-1',
-      );
+    : super(database: _db, client: FluxerClient(Dio()));
 
   final FluxerDatabase _db;
 
@@ -52,6 +46,12 @@ class _FakeSavedMessagesRepository extends SavedMessagesRepository {
   }) async {
     await _db.savedMessageDao.addSavedMessage(messageId);
   }
+
+  @override
+  Future<bool?> fetchSavedState({
+    required String channelId,
+    required String messageId,
+  }) async => null;
 
   @override
   Future<void> unsaveMessage(String messageId) async {
@@ -116,9 +116,6 @@ void main() {
       isMessageSavedProvider(
         messageId,
       ).overrideWith((ref) => Stream<bool>.value(false)),
-      favoriteMemesProvider.overrideWith(
-        (ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
-      ),
       messageTranslationAvailableProvider.overrideWith(
         (ref) => Future<bool>.value(translationAvailable),
       ),
@@ -368,7 +365,7 @@ void main() {
         await tester.tap(find.text('Open'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Add to favorites'), matcher);
+        expect(find.text(testL10n.favoriteItemsAddToFavorites), matcher);
         await releaseTestWidgetTree(tester);
       });
     }

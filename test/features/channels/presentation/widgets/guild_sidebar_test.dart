@@ -1156,7 +1156,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
-      await tester.tap(find.text(testL10n.favoritesAddToFavorites));
+      await tester.tap(find.text(testL10n.favoritesAddToFavoriteChannels));
       await _pumpSidebar(tester);
       for (int i = 0; i < 4; i += 1) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -1197,7 +1197,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
-      await tester.tap(find.text(testL10n.favoritesRemoveFromFavorites));
+      await tester.tap(find.text(testL10n.favoritesRemoveFromFavoriteChannels));
       await _pumpSidebar(tester);
       for (int i = 0; i < 4; i += 1) {
         await tester.pump(const Duration(milliseconds: 100));

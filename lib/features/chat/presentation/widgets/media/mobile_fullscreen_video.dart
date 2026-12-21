@@ -188,8 +188,6 @@ class _ChatMobileFullscreenVideoPageState
       actionScope: actionScope,
       attachmentId: attachment?.id,
       embedIndex: widget.launchContext.embedIndex,
-      filename: attachment?.filename,
-      fallbackContentHash: attachment?.contentHash,
       attachment: attachment,
       forMediaViewerToolbar: true,
     );
@@ -206,11 +204,7 @@ class _ChatMobileFullscreenVideoPageState
         )) {
       return null;
     }
-    return SavedMediaFavoriteToolbarButton(
-      message: actionScope.message,
-      target: target,
-      useHudStyle: true,
-    );
+    return MediaFavoriteToolbarButton(target: target, useHudStyle: true);
   }
 
   @override
@@ -688,7 +682,6 @@ class _ChatMobileFullscreenYouTubePageState
     final MessageMediaFavoriteTarget? target = favoriteTargetForMessageMedia(
       actionScope: actionScope,
       embedIndex: _launchContext.embedIndex,
-      filename: _embed.title,
       attachment: _launchContext.attachment,
       forMediaViewerToolbar: true,
     );
@@ -705,11 +698,7 @@ class _ChatMobileFullscreenYouTubePageState
         )) {
       return null;
     }
-    return SavedMediaFavoriteToolbarButton(
-      message: actionScope.message,
-      target: target,
-      useHudStyle: true,
-    );
+    return MediaFavoriteToolbarButton(target: target, useHudStyle: true);
   }
 
   void _executeClose() {

@@ -14,7 +14,6 @@ import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/account_menu/loaded_accounts.dart';
 import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_markdown.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/profile/providers/own_badges_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
@@ -215,7 +214,6 @@ void main() {
           testAccountEntry('ben', name: 'Ben'),
         ]),
         accountRailAvailableProvider.overrideWithValue(true),
-        favoritesEnabledProvider.overrideWithValue(false),
       ],
     );
     final Finder row = find.text(testL10n.profileTabMenuSwitchAccounts);

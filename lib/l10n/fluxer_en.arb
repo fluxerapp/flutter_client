@@ -1970,22 +1970,6 @@
       }
     }
   },
-  "dmFavoriteDm": "Favorite DM",
-  "@dmFavoriteDm": {
-    "description": "DM context menu action to favorite a DM."
-  },
-  "dmUnfavoriteDm": "Unfavorite DM",
-  "@dmUnfavoriteDm": {
-    "description": "DM context menu action to unfavorite a DM."
-  },
-  "dmFavoriteGroupDm": "Favorite group DM",
-  "@dmFavoriteGroupDm": {
-    "description": "DM context menu action to favorite a group DM."
-  },
-  "dmUnfavoriteGroupDm": "Unfavorite group DM",
-  "@dmUnfavoriteGroupDm": {
-    "description": "DM context menu action to unfavorite a group DM."
-  },
   "dmChangeFriendNickname": "Change friend nickname",
   "@dmChangeFriendNickname": {
     "description": "DM context menu action to change friend nickname."
@@ -2293,14 +2277,6 @@
   "@emojiInfoVerifiedCommunity": {
     "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
   },
-  "emojiInfoAddToFavorites": "Add to favorites",
-  "@emojiInfoAddToFavorites": {
-    "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-  },
-  "emojiInfoRemoveFromFavorites": "Remove from favorites",
-  "@emojiInfoRemoveFromFavorites": {
-    "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-  },
   "emojiFrequentlyUsed": "Frequently used",
   "@emojiFrequentlyUsed": {
     "description": "Frequently used emojis section."
@@ -2308,10 +2284,6 @@
   "emojiTabGifs": "GIFs",
   "@emojiTabGifs": {
     "description": "GIFs tab."
-  },
-  "emojiTabMedia": "Media",
-  "@emojiTabMedia": {
-    "description": "Media tab."
   },
   "emojiTabStickers": "Stickers",
   "@emojiTabStickers": {
@@ -2341,7 +2313,7 @@
   "@gifPickerFavoritesEmptyTitle": {
     "description": "Empty state title for the GIF picker favorites view."
   },
-  "gifPickerFavoritesEmptyDescription": "Star a GIF to see it here.",
+  "gifPickerFavoritesEmptyDescription": "Add a GIF to Favorites to see it here.",
   "@gifPickerFavoritesEmptyDescription": {
     "description": "Empty state description for the GIF picker favorites view."
   },
@@ -6805,7 +6777,7 @@
   "@lookAndFeelShowActiveNowDescription": {
     "description": "Toggle description for show-active-now."
   },
-  "lookAndFeelFavoritesSectionTitle": "Favorites",
+  "lookAndFeelFavoritesSectionTitle": "Favorite channels",
   "@lookAndFeelFavoritesSectionTitle": {
     "description": "Section title for favorites visibility."
   },
@@ -6813,7 +6785,7 @@
   "@lookAndFeelFavoritesSectionDescription": {
     "description": "Section description for favorites visibility."
   },
-  "lookAndFeelEnableFavoritesLabel": "Enable favorites",
+  "lookAndFeelEnableFavoritesLabel": "Show Favorite channels",
   "@lookAndFeelEnableFavoritesLabel": {
     "description": "Toggle label — enable the Favorites feature."
   },
@@ -6821,11 +6793,7 @@
   "@lookAndFeelEnableFavoritesDescription": {
     "description": "Toggle description for the Enable Favorites switch."
   },
-  "favoritesTitle": "Favorites",
-  "@favoritesTitle": {
-    "description": "Title for the favorites section."
-  },
-  "favoritesEmptyTitle": "No favorites yet",
+  "favoritesEmptyTitle": "No favorite channels yet",
   "@favoritesEmptyTitle": {
     "description": "Empty state title when no channels are favorited."
   },
@@ -6833,7 +6801,7 @@
   "@favoritesEmptyDescription": {
     "description": "Empty state description for favorites."
   },
-  "favoritesWelcomeTitle": "Welcome to favorites",
+  "favoritesWelcomeTitle": "Welcome to Favorite channels",
   "@favoritesWelcomeTitle": {
     "description": "Welcome screen title for favorites."
   },
@@ -6845,31 +6813,31 @@
   "@favoritesWelcomeTip": {
     "description": "Welcome screen tip for disabling favorites."
   },
-  "favoritesDisableButton": "Disable favorites",
+  "favoritesDisableButton": "Hide Favorite channels",
   "@favoritesDisableButton": {
     "description": "Button to disable favorites from welcome screen."
   },
-  "favoritesAddedToast": "Added to favorites",
+  "favoritesAddedToast": "Added to Favorite channels",
   "@favoritesAddedToast": {
     "description": "Toast when a channel is added to favorites."
   },
-  "favoritesRemovedToast": "Removed from favorites",
+  "favoritesRemovedToast": "Removed from Favorite channels",
   "@favoritesRemovedToast": {
     "description": "Toast when a channel is removed from favorites."
   },
-  "favoritesHiddenToast": "Favorites hidden",
+  "favoritesHiddenToast": "Favorite channels hidden",
   "@favoritesHiddenToast": {
     "description": "Toast when favorites UI is hidden."
   },
-  "favoritesMute": "Mute favorites",
+  "favoritesMute": "Mute Favorite channels",
   "@favoritesMute": {
     "description": "Action to mute the favorites section."
   },
-  "favoritesUnmute": "Unmute favorites",
+  "favoritesUnmute": "Unmute Favorite channels",
   "@favoritesUnmute": {
     "description": "Action to unmute the favorites section."
   },
-  "favoritesHeaderMenu": "Favorites menu",
+  "favoritesHeaderMenu": "Open Favorite channels menu",
   "@favoritesHeaderMenu": {
     "description": "Accessibility label for favorites header menu."
   },
@@ -6913,172 +6881,11 @@
   "@favoritesOtherCategory": {
     "description": "Label for favorites in deleted categories."
   },
-  "favoritesRemoveFromFavorites": "Remove from favorites",
-  "@favoritesRemoveFromFavorites": {
-    "description": "Action to remove a channel from favorites."
-  },
-  "favoritesAddToFavorites": "Add to favorites",
-  "@favoritesAddToFavorites": {
-    "description": "Action to add a channel to favorites."
-  },
-  "favoritesAddToSavedMedia": "Add to saved media",
-  "@favoritesAddToSavedMedia": {
-    "description": "Action that adds the selected media to saved media."
-  },
-  "favoritesRemoveFromSavedMedia": "Remove from saved media",
-  "@favoritesRemoveFromSavedMedia": {
-    "description": "Action that removes the selected media from saved media."
-  },
-  "favoritesAddToUrlOnlyGifFavorites": "Add to URL-only GIF favorites",
-  "@favoritesAddToUrlOnlyGifFavorites": {
-    "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-  },
-  "favoritesRemoveFromUrlOnlyGifFavorites": "Remove from URL-only GIF favorites",
-  "@favoritesRemoveFromUrlOnlyGifFavorites": {
-    "description": "Media context menu action that removes a GIF favorite saved by URL."
-  },
-  "savedMediaAddTitle": "Add to saved media",
-  "@savedMediaAddTitle": {
-    "description": "Title for the add saved media form."
-  },
-  "savedMediaFormNameLabel": "Name",
-  "@savedMediaFormNameLabel": {
-    "description": "Form field label for saved media name."
-  },
-  "savedMediaFormNameHint": "My awesome media",
-  "@savedMediaFormNameHint": {
-    "description": "Placeholder for saved media name input."
-  },
-  "savedMediaFormAltTextLabel": "Alt text",
-  "@savedMediaFormAltTextLabel": {
-    "description": "Form field label for saved media alt text."
-  },
-  "savedMediaFormAltTextHint": "Describe the media",
-  "@savedMediaFormAltTextHint": {
-    "description": "Placeholder for saved media alt text input."
-  },
-  "savedMediaFormTagsLabel": "Tags",
-  "@savedMediaFormTagsLabel": {
-    "description": "Form field label for saved media tags."
-  },
-  "savedMediaFormTagsHint": "funny, reaction, work",
-  "@savedMediaFormTagsHint": {
-    "description": "Placeholder for saved media tags input."
-  },
-  "savedMediaSaveError": "Could not update saved media.",
-  "@savedMediaSaveError": {
-    "description": "Error shown when saving saved media fails."
-  },
-  "savedMediaNameRequired": "Name is required.",
-  "@savedMediaNameRequired": {
-    "description": "Validation error when saved media name is empty."
-  },
-  "savedMediaEdit": "Edit",
-  "@savedMediaEdit": {
-    "description": "Action in the saved media item menu that opens the edit sheet."
-  },
-  "savedMediaEditTitle": "Edit saved media",
-  "@savedMediaEditTitle": {
-    "description": "Title of the sheet for editing a saved media item."
-  },
-  "savedMediaDeleteTitle": "Delete saved media",
-  "@savedMediaDeleteTitle": {
-    "description": "Title of the sheet that confirms deleting a saved media item."
-  },
-  "savedMediaDeleteConfirm": "Remove \"{name}\" from your saved media?",
-  "@savedMediaDeleteConfirm": {
-    "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "savedMediaDeleteFailed": "Couldn't delete saved media.",
-  "@savedMediaDeleteFailed": {
-    "description": "Error shown when deleting a saved media item fails."
-  },
-  "savedMediaSearchHint": "Search saved media",
-  "@savedMediaSearchHint": {
-    "description": "Placeholder of the search field in the saved media picker."
-  },
-  "savedMediaUnavailableTitle": "Saved media unavailable",
-  "@savedMediaUnavailableTitle": {
-    "description": "Title shown in the saved media picker when the list fails to load."
-  },
-  "savedMediaUnavailableBody": "Try again in a moment.",
-  "@savedMediaUnavailableBody": {
-    "description": "Body shown in the saved media picker when the list fails to load."
-  },
-  "savedMediaEmptyTitle": "No saved media",
-  "@savedMediaEmptyTitle": {
-    "description": "Title shown in the saved media picker when nothing has been saved yet."
-  },
-  "savedMediaEmptyBody": "Save media from messages to see it here.",
-  "@savedMediaEmptyBody": {
-    "description": "Body shown in the saved media picker when nothing has been saved yet."
-  },
-  "savedMediaNoResultsTitle": "No results",
-  "@savedMediaNoResultsTitle": {
-    "description": "Title shown in the saved media picker when the search or filter matches nothing."
-  },
-  "savedMediaNoResultsBody": "Try a different search term or filter.",
-  "@savedMediaNoResultsBody": {
-    "description": "Body shown in the saved media picker when the search or filter matches nothing."
-  },
-  "savedMediaFilterAll": "All",
-  "@savedMediaFilterAll": {
-    "description": "Saved media picker filter that shows every item."
-  },
-  "savedMediaFilterImages": "Images",
-  "@savedMediaFilterImages": {
-    "description": "Saved media picker filter that shows only images."
-  },
-  "savedMediaFilterVideos": "Videos",
-  "@savedMediaFilterVideos": {
-    "description": "Saved media picker filter that shows only videos."
-  },
-  "savedMediaFilterAudio": "Audio",
-  "@savedMediaFilterAudio": {
-    "description": "Saved media picker filter that shows only audio."
-  },
-  "savedMediaFilterGifs": "GIFs",
-  "@savedMediaFilterGifs": {
-    "description": "Saved media picker filter that shows only GIFs."
-  },
   "savedMediaGifBadge": "GIF",
   "@savedMediaGifBadge": {
-    "description": "Small badge on a saved media tile that marks it as a GIF."
+    "description": "Small badge on an animated image attachment in chat that marks it as a GIF."
   },
-  "gifFavoriteFirstTimeTitle": "How should we save your GIF favorites?",
-  "@gifFavoriteFirstTimeTitle": {
-    "description": "Title for the first-time GIF favorite storage prompt."
-  },
-  "gifFavoriteFirstTimeDescription": "You can store starred GIFs as URL-only favorites or upload them to your saved media. Pick the one that fits how you use them. You can change it any time in Settings > Advanced > Media.",
-  "@gifFavoriteFirstTimeDescription": {
-    "description": "Description for the first-time GIF favorite storage prompt."
-  },
-  "gifFavoriteFirstTimeUrlOnlyDetails": "URL-only favorites (default): synced across your devices, no upload, doesn't count against saved media. The original media may disappear if its host removes it.",
-  "@gifFavoriteFirstTimeUrlOnlyDetails": {
-    "description": "Details for URL-only GIF favorite storage option."
-  },
-  "gifFavoriteFirstTimeSavedMediaDetails": "Saved media: uploaded, taggable, searchable, and persistent, but counts against your saved media limit.",
-  "@gifFavoriteFirstTimeSavedMediaDetails": {
-    "description": "Details for saved media GIF favorite storage option."
-  },
-  "gifFavoriteFirstTimeHint": "We'll only ask once.",
-  "@gifFavoriteFirstTimeHint": {
-    "description": "Hint shown on the first-time GIF favorite storage prompt."
-  },
-  "gifFavoriteFirstTimeUseUrlOnly": "Use URL-only (recommended)",
-  "@gifFavoriteFirstTimeUseUrlOnly": {
-    "description": "Primary action on the first-time GIF favorite storage prompt."
-  },
-  "gifFavoriteFirstTimeUseSavedMedia": "Use saved media",
-  "@gifFavoriteFirstTimeUseSavedMedia": {
-    "description": "Secondary action on the first-time GIF favorite storage prompt."
-  },
-  "favoritesHideConfirmTitle": "Hide favorites",
+  "favoritesHideConfirmTitle": "Hide Favorite channels",
   "@favoritesHideConfirmTitle": {
     "description": "Title for hide favorites confirmation."
   },
@@ -7314,10 +7121,6 @@
   "messagesMediaAutocompleteStickersLabel": "Show stickers in expression autocomplete",
   "@messagesMediaAutocompleteStickersLabel": {
     "description": "Toggle label for stickers in expression autocomplete."
-  },
-  "messagesMediaAutocompleteSavedMediaLabel": "Show saved media in expression autocomplete",
-  "@messagesMediaAutocompleteSavedMediaLabel": {
-    "description": "Toggle label for saved media in expression autocomplete."
   },
   "accessibilitySaturationTitle": "Saturation",
   "@accessibilitySaturationTitle": {
@@ -10631,10 +10434,6 @@
   "@composerAutocompleteOptionalArgumentsHeading": {
     "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
   },
-  "composerAutocompleteMediaHeading": "Media",
-  "@composerAutocompleteMediaHeading": {
-    "description": "Section heading in composer autocomplete for saved media."
-  },
   "composerAutocompleteStickersHeading": "Stickers",
   "@composerAutocompleteStickersHeading": {
     "description": "Section heading in composer autocomplete for stickers."
@@ -13922,7 +13721,6 @@
   "premiumVerifyEmailToPurchase": "You need to verify your email before you can purchase Fluxer Plutonium.",
   "premiumPerkCommunities": "Communities",
   "premiumPerkMessageCharacterLimit": "Message character limit",
-  "premiumPerkBookmarkedMessages": "Bookmarked messages",
   "premiumPerkFileUploadSize": "File upload size",
   "premiumPerkUseAnimatedEmojis": "Use animated emojis",
   "premiumPerkVideoQuality": "Video quality",
@@ -13948,9 +13746,7 @@
   "storePlutoniumCompareBackgrounds": "Video call backgrounds you can save",
   "storePlutoniumCompareCommunities": "Communities you can join",
   "storePlutoniumCompareCharacters": "Characters in a single message",
-  "storePlutoniumCompareBookmarks": "Messages you can bookmark",
   "storePlutoniumCompareUpload": "Largest file you can upload",
-  "storePlutoniumCompareSavedMedia": "Media items you can save for later",
   "storePlutoniumCompareAnimatedEmoji": "Use animated emojis in messages",
   "storePlutoniumCompareCustomEmoji": "Use custom emojis and stickers in any community",
   "storePlutoniumCompareAvatar": "Animated avatar and profile banner",
@@ -15635,16 +15431,14 @@
   },
   "advancedSettingKeyboardHintsLabel": "Keyboard hints",
   "advancedSettingKeyboardHintsDescription": "Keyboard shortcut hints in tooltips",
-  "advancedSettingEnableFavoritesLabel": "Enable favorites",
-  "advancedSettingEnableFavoritesDescription": "Show favorites throughout the app",
+  "advancedSettingEnableFavoritesLabel": "Show Favorite channels",
+  "advancedSettingEnableFavoritesDescription": "Show Favorite channels in the community list and menus",
   "advancedSettingVoiceChannelJoinBehaviorLabel": "Voice channel join behavior",
   "advancedSettingVoiceChannelJoinBehaviorDescription": "Confirmation or double-click for community voice joins",
   "advancedSettingRequireDoubleClickJoinLabel": "Require double-click to join voice channels",
   "advancedSettingConfirmBeforeJoiningVoiceLabel": "Confirm before joining voice channels",
   "advancedSettingAutoSendGifsLabel": "Automatically send GIFs when selected",
   "advancedSettingAutoSendGifsDescription": "Automatically send GIFs from the picker without confirmation",
-  "advancedSettingSaveGifFavoritesLabel": "Save GIF favorites as saved media",
-  "advancedSettingSaveGifFavoritesDescription": "Choose how starred GIF favorites are stored",
   "advancedSettingMediaButtonsLabel": "Media buttons",
   "advancedSettingMediaButtonsDescription": "Customize which buttons and indicators appear on media attachments and embeds",
   "advancedSettingPreuploadAttachmentsLabel": "Upload attachments before sending",
@@ -15674,7 +15468,7 @@
   "advancedSettingShowAttachmentExpiryLabel": "Show attachment expiry indicator",
   "advancedSettingShowMediaDeleteLabel": "Show delete button",
   "advancedSettingShowMediaDownloadLabel": "Show download button",
-  "advancedSettingShowMediaFavoriteLabel": "Show favorite button",
+  "advancedSettingShowMediaFavoriteLabel": "Show Add to Favorites button on media",
   "advancedSettingShowSuppressEmbedsLabel": "Show suppress embeds button",
   "advancedSettingShowMessageActionBarLabel": "Show message action bar",
   "advancedSettingShowOnlyMoreButtonLabel": "Show only more button",
@@ -15683,9 +15477,7 @@
   "advancedSettingShowDefaultEmojisAutocompleteLabel": "Show default emojis in expression autocomplete",
   "advancedSettingShowCustomEmojisAutocompleteLabel": "Show custom emojis in expression autocomplete",
   "advancedSettingShowStickersAutocompleteLabel": "Show stickers in expression autocomplete",
-  "advancedSettingShowSavedMediaAutocompleteLabel": "Show saved media in expression autocomplete",
   "advancedSettingShowGifsButtonLabel": "Show GIFs button",
-  "advancedSettingShowMediaButtonLabel": "Show media button",
   "advancedSettingShowStickersButtonLabel": "Show stickers button",
   "advancedSettingShowEmojiButtonLabel": "Show emoji button",
   "advancedSettingShowSendButtonLabel": "Show send button",
@@ -15959,10 +15751,6 @@
   "@quickSwitcherDirectMessagesLabel": {
     "description": "Quick switcher subtitle for the home virtual guild entry."
   },
-  "quickSwitcherFavoritesLabel": "Favorites",
-  "@quickSwitcherFavoritesLabel": {
-    "description": "Quick switcher label for the favorites virtual guild entry."
-  },
   "quickSwitcherUserSettingsLabel": "User settings",
   "@quickSwitcherUserSettingsLabel": {
     "description": "Quick switcher settings entry for user settings."
@@ -15975,17 +15763,9 @@
   "@quickSwitcherBookmarksLabel": {
     "description": "Quick switcher settings entry for bookmarks."
   },
-  "savedMessagesEmptyTitle": "No bookmarks",
-  "@savedMessagesEmptyTitle": {
-    "description": "Empty-state title on the saved messages page."
-  },
-  "savedMessagesEmptyBody": "Bookmark messages to save them for later.",
+  "savedMessagesEmptyBody": "Bookmark a message to find it here later.",
   "@savedMessagesEmptyBody": {
     "description": "Empty-state body on the saved messages page."
-  },
-  "savedMessagesEndBody": "There's nothing more to see here.",
-  "@savedMessagesEndBody": {
-    "description": "End-of-list body on the saved messages page."
   },
   "savedMessagesRemoveTooltip": "Remove bookmark",
   "@savedMessagesRemoveTooltip": {
@@ -20708,7 +20488,6 @@
   "keybindActionFocusComposer": "Focus the text area",
   "keybindActionUploadFile": "Upload a file",
   "keybindActionCopyChannelLink": "Copy channel link",
-  "keybindActionToggleSavedMedia": "Toggle saved media",
   "keybindActionSendVoiceMessage": "Send voice message",
   "keybindActionAnswerCall": "Answer the incoming call",
   "keybindActionDeclineCall": "Decline the incoming call",
@@ -21838,19 +21617,6 @@
   "bookmarkLimitMessage": "You're at {count, plural, one {{count} bookmark} other {{count} bookmarks}}. Remove one to add another.",
   "@bookmarkLimitMessage": {
     "description": "Body of the dialog shown when the bookmark limit is reached.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "savedMediaLimitTitle": "Saved media limit reached",
-  "@savedMediaLimitTitle": {
-    "description": "Title of the dialog shown when the saved media limit is reached."
-  },
-  "savedMediaLimitMessage": "You're at the cap of {count, plural, one {{count} saved media item} other {{count} saved media items}}. Remove one to add another.",
-  "@savedMediaLimitMessage": {
-    "description": "Body of the dialog shown when the saved media limit is reached.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -23555,14 +23321,6 @@
   "@reactionTooltipViewAll": {
     "description": "Second line in the reaction pill tooltip."
   },
-  "emojiMenuFavorite": "Favorite emoji",
-  "@emojiMenuFavorite": {
-    "description": "Emoji context menu action that adds the emoji to favorites."
-  },
-  "emojiMenuUnfavorite": "Unfavorite emoji",
-  "@emojiMenuUnfavorite": {
-    "description": "Emoji context menu action that removes the emoji from favorites."
-  },
   "emojiMenuCopyUrl": "Copy emoji URL",
   "@emojiMenuCopyUrl": {
     "description": "Emoji context menu action that copies the emoji image URL."
@@ -23574,14 +23332,6 @@
   "emojiMenuCopyId": "Copy emoji ID",
   "@emojiMenuCopyId": {
     "description": "Developer-mode emoji context menu action that copies the emoji ID."
-  },
-  "stickerMenuFavorite": "Favorite sticker",
-  "@stickerMenuFavorite": {
-    "description": "Sticker context menu action that adds the sticker to favorites."
-  },
-  "stickerMenuUnfavorite": "Unfavorite sticker",
-  "@stickerMenuUnfavorite": {
-    "description": "Sticker context menu action that removes the sticker from favorites."
   },
   "stickerMenuCopyId": "Copy sticker ID",
   "@stickerMenuCopyId": {
@@ -23632,94 +23382,6 @@
       },
       "targetName": {
         "type": "String"
-      }
-    }
-  },
-  "gifPickerImportFavorites": "Import GIFs",
-  "@gifPickerImportFavorites": {
-    "description": "Tooltip on the button in the favorite GIFs header that opens the GIF import modal."
-  },
-  "gifPickerExportFavorites": "Export GIF URLs",
-  "@gifPickerExportFavorites": {
-    "description": "Tooltip on the button in the favorite GIFs header that saves favorite GIF URLs to a text file."
-  },
-  "gifExportFailed": "Couldn't export GIF URLs",
-  "@gifExportFailed": {
-    "description": "Toast shown when saving the favorite GIF URL list fails."
-  },
-  "gifImportTitle": "Import favorite GIFs",
-  "@gifImportTitle": {
-    "description": "Title of the favorite GIF import modal."
-  },
-  "gifImportUrlsLabel": "GIF URLs",
-  "@gifImportUrlsLabel": {
-    "description": "Label of the text area in the favorite GIF import modal."
-  },
-  "gifImportInstructions": "Paste GIF URLs below, one per line.",
-  "@gifImportInstructions": {
-    "description": "Instruction text in the favorite GIF import modal."
-  },
-  "gifImportLimitReached": "You're at the favorite GIF limit.",
-  "@gifImportLimitReached": {
-    "description": "Shown in the favorite GIF import modal when no more favorites can be added."
-  },
-  "gifImportStart": "Import",
-  "@gifImportStart": {
-    "description": "Primary button in the favorite GIF import modal that starts the import."
-  },
-  "gifImportCancel": "Cancel import",
-  "@gifImportCancel": {
-    "description": "Danger button in the favorite GIF import modal that stops the running import."
-  },
-  "gifImportClose": "Close",
-  "@gifImportClose": {
-    "description": "Button that closes the favorite GIF import modal while the import keeps running."
-  },
-  "gifImportDone": "Done",
-  "@gifImportDone": {
-    "description": "Button that closes the favorite GIF import modal after the import finished."
-  },
-  "gifImportMore": "Import more",
-  "@gifImportMore": {
-    "description": "Button in the favorite GIF import modal after a completed import."
-  },
-  "gifImportBackground": "You can close this modal. The import will continue in the background.",
-  "@gifImportBackground": {
-    "description": "Informational text in the favorite GIF import modal while the import is running."
-  },
-  "gifImportProgress": "Importing… {processedCount} / {totalCount} processed, {importedCount} added.",
-  "@gifImportProgress": {
-    "description": "Progress text in the favorite GIF import modal.",
-    "placeholders": {
-      "processedCount": {
-        "type": "int"
-      },
-      "totalCount": {
-        "type": "int"
-      },
-      "importedCount": {
-        "type": "int"
-      }
-    }
-  },
-  "gifImportComplete": "{importedCount, plural, =1{Import complete. Added 1 GIF.} other{Import complete. Added {importedCount} GIFs.}}",
-  "@gifImportComplete": {
-    "description": "Completion text in the favorite GIF import modal.",
-    "placeholders": {
-      "importedCount": {
-        "type": "int"
-      }
-    }
-  },
-  "gifImportCompleteWithSkipped": "{importedCount, plural, =1{Import complete. Added 1 GIF, skipped {skippedCount} (duplicates or over the limit).} other{Import complete. Added {importedCount} GIFs, skipped {skippedCount} (duplicates or over the limit).}}",
-  "@gifImportCompleteWithSkipped": {
-    "description": "Completion text in the favorite GIF import modal when some URLs were skipped.",
-    "placeholders": {
-      "importedCount": {
-        "type": "int"
-      },
-      "skippedCount": {
-        "type": "int"
       }
     }
   },
@@ -25935,18 +25597,6 @@
       }
     }
   },
-  "pickerA11ySavedMediaItem": "{type, select, image{{name}, image} gif{{name}, GIF} video{{name}, video} audio{{name}, audio} other{{name}}}",
-  "@pickerA11ySavedMediaItem": {
-    "description": "Screen reader name of a saved media tile in the picker. name is the saved media name; type is its kind.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "type": {
-        "type": "String"
-      }
-    }
-  },
   "pickerA11yGalleryPhoto": "Photo, {position} of {total}",
   "@pickerA11yGalleryPhoto": {
     "description": "Screen reader name of a photo in the attachment gallery grid.",
@@ -28063,6 +27713,190 @@
   "@favoriteItemsSizeUnitTerabyte": {
     "description": "Short unit for terabytes in a file size such as 1.0 TB."
   },
+  "favoriteLinkOpen": "Open {filename}",
+  "@favoriteLinkOpen": {
+    "description": "Accessible label for an inline pill that shows a link to media sent from the Favorites picker.",
+    "placeholders": {
+      "filename": {
+        "type": "String",
+        "description": "The media file name."
+      }
+    }
+  },
+  "favoriteLinkRole": "favorite link",
+  "@favoriteLinkRole": {
+    "description": "Spoken after the label of an inline pill that shows a link to media sent from the Favorites picker. Lowercase."
+  },
+  "favoriteItemsShowProviderGifs": "Show {gifProviderName} GIFs",
+  "@favoriteItemsShowProviderGifs": {
+    "description": "Checkbox menu item and button in the Favorites picker. When off, favorite GIFs from the GIF provider are hidden from the picker.",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "favoriteItemsProviderGifsHidden": "{gifProviderName} GIFs are hidden",
+  "@favoriteItemsProviderGifsHidden": {
+    "description": "Empty-state title in the Favorites picker when every favorite is a GIF from the GIF provider and those are hidden.",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "favoriteItemsAllProviderGifs": "All your favorites are {gifProviderName} GIFs.",
+  "@favoriteItemsAllProviderGifs": {
+    "description": "Empty-state text in the Favorites picker when every favorite is a GIF from the GIF provider and those are hidden.",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "gifPickerFavoriteProviderGifs": "Favorite {gifProviderName} GIFs",
+  "@gifPickerFavoriteProviderGifs": {
+    "description": "Short title in the GIF picker header when the favorite GIFs view shows only GIFs from the GIF provider.",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "gifPickerFavoriteGifOptions": "Favorite GIF options",
+  "@gifPickerFavoriteGifOptions": {
+    "description": "Tooltip and label of the menu button in the favorite GIFs view of the GIF picker."
+  },
+  "gifPickerProviderGifsOnly": "{gifProviderName} GIFs only",
+  "@gifPickerProviderGifsOnly": {
+    "description": "Checkbox menu item in the favorite GIFs view of the GIF picker. When on, only favorite GIFs from the GIF provider show.",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "gifPickerNoFavoriteProviderGifs": "No favorite {gifProviderName} GIFs",
+  "@gifPickerNoFavoriteProviderGifs": {
+    "description": "Empty-state title in the favorite GIFs view of the GIF picker when only GIFs from the GIF provider are shown and none are favorited.",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "gifPickerTurnOffProviderGifsOnly": "Turn off {gifProviderName} GIFs only in the menu to see all your favorite GIFs.",
+  "@gifPickerTurnOffProviderGifsOnly": {
+    "description": "Empty-state text in the favorite GIFs view of the GIF picker. Refers to the checkbox menu item named \"{gifProviderName} GIFs only\".",
+    "placeholders": {
+      "gifProviderName": {
+        "type": "String",
+        "description": "Name of the GIF provider, such as Klipy or Tenor."
+      }
+    }
+  },
+  "favoriteItemsLinksPlaceholder": "Paste one or more links",
+  "@favoriteItemsLinksPlaceholder": {
+    "description": "Placeholder of the field where people paste links to add to Favorites. Links can be on separate lines or separated by spaces or commas."
+  },
+  "favoriteItemsLinkCount": "{count, plural, =0{No links found} =1{{count} link} other{{count} links}}",
+  "@favoriteItemsLinkCount": {
+    "description": "Shown under the Links field while typing, with how many web addresses were found in the text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsTooManyLinks": "You can add up to {max} links at a time. Remove some and try again.",
+  "@favoriteItemsTooManyLinks": {
+    "description": "Error under the links field when more links were pasted than can be added in one go.",
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "description": "The most links that can be added at once."
+      }
+    }
+  },
+  "favoriteItemsLinksFailedIntro": "{count, plural, =1{This link couldn't be added. Fix it or remove it, then try again.} other{These links couldn't be added. Fix them or remove them, then try again.}}",
+  "@favoriteItemsLinksFailedIntro": {
+    "description": "Shown above the list of links that failed when the dialog for adding links to Favorites opens again.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsLinksFailedList": "Links that couldn't be added",
+  "@favoriteItemsLinksFailedList": {
+    "description": "Accessible label of the list of links that failed to be added to Favorites."
+  },
+  "favoriteItemsLinkReasonInvalid": "This is not a valid link.",
+  "@favoriteItemsLinkReasonInvalid": {
+    "description": "Reason under a link that could not be added to Favorites because the address is not valid."
+  },
+  "favoriteItemsLinkReasonUnsupported": "{productName} couldn't open this link.",
+  "@favoriteItemsLinkReasonUnsupported": {
+    "description": "Reason under a link that could not be added to Favorites because the media behind it could not be loaded.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "description": "The name of the app."
+      }
+    }
+  },
+  "favoriteItemsLinkReasonBlocked": "Blocked by our safety systems.",
+  "@favoriteItemsLinkReasonBlocked": {
+    "description": "Reason under a link that could not be added to Favorites because the safety systems flagged it."
+  },
+  "favoriteItemsLinkReasonFailed": "Something went wrong. Try again.",
+  "@favoriteItemsLinkReasonFailed": {
+    "description": "Reason under a link that could not be added to Favorites because of an error, such as a network problem."
+  },
+  "favoriteItemsAddingLink": "Adding link {done} of {total}",
+  "@favoriteItemsAddingLink": {
+    "description": "Progress shown while several links are added to Favorites one after another. Followed by a Cancel action.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsAddingLinksSpoken": "Adding links to Favorites",
+  "@favoriteItemsAddingLinksSpoken": {
+    "description": "Read out by screen readers when adding several links to Favorites starts, in place of the changing progress."
+  },
+  "favoriteItemsLinksAdded": "{count, plural, =1{Added {count} link to Favorites} other{Added {count} links to Favorites}}",
+  "@favoriteItemsLinksAdded": {
+    "description": "Toast after several links were added to Favorites.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsLinksAlreadyFavorite": "{count, plural, =1{{count} link was already in your Favorites} other{{count} links were already in your Favorites}}",
+  "@favoriteItemsLinksAlreadyFavorite": {
+    "description": "Toast after adding several links to Favorites where some of them were favorites already.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "favoriteItemsLinksCancelled": "Stopped adding links",
+  "@favoriteItemsLinksCancelled": {
+    "description": "Toast after someone cancelled adding several links to Favorites."
+  },
   "favoriteItemsAddToFavorites": "Add to Favorites",
   "@favoriteItemsAddToFavorites": {
     "description": "Menu item and button that adds an image, GIF, video, sticker or link to Favorites."
@@ -28083,20 +27917,20 @@
   "@favoritesRemoveFromFavoriteChannels": {
     "description": "Tooltip and menu item that removes the current channel or DM from the Favorite channels list."
   },
-  "emojiMenuPinToTop": "Pin to top",
-  "@emojiMenuPinToTop": {
+  "emojiMenuPinToPicker": "Pin to emoji picker",
+  "@emojiMenuPinToPicker": {
     "description": "Emoji context menu action that keeps the emoji at the top of the emoji picker."
   },
-  "emojiMenuUnpinFromTop": "Unpin from top",
-  "@emojiMenuUnpinFromTop": {
+  "emojiMenuUnpinFromPicker": "Unpin from emoji picker",
+  "@emojiMenuUnpinFromPicker": {
     "description": "Emoji context menu action that stops keeping the emoji at the top of the emoji picker."
   },
-  "stickerMenuPinToTop": "Pin to top",
-  "@stickerMenuPinToTop": {
+  "stickerMenuPinToPicker": "Pin to sticker picker",
+  "@stickerMenuPinToPicker": {
     "description": "Sticker context menu action that keeps the sticker at the top of the sticker picker."
   },
-  "stickerMenuUnpinFromTop": "Unpin from top",
-  "@stickerMenuUnpinFromTop": {
+  "stickerMenuUnpinFromPicker": "Unpin from sticker picker",
+  "@stickerMenuUnpinFromPicker": {
     "description": "Sticker context menu action that stops keeping the sticker at the top of the sticker picker."
   },
   "bookmarksSearchPlaceholder": "Search bookmarks",
@@ -28111,11 +27945,11 @@
   "@bookmarksNoLongerAvailable": {
     "description": "Shown on a bookmarked message whose original can no longer be opened. The saved copy is still shown. Never give a reason."
   },
-  "bookmarksEditedAfterSave": "Edited after you saved it",
+  "bookmarksEditedAfterSave": "Edited after you bookmarked it",
   "@bookmarksEditedAfterSave": {
     "description": "Shown on a bookmarked message when the original was edited after the bookmark was made. The bookmark keeps the old text."
   },
-  "bookmarksSavedOn": "Saved {date}",
+  "bookmarksSavedOn": "Bookmarked {date}",
   "@bookmarksSavedOn": {
     "description": "When a message was bookmarked. {date} is a date such as 9 Dec 2026.",
     "placeholders": {
@@ -28177,7 +28011,7 @@
   "@bookmarksCopyText": {
     "description": "Menu item that copies the text of a bookmarked message."
   },
-  "bookmarksLostAccess": "You lost access to this saved message. Remove?",
+  "bookmarksLostAccess": "You lost access to this bookmarked message. Remove the bookmark?",
   "@bookmarksLostAccess": {
     "description": "Saved-messages card prompt shown when the user no longer has access to a saved message and is offered to remove it."
   },
@@ -28432,8 +28266,8 @@
   "@favoriteItemsFirstTextTouch": {
     "description": "Text of the one-time hint shown on touch devices after someone adds their first favorite."
   },
-  "favoriteItemsUploadFile": "Upload file",
-  "@favoriteItemsUploadFile": {
+  "favoriteItemsUploadFiles": "Upload files",
+  "@favoriteItemsUploadFiles": {
     "description": "Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites."
   },
   "favoriteItemsDropToAdd": "Drop files to add them to Favorites",
@@ -28525,13 +28359,13 @@
   "@favoriteItemsUploadCancelled": {
     "description": "Toast after someone cancelled an upload of files to Favorites."
   },
-  "favoriteItemsAddFromLink": "Add from link",
-  "@favoriteItemsAddFromLink": {
-    "description": "Menu item, button and dialog title for adding a web link to Favorites."
+  "favoriteItemsAddFromLinks": "Add from links",
+  "@favoriteItemsAddFromLinks": {
+    "description": "Menu item, button and dialog title for adding one or more web links to Favorites."
   },
-  "favoriteItemsLinkLabel": "Link",
-  "@favoriteItemsLinkLabel": {
-    "description": "Form field label for the address of a link to add to Favorites."
+  "favoriteItemsLinksLabel": "Links",
+  "@favoriteItemsLinksLabel": {
+    "description": "Form field label for the web addresses to add to Favorites. People can paste one link or many."
   },
   "favoriteItemsLinkAdd": "Add",
   "@favoriteItemsLinkAdd": {

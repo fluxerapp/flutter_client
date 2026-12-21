@@ -13,7 +13,7 @@ String locationTabLabel(
   LocationTabGuildDescription(:final guild) => guild.name,
   LocationTabPageDescription(:final LocationTabPage page) => switch (page) {
     LocationTabPage.friends => l10n.profileTabMenuFriends,
-    LocationTabPage.favorites => l10n.favoritesTitle,
+    LocationTabPage.favorites => l10n.favoritesChannelsTitle,
     LocationTabPage.explore => l10n.discoveryExplore,
     LocationTabPage.bookmarks => l10n.quickSwitcherBookmarksLabel,
     LocationTabPage.mentions => l10n.quickSwitcherMentionsLabel,

@@ -18,7 +18,6 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/favorites/domain/collection.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/features/favorites/services/copier.dart';
 import 'package:fluxer_app/features/favorites/services/file_fetch.dart';
 import 'package:fluxer_app/features/favorites/utils/files.dart';
@@ -160,6 +159,7 @@ class FavoritesCopiesState {
     this.statusFolder,
     this.localIds = const <String>{},
     this.failedIds = const <String>{},
+    this.restoreFailedIds = const <String>{},
     this.restoring,
   });
 
@@ -178,6 +178,7 @@ class FavoritesCopiesState {
   final String? statusFolder;
   final Set<String> localIds;
   final Set<String> failedIds;
+  final Set<String> restoreFailedIds;
   final ({int done, int total})? restoring;
 
   bool get enabled => config.enabled;
@@ -191,12 +192,14 @@ class FavoritesCopiesState {
   bool hasLocalCopy(String itemId) => available && localIds.contains(itemId);
 
   bool canRestore(FavoriteItem item) =>
-      item.isUnavailable && hasLocalCopy(item.id);
+      item.isUnavailable &&
+      hasLocalCopy(item.id) &&
+      !restoreFailedIds.contains(item.id);
 
   bool canUploadAgain(FavoriteItem item) =>
       item.isUnavailable &&
       item.kind != sdk.FavoriteKind.link &&
-      !hasLocalCopy(item.id);
+      (!hasLocalCopy(item.id) || restoreFailedIds.contains(item.id));
 
   List<FavoriteItem> missingWithCopy(Iterable<FavoriteItem> items) =>
       <FavoriteItem>[
@@ -209,6 +212,7 @@ class FavoritesCopiesState {
     FavoritesCopiesConfig? config,
     String? Function()? defaultFolder,
     FavoritesCopierStatus? status,
+    Set<String>? restoreFailedIds,
     ({int done, int total})? Function()? restoring,
   }) {
     final FavoritesCopierStatus? next = status;
@@ -238,6 +242,7 @@ class FavoritesCopiesState {
       failedIds: next == null || setEquals(next.failedIds, failedIds)
           ? failedIds
           : next.failedIds,
+      restoreFailedIds: restoreFailedIds ?? this.restoreFailedIds,
       restoring: restoring == null ? this.restoring : restoring(),
     );
   }
@@ -310,7 +315,6 @@ class FavoritesCopiesNotifier extends Notifier<FavoritesCopiesState> {
   @override
   FavoritesCopiesState build() {
     final String? userId = ref.watch(currentUserIdProvider);
-    final bool enabled = ref.watch(favoritesEnabledProvider);
     final FavoritesCopiesPlatform platform = ref.watch(
       favoritesCopiesPlatformProvider,
     );
@@ -332,7 +336,7 @@ class FavoritesCopiesNotifier extends Notifier<FavoritesCopiesState> {
         unawaited(copier.dispose());
       }
     });
-    if (!platform.available || userId == null || !enabled) {
+    if (!platform.available || userId == null) {
       return FavoritesCopiesState(
         available: platform.available,
         phone: platform.phone,
@@ -491,21 +495,49 @@ class FavoritesCopiesNotifier extends Notifier<FavoritesCopiesState> {
     bool quiet = false,
   }) async {
     final FavoritesCopiesFile? file = await _copier?.readFile(item.id);
-    if (file == null || !ref.mounted) {
+    if (!ref.mounted) {
       return FavoriteRestoreOutcome.failed;
     }
-    return await ref
-        .read(favoriteItemsProvider.notifier)
-        .restoreFile(
-          l10n,
-          item,
-          data: file.data,
-          filename: file.name,
-          contentType: file.contentType,
-          maxBytes: maxUploadBytes,
-          quiet: quiet,
-          phone: state.phone,
-        );
+    final FavoriteRestoreOutcome outcome = file == null
+        ? FavoriteRestoreOutcome.failed
+        : await ref
+              .read(favoriteItemsProvider.notifier)
+              .restoreFile(
+                l10n,
+                item,
+                data: file.data,
+                filename: file.name,
+                contentType: file.contentType,
+                maxBytes: maxUploadBytes,
+                quiet: quiet,
+                phone: state.phone,
+              );
+    if (ref.mounted) {
+      if (outcome.hasFileAgain) {
+        noteFileBack(item.id);
+      } else if (file == null || outcome == FavoriteRestoreOutcome.mismatch) {
+        _noteRestoreFailed(item.id);
+      }
+    }
+    return outcome;
+  }
+
+  void noteFileBack(String itemId) {
+    if (!state.restoreFailedIds.contains(itemId)) {
+      return;
+    }
+    state = state.copyWith(
+      restoreFailedIds: <String>{...state.restoreFailedIds}..remove(itemId),
+    );
+  }
+
+  void _noteRestoreFailed(String itemId) {
+    if (state.restoreFailedIds.contains(itemId)) {
+      return;
+    }
+    state = state.copyWith(
+      restoreFailedIds: <String>{...state.restoreFailedIds, itemId},
+    );
   }
 
   Future<int> restoreAll(FluxerLocalizations l10n) async {
@@ -528,8 +560,7 @@ class FavoritesCopiesNotifier extends Notifier<FavoritesCopiesState> {
           item,
           quiet: true,
         );
-        if (outcome == FavoriteRestoreOutcome.restored ||
-            outcome == FavoriteRestoreOutcome.unchanged) {
+        if (outcome.hasFileAgain) {
           restored++;
         }
         if (!ref.mounted || generation != _restoreGeneration) {

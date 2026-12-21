@@ -8,11 +8,9 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
-import 'package:fluxer_app/features/chat/domain/favorite_meme.dart';
 import 'package:fluxer_app/features/chat/domain/fullscreen_video_launch_context.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/load_error_placeholder.dart';
-import 'package:fluxer_app/features/chat/providers/pickers/favorite_media_provider.dart';
 import 'package:fluxer_app/features/ui/media_viewer/attachment_media_viewer.dart';
 import 'package:fluxer_app/features/ui/media_viewer/hud/info_bar.dart';
 import 'package:fluxer_app/features/ui/media_viewer/hud/thumbnail_carousel.dart';
@@ -72,12 +70,7 @@ Widget _mouseApp(Widget child) {
 
 Widget _touchAppWithFavorites(Widget child) {
   return ProviderScope(
-    overrides: [
-      inputModalityProvider.overrideWith(_TouchPrimaryModality.new),
-      favoriteMemesProvider.overrideWith(
-        (Ref ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
-      ),
-    ],
+    overrides: [inputModalityProvider.overrideWith(_TouchPrimaryModality.new)],
     child: _materialApp(child),
   );
 }
@@ -88,9 +81,6 @@ Widget _mouseAppWithFavorites(Widget child) {
     overrides: [
       inputModalityProvider.overrideWith(_MousePrimaryModality.new),
       database,
-      favoriteMemesProvider.overrideWith(
-        (Ref ref) => Stream<List<FavoriteMeme>>.value(const <FavoriteMeme>[]),
-      ),
     ],
     child: _materialApp(child),
   );
@@ -325,7 +315,10 @@ void main() {
       );
       await tester.pump();
 
-      expect(findTooltipMessage('Add to favorites'), findsOneWidget);
+      expect(
+        findTooltipMessage(testL10n.favoriteItemsAddToFavorites),
+        findsOneWidget,
+      );
       await releaseTestWidgetTree(tester);
     });
 

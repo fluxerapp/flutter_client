@@ -1562,22 +1562,6 @@
             }
         }
     },
-    "dmFavoriteDm": "Dodaj izravnu poruku u favorite",
-    "@dmFavoriteDm": {
-        "description": "DM context menu action to favorite a DM."
-    },
-    "dmUnfavoriteDm": "Ukloni izravnu poruku iz favorita",
-    "@dmUnfavoriteDm": {
-        "description": "DM context menu action to unfavorite a DM."
-    },
-    "dmFavoriteGroupDm": "Dodaj grupnu izravnu poruku u favorite",
-    "@dmFavoriteGroupDm": {
-        "description": "DM context menu action to favorite a group DM."
-    },
-    "dmUnfavoriteGroupDm": "Ukloni grupnu izravnu poruku iz favorita",
-    "@dmUnfavoriteGroupDm": {
-        "description": "DM context menu action to unfavorite a group DM."
-    },
     "dmChangeFriendNickname": "Promijeni nadimak prijatelja",
     "@dmChangeFriendNickname": {
         "description": "DM context menu action to change friend nickname."
@@ -1869,14 +1853,6 @@
     "@emojiInfoVerifiedCommunity": {
         "description": "Tooltip for the verified badge on a source community in the emoji info sheet."
     },
-    "emojiInfoAddToFavorites": "Dodaj u favorite",
-    "@emojiInfoAddToFavorites": {
-        "description": "Accessibility label for adding an emoji to favorites from the emoji info sheet."
-    },
-    "emojiInfoRemoveFromFavorites": "Ukloni iz favorita",
-    "@emojiInfoRemoveFromFavorites": {
-        "description": "Accessibility label for removing an emoji from favorites from the emoji info sheet."
-    },
     "emojiFrequentlyUsed": "Često korišteno",
     "@emojiFrequentlyUsed": {
         "description": "Frequently used emojis section."
@@ -1884,10 +1860,6 @@
     "emojiTabGifs": "GIF-ovi",
     "@emojiTabGifs": {
         "description": "GIFs tab."
-    },
-    "emojiTabMedia": "Mediji",
-    "@emojiTabMedia": {
-        "description": "Media tab."
     },
     "emojiTabStickers": "Naljepnice",
     "@emojiTabStickers": {
@@ -1916,10 +1888,6 @@
     "gifPickerFavoritesEmptyTitle": "Još nema omiljenih GIF-ova",
     "@gifPickerFavoritesEmptyTitle": {
         "description": "Empty state title for the GIF picker favorites view."
-    },
-    "gifPickerFavoritesEmptyDescription": "Dodajte GIF u favorite da biste ga vidjeli ovdje.",
-    "@gifPickerFavoritesEmptyDescription": {
-        "description": "Empty state description for the GIF picker favorites view."
     },
     "gifPickerTrending": "GIF-ovi u trendu",
     "@gifPickerTrending": {
@@ -5383,37 +5351,17 @@
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionTitle": "Favoriti",
-    "@lookAndFeelFavoritesSectionTitle": {
-        "description": "Section title for favorites visibility."
-    },
     "lookAndFeelFavoritesSectionDescription": "Upravljajte vidljivošću favorita u cijeloj aplikaciji.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
-    },
-    "lookAndFeelEnableFavoritesLabel": "Omogući favorite",
-    "@lookAndFeelEnableFavoritesLabel": {
-        "description": "Toggle label — enable the Favorites feature."
     },
     "lookAndFeelEnableFavoritesDescription": "Kada je omogućeno, možete označiti kanale kao omiljene i oni će se pojaviti u odjeljku Omiljeni. Kada je onemogućeno, svi elementi korisničkog sučelja povezani s omiljenima (gumbi, stavke izbornika) bit će skriveni. Vaši postojeći omiljeni kanali bit će sačuvani.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
-    "favoritesTitle": "Favoriti",
-    "@favoritesTitle": {
-        "description": "Title for the favorites section."
-    },
-    "favoritesEmptyTitle": "Još nema omiljenih",
-    "@favoritesEmptyTitle": {
-        "description": "Empty state title when no channels are favorited."
-    },
     "favoritesEmptyDescription": "Zvijezdama označi kanale iz zaglavlja chata kako bi ih zadržao ovdje.",
     "@favoritesEmptyDescription": {
         "description": "Empty state description for favorites."
-    },
-    "favoritesWelcomeTitle": "Dobro došli u favorite",
-    "@favoritesWelcomeTitle": {
-        "description": "Welcome screen title for favorites."
     },
     "favoritesWelcomeDescription": "Vaš osobni prostor za brzi pristup omiljenim kanalima, izravnim porukama i grupama. Pritisnite zvjezdicu na bilo kojem kanalu da biste ga dodali ovdje.",
     "@favoritesWelcomeDescription": {
@@ -5422,34 +5370,6 @@
     "favoritesWelcomeTip": "Nije za vas? Isključite ih bilo kada.",
     "@favoritesWelcomeTip": {
         "description": "Welcome screen tip for disabling favorites."
-    },
-    "favoritesDisableButton": "Onemogući favorite",
-    "@favoritesDisableButton": {
-        "description": "Button to disable favorites from welcome screen."
-    },
-    "favoritesAddedToast": "Dodano u favorite",
-    "@favoritesAddedToast": {
-        "description": "Toast when a channel is added to favorites."
-    },
-    "favoritesRemovedToast": "Uklonjeno iz favorita",
-    "@favoritesRemovedToast": {
-        "description": "Toast when a channel is removed from favorites."
-    },
-    "favoritesHiddenToast": "Omiljene su skrivene",
-    "@favoritesHiddenToast": {
-        "description": "Toast when favorites UI is hidden."
-    },
-    "favoritesMute": "Isključi obavijesti za favorite",
-    "@favoritesMute": {
-        "description": "Action to mute the favorites section."
-    },
-    "favoritesUnmute": "Uključi obavijesti za favorite",
-    "@favoritesUnmute": {
-        "description": "Action to unmute the favorites section."
-    },
-    "favoritesHeaderMenu": "Meni favorita",
-    "@favoritesHeaderMenu": {
-        "description": "Accessibility label for favorites header menu."
     },
     "favoritesCreateCategory": "Stvori kategoriju",
     "@favoritesCreateCategory": {
@@ -5490,98 +5410,6 @@
     "favoritesOtherCategory": "Ostalo",
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
-    },
-    "favoritesRemoveFromFavorites": "Ukloni iz favorita",
-    "@favoritesRemoveFromFavorites": {
-        "description": "Action to remove a channel from favorites."
-    },
-    "favoritesAddToFavorites": "Dodaj u favorite",
-    "@favoritesAddToFavorites": {
-        "description": "Action to add a channel to favorites."
-    },
-    "favoritesAddToSavedMedia": "Dodaj u spremljene medije",
-    "@favoritesAddToSavedMedia": {
-        "description": "Action that adds the selected media to saved media."
-    },
-    "favoritesRemoveFromSavedMedia": "Ukloni iz spremljenih medija",
-    "@favoritesRemoveFromSavedMedia": {
-        "description": "Action that removes the selected media from saved media."
-    },
-    "favoritesAddToUrlOnlyGifFavorites": "Dodaj u favorite GIF-ova pohranjenih putem URL-a",
-    "@favoritesAddToUrlOnlyGifFavorites": {
-        "description": "Media context menu action that saves a GIF favorite by URL without uploading it."
-    },
-    "favoritesRemoveFromUrlOnlyGifFavorites": "Ukloni iz favorita GIF-ova pohranjenih putem URL-a",
-    "@favoritesRemoveFromUrlOnlyGifFavorites": {
-        "description": "Media context menu action that removes a GIF favorite saved by URL."
-    },
-    "savedMediaAddTitle": "Dodaj u spremljene medije",
-    "@savedMediaAddTitle": {
-        "description": "Title for the add saved media form."
-    },
-    "savedMediaFormNameLabel": "Naziv",
-    "@savedMediaFormNameLabel": {
-        "description": "Form field label for saved media name."
-    },
-    "savedMediaFormNameHint": "Moji super mediji",
-    "@savedMediaFormNameHint": {
-        "description": "Placeholder for saved media name input."
-    },
-    "savedMediaFormAltTextLabel": "Alternativni tekst",
-    "@savedMediaFormAltTextLabel": {
-        "description": "Form field label for saved media alt text."
-    },
-    "savedMediaFormAltTextHint": "Opišite medij",
-    "@savedMediaFormAltTextHint": {
-        "description": "Placeholder for saved media alt text input."
-    },
-    "savedMediaFormTagsLabel": "Oznake",
-    "@savedMediaFormTagsLabel": {
-        "description": "Form field label for saved media tags."
-    },
-    "savedMediaFormTagsHint": "smiješno, reakcija, posao",
-    "@savedMediaFormTagsHint": {
-        "description": "Placeholder for saved media tags input."
-    },
-    "savedMediaSaveError": "Nije moguće ažurirati spremljene medije.",
-    "@savedMediaSaveError": {
-        "description": "Error shown when saving saved media fails."
-    },
-    "savedMediaNameRequired": "Naziv je obavezan.",
-    "@savedMediaNameRequired": {
-        "description": "Validation error when saved media name is empty."
-    },
-    "gifFavoriteFirstTimeTitle": "Kako da spremimo vaše omiljene GIF-ove?",
-    "@gifFavoriteFirstTimeTitle": {
-        "description": "Title for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeDescription": "Svoje omiljene GIF-ove možete pohraniti kao favorite samo s URL-om ili ih prenijeti u spremljene medije. Odaberite opciju koja vam najviše odgovara. Uvijek je možete promijeniti u Postavke > Napredno > Mediji.",
-    "@gifFavoriteFirstTimeDescription": {
-        "description": "Description for the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUrlOnlyDetails": "URL-omiljeni (zadano): sinkronizirano na svim vašim uređajima, bez prijenosa, ne računa se u spremljene medije. Izvorni medij može nestati ako ga njegov domaćin ukloni.",
-    "@gifFavoriteFirstTimeUrlOnlyDetails": {
-        "description": "Details for URL-only GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeSavedMediaDetails": "Spremljeni mediji: učitani, mogu se označiti, pretraživati i trajni su, ali se računaju u vaše ograničenje spremljenih medija.",
-    "@gifFavoriteFirstTimeSavedMediaDetails": {
-        "description": "Details for saved media GIF favorite storage option."
-    },
-    "gifFavoriteFirstTimeHint": "Pitamo samo jednom.",
-    "@gifFavoriteFirstTimeHint": {
-        "description": "Hint shown on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseUrlOnly": "Upotrijebi samo URL (preporučeno)",
-    "@gifFavoriteFirstTimeUseUrlOnly": {
-        "description": "Primary action on the first-time GIF favorite storage prompt."
-    },
-    "gifFavoriteFirstTimeUseSavedMedia": "Upotrijebi spremljene medije",
-    "@gifFavoriteFirstTimeUseSavedMedia": {
-        "description": "Secondary action on the first-time GIF favorite storage prompt."
-    },
-    "favoritesHideConfirmTitle": "Sakrij favorite",
-    "@favoritesHideConfirmTitle": {
-        "description": "Title for hide favorites confirmation."
     },
     "favoritesHideConfirmDescription": "Ovo će sakriti sve elemente korisničkog sučelja povezane s omiljenima, uključujući gumbe i stavke izbornika. Vaši postojeći omiljeni sadržaji ostat će sačuvani i mogu se ponovno omogućiti u bilo kojem trenutku u Postavke > Napredno > Izgled.",
     "@favoritesHideConfirmDescription": {
@@ -5815,10 +5643,6 @@
     "messagesMediaAutocompleteStickersLabel": "Prikaži naljepnice u automatskom dovršavanju izraza",
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
-    },
-    "messagesMediaAutocompleteSavedMediaLabel": "Prikaži spremljene medije u automatskom dovršavanju izraza",
-    "@messagesMediaAutocompleteSavedMediaLabel": {
-        "description": "Toggle label for saved media in expression autocomplete."
     },
     "accessibilitySaturationTitle": "Zasićenost",
     "@accessibilitySaturationTitle": {
@@ -8383,10 +8207,6 @@
     "@composerAutocompleteOptionalArgumentsHeading": {
         "description": "Section heading in composer autocomplete for adding optional slash-command arguments."
     },
-    "composerAutocompleteMediaHeading": "Mediji",
-    "@composerAutocompleteMediaHeading": {
-        "description": "Section heading in composer autocomplete for saved media."
-    },
     "composerAutocompleteStickersHeading": "Naljepnice",
     "@composerAutocompleteStickersHeading": {
         "description": "Section heading in composer autocomplete for stickers."
@@ -10636,7 +10456,6 @@
     "premiumVerifyEmailToPurchase": "Potrebno je potvrditi svoju e-poštu prije nego što možete kupiti Fluxer Plutonium.",
     "premiumPerkCommunities": "Zajednice",
     "premiumPerkMessageCharacterLimit": "Ograničenje broja znakova u poruci",
-    "premiumPerkBookmarkedMessages": "Označene poruke",
     "premiumPerkFileUploadSize": "Veličina datoteke za prijenos",
     "premiumPerkUseAnimatedEmojis": "Korištenje animiranih emojija",
     "premiumPerkVideoQuality": "Kvaliteta videa",
@@ -10661,9 +10480,7 @@
     "storePlutoniumCompareBackgrounds": "Pozadine videopoziva koje možete spremiti",
     "storePlutoniumCompareCommunities": "Zajednice kojima se možete pridružiti",
     "storePlutoniumCompareCharacters": "Znakova u jednoj poruci",
-    "storePlutoniumCompareBookmarks": "Poruke koje možete označiti",
     "storePlutoniumCompareUpload": "Najveća datoteka koju možete prenijeti",
-    "storePlutoniumCompareSavedMedia": "Medijske stavke koje možete spremiti za kasnije",
     "storePlutoniumCompareAnimatedEmoji": "Koristite animirane emojije u porukama",
     "storePlutoniumCompareCustomEmoji": "Koristite prilagođene emojije i naljepnice u bilo kojoj zajednici",
     "storePlutoniumCompareAvatar": "Animirani avatar i naslovna slika profila",
@@ -11402,16 +11219,12 @@
     "advancedSettingMobileSplashZoomAnimationDescription": "Smanji logotip pri izlasku sa početnog zaslona",
     "advancedSettingKeyboardHintsLabel": "Savjeti za tipkovnicu",
     "advancedSettingKeyboardHintsDescription": "Savjeti za tipkovne prečace u opisima alata",
-    "advancedSettingEnableFavoritesLabel": "Omogući favorite",
-    "advancedSettingEnableFavoritesDescription": "Prikaži favorite u cijeloj aplikaciji",
     "advancedSettingVoiceChannelJoinBehaviorLabel": "Ponašanje pri pridruživanju glasovnom kanalu",
     "advancedSettingVoiceChannelJoinBehaviorDescription": "Potvrda ili dvostruki klik za pridruživanje glasovnim kanalima zajednice",
     "advancedSettingRequireDoubleClickJoinLabel": "Za pridruživanje glasovnim kanalima potreban je dvostruki klik",
     "advancedSettingConfirmBeforeJoiningVoiceLabel": "Potvrdi prije pridruživanja glasovnim kanalima",
     "advancedSettingAutoSendGifsLabel": "Automatski pošalji GIF-ove kad su odabrani",
     "advancedSettingAutoSendGifsDescription": "Automatski šalji GIF-ove iz birača bez potvrde",
-    "advancedSettingSaveGifFavoritesLabel": "Spremi GIF favorite kao spremljene medije",
-    "advancedSettingSaveGifFavoritesDescription": "Odaberite kako se pohranjuju omiljeni GIF-ovi sa zvjezdicom",
     "advancedSettingMediaButtonsLabel": "Gumbi za medije",
     "advancedSettingMediaButtonsDescription": "Prilagodite koje se tipke i indikatori prikazuju na multimedijskim prilozima i ugrađenim sadržajima",
     "advancedSettingPreuploadAttachmentsLabel": "Prenesi privitke prije slanja",
@@ -11441,7 +11254,6 @@
     "advancedSettingShowAttachmentExpiryLabel": "Prikaži indikator isteka privitka",
     "advancedSettingShowMediaDeleteLabel": "Prikaži gumb za brisanje",
     "advancedSettingShowMediaDownloadLabel": "Prikaži gumb za preuzimanje",
-    "advancedSettingShowMediaFavoriteLabel": "Prikaži gumb za favorite",
     "advancedSettingShowSuppressEmbedsLabel": "Prikaži gumb za skrivanje ugrađenog sadržaja",
     "advancedSettingShowMessageActionBarLabel": "Prikaži traku radnji poruke",
     "advancedSettingShowOnlyMoreButtonLabel": "Prikaži samo gumb Više",
@@ -11450,9 +11262,7 @@
     "advancedSettingShowDefaultEmojisAutocompleteLabel": "Prikaži zadane emojije u automatskom dovršavanju izraza",
     "advancedSettingShowCustomEmojisAutocompleteLabel": "Prikaži prilagođene emojije u automatskom dovršavanju izraza",
     "advancedSettingShowStickersAutocompleteLabel": "Prikaži naljepnice u automatskom dovršavanju izraza",
-    "advancedSettingShowSavedMediaAutocompleteLabel": "Prikaži spremljene medije u automatskom dovršavanju izraza",
     "advancedSettingShowGifsButtonLabel": "Prikaži gumb za GIF-ove",
-    "advancedSettingShowMediaButtonLabel": "Prikaži gumb za medije",
     "advancedSettingShowStickersButtonLabel": "Prikaži gumb za naljepnice",
     "advancedSettingShowEmojiButtonLabel": "Prikaži gumb za emoji",
     "advancedSettingShowSendButtonLabel": "Prikaži gumb za slanje",
@@ -11632,10 +11442,6 @@
     "@quickSwitcherDirectMessagesLabel": {
         "description": "Quick switcher subtitle for the home virtual guild entry."
     },
-    "quickSwitcherFavoritesLabel": "Favoriti",
-    "@quickSwitcherFavoritesLabel": {
-        "description": "Quick switcher label for the favorites virtual guild entry."
-    },
     "quickSwitcherUserSettingsLabel": "Korisničke postavke",
     "@quickSwitcherUserSettingsLabel": {
         "description": "Quick switcher settings entry for user settings."
@@ -11647,18 +11453,6 @@
     "quickSwitcherBookmarksLabel": "Oznake",
     "@quickSwitcherBookmarksLabel": {
         "description": "Quick switcher settings entry for bookmarks."
-    },
-    "savedMessagesEmptyTitle": "Nema oznaka",
-    "@savedMessagesEmptyTitle": {
-        "description": "Empty-state title on the saved messages page."
-    },
-    "savedMessagesEmptyBody": "Označite poruke kako biste ih spremili za kasnije.",
-    "@savedMessagesEmptyBody": {
-        "description": "Empty-state body on the saved messages page."
-    },
-    "savedMessagesEndBody": "Ovdje više nema ničega za vidjeti.",
-    "@savedMessagesEndBody": {
-        "description": "End-of-list body on the saved messages page."
     },
     "savedMessagesRemoveTooltip": "Ukloni oznaku",
     "@savedMessagesRemoveTooltip": {
@@ -15427,7 +15221,6 @@
     "keybindActionFocusComposer": "Fokusiraj tekstualno polje",
     "keybindActionUploadFile": "Učitaj datoteku",
     "keybindActionCopyChannelLink": "Kopiraj poveznicu kanala",
-    "keybindActionToggleSavedMedia": "Uključi/isključi spremljene medije",
     "keybindActionSendVoiceMessage": "Pošalji glasovnu poruku",
     "keybindActionAnswerCall": "Javi se na dolazni poziv",
     "keybindActionDeclineCall": "Odbij dolazni poziv",
@@ -17179,10 +16972,6 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "savedMediaLimitTitle": "Dosegnuto ograničenje spremljenih medija",
-    "@savedMediaLimitTitle": {
-        "description": "Title of the dialog shown when the saved media limit is reached."
-    },
     "errorContentBlockedTitle": "Sadržaj blokiran",
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
@@ -18628,15 +18417,6 @@
             }
         }
     },
-    "savedMediaLimitMessage": "Dosegli ste ograničenje od {count, plural, one {{count} spremljene medijske stavke} few {{count} spremljene medijske stavke} other {{count} spremljenih medijskih stavki}}. Uklonite jednu da biste dodali novu.",
-    "@savedMediaLimitMessage": {
-        "description": "Body of the dialog shown when the saved media limit is reached.",
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "emojiNameInvalidCharacters": "Nazivi emojija mogu sadržavati samo slova, brojeve i podvlake.",
     "@emojiNameInvalidCharacters": {
         "description": "Body of the invalid emoji name dialog when the name has unsupported characters."
@@ -19129,79 +18909,6 @@
     "sensitiveContentAppLockedHint": "Da biste ovdje odabrali „Prikaži“, otvorite Fluxer na webu ili na računalu, idite na „Privatnost“ u postavkama i uključite „Dopusti sadržaj 18+ na iPhoneu i iPadu“.",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
-    },
-    "savedMediaEdit": "Uredi",
-    "@savedMediaEdit": {
-        "description": "Action in the saved media item menu that opens the edit sheet."
-    },
-    "savedMediaEditTitle": "Uredi spremljene medije",
-    "@savedMediaEditTitle": {
-        "description": "Title of the sheet for editing a saved media item."
-    },
-    "savedMediaDeleteTitle": "Izbriši spremljene medije",
-    "@savedMediaDeleteTitle": {
-        "description": "Title of the sheet that confirms deleting a saved media item."
-    },
-    "savedMediaDeleteConfirm": "Ukloniti „{name}“ iz spremljenih medija?",
-    "@savedMediaDeleteConfirm": {
-        "description": "Confirmation text in the delete saved media sheet. {name} is the saved item's name.",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
-    },
-    "savedMediaDeleteFailed": "Nije moguće izbrisati spremljeni medij.",
-    "@savedMediaDeleteFailed": {
-        "description": "Error shown when deleting a saved media item fails."
-    },
-    "savedMediaSearchHint": "Pretražite spremljene medije",
-    "@savedMediaSearchHint": {
-        "description": "Placeholder of the search field in the saved media picker."
-    },
-    "savedMediaUnavailableTitle": "Spremljeni mediji nisu dostupni",
-    "@savedMediaUnavailableTitle": {
-        "description": "Title shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaUnavailableBody": "Pokušajte ponovno za trenutak.",
-    "@savedMediaUnavailableBody": {
-        "description": "Body shown in the saved media picker when the list fails to load."
-    },
-    "savedMediaEmptyTitle": "Nema spremljenih medija",
-    "@savedMediaEmptyTitle": {
-        "description": "Title shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaEmptyBody": "Spremite medije iz poruka kako biste ih vidjeli ovdje.",
-    "@savedMediaEmptyBody": {
-        "description": "Body shown in the saved media picker when nothing has been saved yet."
-    },
-    "savedMediaNoResultsTitle": "Nema rezultata",
-    "@savedMediaNoResultsTitle": {
-        "description": "Title shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaNoResultsBody": "Pokušajte s drugim pojmom za pretraživanje ili filtrom.",
-    "@savedMediaNoResultsBody": {
-        "description": "Body shown in the saved media picker when the search or filter matches nothing."
-    },
-    "savedMediaFilterAll": "Sve",
-    "@savedMediaFilterAll": {
-        "description": "Saved media picker filter that shows every item."
-    },
-    "savedMediaFilterImages": "Slike",
-    "@savedMediaFilterImages": {
-        "description": "Saved media picker filter that shows only images."
-    },
-    "savedMediaFilterVideos": "Videozapisi",
-    "@savedMediaFilterVideos": {
-        "description": "Saved media picker filter that shows only videos."
-    },
-    "savedMediaFilterAudio": "Zvuk",
-    "@savedMediaFilterAudio": {
-        "description": "Saved media picker filter that shows only audio."
-    },
-    "savedMediaFilterGifs": "GIF-ovi",
-    "@savedMediaFilterGifs": {
-        "description": "Saved media picker filter that shows only GIFs."
     },
     "savedMediaGifBadge": "GIF",
     "@savedMediaGifBadge": {

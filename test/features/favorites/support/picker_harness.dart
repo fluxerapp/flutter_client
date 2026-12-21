@@ -6,7 +6,6 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
-import 'package:fluxer_app/features/favorites/providers/rollout_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:riverpod/src/framework.dart' show Override;
@@ -109,7 +108,6 @@ Future<FakeFavoriteItemsRepository> pumpFavoritesPicker(
     pumpFluxerApp(
       overrides: <Override>[
         fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
-        favoritesEnabledProvider.overrideWithValue(true),
         favoriteItemsRepositoryProvider.overrideWithValue(repository),
         inputModalityOverride(touch: touch),
         ...overrides,
