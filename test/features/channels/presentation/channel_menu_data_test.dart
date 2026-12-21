@@ -109,7 +109,7 @@ void main() {
                 guild: guild,
                 parentCategory: null,
                 permissionBits: PermissionBits.viewChannel,
-                hasUnread: false,
+                hasUnread: true,
                 showFavorites: false,
                 isFavorite: false,
                 matureAccess: MatureAccess.allowed,
@@ -123,7 +123,10 @@ void main() {
             ),
           );
 
-      expect(labels(textChannel).first, l10n.tabsOpenInNew);
+      expect(labels(textChannel).take(2), <String>[
+        l10n.dmMarkAsRead,
+        l10n.tabsOpenInNew,
+      ]);
       for (final List<String> entries in <List<String>>[
         labels(textChannel, tabsShown: false),
         labels(voiceChannel),

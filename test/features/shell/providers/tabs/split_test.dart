@@ -125,7 +125,7 @@ void main() {
     ]);
     expect(
       tabs(c).canPair(
-        idOf(c, '/channels/@favorites/dm1/9'),
+        idOf(c, '/channels/@favorites/dm1'),
         idOf(c, '/channels/@me/dm1'),
       ),
       isFalse,
@@ -330,7 +330,7 @@ void main() {
     await visit(c, '/channels/@me/dm1/55');
 
     expect(state(c).focusedTabId, dm);
-    expect(state(c).tabWithId(dm)?.route, '/channels/@me/dm1/55');
+    expect(state(c).tabWithId(dm)?.route, '/channels/@me/dm1');
     expect(state(c).activeId, friends);
     expect(c.read(_location), '/channels/@me/friends-page');
   });

@@ -18,6 +18,8 @@ import 'package:fluxer_app/core/push/notification/ids.dart';
 import 'package:fluxer_app/core/push/notification/tap_handler.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/features/auth/domain/stored_account.dart';
+import 'package:fluxer_app/features/auth/providers/account_switcher_order_provider.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_events.dart';
 import 'package:fluxer_app/features/chat/providers/messages/realtime_provider.dart';
@@ -29,6 +31,7 @@ import 'package:fluxer_app/features/profile/providers/user_settings_status_provi
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/streamer_mode_provider.dart';
 import 'package:fluxer_app/l10n/app_locale_provider.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -156,6 +159,24 @@ void desktopMessageNotificationBinding(Ref ref) {
       }
     });
 
+  String? backgroundAccountLabel(String userId, FluxerLocalizations l10n) {
+    if (isActiveSession(ref)) {
+      return null;
+    }
+    final List<StoredAccount> accounts = ref.read(switcherAccountsProvider);
+    for (final StoredAccount account in accounts) {
+      if (account.userId == userId) {
+        return accountsSpanSeveralInstances(accounts)
+            ? l10n.accountsRailNameOnHost(
+                account.displayName,
+                account.instanceDomain,
+              )
+            : account.displayName;
+      }
+    }
+    return null;
+  }
+
   Future<void> handleCreated(MessageCreated event) async {
     final String? currentUserId = ref.read(currentUserIdProvider);
     if (currentUserId == null) {
@@ -184,12 +205,14 @@ void desktopMessageNotificationBinding(Ref ref) {
       return;
     }
     final Message message = Message.fromSdk(raw, currentUserId: currentUserId);
+    final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
     final DesktopMessageNotificationContent? content =
         await buildDesktopMessageNotification(
           database: ref.read(fluxerDatabaseProvider),
           message: message,
-          l10n: ref.read(appLocalizationsProvider),
+          l10n: l10n,
           useSubtitle: Platform.isMacOS,
+          accountLabel: backgroundAccountLabel(currentUserId, l10n),
           mediaBaseUrl: ref.read(instanceMediaBaseUrlProvider),
           staticCdn: ref.read(instanceStaticCdnBaseUrlProvider),
         );
@@ -217,7 +240,7 @@ void desktopMessageNotificationBinding(Ref ref) {
         guildId: content.guildId,
         currentUserId: currentUserId,
       ),
-      l10n: ref.read(appLocalizationsProvider),
+      l10n: l10n,
     );
     if (shown) {
       cancel(

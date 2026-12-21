@@ -2029,20 +2029,6 @@ class _DmBottomSheet extends ConsumerWidget {
     const relIncoming = 3;
     const relOutgoing = 4;
 
-    if (ShellTabStrip.showsTabs(context)) {
-      groups.add(
-        FluxerMenuGroup(
-          children: [
-            FluxerBottomSheetMenuItem(
-              icon: PhosphorIconsFill.browsers,
-              label: l10n.tabsOpenInNew,
-              onTap: () => pop(_DmAction.openInNewTab),
-            ),
-          ],
-        ),
-      );
-    }
-
     groups.add(
       FluxerMenuGroup(
         children: [
@@ -2051,6 +2037,12 @@ class _DmBottomSheet extends ConsumerWidget {
               icon: PhosphorIconsFill.eye,
               label: l10n.dmMarkAsRead,
               onTap: () => pop(_DmAction.markAsRead),
+            ),
+          if (ShellTabStrip.showsTabs(context))
+            FluxerBottomSheetMenuItem(
+              icon: PhosphorIconsFill.browsers,
+              label: l10n.tabsOpenInNew,
+              onTap: () => pop(_DmAction.openInNewTab),
             ),
           FluxerBottomSheetMenuItem(
             icon: PhosphorIconsFill.pushPin,

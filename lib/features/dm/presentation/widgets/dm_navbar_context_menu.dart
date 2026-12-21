@@ -117,17 +117,17 @@ List<FluxerBottomSheetMenuItem> _buildBottomSheetItems({
   final l10n = FluxerLocalizations.of(context);
 
   return [
-    if (tabsShown)
-      FluxerBottomSheetMenuItem(
-        icon: PhosphorIconsFill.browsers,
-        label: l10n.tabsOpenInNew,
-        onTap: () => pop(DmNavbarAction.openInNewTab),
-      ),
     if (hasUnread)
       FluxerBottomSheetMenuItem(
         icon: PhosphorIconsBold.checkCircle,
         label: l10n.dmMarkAsRead,
         onTap: () => pop(DmNavbarAction.markAsRead),
+      ),
+    if (tabsShown)
+      FluxerBottomSheetMenuItem(
+        icon: PhosphorIconsFill.browsers,
+        label: l10n.tabsOpenInNew,
+        onTap: () => pop(DmNavbarAction.openInNewTab),
       ),
     FluxerBottomSheetMenuItem(
       icon: isMuted ? PhosphorIconsBold.bell : PhosphorIconsBold.bellSlash,
@@ -194,19 +194,17 @@ List<Widget> _buildMenuItems({
   final l10n = FluxerLocalizations.of(context);
 
   return [
-    if (tabsShown) ...<Widget>[
-      FluxerMenuItem(
-        icon: PhosphorIconsFill.browsers,
-        label: l10n.tabsOpenInNew,
-        onPressed: () => pop(DmNavbarAction.openInNewTab),
-      ),
-      const FluxerMenuDivider(),
-    ],
     if (hasUnread)
       FluxerMenuItem(
         icon: PhosphorIconsBold.checkCircle,
         label: l10n.dmMarkAsRead,
         onPressed: () => pop(DmNavbarAction.markAsRead),
+      ),
+    if (tabsShown)
+      FluxerMenuItem(
+        icon: PhosphorIconsFill.browsers,
+        label: l10n.tabsOpenInNew,
+        onPressed: () => pop(DmNavbarAction.openInNewTab),
       ),
     FluxerMenuItem(
       icon: isMuted ? PhosphorIconsBold.bell : PhosphorIconsBold.bellSlash,

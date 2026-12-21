@@ -59,6 +59,26 @@ class DesktopNotificationTitle {
   final String? subtitle;
 }
 
+DesktopNotificationTitle withDesktopNotificationAccount(
+  DesktopNotificationTitle title, {
+  required String accountLabel,
+  required bool useSubtitle,
+  required FluxerLocalizations l10n,
+}) {
+  if (!useSubtitle) {
+    return DesktopNotificationTitle(
+      title: l10n.notificationAccountContext(title.title, accountLabel),
+    );
+  }
+  final String? subtitle = title.subtitle;
+  return DesktopNotificationTitle(
+    title: title.title,
+    subtitle: subtitle == null
+        ? accountLabel
+        : l10n.notificationAccountContext(subtitle, accountLabel),
+  );
+}
+
 DesktopNotificationTitle buildDesktopNotificationTitle({
   required String authorName,
   required DesktopNotificationChannelContext channel,
@@ -280,6 +300,7 @@ Future<DesktopMessageNotificationContent?> buildDesktopMessageNotification({
   required Message message,
   required FluxerLocalizations l10n,
   required bool useSubtitle,
+  String? accountLabel,
   String? mediaBaseUrl,
   String? staticCdn,
 }) async {
@@ -298,12 +319,20 @@ Future<DesktopMessageNotificationContent?> buildDesktopMessageNotification({
     guildId: guildId,
     fallbackDisplayName: message.authorName,
   );
-  final DesktopNotificationTitle title = buildDesktopNotificationTitle(
+  final DesktopNotificationTitle channelTitle = buildDesktopNotificationTitle(
     authorName: authorName,
     channel: channel,
     useSubtitle: useSubtitle,
     groupDmFallbackName: l10n.notificationGroupDmTitle,
   );
+  final DesktopNotificationTitle title = accountLabel == null
+      ? channelTitle
+      : withDesktopNotificationAccount(
+          channelTitle,
+          accountLabel: accountLabel,
+          useSubtitle: useSubtitle,
+          l10n: l10n,
+        );
   final String content = message.content;
   final String body = buildDesktopNotificationBody(
     message: message,

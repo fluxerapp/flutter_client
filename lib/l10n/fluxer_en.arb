@@ -29167,6 +29167,22 @@
   "@accountsRailOpen": {
     "description": "Account menu item that switches to the account."
   },
+  "notificationAccountContext": "{context} · {accountName}",
+  "@notificationAccountContext": {
+    "description": "Desktop notification title or subtitle for a message from an account that is not on screen. context is the sender or channel, accountName is the receiving account.",
+    "placeholders": {
+      "context": {
+        "type": "String"
+      },
+      "accountName": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsRailMarkAllRead": "Mark all as read",
+  "@accountsRailMarkAllRead": {
+    "description": "Account menu item that marks every community, channel and direct message of the account as read."
+  },
   "accountsRailMoveUp": "Move up",
   "@accountsRailMoveUp": {
     "description": "Account menu item that moves the account up in the list."

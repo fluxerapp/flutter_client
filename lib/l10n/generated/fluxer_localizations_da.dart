@@ -23862,6 +23862,14 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   String get accountsRailOpen => 'Open';
 
   @override
+  String notificationAccountContext(String context, String accountName) {
+    return '$context · $accountName';
+  }
+
+  @override
+  String get accountsRailMarkAllRead => 'Mark all as read';
+
+  @override
   String get accountsRailMoveUp => 'Move up';
 
   @override

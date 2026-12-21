@@ -74,11 +74,11 @@ void main() {
       },
     );
 
-    test('offers a new tab first, only while tabs are shown', () {
+    test('offers a new tab after mark as read, only while tabs are shown', () {
       List<String> labels({required bool tabsShown}) => <String>[
         for (final GuildMenuGroup group in buildGuildMenuGroups(
           l10n: l10n,
-          hasUnread: false,
+          hasUnread: true,
           isMuted: false,
           isOwner: false,
           permissions: PermissionBits.viewChannel,
@@ -90,7 +90,10 @@ void main() {
             if (entry is GuildMenuAction) entry.label,
       ];
 
-      expect(labels(tabsShown: true).first, l10n.tabsOpenInNew);
+      expect(labels(tabsShown: true).take(2), <String>[
+        l10n.guildMenuMarkAsRead,
+        l10n.tabsOpenInNew,
+      ]);
       expect(labels(tabsShown: false), isNot(contains(l10n.tabsOpenInNew)));
     });
 

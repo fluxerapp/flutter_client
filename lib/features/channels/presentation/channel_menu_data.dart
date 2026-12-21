@@ -232,16 +232,7 @@ List<ChannelMenuGroup> buildChannelMenuGroups({
       !state.isThreadOnlyChannel) {
     return const <ChannelMenuGroup>[];
   }
-  final List<ChannelMenuGroup> groups = <ChannelMenuGroup>[
-    if (state.showOpenInNewTab)
-      <ChannelMenuEntry>[
-        ChannelMenuEntry(
-          label: l10n.tabsOpenInNew,
-          icon: PhosphorIconsFill.browsers,
-          action: ChannelMenuAction.openInNewTab,
-        ),
-      ],
-  ];
+  final List<ChannelMenuGroup> groups = <ChannelMenuGroup>[];
   final List<ChannelMenuEntry> voiceItems = <ChannelMenuEntry>[
     if (state.showOpenChat)
       ChannelMenuEntry(
@@ -266,6 +257,15 @@ List<ChannelMenuGroup> buildChannelMenuGroups({
         label: l10n.dmMarkAsRead,
         icon: PhosphorIconsFill.envelopeOpen,
         action: ChannelMenuAction.markAsRead,
+      ),
+    );
+  }
+  if (state.showOpenInNewTab) {
+    metaItems.add(
+      ChannelMenuEntry(
+        label: l10n.tabsOpenInNew,
+        icon: PhosphorIconsFill.browsers,
+        action: ChannelMenuAction.openInNewTab,
       ),
     );
   }

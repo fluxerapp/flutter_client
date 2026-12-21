@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/auth/providers/account_entries_provider.dart
 import 'package:fluxer_app/features/auth/providers/account_switcher_order_provider.dart';
 import 'package:fluxer_app/features/auth/utils/account_management_actions.dart';
 import 'package:fluxer_app/features/auth/utils/account_switch_actions.dart';
+import 'package:fluxer_app/features/channels/utils/account_read.dart';
 import 'package:fluxer_app/features/ui/action_menu/fluxer_action_menu.dart';
 import 'package:fluxer_app/features/voice/utils/connection/call_switch_confirm.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -100,9 +101,13 @@ Future<void> showAccountEntryMenu(
   }
   final FluxerLocalizations l10n = FluxerLocalizations.of(host);
   final List<AccountEntry> entries = ref.read(accountEntriesProvider);
-  final bool canUnload =
-      ref.read(accountSessionsProvider)?.canUnload(entry.account.userId) ??
-      false;
+  final AccountSessionsController? sessions = ref.read(accountSessionsProvider);
+  final bool canUnload = sessions?.canUnload(entry.account.userId) ?? false;
+  final AccountSession? session = sessions?.sessionFor(entry.account.userId);
+  final bool canMarkRead =
+      session != null &&
+      !session.disposed &&
+      session.loadState == AccountLoadState.ready;
   await FluxerActionMenu.show(
     host,
     position: position,
@@ -116,6 +121,16 @@ Future<void> showAccountEntryMenu(
           label: l10n.accountsRailOpen,
           onPressed: run(() => unawaited(openAccountEntry(host, ref, entry))),
         ),
+        if (canMarkRead)
+          FluxerMenuItem(
+            label: l10n.accountsRailMarkAllRead,
+            icon: PhosphorIconsFill.eye,
+            onPressed: run(() {
+              if (!session.disposed) {
+                unawaited(markAccountRead(session.container));
+              }
+            }),
+          ),
         const FluxerMenuDivider(),
         FluxerMenuItem(
           label: l10n.accountsRailMoveUp,

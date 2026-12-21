@@ -38,7 +38,7 @@ class LocationTabs extends Notifier<LocationTabsState> {
       currentLocationProvider,
       (_, String location) => _onRouteChanged(location),
     );
-    final String current = ref.read(currentLocationProvider);
+    final String current = settledTabRoute(ref.read(currentLocationProvider));
     final LocationTabsState stored = _read();
     if (stored.tabs.isEmpty) {
       final LocationTab first = LocationTab(
@@ -129,7 +129,7 @@ class LocationTabs extends Notifier<LocationTabsState> {
     if (!_isTabRoute(route) || state.activeTab == null) {
       return;
     }
-    final LocationTabsState next = _routed(state, route);
+    final LocationTabsState next = _routed(state, settledTabRoute(route));
     if (!identical(next, state)) {
       _commit(next);
     }
@@ -343,7 +343,7 @@ class LocationTabs extends Notifier<LocationTabsState> {
       );
 
   void _navigate(String route) {
-    if (ref.read(currentLocationProvider) == route) {
+    if (settledTabRoute(ref.read(currentLocationProvider)) == route) {
       _expectedRoute = null;
       return;
     }
@@ -539,7 +539,8 @@ class LocationTabs extends Notifier<LocationTabsState> {
     }
   }
 
-  OpenTabResult openInBackground(String route) {
+  OpenTabResult openInBackground(String target) {
+    final String route = settledTabRoute(target);
     if (_tabWithRoute(route, state) != null) {
       return OpenTabResult.opened;
     }

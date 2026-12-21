@@ -42,4 +42,32 @@ void main() {
     expect(result.last, kLocationTabIconOnlyWidth);
     expect(used(result), closeTo(600, 0.01));
   });
+
+  test('the split partner keeps its label and the active width', () {
+    final LocationTabsState tabs = state(9);
+    final Map<String, double> result = locationTabWidths(
+      tabs.tabs,
+      tabs.activeId,
+      600,
+      partnerId: '8',
+    );
+    expect(result['0'], greaterThanOrEqualTo(kLocationTabActiveMinWidth));
+    expect(result['8'], result['0']);
+    expect(result['7'], kLocationTabIconOnlyWidth);
+    expect(used(result.values.toList()), closeTo(600, 0.01));
+  });
+
+  test('with room to spare the partner sizes like the active tab', () {
+    final LocationTabsState tabs = state(5);
+    final Map<String, double> result = locationTabWidths(
+      tabs.tabs,
+      tabs.activeId,
+      560,
+      partnerId: '1',
+    );
+    expect(result['0'], kLocationTabActiveMinWidth);
+    expect(result['1'], kLocationTabActiveMinWidth);
+    expect(result['2'], greaterThanOrEqualTo(kLocationTabMinWidth));
+    expect(used(result.values.toList()), closeTo(560, 0.01));
+  });
 }

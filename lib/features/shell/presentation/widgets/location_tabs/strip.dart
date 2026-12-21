@@ -422,13 +422,20 @@ class _LocationTabStripState extends ConsumerState<LocationTabStrip> {
           ),
     };
     final List<LocationTab> tabs = state.visibleTabs;
+    final String? focusedId = state.focusedTabId;
+    final TabSplit? pair = _pairShown ? _pair : null;
     final Map<String, double> widths = locationTabWidths(
       tabs,
-      state.focusedTabId,
+      focusedId,
       chips.values.fold(
         available,
         (double room, double chip) => room - chip - kLocationTabGap,
       ),
+      partnerId: pair == null
+          ? null
+          : focusedId == pair.leftId
+          ? pair.rightId
+          : pair.leftId,
     );
     _boxes = layOutStrip(
       items,

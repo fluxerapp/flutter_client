@@ -166,20 +166,18 @@ List<GuildMenuGroup> buildGuildMenuGroups({
   );
 
   return <GuildMenuGroup>[
-    if (tabsShown)
-      [
-        GuildMenuAction(
-          label: l10n.tabsOpenInNew,
-          icon: PhosphorIconsFill.browsers,
-          action: GuildAction.openInNewTab,
-        ),
-      ],
     [
       if (hasUnread)
         GuildMenuAction(
           label: l10n.guildMenuMarkAsRead,
           icon: PhosphorIconsFill.eye,
           action: GuildAction.markAsRead,
+        ),
+      if (tabsShown)
+        GuildMenuAction(
+          label: l10n.tabsOpenInNew,
+          icon: PhosphorIconsFill.browsers,
+          action: GuildAction.openInNewTab,
         ),
       if (canInviteMembers)
         GuildMenuAction(

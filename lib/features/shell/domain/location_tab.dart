@@ -69,7 +69,7 @@ class LocationTab {
     final Object? groupId = json['group'];
     return LocationTab(
       id: id,
-      route: route! as String,
+      route: settledTabRoute(route! as String),
       back: _readHistory(json['back']),
       forward: _readHistory(json['forward']),
       pinned: json['pinned'] == true,
@@ -101,6 +101,11 @@ String locationTabPlace(String route) {
   final List<String> segments = path.substring(prefix.length).split('/');
   return '$prefix${segments.take(2).join('/')}';
 }
+
+String settledTabRoute(String route) =>
+    extractMessageId(Uri.tryParse(route)?.path ?? route) == null
+    ? route
+    : locationTabPlace(route);
 
 bool sameTabPlace(String a, String b) {
   if (locationTabPlace(a) == locationTabPlace(b)) {

@@ -37852,6 +37852,18 @@ abstract class FluxerLocalizations {
   /// **'Open'**
   String get accountsRailOpen;
 
+  /// Desktop notification title or subtitle for a message from an account that is not on screen. context is the sender or channel, accountName is the receiving account.
+  ///
+  /// In en, this message translates to:
+  /// **'{context} · {accountName}'**
+  String notificationAccountContext(String context, String accountName);
+
+  /// Account menu item that marks every community, channel and direct message of the account as read.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get accountsRailMarkAllRead;
+
   /// Account menu item that moves the account up in the list.
   ///
   /// In en, this message translates to:

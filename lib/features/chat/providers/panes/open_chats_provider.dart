@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/router/route_kind.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/domain/pane_role.dart';
@@ -116,6 +117,7 @@ class ChatPanes extends Notifier<ChatPanesState> {
 
   bool isOnScreen(String channelId) =>
       channelId.isNotEmpty &&
+      isActiveSession(ref) &&
       ((state.sideVisible && state.sideChannelId == channelId) ||
           (!state.mainHidden &&
               ref.read(activeChannelIdProvider) == channelId));
@@ -133,6 +135,9 @@ class ChatPanes extends Notifier<ChatPanesState> {
   ProviderContainer chatFor(String channelId) => showing(channelId) ?? main;
 
   Iterable<String> get onScreenChannelIds sync* {
+    if (!isActiveSession(ref)) {
+      return;
+    }
     final String? mainChannelId = ref.read(activeChannelIdProvider);
     if (mainChannelId != null && !state.mainHidden) {
       yield mainChannelId;

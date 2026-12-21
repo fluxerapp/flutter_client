@@ -110,6 +110,32 @@ void main() {
     ]);
   });
 
+  test('keeps the channel, not the message, after a message jump', () async {
+    final ProviderContainer c = open();
+    await visit(c, '/channels/1/2');
+    await visit(c, '/channels/1/2/99');
+
+    expect(routes(c), <String>['/channels/1/2']);
+    expect(state(c).activeTab!.back, <String>['/channels/@me']);
+
+    await visit(c, '/channels/@me/5/88');
+    expect(routes(c), <String>['/channels/@me/5']);
+
+    await visit(c, '/channels/@me/5/call');
+    expect(routes(c), <String>['/channels/@me/5/call']);
+
+    tabs(c).openInBackground('/channels/1/7/42');
+    expect(routes(c), <String>['/channels/@me/5/call', '/channels/1/7']);
+    expect(
+      LocationTab.tryFromJson(<String, Object?>{
+        'id': 't',
+        'route': '/channels/1/7/42',
+      })?.route,
+      '/channels/1/7',
+    );
+    expect(settledTabRoute('/channels/%zz/1/2'), '/channels/%zz/1');
+  });
+
   test('goes back and forward inside a tab', () async {
     final ProviderContainer c = open();
     await visit(c, '/channels/1/2');
@@ -173,7 +199,7 @@ void main() {
     expect(state(c).tabs, hasLength(1));
 
     await visit(c, '/channels/1/3');
-    expect(routes(c), <String>['/channels/1/2/900', '/channels/1/3']);
+    expect(routes(c), <String>['/channels/1/2', '/channels/1/3']);
     expect(state(c).activeId, isNot(pinned));
   });
 
@@ -214,7 +240,7 @@ void main() {
     await visit(c, '/channels/1/2/900');
 
     expect(state(c).activeId, pinned);
-    expect(routes(c), <String>['/channels/1/2/900', '/channels/1/3']);
+    expect(routes(c), <String>['/channels/1/2', '/channels/1/3']);
   });
 
   test('pinned tabs only hold their place while tabs are shown', () async {

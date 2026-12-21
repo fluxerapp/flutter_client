@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/account_sessions/visibility.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/features/chat/domain/pane_role.dart';
@@ -106,6 +107,22 @@ void main() {
     expect(chatPanes.showing('channel-3'), isNull);
     expect(chatPanes.chatFor('channel-3'), same(root));
     expect(chatPanes.onScreenChannelIds, <String>['channel-2']);
+  });
+
+  test('nothing is on screen while the account is in the background', () {
+    final ChatPanes chatPanes = panes()
+      ..showSide(channelId: 'channel-2', guildId: null);
+    root.read(sessionVisibilityProvider.notifier).show(SessionVisibility.warm);
+
+    expect(chatPanes.isOnScreen('channel-2'), isFalse);
+    expect(chatPanes.onScreenOrNull('channel-2'), isNull);
+    expect(chatPanes.onScreenChannelIds, isEmpty);
+    expect(chatPanes.showing('channel-2'), same(chatPanes.side));
+
+    root
+        .read(sessionVisibilityProvider.notifier)
+        .show(SessionVisibility.active);
+    expect(chatPanes.isOnScreen('channel-2'), isTrue);
   });
 
   test('focus moves only to a shown side', () {

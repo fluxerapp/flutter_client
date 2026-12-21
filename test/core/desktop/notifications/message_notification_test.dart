@@ -162,6 +162,51 @@ void main() {
     });
   });
 
+  group('withDesktopNotificationAccount', () {
+    const DesktopNotificationTitle plain = DesktopNotificationTitle(
+      title: 'Ann (#general)',
+    );
+    const DesktopNotificationTitle mac = DesktopNotificationTitle(
+      title: 'Ann',
+      subtitle: 'Guild #general',
+    );
+
+    test('adds the account to the title without a subtitle', () {
+      expect(
+        withDesktopNotificationAccount(
+          plain,
+          accountLabel: 'Bea',
+          useSubtitle: false,
+          l10n: l10n,
+        ).title,
+        l10n.notificationAccountContext('Ann (#general)', 'Bea'),
+      );
+    });
+
+    test('adds the account to the subtitle, or uses it as one', () {
+      final DesktopNotificationTitle labelled = withDesktopNotificationAccount(
+        mac,
+        accountLabel: 'Bea',
+        useSubtitle: true,
+        l10n: l10n,
+      );
+      expect(labelled.title, 'Ann');
+      expect(
+        labelled.subtitle,
+        l10n.notificationAccountContext('Guild #general', 'Bea'),
+      );
+      expect(
+        withDesktopNotificationAccount(
+          const DesktopNotificationTitle(title: 'Ann'),
+          accountLabel: 'Bea',
+          useSubtitle: true,
+          l10n: l10n,
+        ).subtitle,
+        'Bea',
+      );
+    });
+  });
+
   group('buildDesktopNotificationTitle', () {
     test('DM uses the author name', () {
       expect(
