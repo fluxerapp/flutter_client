@@ -5,7 +5,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/providers/app/local_day_provider.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
@@ -42,6 +41,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/sw
 import 'package:fluxer_app/features/chat/presentation/widgets/message_actions/swipe_to_reply.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/author_context_menu.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/author_tap_target.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/message_author_line.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/message_author_name.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/crosspost_publish_nudge.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/double_tap_exemption.dart';
@@ -88,7 +88,6 @@ import 'package:fluxer_app/features/chat/utils/messages/content_stripper.dart';
 import 'package:fluxer_app/features/chat/utils/messages/double_tap_reaction.dart';
 import 'package:fluxer_app/features/chat/utils/messages/spoiler_utils.dart';
 import 'package:fluxer_app/features/chat/utils/messages/system_message_text.dart';
-import 'package:fluxer_app/features/chat/utils/messages/timestamp_format.dart';
 import 'package:fluxer_app/features/dm/domain/channel_types.dart';
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/input/providers/focused_message_provider.dart';
@@ -143,10 +142,6 @@ const double _kReplySpineMixWeight = 0.82;
 
 const double _kMessageSendingOpacity = 0.5;
 
-const double _kHeaderTimestampGap = 2.4;
-
-const double _kHeaderTimestampOpacity = 0.6;
-
 const double _kReplySpineTerminalGap = 3;
 
 class MessageItem extends ConsumerStatefulWidget {
@@ -178,6 +173,7 @@ class MessageItem extends ConsumerStatefulWidget {
   final bool hideMentionHighlight;
   final bool previewContentOnly;
   final TextStyle? previewTextStyle;
+  final bool previewChatRowInsets;
   final bool isJumpHighlighted;
   final bool isSendDisabled;
 
@@ -221,6 +217,7 @@ class MessageItem extends ConsumerStatefulWidget {
     this.hideMentionHighlight = false,
     this.previewContentOnly = false,
     this.previewTextStyle,
+    this.previewChatRowInsets = false,
     this.isJumpHighlighted = false,
     this.swipeToReplyEnabled = true,
     this.previewRoleGuildId,
@@ -795,6 +792,15 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     final bool desktop = usesDesktopPointerUi(context);
     final bool showDesktopActionBar =
         !isMobile && desktop && !widget.inboxPreviewMode;
+    final double actionBarInset = showDesktopActionBar && !contentOnly
+        ? _kMessageActionBarOffset
+        : 0;
+    Widget insetActionBar(Widget child) => actionBarInset == 0
+        ? child
+        : Padding(
+            padding: EdgeInsetsDirectional.only(end: actionBarInset),
+            child: child,
+          );
     final MessageRenderSettings? settings = widget.renderSettings;
     final guildId =
         widget.previewRoleGuildId ??
@@ -968,7 +974,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
             tintOnKeyboardFocus: !showMentionHighlight,
             padding: contentOnly
                 ? EdgeInsets.zero
-                : widget.inboxPreviewMode
+                : widget.inboxPreviewMode && !widget.previewChatRowInsets
                 ? EdgeInsetsDirectional.only(
                     start: hasLeftAccentBar
                         ? kMessagePreviewRowPadding - 1
@@ -979,10 +985,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                   )
                 : EdgeInsetsDirectional.only(
                     start: hasLeftAccentBar ? 14 : kMessageRowPaddingHorizontal,
-                    end: showDesktopActionBar
-                        ? kMessageRowPaddingHorizontal +
-                              _kMessageActionBarOffset
-                        : kMessageRowPaddingHorizontal,
+                    end: kMessageRowPaddingHorizontal,
                     top: 2,
                     bottom: 2,
                   ),
@@ -996,11 +999,13 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                         msg.isReply)
                       _wrapMessageSendingDim(
                         dim: dimMessagePartsExceptAttachments,
-                        child: _buildReplyRow(
-                          msg,
-                          guildId: guildId,
-                          messageDisplayCompact: messageDisplayCompact,
-                          showCompactTimestampColumn: messageDisplayCompact,
+                        child: insetActionBar(
+                          _buildReplyRow(
+                            msg,
+                            guildId: guildId,
+                            messageDisplayCompact: messageDisplayCompact,
+                            showCompactTimestampColumn: messageDisplayCompact,
+                          ),
                         ),
                       ),
                     if (!contentOnly &&
@@ -1018,6 +1023,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                                         _compactTimestampColumnWidth(context),
                                   )
                                 : kMessageAvatarColumnWidth,
+                            end: actionBarInset,
                           ),
                           child: ForwardIndicator(source: msg.forwardedFrom!),
                         ),
@@ -1033,37 +1039,41 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                               GuildUserDisplay authorDisplay,
                               Color? authorRoleColor,
                               MemberRole? iconRole,
-                            ) => _buildCompactMessageRow(
-                              context,
-                              msg,
-                              isMobile,
-                              isGrouped: isGrouped,
-                              authorDisplay: authorDisplay,
-                              authorRoleColor: authorRoleColor,
-                              iconRole: iconRole,
-                              showUserAvatarsInCompactMode:
-                                  showUserAvatarsInCompactMode,
-                              dimMessagePartsExceptAttachments:
-                                  dimMessagePartsExceptAttachments,
-                              renderEmbeds: renderEmbeds,
-                              renderReactions: renderReactions,
-                              inlineAttachmentMedia: inlineAttachmentMedia,
-                              revealSpoilers: revealSpoilers,
-                              chatPreferences: chatPreferences,
+                            ) => insetActionBar(
+                              _buildCompactMessageRow(
+                                context,
+                                msg,
+                                isMobile,
+                                isGrouped: isGrouped,
+                                authorDisplay: authorDisplay,
+                                authorRoleColor: authorRoleColor,
+                                iconRole: iconRole,
+                                showUserAvatarsInCompactMode:
+                                    showUserAvatarsInCompactMode,
+                                dimMessagePartsExceptAttachments:
+                                    dimMessagePartsExceptAttachments,
+                                renderEmbeds: renderEmbeds,
+                                renderReactions: renderReactions,
+                                inlineAttachmentMedia: inlineAttachmentMedia,
+                                revealSpoilers: revealSpoilers,
+                                chatPreferences: chatPreferences,
+                              ),
                             ),
                       )
                     else if (isGrouped)
-                      _buildGroupedRow(
-                        context,
-                        msg,
-                        isMobile,
-                        dimMessagePartsExceptAttachments:
-                            dimMessagePartsExceptAttachments,
-                        renderEmbeds: renderEmbeds,
-                        renderReactions: renderReactions,
-                        inlineAttachmentMedia: inlineAttachmentMedia,
-                        revealSpoilers: revealSpoilers,
-                        chatPreferences: chatPreferences,
+                      insetActionBar(
+                        _buildGroupedRow(
+                          context,
+                          msg,
+                          isMobile,
+                          dimMessagePartsExceptAttachments:
+                              dimMessagePartsExceptAttachments,
+                          renderEmbeds: renderEmbeds,
+                          renderReactions: renderReactions,
+                          inlineAttachmentMedia: inlineAttachmentMedia,
+                          revealSpoilers: revealSpoilers,
+                          chatPreferences: chatPreferences,
+                        ),
                       )
                     else
                       MessageAuthorScope(
@@ -1083,6 +1093,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                               authorRoleColor,
                               iconRole,
                               isMobile,
+                              contentEndInset: actionBarInset,
                               dimMessagePartsExceptAttachments:
                                   dimMessagePartsExceptAttachments,
                               renderEmbeds: renderEmbeds,
@@ -1465,9 +1476,17 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     bool messageDisplayCompact = false,
     bool showCompactTimestampColumn = false,
   }) {
-    final double replyRowHeight = MediaQuery.textScalerOf(
-      context,
-    ).scale(_kReplyRowHeight);
+    final TextScaler replyTextScaler = MessageAuthorTextScale.of(context);
+    final double replyRowHeight = replyTextScaler.scale(_kReplyRowHeight);
+    Widget replyPreview() => MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: replyTextScaler),
+      child: InlineReplyPreview(
+        message: msg,
+        guildId: guildId,
+        currentUserId: widget.currentUserId,
+        messageDisplayCompact: messageDisplayCompact,
+      ),
+    );
     final Color spineColor = fluxerCssColorMix(
       context.colors.textChatMuted,
       Colors.black,
@@ -1500,12 +1519,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               height: replyRowHeight,
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: InlineReplyPreview(
-                  message: msg,
-                  guildId: guildId,
-                  currentUserId: widget.currentUserId,
-                  messageDisplayCompact: messageDisplayCompact,
-                ),
+                child: replyPreview(),
               ),
             ),
           ),
@@ -1538,12 +1552,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
             height: replyRowHeight,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: InlineReplyPreview(
-                message: msg,
-                guildId: guildId,
-                currentUserId: widget.currentUserId,
-                messageDisplayCompact: messageDisplayCompact,
-              ),
+              child: replyPreview(),
             ),
           ),
         ),
@@ -1568,14 +1577,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     );
     final attachmentSize = chatPreferences.attachmentMediaDimensionSize;
 
-    final bool inlineEditing =
-        !widget.inboxPreviewMode &&
-        ref.watch(
-          inlineMessageEditProvider.select(
-            (Map<String, InlineMessageEdit> edits) =>
-                edits[msg.channelId]?.messageId == msg.id,
-          ),
-        );
+    final bool inlineEditing = _watchInlineEditing(msg);
 
     return [
       if (inlineEditing)
@@ -1587,8 +1589,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
             message: msg,
           ),
         )
-      else if ((msg.content.isNotEmpty || msg.isCrosspostSourceDeleted) &&
-          !msg.shouldHideContent(renderEmbeds: renderEmbeds))
+      else if (_rendersText(msg, renderEmbeds: renderEmbeds))
         wrapPart(
           _buildMessageTextWithEditedTag(
             context,
@@ -1873,24 +1874,12 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     Color? roleColor, {
     required bool showAvatar,
     MemberRole? iconRole,
-  }) {
-    final TextStyle nameStyle = context.textStyles.username.copyWith(
-      color: roleColor ?? context.colors.textPrimary,
-      fontWeight: FontWeight.w500,
-    );
-    return ExcludeSemantics(
-      child: Wrap(
-        spacing: kCompactAuthorGap,
-        runSpacing: 2,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          for (final MessageAuthorTagKind kind in MessageAuthorTags.watchKinds(
-            ref,
-            msg,
-          ))
-            MessageAuthorTag(kind: kind),
-          if (showAvatar)
-            MessageAuthorTapTarget(
+  }) => ExcludeSemantics(
+    child: MessageAuthorLine(
+      compact: true,
+      tags: watchMessageAuthorTagKinds(ref, msg),
+      avatar: showAvatar
+          ? MessageAuthorTapTarget(
               target: _authorMenuTarget(msg),
               onPointerDown: (int pointer) =>
                   _doubleTapExemption.pointer = pointer,
@@ -1898,42 +1887,35 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               onOpenProfile: _canOpenAuthorProfile(msg)
                   ? (BuildContext anchor) => _openAuthorProfile(anchor, msg)
                   : null,
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  end: kCompactTimestampGap,
-                ),
-                child: FluxerAvatar.user(
-                  key: ValueKey<String>('compact-msg-avatar-${msg.authorId}'),
-                  fallbackText: authorDisplay.displayName,
-                  userId: msg.authorId,
-                  imageUrl: authorDisplay.avatarUrl,
-                  avatarColor: authorDisplay.avatarColor,
-                  showStatus: false,
-                  size: kCompactAvatarSize,
-                ),
+              child: FluxerAvatar.user(
+                key: ValueKey<String>('compact-msg-avatar-${msg.authorId}'),
+                fallbackText: authorDisplay.displayName,
+                userId: msg.authorId,
+                imageUrl: authorDisplay.avatarUrl,
+                avatarColor: authorDisplay.avatarColor,
+                showStatus: false,
+                size: kCompactAvatarSize,
               ),
-            ),
-          MessageAuthorTapTarget(
-            target: _authorMenuTarget(msg),
-            onPointerDown: (int pointer) =>
-                _doubleTapExemption.pointer = pointer,
-            onMenuOpenChanged: _setAuthorMenuOpen,
-            onOpenProfile: _canOpenAuthorProfile(msg)
-                ? (BuildContext anchor) => _openAuthorProfile(anchor, msg)
-                : null,
-            child: MessageAuthorName(
-              name: authorDisplay.displayName,
-              underlineOnHover: _canOpenAuthorProfile(msg),
-              style: nameStyle,
-            ),
-          ),
-          if (iconRole != null && iconRole.hasIcon)
-            RoleIcon(role: iconRole, size: 16),
-          Text(':', style: nameStyle),
-        ],
+            )
+          : null,
+      name: MessageAuthorTapTarget(
+        target: _authorMenuTarget(msg),
+        onPointerDown: (int pointer) => _doubleTapExemption.pointer = pointer,
+        onMenuOpenChanged: _setAuthorMenuOpen,
+        onOpenProfile: _canOpenAuthorProfile(msg)
+            ? (BuildContext anchor) => _openAuthorProfile(anchor, msg)
+            : null,
+        child: MessageAuthorName(
+          name: authorDisplay.displayName,
+          underlineOnHover: _canOpenAuthorProfile(msg),
+          color: roleColor,
+        ),
       ),
-    );
-  }
+      roleIcon: iconRole != null && iconRole.hasIcon
+          ? RoleIcon(role: iconRole, size: 16)
+          : null,
+    ),
+  );
 
   Widget _buildCompactMessageRow(
     BuildContext context,
@@ -2011,17 +1993,19 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               (false, true) => Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: kCompactUsernameGap,
-                    ),
-                    child: _buildCompactAuthorPrefix(
-                      context,
-                      msg,
-                      authorDisplay!,
-                      authorRoleColor,
-                      iconRole: iconRole,
-                      showAvatar: showUserAvatarsInCompactMode,
+                  Flexible(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        end: kCompactUsernameGap,
+                      ),
+                      child: _buildCompactAuthorPrefix(
+                        context,
+                        msg,
+                        authorDisplay!,
+                        authorRoleColor,
+                        iconRole: iconRole,
+                        showAvatar: showUserAvatarsInCompactMode,
+                      ),
                     ),
                   ),
                   if (inlineText != null) Expanded(child: inlineText),
@@ -2037,13 +2021,22 @@ class _MessageItemState extends ConsumerState<MessageItem> {
         SizedBox(
           width: timestampColumnWidth,
           child: showCompactMetadata
-              ? Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: _buildCompactTimestamp(
-                    context,
-                    isGrouped: isGrouped,
-                    formattedTime: formattedTime,
-                    style: timestampStyle,
+              ? Transform.translate(
+                  offset: Offset(
+                    0,
+                    messageAuthorBaselineShift(
+                      MessageAuthorTextScale.of(context),
+                      kCompactTimestampFontSize,
+                    ),
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _buildCompactTimestamp(
+                      context,
+                      isGrouped: isGrouped,
+                      formattedTime: formattedTime,
+                      style: timestampStyle,
+                    ),
                   ),
                 )
               : null,
@@ -2119,6 +2112,19 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     ],
   );
 
+  bool _watchInlineEditing(Message msg) =>
+      !widget.inboxPreviewMode &&
+      ref.watch(
+        inlineMessageEditProvider.select(
+          (Map<String, InlineMessageEdit> edits) =>
+              edits[msg.channelId]?.messageId == msg.id,
+        ),
+      );
+
+  bool _rendersText(Message msg, {required bool renderEmbeds}) =>
+      (msg.content.isNotEmpty || msg.isCrosspostSourceDeleted) &&
+      !msg.shouldHideContent(renderEmbeds: renderEmbeds);
+
   Widget _buildMainRow(
     BuildContext context,
     Message msg,
@@ -2126,6 +2132,7 @@ class _MessageItemState extends ConsumerState<MessageItem> {
     Color? roleColor,
     MemberRole? iconRole,
     bool isMobile, {
+    required double contentEndInset,
     required bool dimMessagePartsExceptAttachments,
     required bool renderEmbeds,
     required bool renderReactions,
@@ -2147,7 +2154,14 @@ class _MessageItemState extends ConsumerState<MessageItem> {
                 ? (BuildContext anchor) => _openAuthorProfile(anchor, msg)
                 : null,
             child: Padding(
-              padding: const EdgeInsets.only(top: kMessageAvatarTopPadding),
+              padding: EdgeInsets.only(
+                top:
+                    msg.isUserMessage &&
+                        !_rendersText(msg, renderEmbeds: renderEmbeds) &&
+                        !_watchInlineEditing(msg)
+                    ? kMessageAvatarTopPadding - kMessageAvatarAlignOffset
+                    : kMessageAvatarTopPadding,
+              ),
               child: ExcludeSemantics(
                 child: FluxerAvatar.user(
                   key: ValueKey<String>('msg-avatar-${msg.authorId}'),
@@ -2170,77 +2184,37 @@ class _MessageItemState extends ConsumerState<MessageItem> {
             _wrapMessageSendingDim(
               dim: dimMessagePartsExceptAttachments,
               child: ExcludeSemantics(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Flexible(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: MessageAuthorTapTarget(
-                              target: _authorMenuTarget(msg),
-                              onPointerDown: (int pointer) =>
-                                  _doubleTapExemption.pointer = pointer,
-                              onMenuOpenChanged: _setAuthorMenuOpen,
-                              onOpenProfile: _canOpenAuthorProfile(msg)
-                                  ? (BuildContext anchor) =>
-                                        _openAuthorProfile(anchor, msg)
-                                  : null,
-                              child: MessageAuthorName(
-                                name: authorDisplay.displayName,
-                                underlineOnHover: _canOpenAuthorProfile(msg),
-                                style: context.textStyles.username.copyWith(
-                                  color:
-                                      roleColor ?? context.colors.textPrimary,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (iconRole != null && iconRole.hasIcon)
-                            Padding(
-                              padding: const EdgeInsetsDirectional.only(
-                                start: 4,
-                              ),
-                              child: RoleIcon(role: iconRole, size: 20),
-                            ),
-                          MessageAuthorTags(message: msg),
-                        ],
-                      ),
+                child: MessageAuthorLine(
+                  name: MessageAuthorTapTarget(
+                    target: _authorMenuTarget(msg),
+                    onPointerDown: (int pointer) =>
+                        _doubleTapExemption.pointer = pointer,
+                    onMenuOpenChanged: _setAuthorMenuOpen,
+                    onOpenProfile: _canOpenAuthorProfile(msg)
+                        ? (BuildContext anchor) =>
+                              _openAuthorProfile(anchor, msg)
+                        : null,
+                    child: MessageAuthorName(
+                      name: authorDisplay.displayName,
+                      underlineOnHover: _canOpenAuthorProfile(msg),
+                      color: roleColor,
                     ),
-                    const SizedBox(width: _kHeaderTimestampGap),
-                    MessageTimestampTooltip(
-                      timestamp: msg.timestamp,
-                      child: Text(
-                        formatMessageTimestamp(
-                          msg.timestamp.toLocal(),
-                          FluxerLocalizations.of(context),
-                          Localizations.localeOf(context).toString(),
-                          use12Hour: ref.watch(use12HourTimeFormatProvider),
-                          now: ref.watch(localDayProvider),
-                        ),
-                        style: context.textStyles.timestamp.copyWith(
-                          color: context.colors.textPrimaryMuted.withValues(
-                            alpha:
-                                context.colors.textPrimaryMuted.a *
-                                _kHeaderTimestampOpacity,
-                          ),
-                        ),
-                      ),
-                    ),
-                    if ((msg.flags & MessageFlagBits.suppressNotifications) !=
-                        0) ...[
-                      const SizedBox(width: 6),
-                      const MessageSilentIndicator(),
-                    ],
-                  ],
+                  ),
+                  roleIcon: iconRole != null && iconRole.hasIcon
+                      ? RoleIcon(role: iconRole, size: 20)
+                      : null,
+                  tags: watchMessageAuthorTagKinds(ref, msg),
+                  timestamp: MessageAuthorTimestamp(timestamp: msg.timestamp),
+                  preview: widget.inboxPreviewMode,
+                  silentIndicator:
+                      (msg.flags & MessageFlagBits.suppressNotifications) != 0
+                      ? const MessageSilentIndicator()
+                      : null,
                 ),
               ),
             ),
             const SizedBox(height: 2),
-            ..._buildMessageContent(
+            for (final Widget part in _buildMessageContent(
               context,
               msg,
               isMobile,
@@ -2251,7 +2225,11 @@ class _MessageItemState extends ConsumerState<MessageItem> {
               inlineAttachmentMedia: inlineAttachmentMedia,
               revealSpoilers: revealSpoilers,
               chatPreferences: chatPreferences,
-            ),
+            ))
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: contentEndInset),
+                child: part,
+              ),
           ],
         ),
       ),
