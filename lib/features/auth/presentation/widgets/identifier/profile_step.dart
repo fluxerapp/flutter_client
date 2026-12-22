@@ -210,7 +210,7 @@ class _IdentifierProfileStepState extends ConsumerState<IdentifierProfileStep> {
               color: usernameError == null
                   ? context.colors.textTertiary
                   : fluxerCssColorMix(
-                      context.colors.statusDanger,
+                      context.colors.textDanger,
                       context.colors.textPrimary,
                       0.78,
                     ),
