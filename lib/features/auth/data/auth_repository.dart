@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:clock/clock.dart';
 import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/captcha_api_codes.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
@@ -15,12 +16,16 @@ import 'package:fluxer_app/features/auth/data/token_storage.dart';
 import 'package:fluxer_app/features/auth/domain/account_recovery_result.dart';
 import 'package:fluxer_app/features/auth/domain/auth_failure.dart';
 import 'package:fluxer_app/features/auth/domain/auth_session.dart';
+import 'package:fluxer_app/features/auth/domain/email_code_result.dart';
 import 'package:fluxer_app/features/auth/domain/enforcement_notice.dart';
+import 'package:fluxer_app/features/auth/domain/identified_account.dart';
 import 'package:fluxer_app/features/auth/domain/ip_auth_poll_result.dart';
 import 'package:fluxer_app/features/auth/domain/ip_authorization_challenge.dart';
 import 'package:fluxer_app/features/auth/domain/login_result.dart';
 import 'package:fluxer_app/features/auth/domain/mfa_challenge.dart';
 import 'package:fluxer_app/features/auth/domain/registration_result.dart';
+import 'package:fluxer_app/features/auth/domain/sent_email_code.dart';
+import 'package:fluxer_app/features/auth/domain/sign_up_profile.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_dart/export.dart';
 
@@ -29,6 +34,8 @@ class AuthRepository {
   final DeviceDatabase _db;
   final AuthTokenStorage _tokenStorage;
   final InstanceConfigSnapshot Function() _readInstanceSnapshot;
+
+  static const Duration _kResendFallback = Duration(seconds: 30);
 
   const AuthRepository(
     this._client,
@@ -67,6 +74,145 @@ class AuthRepository {
       }
       throw _failureFromDio(error);
     }
+  }
+
+  Future<IdentifiedAccount> identify({required String email}) async {
+    final String address = email.trim();
+    try {
+      final IdentifyResponse response = await _client.auth.identifyAccount(
+        body: IdentifyRequest(
+          email: address,
+          deviceProof: await _deviceProofFor(address),
+        ),
+      );
+      final IdentifyResponseRegistration? registration = response.registration;
+      return IdentifiedAccount(
+        ticket: response.ticket,
+        exists: response.account != IdentifyResponseAccountAccount.valueNew,
+        signsInWithCode:
+            response.signInMethod ==
+            IdentifyResponseSignInMethodSignInMethod.code,
+        registrationClosed:
+            registration?.mode == IdentifyResponseRegistrationModeMode.closed,
+        requiresPassword: registration?.requiresPassword ?? false,
+      );
+    } on DioException catch (error) {
+      throw _failureFromDio(error);
+    }
+  }
+
+  Future<SentEmailCode> sendEmailCode({
+    required String email,
+    required String ticket,
+    String? registrationUrlCode,
+  }) async {
+    try {
+      final EmailCodeSendResponse response = await _client.auth.sendEmailCode(
+        body: EmailCodeSendRequest(
+          ticket: ticket,
+          registrationUrlCode: _optional(registrationUrlCode),
+        ),
+      );
+      final DateTime resendAvailableAt = response.resendAvailableAt;
+      return SentEmailCode(
+        email: email.trim(),
+        ticket: ticket,
+        signUp: response.purpose == EmailCodeSendResponsePurposePurpose.signUp,
+        resendAvailableAt: resendAvailableAt.millisecondsSinceEpoch == 0
+            ? clock.now().add(_kResendFallback)
+            : resendAvailableAt,
+      );
+    } on DioException catch (error) {
+      throw _failureFromDio(error);
+    }
+  }
+
+  Future<EmailCodeResult> verifyEmailCode({
+    required SentEmailCode sent,
+    required String code,
+    SignUpProfile profile = const SignUpProfile(),
+    String? inviteCode,
+    String? registrationUrlCode,
+  }) async {
+    final String displayName = profile.displayName.trim();
+    final String username = profile.username.trim();
+    try {
+      final EmailCodeVerifyResponse response = await _client.auth
+          .verifyEmailCode(
+            body: EmailCodeVerifyRequest(
+              ticket: sent.ticket,
+              code: code,
+              consent: sent.signUp ? true : null,
+              globalName: sent.signUp && displayName.isNotEmpty
+                  ? displayName
+                  : null,
+              username: sent.signUp && username.isNotEmpty ? username : null,
+              inviteCode: _optional(inviteCode),
+              registrationUrlCode: _optional(registrationUrlCode),
+            ),
+          );
+      final Map<String, dynamic> json = response.toJson();
+      if (json['mfa'] == true) {
+        final EmailCodeVerifyResponseVariant2 mfa = response.toVariant2();
+        return EmailCodeMfaRequired(
+          MfaChallenge(
+            ticket: mfa.ticket,
+            totp: mfa.totp,
+            webauthn: mfa.webauthn,
+          ),
+        );
+      }
+      if (json['registration_pending_approval'] == true) {
+        return const EmailCodePendingApproval();
+      }
+      final success = response.toAuthRegisterSuccessResponse();
+      if (success.token.isEmpty || success.userId.isEmpty) {
+        throw const AuthFailure('Unexpected login response from Fluxer API.');
+      }
+      final AuthSession session = AuthSession(
+        token: success.token,
+        userId: success.userId,
+      );
+      await _saveSession(session);
+      await _saveDeviceProof(session.userId, success.deviceProof);
+      return EmailCodeSignedIn(session);
+    } on DioException catch (error) {
+      throw _failureFromDio(error);
+    }
+  }
+
+  JsonNullable<String> _optional(String? value) => value == null
+      ? const JsonNullable<String>.undefined()
+      : JsonNullable<String>.of(value);
+
+  Future<void> _saveDeviceProof(String userId, String? deviceProof) async {
+    if (deviceProof == null || deviceProof.isEmpty) {
+      return;
+    }
+    try {
+      await _tokenStorage.saveDeviceProof(
+        userId: userId,
+        deviceProof: deviceProof,
+      );
+    } on AuthTokenStorageException {
+      return;
+    }
+  }
+
+  Future<String?> _deviceProofFor(String email) async {
+    final String address = email.toLowerCase();
+    final String instance = instanceKeyOf(_readInstanceSnapshot());
+    for (final AccountRow account in await _db.accountDao.getAccounts()) {
+      if (account.email?.toLowerCase() != address ||
+          accountInstanceKey(account.instanceSnapshotJson) != instance) {
+        continue;
+      }
+      final String? proof = await _tokenStorage.readDeviceProof(account.userId);
+      if (proof != null && proof.isNotEmpty) {
+        return proof;
+      }
+    }
+    return null;
   }
 
   Future<void> forgotPassword({required String email}) async {
@@ -196,22 +342,48 @@ class AuthRepository {
         ),
       );
 
-      if (response.toJson()['registration_pending_approval'] == true) {
-        return RegistrationPendingApproval(
-          response.toAuthRegistrationPendingApprovalResponse().userId,
-        );
-      }
-
-      final tokenResponse = response.toAuthRegisterSuccessResponse();
-      final session = AuthSession(
-        token: tokenResponse.token,
-        userId: tokenResponse.userId,
-      );
-      await _saveSession(session);
-      return RegistrationSuccess(session);
+      return await _registrationResultFrom(response);
     } on DioException catch (error) {
       throw _failureFromDio(error);
     }
+  }
+
+  Future<RegistrationResult> createInstantAccount({
+    required String displayName,
+    String? inviteCode,
+    String? registrationUrlCode,
+  }) async {
+    try {
+      final AuthRegisterResponse response = await _client.auth.registerAccount(
+        body: RegisterRequest(
+          globalName: displayName.trim(),
+          consent: true,
+          inviteCode: _optional(inviteCode),
+          registrationUrlCode: _optional(registrationUrlCode),
+        ),
+      );
+      return await _registrationResultFrom(response);
+    } on DioException catch (error) {
+      throw _failureFromDio(error);
+    }
+  }
+
+  Future<RegistrationResult> _registrationResultFrom(
+    AuthRegisterResponse response,
+  ) async {
+    if (response.toJson()['registration_pending_approval'] == true) {
+      return RegistrationPendingApproval(
+        response.toAuthRegistrationPendingApprovalResponse().userId,
+      );
+    }
+    final success = response.toAuthRegisterSuccessResponse();
+    final AuthSession session = AuthSession(
+      token: success.token,
+      userId: success.userId,
+    );
+    await _saveSession(session);
+    await _saveDeviceProof(session.userId, success.deviceProof);
+    return RegistrationSuccess(session);
   }
 
   Future<AuthSession?> resolveLaunchSession() async {
@@ -868,6 +1040,12 @@ class AuthRepository {
       );
     }
 
+    final AuthFailureKind? rejectionKind = switch (apiCode) {
+      'PASSWORD_SIGN_IN_REQUIRED' => AuthFailureKind.passwordSignInRequired,
+      'CONTENT_BLOCKED' => AuthFailureKind.contentBlocked,
+      _ => null,
+    };
+
     final responseData = error.response?.data;
 
     if (apiCode == 'ACCOUNT_SUSPENDED_TEMPORARILY' ||
@@ -920,13 +1098,14 @@ class AuthRepository {
                 ? topMessage
                 : 'Invalid form body.',
             fieldErrors: fieldErrors,
+            kind: rejectionKind,
           );
         }
       }
 
       final message = responseData['message'];
       if (message is String && message.isNotEmpty) {
-        return AuthFailure(message);
+        return AuthFailure(message, kind: rejectionKind);
       }
     }
 

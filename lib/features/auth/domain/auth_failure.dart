@@ -6,6 +6,8 @@ enum AuthFailureKind {
   verificationFailed,
   accountRestricted,
   accountIdInUse,
+  passwordSignInRequired,
+  contentBlocked,
 }
 
 class AuthFailure implements Exception {

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/age/age_blocks_provider.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -90,6 +91,9 @@ class _DateOfBirthRequiredScreenState
         return;
       }
       if (apiErrorCodeFromDioException(e) == 'ACCOUNT_BELOW_MINIMUM_AGE') {
+        ref
+            .read(ageBlocksProvider.notifier)
+            .blockAfterRemoval(ref.read(activeInstanceProvider));
         await ref.read(accountManagerProvider.notifier).signOut(widget.userId);
         return;
       }

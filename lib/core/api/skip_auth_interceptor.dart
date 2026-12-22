@@ -5,6 +5,9 @@ const String kSkipAuthKey = 'skipAuth';
 const Set<String> _kPublicAuthPaths = {
   '/auth/login',
   '/auth/register',
+  '/auth/identify',
+  '/auth/email-code/send',
+  '/auth/email-code/verify',
   '/auth/forgot',
   '/auth/reset',
   '/auth/authorize-ip',

@@ -346,6 +346,12 @@ abstract final class LocalSettingKeys {
         defaultValue: <String>[],
         codec: StringListSettingCodec(),
       );
+  static const DeviceSettingKey<LocalSettingJson> ageBlocks =
+      DeviceSettingKey<LocalSettingJson>(
+        'age_blocks',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
   static const DeviceFlag unifiedPushNoDistributorDismissed = DeviceFlag(
     'fluxer_UnifiedPushUi_asked',
   );

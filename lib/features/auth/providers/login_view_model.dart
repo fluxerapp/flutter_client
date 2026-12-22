@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:fluxer_app/core/account_sessions/controller.dart';
 import 'package:fluxer_app/core/account_sessions/session.dart';
+import 'package:fluxer_app/core/age/age_blocks_provider.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/theme/providers/theme_preference_provider.dart';
+import 'package:fluxer_app/features/auth/data/auth_repository.dart';
 import 'package:fluxer_app/features/auth/data/browser_sign_in_service.dart';
 import 'package:fluxer_app/features/auth/data/passkey_relying_party.dart';
 import 'package:fluxer_app/features/auth/data/sso_auth_service.dart';
@@ -13,12 +15,17 @@ import 'package:fluxer_app/features/auth/data/webauthn_service.dart';
 import 'package:fluxer_app/features/auth/domain/account_recovery_result.dart';
 import 'package:fluxer_app/features/auth/domain/auth_failure.dart';
 import 'package:fluxer_app/features/auth/domain/auth_session.dart';
+import 'package:fluxer_app/features/auth/domain/email_code_result.dart';
 import 'package:fluxer_app/features/auth/domain/enforcement_notice.dart';
+import 'package:fluxer_app/features/auth/domain/identified_account.dart';
 import 'package:fluxer_app/features/auth/domain/ip_authorization_challenge.dart';
 import 'package:fluxer_app/features/auth/domain/login_error.dart';
 import 'package:fluxer_app/features/auth/domain/login_result.dart';
 import 'package:fluxer_app/features/auth/domain/mfa_challenge.dart';
 import 'package:fluxer_app/features/auth/domain/registration_result.dart';
+import 'package:fluxer_app/features/auth/domain/sent_email_code.dart';
+import 'package:fluxer_app/features/auth/domain/sign_in_stage.dart';
+import 'package:fluxer_app/features/auth/domain/sign_up_profile.dart';
 import 'package:fluxer_app/features/auth/domain/stored_account.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/sign_in_browser_dialog.dart';
 import 'package:fluxer_app/features/auth/providers/add_account_instance_guard_provider.dart';
@@ -63,6 +70,9 @@ class LoginViewState {
   final String? ssoError;
   final String? pendingApprovalUserId;
   final StoredAccount? expiredAccount;
+  final SignInStage stage;
+  final SignUpProfile signUpProfile;
+  final bool ageNoticeDismissed;
 
   const LoginViewState({
     required this.email,
@@ -86,6 +96,9 @@ class LoginViewState {
     required this.pendingApprovalUserId,
     this.usernameSuggestions = const [],
     this.expiredAccount,
+    this.stage = const EmailStage(),
+    this.signUpProfile = const SignUpProfile(),
+    this.ageNoticeDismissed = false,
   });
 
   String? get expiredAccountName => switch (expiredAccount) {
@@ -121,6 +134,9 @@ class LoginViewState {
     Object? ssoError = _unset,
     Object? pendingApprovalUserId = _unset,
     Object? expiredAccount = _unset,
+    SignInStage? stage,
+    SignUpProfile? signUpProfile,
+    bool? ageNoticeDismissed,
   }) {
     return LoginViewState(
       email: email ?? this.email,
@@ -161,6 +177,9 @@ class LoginViewState {
       expiredAccount: expiredAccount == _unset
           ? this.expiredAccount
           : expiredAccount as StoredAccount?,
+      stage: stage ?? this.stage,
+      signUpProfile: signUpProfile ?? this.signUpProfile,
+      ageNoticeDismissed: ageNoticeDismissed ?? this.ageNoticeDismissed,
     );
   }
 }
@@ -190,6 +209,7 @@ const LoginViewState _kInitialLoginViewState = LoginViewState(
 @Riverpod(keepAlive: true)
 class LoginViewModel extends _$LoginViewModel {
   Timer? _suggestionTimer;
+  int _signInStep = 0;
   RecoveryKit? _pendingRecoveredKit;
   AccountSession? _signedIn;
   ({String login, String recoveryKey})? _recoveryPrefill;
@@ -198,16 +218,42 @@ class LoginViewModel extends _$LoginViewModel {
   LoginViewState build() {
     ref
       ..onDispose(() => _suggestionTimer?.cancel())
-      ..listen<bool>(authStateProvider, (_, _) {
+      ..listen<bool>(authStateProvider, (_, bool authenticated) {
         if (state.expiredAccount != null) {
           state = state.copyWith(expiredAccount: null);
+        }
+        if (authenticated) {
+          return;
+        }
+        if (state.stage is! EmailStage) {
+          _resetStage();
+        }
+        if (state.ageNoticeDismissed) {
+          state = state.copyWith(ageNoticeDismissed: false);
         }
       });
     return _kInitialLoginViewState;
   }
 
+  void _resetStage({SignUpProfile profile = const SignUpProfile()}) {
+    _cancelSuggestions();
+    _signInStep++;
+    state = state.copyWith(
+      stage: const EmailStage(),
+      signUpProfile: profile,
+      password: '',
+      isPasswordVisible: false,
+      usernameSuggestions: const [],
+      errorMessage: null,
+      errorType: null,
+      fieldErrors: const {},
+      isLoggingIn: false,
+    );
+  }
+
   void startNewSignIn() {
-    _suggestionTimer?.cancel();
+    _cancelSuggestions();
+    _signInStep++;
     _pendingRecoveredKit = null;
     _recoveryPrefill = null;
     state = _kInitialLoginViewState.copyWith(showAccountSelector: false);
@@ -396,8 +442,13 @@ class LoginViewModel extends _$LoginViewModel {
     );
   }
 
-  void fetchUsernameSuggestions(String displayName) {
+  void _cancelSuggestions() {
     _suggestionTimer?.cancel();
+    _suggestionTimer = null;
+  }
+
+  void fetchUsernameSuggestions(String displayName) {
+    _cancelSuggestions();
     final trimmed = displayName.trim();
 
     if (trimmed.isEmpty) {
@@ -411,11 +462,12 @@ class LoginViewModel extends _$LoginViewModel {
   }
 
   Future<void> _loadSuggestions(String globalName) async {
+    final Timer? request = _suggestionTimer;
     try {
       final suggestions = await ref
           .read(authRepositoryProvider)
           .getUsernameSuggestions(globalName: globalName);
-      if (!ref.mounted) {
+      if (!ref.mounted || !identical(request, _suggestionTimer)) {
         return;
       }
       state = state.copyWith(usernameSuggestions: suggestions);
@@ -643,6 +695,7 @@ class LoginViewModel extends _$LoginViewModel {
       forgotPasswordEmailSent: false,
       resetToken: null,
       errorMessage: null,
+      errorType: null,
       fieldErrors: const {},
     );
   }
@@ -666,6 +719,7 @@ class LoginViewModel extends _$LoginViewModel {
       showForgotPassword: false,
       forgotPasswordEmailSent: false,
       errorMessage: null,
+      errorType: null,
       fieldErrors: const {},
     );
   }
@@ -784,6 +838,353 @@ class LoginViewModel extends _$LoginViewModel {
 
   static final _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
+  Future<void> submitIdentifier() async {
+    final String email = state.email.trim();
+    if (state.signInInFlight || email.isEmpty) {
+      return;
+    }
+    if (!_emailRegex.hasMatch(email)) {
+      state = state.copyWith(
+        errorMessage: null,
+        errorType: null,
+        fieldErrors: {'email': ref.read(appLocalizationsProvider).emailInvalid},
+      );
+      return;
+    }
+    await _runSignInStep('email', (bool Function() isCurrent) async {
+      final bool emailCodes = ref
+          .read(authInstanceRuntimeConfigProvider)
+          .emailCodes;
+      final IdentifiedAccount account = await ref
+          .read(authRepositoryProvider)
+          .identify(email: email);
+      if (!isCurrent()) {
+        return;
+      }
+      final IdentifiedStep step = account.nextStep(
+        emailCodes: emailCodes,
+        hasRegistrationUrlCode:
+            ref.read(pendingRegistrationUrlCodeProvider) != null,
+      );
+      switch (step) {
+        case IdentifiedStep.sendCode || IdentifiedStep.createPassword
+            when !account.exists && _isAgeBlocked:
+          state = state.copyWith(ageNoticeDismissed: false);
+        case IdentifiedStep.sendCode:
+          await _sendEmailCode(
+            email: email,
+            ticket: account.ticket,
+            isCurrent: isCurrent,
+          );
+        case IdentifiedStep.password:
+          _showPasswordStage(email);
+        case IdentifiedStep.createPassword:
+          _showPasswordSignUp(email);
+        case IdentifiedStep.registrationClosed:
+          state = state.copyWith(
+            fieldErrors: {
+              'email': ref
+                  .read(appLocalizationsProvider)
+                  .signInRegistrationClosed,
+            },
+          );
+      }
+    });
+  }
+
+  Future<void> submitEmailCode(String code) async {
+    final SignInStage stage = state.stage;
+    if (stage is! CodeStage || state.signInInFlight) {
+      return;
+    }
+    state = state.copyWith(
+      stage: CodeStage(stage.code, enteredCode: code, resent: stage.resent),
+    );
+    await _runSignInStep('code', (bool Function() isCurrent) async {
+      final EmailCodeResult result = await ref
+          .read(authRepositoryProvider)
+          .verifyEmailCode(
+            sent: stage.code,
+            code: code,
+            profile: state.signUpProfile,
+            inviteCode: ref.read(pendingInviteCodeProvider),
+            registrationUrlCode: ref.read(pendingRegistrationUrlCodeProvider),
+          );
+      if (!ref.mounted) {
+        return;
+      }
+      ref.read(pendingInviteCodeProvider.notifier).consume();
+      if (stage.code.signUp) {
+        ref.read(pendingRegistrationUrlCodeProvider.notifier).consume();
+      }
+      switch (result) {
+        case EmailCodeSignedIn(:final session):
+          await _completeLoginSuccess(session);
+        case EmailCodeMfaRequired(:final challenge) when isCurrent():
+          state = state.copyWith(
+            mfaChallenge: challenge,
+            stage: const EmailStage(),
+          );
+        case EmailCodePendingApproval() when isCurrent():
+          state = state.copyWith(stage: const PendingApprovalStage());
+        case EmailCodeMfaRequired() || EmailCodePendingApproval():
+          return;
+      }
+    });
+  }
+
+  bool get _isAgeBlocked =>
+      ref
+          .read(ageBlocksProvider.notifier)
+          .statusFor(ref.read(authInstanceSnapshotProvider)) !=
+      AgeBlockStatus.none;
+
+  void dismissAgeNotice() {
+    ref
+        .read(ageBlocksProvider.notifier)
+        .acknowledgeRemoval(ref.read(authInstanceSnapshotProvider));
+    state = state.copyWith(ageNoticeDismissed: true);
+  }
+
+  void continueWithoutEmail() {
+    if (state.signInInFlight) {
+      return;
+    }
+    if (_isAgeBlocked) {
+      state = state.copyWith(ageNoticeDismissed: false);
+      return;
+    }
+    state = state.copyWith(
+      stage: const NameStage(),
+      errorMessage: null,
+      errorType: null,
+      fieldErrors: const {},
+    );
+  }
+
+  Future<void> submitInstantAccount(String displayName) async {
+    if (state.stage is! NameStage ||
+        state.signInInFlight ||
+        displayName.trim().isEmpty) {
+      return;
+    }
+    await _runSignInStep('global_name', (bool Function() isCurrent) async {
+      final RegistrationResult result = await ref
+          .read(authRepositoryProvider)
+          .createInstantAccount(
+            displayName: displayName,
+            inviteCode: ref.read(pendingInviteCodeProvider),
+            registrationUrlCode: ref.read(pendingRegistrationUrlCodeProvider),
+          );
+      if (!ref.mounted) {
+        return;
+      }
+      ref.read(pendingInviteCodeProvider.notifier).consume();
+      ref.read(pendingRegistrationUrlCodeProvider.notifier).consume();
+      switch (result) {
+        case RegistrationSuccess(:final session):
+          await _completeLoginSuccess(session);
+        case RegistrationPendingApproval():
+          if (isCurrent()) {
+            state = state.copyWith(stage: const PendingApprovalStage());
+          }
+      }
+    });
+  }
+
+  Future<void> resendEmailCode() async {
+    final SignInStage stage = state.stage;
+    if (stage is! CodeStage || state.signInInFlight) {
+      return;
+    }
+    await _runSignInStep(
+      'code',
+      (bool Function() isCurrent) => _sendEmailCode(
+        email: stage.code.email,
+        ticket: stage.code.ticket,
+        isCurrent: isCurrent,
+      ),
+    );
+  }
+
+  void confirmSignUpProfile(SignUpProfile profile) {
+    final SignInStage stage = state.stage;
+    if (stage is! ProfileStage) {
+      return;
+    }
+    _cancelSuggestions();
+    state = state.copyWith(
+      stage: CodeStage(stage.code, enteredCode: stage.enteredCode),
+      signUpProfile: profile,
+      usernameSuggestions: const [],
+      errorMessage: null,
+      errorType: null,
+      fieldErrors: const {},
+    );
+  }
+
+  void clearFieldError(String field) {
+    if (!state.fieldErrors.containsKey(field) &&
+        state.errorMessage == null &&
+        state.errorType == null) {
+      return;
+    }
+    state = state.copyWith(
+      errorMessage: null,
+      errorType: null,
+      fieldErrors: Map<String, String>.of(state.fieldErrors)..remove(field),
+    );
+  }
+
+  void backToIdentifierEmail({SignUpProfile? profile}) {
+    if (state.signInInFlight) {
+      return;
+    }
+    _resetStage(profile: profile ?? state.signUpProfile);
+  }
+
+  void startOver() {
+    backFromForgotPassword();
+    backToIdentifierEmail();
+  }
+
+  Future<void> _sendEmailCode({
+    required String email,
+    required String ticket,
+    required bool Function() isCurrent,
+  }) async {
+    final SentEmailCode sent;
+    try {
+      sent = await ref
+          .read(authRepositoryProvider)
+          .sendEmailCode(
+            email: email,
+            ticket: ticket,
+            registrationUrlCode: ref.read(pendingRegistrationUrlCodeProvider),
+          );
+    } on AuthFailure catch (error) {
+      if (error.kind != AuthFailureKind.passwordSignInRequired) {
+        rethrow;
+      }
+      if (isCurrent()) {
+        _showPasswordStage(email);
+      }
+      return;
+    }
+    if (!isCurrent()) {
+      return;
+    }
+    final bool resent = state.stage is CodeStage;
+    state = state.copyWith(
+      stage: sent.signUp && !resent
+          ? ProfileStage(sent)
+          : CodeStage(sent, resent: resent),
+    );
+  }
+
+  void _showPasswordStage(String email) {
+    state = state.copyWith(
+      stage: PasswordStage(email),
+      email: email,
+      password: '',
+      isPasswordVisible: false,
+    );
+  }
+
+  void _showPasswordSignUp(String email) {
+    if (ref.read(registrationDraftProvider).email != email) {
+      ref
+          .read(registrationDraftProvider.notifier)
+          .update(RegistrationDraft(email: email));
+    }
+    showRegisterScreen();
+  }
+
+  Future<void> _runSignInStep(
+    String field,
+    Future<void> Function(bool Function() isCurrent) work,
+  ) async {
+    final int step = ++_signInStep;
+    bool isCurrent() => ref.mounted && step == _signInStep;
+    state = state.copyWith(
+      errorMessage: null,
+      errorType: null,
+      fieldErrors: const {},
+      isLoggingIn: true,
+    );
+    try {
+      await work(isCurrent);
+      if (isCurrent()) {
+        state = state.copyWith(isLoggingIn: false);
+      }
+    } on AuthFailure catch (error) {
+      if (isCurrent()) {
+        state = _stateAfterSignInStepFailure(field, error);
+      }
+    } on Exception catch (e) {
+      talker.error('[LoginViewModel] Email sign-in error: $e');
+      if (isCurrent()) {
+        state = state.copyWith(
+          errorType: LoginError.unableToSignIn,
+          isLoggingIn: false,
+        );
+      }
+    }
+  }
+
+  LoginViewState _stateAfterSignInStepFailure(String field, AuthFailure error) {
+    final SignInStage stage = state.stage;
+    if (stage is CodeStage && stage.code.signUp && _isProfileRejection(error)) {
+      return state.copyWith(
+        stage: ProfileStage(stage.code, enteredCode: stage.enteredCode),
+        fieldErrors: error.fieldErrors.isEmpty
+            ? {
+                'username': ref
+                    .read(appLocalizationsProvider)
+                    .signUpNameNotAllowed,
+              }
+            : error.fieldErrors,
+        isLoggingIn: false,
+      );
+    }
+    if (stage is NameStage && error.kind == AuthFailureKind.contentBlocked) {
+      return state.copyWith(
+        fieldErrors: {
+          field: ref.read(appLocalizationsProvider).signUpNameNotAllowed,
+        },
+        isLoggingIn: false,
+      );
+    }
+    return switch (error.kind) {
+      AuthFailureKind.accountRestricted => _stateAfterAuthFailure(
+        state,
+        error,
+      ).copyWith(stage: const EmailStage()),
+      AuthFailureKind.accountIdInUse || AuthFailureKind.verificationFailed =>
+        _stateAfterAuthFailure(state, error),
+      AuthFailureKind.serviceUnavailable => state.copyWith(
+        errorType: LoginError.serviceUnavailable,
+        isLoggingIn: false,
+      ),
+      _ when stage is NameStage && !error.fieldErrors.containsKey(field) =>
+        state.copyWith(
+          errorMessage: error.fieldErrors.values.firstOrNull ?? error.message,
+          isLoggingIn: false,
+        ),
+      _ => state.copyWith(
+        fieldErrors: {
+          field: error.fieldErrors.values.firstOrNull ?? error.message,
+        },
+        isLoggingIn: false,
+      ),
+    };
+  }
+
+  static bool _isProfileRejection(AuthFailure error) =>
+      error.kind == AuthFailureKind.contentBlocked ||
+      error.fieldErrors.containsKey('username') ||
+      error.fieldErrors.containsKey('global_name');
+
   Future<bool> login() async {
     if (!state.canLogin) {
       return false;
@@ -898,6 +1299,11 @@ class LoginViewModel extends _$LoginViewModel {
       _signedIn = opened;
       if (ref.mounted) {
         ref.read(addAccountInstanceGuardProvider.notifier).release();
+        state = state.copyWith(
+          email: '',
+          stage: const EmailStage(),
+          signUpProfile: const SignUpProfile(),
+        );
       }
       return true;
     } on Exception catch (error, stackTrace) {
@@ -1006,7 +1412,39 @@ class LoginViewModel extends _$LoginViewModel {
     }
   }
 
-  Future<void> loginWithPasskey() async {
+  Future<void> loginWithPasskey() => _runPasskeyLogin(() async {
+    final AuthRepository repo = ref.read(authRepositoryProvider);
+    final WebAuthnService webauthnService = WebAuthnService(
+      ref.read(passkeyAuthenticatorProvider),
+    );
+    final (options, authResponse) = await withPasskeyRelyingParty(
+      apiBaseUrl: ref.read(authFluxerBaseUrlProvider),
+      attempt: (rpId) async {
+        final options = await repo.getPasskeyLoginOptions(rpId: rpId);
+        return (options, await webauthnService.authenticate(options));
+      },
+    );
+    return await repo.loginWithPasskey(
+      response: authResponse,
+      challenge: options['challenge'] as String,
+    );
+  });
+
+  Future<void> completePasskeyAutofill({
+    required Map<String, dynamic> response,
+    required String challenge,
+  }) async {
+    if (state.signInInFlight) {
+      return;
+    }
+    await _runPasskeyLogin(
+      () => ref
+          .read(authRepositoryProvider)
+          .loginWithPasskey(response: response, challenge: challenge),
+    );
+  }
+
+  Future<void> _runPasskeyLogin(Future<LoginResult> Function() signIn) async {
     state = state.copyWith(
       errorMessage: null,
       errorType: null,
@@ -1015,22 +1453,7 @@ class LoginViewModel extends _$LoginViewModel {
     );
 
     try {
-      final repo = ref.read(authRepositoryProvider);
-      final webauthnService = WebAuthnService(
-        ref.read(passkeyAuthenticatorProvider),
-      );
-
-      final (options, authResponse) = await withPasskeyRelyingParty(
-        apiBaseUrl: ref.read(authFluxerBaseUrlProvider),
-        attempt: (rpId) async {
-          final options = await repo.getPasskeyLoginOptions(rpId: rpId);
-          return (options, await webauthnService.authenticate(options));
-        },
-      );
-      final result = await repo.loginWithPasskey(
-        response: authResponse,
-        challenge: options['challenge'] as String,
-      );
+      final LoginResult result = await signIn();
 
       switch (result) {
         case LoginSuccess(:final session):

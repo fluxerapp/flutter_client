@@ -5,6 +5,7 @@ import 'package:fluxer_app/core/talker.dart';
 
 const String _kAuthTokenKeyPrefix = 'auth_token_';
 const String _kAuthApiBaseKeyPrefix = 'auth_api_base_';
+const String _kAuthDeviceProofKeyPrefix = 'auth_device_proof_';
 
 abstract interface class AuthTokenStorage {
   Future<void> saveToken({required String userId, required String token});
@@ -17,6 +18,13 @@ abstract interface class AuthTokenStorage {
   });
 
   Future<String?> readApiBaseUrl(String userId);
+
+  Future<void> saveDeviceProof({
+    required String userId,
+    required String deviceProof,
+  });
+
+  Future<String?> readDeviceProof(String userId);
 
   Future<void> deleteToken(String userId);
 
@@ -38,6 +46,9 @@ class SecureAuthTokenStorage implements AuthTokenStorage {
   String _keyFor(String userId) => '$_kAuthTokenKeyPrefix$userId';
 
   String _apiBaseKeyFor(String userId) => '$_kAuthApiBaseKeyPrefix$userId';
+
+  String _deviceProofKeyFor(String userId) =>
+      '$_kAuthDeviceProofKeyPrefix$userId';
 
   @override
   Future<void> saveToken({
@@ -66,9 +77,23 @@ class SecureAuthTokenStorage implements AuthTokenStorage {
   }
 
   @override
+  Future<void> saveDeviceProof({
+    required String userId,
+    required String deviceProof,
+  }) {
+    return _write(_deviceProofKeyFor(userId), deviceProof);
+  }
+
+  @override
+  Future<String?> readDeviceProof(String userId) {
+    return _read(_deviceProofKeyFor(userId));
+  }
+
+  @override
   Future<void> deleteToken(String userId) async {
     await _delete(_keyFor(userId));
     await _delete(_apiBaseKeyFor(userId));
+    await _delete(_deviceProofKeyFor(userId));
   }
 
   @override
@@ -147,6 +172,7 @@ class SecureAuthTokenStorage implements AuthTokenStorage {
 class MapAuthTokenStorage implements AuthTokenStorage {
   final Map<String, String> tokens = <String, String>{};
   final Map<String, String> apiBaseUrls = <String, String>{};
+  final Map<String, String> deviceProofs = <String, String>{};
 
   @override
   Future<void> saveToken({
@@ -175,9 +201,23 @@ class MapAuthTokenStorage implements AuthTokenStorage {
   }
 
   @override
+  Future<void> saveDeviceProof({
+    required String userId,
+    required String deviceProof,
+  }) async {
+    deviceProofs[userId] = deviceProof;
+  }
+
+  @override
+  Future<String?> readDeviceProof(String userId) async {
+    return deviceProofs[userId];
+  }
+
+  @override
   Future<void> deleteToken(String userId) async {
     tokens.remove(userId);
     apiBaseUrls.remove(userId);
+    deviceProofs.remove(userId);
   }
 
   @override
