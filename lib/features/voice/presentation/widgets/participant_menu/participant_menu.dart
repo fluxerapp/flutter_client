@@ -224,7 +224,6 @@ List<Widget> buildVoiceParticipantMenuItems(
       voiceVolumeSliderItem(
         label: l10n.voiceParticipantMenuUserVolume,
         value: capabilities.volumePercent,
-        commitOnEnd: true,
         onChanged: (int value) => unawaited(
           ref
               .read(voiceParticipantVolumeProvider.notifier)

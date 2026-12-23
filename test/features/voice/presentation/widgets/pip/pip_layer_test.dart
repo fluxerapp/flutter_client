@@ -2,6 +2,8 @@
 // ProviderScope written inline in pumpWidget.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/router/route_kind.dart';
@@ -421,6 +423,51 @@ void main() {
       expect(find.byKey(kVoiceInAppPipKey), findsNothing);
       expect(find.byKey(kVoicePipFlightKey), findsNothing);
     });
+
+    testWidgets(
+      'keeps desktop pip inset from bottom and right edges below custom titlebar',
+      (tester) async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+        tester.view.physicalSize = const Size(1280, 720);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          debugDefaultTargetPlatformOverride = null;
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        final colorTheme = buildDarkColorTheme();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: <Override>[
+              voiceSessionProvider.overrideWith(_ConnectedGuildVoice.new),
+              voicePipFeaturedTileIdProvider.overrideWith(_FixedFeatured.new),
+              voicePipCallViewObscuredProvider.overrideWithValue(false),
+              routeStateProvider.overrideWithValue(_offCallRoute),
+            ],
+            child: MaterialApp(
+              locale: kTestLocale,
+              localizationsDelegates: fluxerLocalizationsDelegates,
+              supportedLocales: FluxerLocalizations.supportedLocales,
+              theme: buildFluxerTheme(
+                colorTheme: colorTheme,
+                textTheme: FluxerTextTheme.fromColors(colorTheme),
+                layoutTheme: FluxerLayoutTheme.scaled(),
+              ),
+              // Matches desktop custom titlebar padding in lib/app.dart.
+              home: const Padding(
+                padding: EdgeInsets.only(top: 32),
+                child: VoicePipLayer(child: SizedBox.expand()),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        final Rect layerRect = tester.getRect(find.byType(VoicePipLayer));
+        final Rect pipRect = tester.getRect(find.byKey(kVoiceInAppPipKey));
+        expect(layerRect.bottom - pipRect.bottom, closeTo(kVoicePipDesktopEdgeMargin, 0.5));
+        expect(layerRect.right - pipRect.right, closeTo(kVoicePipDesktopEdgeMargin, 0.5));
+      },
+    );
   });
 }
 

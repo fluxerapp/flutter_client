@@ -115,6 +115,40 @@ class RoomEvents {
           label: 'subscribe remote track',
         );
       })
+      ..on<TrackSubscribedEvent>((TrackSubscribedEvent evt) {
+        if (!_ctx.media.isLatestRoomAttempt(attempt) ||
+            _ctx.connection.isIntentionalTeardown(room)) {
+          return;
+        }
+        if (evt.track is! RemoteAudioTrack ||
+            evt.publication.source == TrackSource.screenShareAudio) {
+          return;
+        }
+        _ctx.connection.runVoiceAsync(
+          () => _ctx.remoteAudio.applyParticipantVolumeForPublication(
+            evt.publication,
+          ),
+          label: 'apply participant volume on subscribe',
+        );
+      })
+      ..on<TrackUnmutedEvent>((TrackUnmutedEvent evt) {
+        if (!_ctx.media.isLatestRoomAttempt(attempt) ||
+            _ctx.connection.isIntentionalTeardown(room)) {
+          return;
+        }
+        final TrackPublication<Track> publication = evt.publication;
+        if (publication is! RemoteTrackPublication ||
+            publication.track is! RemoteAudioTrack ||
+            publication.source == TrackSource.screenShareAudio) {
+          return;
+        }
+        _ctx.connection.runVoiceAsync(
+          () => _ctx.remoteAudio.applyParticipantVolumeForPublication(
+            publication,
+          ),
+          label: 'apply participant volume on unmute',
+        );
+      })
       ..on<ParticipantConnectedEvent>((ParticipantConnectedEvent evt) {
         if (_ctx.connection.isIntentionalTeardown(room)) {
           return;

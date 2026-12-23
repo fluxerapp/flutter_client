@@ -21,20 +21,18 @@ class VoiceParticipantVolume extends _$VoiceParticipantVolume {
   }
 
   Future<void> setVolume(String userId, int percent) async {
+    final VoiceSession session = ref.read(voiceSessionProvider.notifier);
     await ref
         .read(voiceSettingsProvider.notifier)
         .setParticipantVolume(userId, percent);
-    await ref
-        .read(voiceSessionProvider.notifier)
-        .applyParticipantVolume(userId);
+    await session.applyParticipantVolume(userId);
   }
 
   Future<void> setMuted(String userId, {required bool muted}) async {
+    final VoiceSession session = ref.read(voiceSessionProvider.notifier);
     await ref
         .read(voiceSettingsProvider.notifier)
         .setParticipantLocalMuted(userId, muted: muted);
-    await ref
-        .read(voiceSessionProvider.notifier)
-        .applyParticipantVolume(userId);
+    await session.applyParticipantVolume(userId);
   }
 }

@@ -92,7 +92,6 @@ List<Widget> buildVoiceStreamMenuItems(
         voiceVolumeSliderItem(
           label: l10n.voiceParticipantMenuStreamVolume,
           value: capabilities.streamVolumePercent,
-          commitOnEnd: true,
           onChanged: (int value) => unawaited(
             ref
                 .read(voiceStreamAudioProvider.notifier)

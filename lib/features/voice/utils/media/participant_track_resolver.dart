@@ -273,7 +273,7 @@ class VoiceLiveKitParticipant implements VoiceMediaParticipant {
     for (final TrackPublication<Track> publication
         in participant.audioTrackPublications) {
       final Track? track = publication.track;
-      if (publication.source == TrackSource.microphone &&
+      if (publication.source != TrackSource.screenShareAudio &&
           track is RemoteAudioTrack) {
         yield track;
       }
