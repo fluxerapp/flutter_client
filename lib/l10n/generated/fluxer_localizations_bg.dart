@@ -6660,6 +6660,17 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
   String get voiceScreenShareExitFullscreenTooltip => 'Изход от цял екран';
 
   @override
+  String get voiceScreenSharePortalDescription =>
+      'Choose the stream quality here. In the next window, choose a display or an app to share.';
+
+  @override
+  String get voiceScreenSharePortalChoose => 'Choose a screen or window';
+
+  @override
+  String get voiceScreenSharePortalAudioDescription =>
+      'Includes all sound from your default output, even other apps and this call. Your microphone is controlled separately.';
+
+  @override
   String get voiceScreenSharePickerTitle => 'Choose something to share';
 
   @override
@@ -11606,7 +11617,11 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
 
   @override
   String get audioAndVideoNoiseSuppressionRnnoiseDescription =>
-      'Recommended. Removes noise like typing and fans while you talk.';
+      'Lightweight neural filter. Reduces steady background noise.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionDeepFilterDescription =>
+      'Recommended. Strong neural filter that removes keyboard typing, clicks, and background noise while you talk.';
 
   @override
   String audioAndVideoNoiseSuppressionFallback(

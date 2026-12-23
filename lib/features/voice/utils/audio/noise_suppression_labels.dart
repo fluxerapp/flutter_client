@@ -11,6 +11,7 @@ String noiseSuppressionBackendLabel(
     NoiseSuppressionBackend.standard => 'WebRTC',
     NoiseSuppressionBackend.gate => l10n.audioAndVideoNoiseSuppressionGateLabel,
     NoiseSuppressionBackend.rnnoise => 'RNNoise',
+    NoiseSuppressionBackend.deepFilter => 'DeepFilterNet 3',
   };
 }
 
@@ -27,6 +28,8 @@ String noiseSuppressionBackendDescription(
       l10n.audioAndVideoNoiseSuppressionGateDescription,
     NoiseSuppressionBackend.rnnoise =>
       l10n.audioAndVideoNoiseSuppressionRnnoiseDescription,
+    NoiseSuppressionBackend.deepFilter =>
+      l10n.audioAndVideoNoiseSuppressionDeepFilterDescription,
   };
 }
 

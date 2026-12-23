@@ -1,0 +1,27 @@
+[package]
+name = "fnf_deepfilter"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "fnf_deepfilter"
+crate-type = ["staticlib"]
+
+[dependencies]
+deep_filter = { git = "https://github.com/Rikorose/DeepFilterNet.git", default-features = false, features = ["tract", "default-model"] }
+ndarray = "0.15"
+# Pin tract 0.21.4 to match DeepFilterNet's Cargo.lock (tract 0.21.11+ bumped ndarray 0.16 and renamed symbol_table).
+tract-core = "=0.21.4"
+tract-data = "=0.21.4"
+tract-hir = "=0.21.4"
+tract-linalg = "=0.21.4"
+tract-nnef = "=0.21.4"
+tract-onnx = "=0.21.4"
+tract-pulse = "=0.21.4"
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "thin"
+strip = "debuginfo"

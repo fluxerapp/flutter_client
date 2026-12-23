@@ -6649,6 +6649,17 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get voiceScreenShareExitFullscreenTooltip => 'Sair da tela cheia';
 
   @override
+  String get voiceScreenSharePortalDescription =>
+      'Choose the stream quality here. In the next window, choose a display or an app to share.';
+
+  @override
+  String get voiceScreenSharePortalChoose => 'Choose a screen or window';
+
+  @override
+  String get voiceScreenSharePortalAudioDescription =>
+      'Includes all sound from your default output, even other apps and this call. Your microphone is controlled separately.';
+
+  @override
   String get voiceScreenSharePickerTitle => 'Choose something to share';
 
   @override
@@ -11580,7 +11591,11 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get audioAndVideoNoiseSuppressionRnnoiseDescription =>
-      'Recommended. Removes noise like typing and fans while you talk.';
+      'Lightweight neural filter. Reduces steady background noise.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionDeepFilterDescription =>
+      'Recommended. Strong neural filter that removes keyboard typing, clicks, and background noise while you talk.';
 
   @override
   String audioAndVideoNoiseSuppressionFallback(
@@ -30217,6 +30232,10 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
   String get voiceControlVideo => 'Vídeo';
 
   @override
+  String get voiceControlScreenShareSettings =>
+      'Configurações de compartilhamento de tela';
+
+  @override
   String get voiceControlFlipCamera => 'Virar câmera';
 
   @override
@@ -30457,6 +30476,38 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
 
   @override
   String get voiceScreenShareExitFullscreenTooltip => 'Sair da tela cheia';
+
+  @override
+  String get voiceScreenSharePortalDescription =>
+      'Escolha a qualidade da transmissão. Na próxima janela, selecione qual tela ou aplicativo compartilhar.';
+
+  @override
+  String get voiceScreenSharePortalChoose => 'Escolher tela ou janela';
+
+  @override
+  String get voiceScreenSharePortalAudioDescription =>
+      'Inclui todo o som da saída padrão, até o de outros aplicativos e o desta chamada. O microfone tem um controle separado.';
+
+  @override
+  String get voiceScreenSharePickerSmootherVideo => 'Vídeo mais fluido';
+
+  @override
+  String get voiceScreenSharePickerClearerText => 'Texto mais nítido';
+
+  @override
+  String get voiceScreenShareAudioEntireSystem => 'Todo o sistema';
+
+  @override
+  String get voiceScreenShareAudioNone => 'Sem áudio';
+
+  @override
+  String get voiceScreenShareStreamQuality => 'Qualidade da transmissão';
+
+  @override
+  String get voiceScreenShareResolution => 'Resolução';
+
+  @override
+  String get voiceScreenShareEndTooltip => 'Parar de compartilhar';
 
   @override
   String voiceVideoZoomLevel(String scale) {
@@ -34317,6 +34368,37 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
   String get audioAndVideoNoiseSuppressionNoneLabel => 'Nenhum';
 
   @override
+  String get audioAndVideoNoiseSuppressionGateLabel => 'Noise gate';
+
+  @override
+  String get audioAndVideoNoiseSuppressionNoneDescription =>
+      'Mantém todo o ruído de fundo.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionStandardDescription =>
+      'Reduz sons contínuos como ventiladores.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionGateDescription =>
+      'Silencia o microfone quando você não fala. Não remove ruído enquanto fala.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionRnnoiseDescription =>
+      'Filtro neural leve. Reduz ruído de fundo contínuo.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionDeepFilterDescription =>
+      'Recomendado. Filtro neural avançado que remove digitação no teclado, cliques e ruídos de fundo enquanto você fala.';
+
+  @override
+  String audioAndVideoNoiseSuppressionFallback(
+    String requested,
+    String effective,
+  ) {
+    return 'Não foi possível iniciar $requested. Usando $effective no lugar.';
+  }
+
+  @override
   String get audioAndVideoEchoCancellationLabel => 'Cancelamento de eco';
 
   @override
@@ -34365,6 +34447,19 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
 
   @override
   String get audioAndVideoFrameRate60Label => '60 FPS';
+
+  @override
+  String get audioAndVideoQualitySourceLabel => 'Original';
+
+  @override
+  String get audioAndVideoStreamingModeGaming => 'Jogos';
+
+  @override
+  String get audioAndVideoStreamingModeScreenShare =>
+      'Compartilhamento de tela';
+
+  @override
+  String get audioAndVideoStreamingModeCustom => 'Personalizado';
 
   @override
   String get audioAndVideoSkipHideOwnCameraConfirmLabel =>
@@ -40808,4 +40903,10 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
 
   @override
   String get voiceDiagnosticsInCallHint => 'In a call';
+
+  @override
+  String get voiceMenuInputLevel => 'Nível do microfone';
+
+  @override
+  String get voiceScreenShareShareAudio => 'Compartilhar áudio do sistema';
 }

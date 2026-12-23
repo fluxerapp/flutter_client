@@ -4,17 +4,28 @@ import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 
 void main() {
   group('resolveVoiceProcessing', () {
-    test('focused voice defaults to RNNoise without platform NS', () {
+    test('focused voice defaults to DeepFilterNet without platform NS', () {
       final ResolvedVoiceProcessing result = resolveVoiceProcessing(
         settings: const VoiceSettingsState(
           noiseSuppressionBackend: NoiseSuppressionBackend.none,
           echoCancellation: false,
         ),
       );
-      expect(result.backend, NoiseSuppressionBackend.rnnoise);
+      expect(result.backend, NoiseSuppressionBackend.deepFilter);
       expect(result.noiseSuppression, isFalse);
       expect(result.echoCancellation, isTrue);
       expect(result.autoGainControl, isTrue);
+    });
+
+    test('focused voice falls back from DeepFilterNet to RNNoise when available', () {
+      final ResolvedVoiceProcessing result = resolveVoiceProcessing(
+        settings: const VoiceSettingsState(),
+        unavailableBackends: const <NoiseSuppressionBackend>{
+          NoiseSuppressionBackend.deepFilter,
+        },
+      );
+      expect(result.backend, NoiseSuppressionBackend.rnnoise);
+      expect(result.noiseSuppression, isFalse);
     });
 
     test('focused voice honours the auto gain setting', () {
@@ -95,6 +106,7 @@ void main() {
         NoiseSuppressionBackend.none,
         NoiseSuppressionBackend.gate,
         NoiseSuppressionBackend.rnnoise,
+        NoiseSuppressionBackend.deepFilter,
       ]) {
         expect(
           restarts(custom, custom.copyWith(noiseSuppressionBackend: backend)),

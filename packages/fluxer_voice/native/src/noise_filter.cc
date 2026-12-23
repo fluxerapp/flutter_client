@@ -4,7 +4,9 @@
 #include <chrono>
 #include <cmath>
 #include <cstring>
+#include <mutex>
 
+#include "deepfilter_engine.h"
 #include "noise_gate.h"
 #include "rnnoise_engine.h"
 
@@ -13,6 +15,7 @@ namespace {
 
 constexpr int kFadeFrames = 2;
 constexpr int kRnnoiseWarmupFrames = 2;
+constexpr int kDeepFilterWarmupFrames = 4;
 
 bool IsSupported(size_t frames) {
   return frames == 160 || frames == 320 || frames == kModelFrames;
@@ -36,10 +39,13 @@ bool IsFinite(const float* samples, size_t frames) {
 class NoiseFilter {
  public:
   bool SetBackend(int backend) {
-    if (backend < FNF_BACKEND_NONE || backend > FNF_BACKEND_RNNOISE) {
+    if (backend < FNF_BACKEND_NONE || backend > FNF_BACKEND_DEEPFILTER) {
       return false;
     }
     if (backend == FNF_BACKEND_RNNOISE && !PrepareRnnoise()) {
+      return false;
+    }
+    if (backend == FNF_BACKEND_DEEPFILTER && !PrepareDeepFilter()) {
       return false;
     }
     requested_.store(backend, std::memory_order_release);
@@ -81,11 +87,31 @@ class NoiseFilter {
     if (rnnoise_.load(std::memory_order_acquire) != nullptr) {
       return true;
     }
+    std::lock_guard<std::mutex> lock(prepare_mutex_);
+    if (rnnoise_.load(std::memory_order_acquire) != nullptr) {
+      return true;
+    }
     RnnoiseEngine* engine = RnnoiseEngine::Create();
     if (engine == nullptr) {
       return false;
     }
     rnnoise_.store(engine, std::memory_order_release);
+    return true;
+  }
+
+  bool PrepareDeepFilter() {
+    if (deepfilter_.load(std::memory_order_acquire) != nullptr) {
+      return true;
+    }
+    std::lock_guard<std::mutex> lock(prepare_mutex_);
+    if (deepfilter_.load(std::memory_order_acquire) != nullptr) {
+      return true;
+    }
+    DeepFilterEngine* engine = DeepFilterEngine::Create();
+    if (engine == nullptr) {
+      return false;
+    }
+    deepfilter_.store(engine, std::memory_order_release);
     return true;
   }
 
@@ -154,6 +180,9 @@ class NoiseFilter {
   }
 
   int WarmupFrames() const {
+    if (next_ == FNF_BACKEND_DEEPFILTER) {
+      return kDeepFilterWarmupFrames;
+    }
     return next_ == FNF_BACKEND_RNNOISE ? kRnnoiseWarmupFrames : 0;
   }
 
@@ -187,6 +216,18 @@ class NoiseFilter {
         recovered_.fetch_add(1, std::memory_order_relaxed);
         return false;
       }
+      case FNF_BACKEND_DEEPFILTER: {
+        DeepFilterEngine* engine = deepfilter_.load(std::memory_order_acquire);
+        if (engine != nullptr && engine->Process(in, out, frames) &&
+            IsFinite(out, frames)) {
+          return true;
+        }
+        if (engine != nullptr) {
+          engine->Reset();
+        }
+        recovered_.fetch_add(1, std::memory_order_relaxed);
+        return false;
+      }
       default:
         std::memcpy(out, in, frames * sizeof(float));
         return true;
@@ -197,13 +238,23 @@ class NoiseFilter {
     if (backend == FNF_BACKEND_GATE) {
       gate_.Reset();
     } else if (backend == FNF_BACKEND_RNNOISE) {
-      rnnoise_.load(std::memory_order_acquire)->Reset();
+      RnnoiseEngine* engine = rnnoise_.load(std::memory_order_acquire);
+      if (engine != nullptr) {
+        engine->Reset();
+      }
+    } else if (backend == FNF_BACKEND_DEEPFILTER) {
+      DeepFilterEngine* engine = deepfilter_.load(std::memory_order_acquire);
+      if (engine != nullptr) {
+        engine->Reset();
+      }
     }
   }
 
+  std::mutex prepare_mutex_;
   std::atomic<int> requested_{FNF_BACKEND_NONE};
   std::atomic<int> running_{FNF_BACKEND_NONE};
   std::atomic<RnnoiseEngine*> rnnoise_{nullptr};
+  std::atomic<DeepFilterEngine*> deepfilter_{nullptr};
   std::atomic_flag busy_ = ATOMIC_FLAG_INIT;
   std::atomic<int32_t> sample_rate_{0};
   std::atomic<int64_t> frames_{0};

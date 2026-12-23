@@ -8418,6 +8418,18 @@
   "@voiceScreenShareExitFullscreenTooltip": {
     "description": "Tooltip for leaving full screen while watching a screen share."
   },
+  "voiceScreenSharePortalDescription": "Choose the stream quality here. In the next window, choose a display or an app to share.",
+  "@voiceScreenSharePortalDescription": {
+    "description": "Explains the two steps of sharing on Wayland."
+  },
+  "voiceScreenSharePortalChoose": "Choose a screen or window",
+  "@voiceScreenSharePortalChoose": {
+    "description": "Button that opens the desktop portal to select a source."
+  },
+  "voiceScreenSharePortalAudioDescription": "Includes all sound from your default output, even other apps and this call. Your microphone is controlled separately.",
+  "@voiceScreenSharePortalAudioDescription": {
+    "description": "Explains the scope of audio loopback on Linux."
+  },
   "voiceScreenSharePickerTitle": "Choose something to share",
   "@voiceScreenSharePickerTitle": {
     "description": "Accessible title of the screen share source picker."
@@ -14408,9 +14420,13 @@
   "@audioAndVideoNoiseSuppressionGateDescription": {
     "description": "Explains the noise gate option."
   },
-  "audioAndVideoNoiseSuppressionRnnoiseDescription": "Recommended. Removes noise like typing and fans while you talk.",
+  "audioAndVideoNoiseSuppressionRnnoiseDescription": "Lightweight neural filter. Reduces steady background noise.",
   "@audioAndVideoNoiseSuppressionRnnoiseDescription": {
     "description": "Explains the RNNoise noise suppression option."
+  },
+  "audioAndVideoNoiseSuppressionDeepFilterDescription": "Recommended. Strong neural filter that removes keyboard typing, clicks, and background noise while you talk.",
+  "@audioAndVideoNoiseSuppressionDeepFilterDescription": {
+    "description": "Explains the DeepFilterNet 3 noise suppression option."
   },
   "audioAndVideoNoiseSuppressionFallback": "{requested} could not start. Using {effective} instead.",
   "@audioAndVideoNoiseSuppressionFallback": {

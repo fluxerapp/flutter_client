@@ -6,6 +6,7 @@
 #include <limits>
 #include <random>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "fluxer_noise_filter.h"
@@ -85,6 +86,26 @@ std::vector<float> Voice(size_t count, int rate, float amplitude) {
       value += formants * std::sin(harmonic * phase);
     }
     samples[i] = static_cast<float>(amplitude * envelope * value);
+  }
+  return samples;
+}
+
+std::vector<float> KeyboardClicks(size_t count, int rate, float amplitude,
+                                  unsigned seed) {
+  std::mt19937 generator(seed);
+  std::normal_distribution<float> distribution(0.0f, 1.0f);
+  std::vector<float> samples(count, 0.0f);
+  const size_t stride = static_cast<size_t>(rate) / 6;  // 6 keystrokes/sec
+  const size_t burst = static_cast<size_t>(rate) / 50;  // 20ms mechanical click
+  for (size_t pos = stride / 2; pos + burst < count; pos += stride) {
+    for (size_t j = 0; j < burst; ++j) {
+      const double t = static_cast<double>(j) / rate;
+      const double env = std::exp(-t * 220.0);
+      const double clack = 0.55 * distribution(generator) +
+                           0.30 * std::sin(2.0 * M_PI * 1850.0 * t) +
+                           0.15 * std::sin(2.0 * M_PI * 3400.0 * t);
+      samples[pos + j] = static_cast<float>(amplitude * env * clack);
+    }
   }
   return samples;
 }
@@ -285,6 +306,57 @@ void Benchmark(int backend, const char* name, int rate) {
               stats.max_ns / 1000.0, stats.backend);
 }
 
+void TestKeyboardComparison() {
+  for (const auto& entry :
+       {std::pair<int, const char*>{FNF_BACKEND_RNNOISE, "rnnoise"},
+        std::pair<int, const char*>{FNF_BACKEND_DEEPFILTER, "deepfilter"}}) {
+    if (fnf_set_backend(entry.first) != 1) {
+      continue;
+    }
+    Drain(480);
+    std::vector<float> clicks = KeyboardClicks(48000 * 4, 48000, 4500.0f, 11);
+    const double before = Rms(clicks, 48000);
+    Run(clicks, 480);
+    const double after = Rms(clicks, 48000);
+    std::printf("%-10s 48000 Hz keyboard clicks: %.1f dB\n", entry.second,
+                Db((after + 1e-6) / before));
+    if (entry.first == FNF_BACKEND_DEEPFILTER) {
+      CHECK(Db((after + 1e-6) / before) < -20.0);
+    }
+  }
+}
+
+void TestDeepFilterIfEnabled() {
+#ifdef FNF_ENABLE_DEEPFILTER
+  for (int rate : {48000, 32000, 16000}) {
+    const size_t frames = static_cast<size_t>(rate) / 100;
+    CHECK(fnf_set_backend(FNF_BACKEND_DEEPFILTER) == 1);
+    Drain(frames);
+    std::vector<float> noise = Noise(static_cast<size_t>(rate) * 4, 600.0f, 21);
+    const double noise_before = Rms(noise, noise.size() / 2);
+    Run(noise, frames);
+    const double noise_after = Rms(noise, noise.size() / 2);
+    std::printf("deepfilter %d Hz white noise: %.1f dB\n", rate,
+                Db((noise_after + 1e-6) / noise_before));
+    CHECK(Db((noise_after + 1e-6) / noise_before) < -20.0);
+
+    Drain(frames);
+    std::vector<float> voice =
+        Voice(static_cast<size_t>(rate) * 4, rate, 4000.0f);
+    const double voice_before = Rms(voice, voice.size() / 2);
+    Run(voice, frames);
+    const double voice_after = Rms(voice, voice.size() / 2);
+    std::printf("deepfilter %d Hz voice: %.1f dB\n", rate,
+                Db(voice_after / voice_before));
+    CHECK(Db(voice_after / voice_before) > -6.0);
+    CHECK(Db(voice_after / voice_before) < 3.0);
+  }
+  TestKeyboardComparison();
+  Benchmark(FNF_BACKEND_DEEPFILTER, "deepflt", 48000);
+  Benchmark(FNF_BACKEND_DEEPFILTER, "deepflt", 16000);
+#endif
+}
+
 }
 
 int main() {
@@ -303,6 +375,7 @@ int main() {
     Benchmark(FNF_BACKEND_RNNOISE, "rnnoise", rate);
   }
   Benchmark(FNF_BACKEND_GATE, "gate", 48000);
+  TestDeepFilterIfEnabled();
   std::printf(g_failures == 0 ? "OK\n" : "%d failures\n", g_failures);
   return g_failures == 0 ? 0 : 1;
 }

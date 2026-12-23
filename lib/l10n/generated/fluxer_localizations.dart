@@ -10566,6 +10566,24 @@ abstract class FluxerLocalizations {
   /// **'Exit full screen'**
   String get voiceScreenShareExitFullscreenTooltip;
 
+  /// Explains the two steps of sharing on Wayland.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the stream quality here. In the next window, choose a display or an app to share.'**
+  String get voiceScreenSharePortalDescription;
+
+  /// Button that opens the desktop portal to select a source.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a screen or window'**
+  String get voiceScreenSharePortalChoose;
+
+  /// Explains the scope of audio loopback on Linux.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes all sound from your default output, even other apps and this call. Your microphone is controlled separately.'**
+  String get voiceScreenSharePortalAudioDescription;
+
   /// Accessible title of the screen share source picker.
   ///
   /// In en, this message translates to:
@@ -18440,6 +18458,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Recommended. Removes noise like typing and fans while you talk.'**
   String get audioAndVideoNoiseSuppressionRnnoiseDescription;
+
+  /// Explains the DeepFilterNet 3 noise suppression option.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended. Strong neural filter that removes keyboard typing, clicks, and background noise while you talk.'**
+  String get audioAndVideoNoiseSuppressionDeepFilterDescription;
 
   /// Shown when the requested noise suppression backend failed. {requested} and {effective} are backend names such as RNNoise and WebRTC.
   ///

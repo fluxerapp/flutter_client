@@ -78,9 +78,23 @@ class VoiceNoiseFilter extends _$VoiceNoiseFilter {
       } else {
         talker.warning('[Voice] Noise filter ${backend.name} could not start');
         _failed = _failed.union(<NoiseSuppressionBackend>{backend});
-        await FluxerNoiseFilter.instance.setBackend(
-          NativeNoiseFilterBackend.none,
-        );
+        if (backend == NoiseSuppressionBackend.deepFilter &&
+            !_failed.contains(NoiseSuppressionBackend.rnnoise)) {
+          final bool fallbackApplied = await FluxerNoiseFilter.instance
+              .setBackend(NativeNoiseFilterBackend.rnnoise);
+          if (!fallbackApplied) {
+            _failed = _failed.union(<NoiseSuppressionBackend>{
+              NoiseSuppressionBackend.rnnoise,
+            });
+            await FluxerNoiseFilter.instance.setBackend(
+              NativeNoiseFilterBackend.none,
+            );
+          }
+        } else {
+          await FluxerNoiseFilter.instance.setBackend(
+            NativeNoiseFilterBackend.none,
+          );
+        }
       }
       _publish();
     });
@@ -105,5 +119,6 @@ NativeNoiseFilterBackend _nativeBackend(NoiseSuppressionBackend backend) {
     NoiseSuppressionBackend.standard => NativeNoiseFilterBackend.none,
     NoiseSuppressionBackend.gate => NativeNoiseFilterBackend.gate,
     NoiseSuppressionBackend.rnnoise => NativeNoiseFilterBackend.rnnoise,
+    NoiseSuppressionBackend.deepFilter => NativeNoiseFilterBackend.deepFilter,
   };
 }

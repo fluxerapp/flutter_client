@@ -36,10 +36,15 @@ ResolvedVoiceProcessing resolveVoiceProcessing({
   final NoiseSuppressionBackend requested = requestedNoiseSuppressionBackend(
     settings,
   );
-  final NoiseSuppressionBackend backend =
-      unavailableBackends.contains(requested)
-      ? NoiseSuppressionBackend.standard
-      : requested;
+  final NoiseSuppressionBackend backend;
+  if (!unavailableBackends.contains(requested)) {
+    backend = requested;
+  } else if (requested == NoiseSuppressionBackend.deepFilter &&
+      !unavailableBackends.contains(NoiseSuppressionBackend.rnnoise)) {
+    backend = NoiseSuppressionBackend.rnnoise;
+  } else {
+    backend = NoiseSuppressionBackend.standard;
+  }
   return switch (settings.voiceProcessingMode) {
     VoiceProcessingMode.studio => const ResolvedVoiceProcessing(
       backend: NoiseSuppressionBackend.none,

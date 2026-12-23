@@ -64,7 +64,7 @@ void main() {
   test('applies the requested backend before capture', () async {
     await prepare();
     expect(api.applied, <NativeNoiseFilterBackend>[
-      NativeNoiseFilterBackend.rnnoise,
+      NativeNoiseFilterBackend.deepFilter,
     ]);
     expect(container.read(voiceNoiseFilterProvider), isEmpty);
   });
@@ -75,6 +75,7 @@ void main() {
     expect(container.read(voiceNoiseFilterProvider), <NoiseSuppressionBackend>{
       NoiseSuppressionBackend.gate,
       NoiseSuppressionBackend.rnnoise,
+      NoiseSuppressionBackend.deepFilter,
     });
     api.attachResult = true;
     await prepare();
@@ -95,10 +96,25 @@ void main() {
     );
   });
 
-  test('falls back when a backend cannot start', () async {
-    api.failing = <NativeNoiseFilterBackend>{NativeNoiseFilterBackend.rnnoise};
+  test('falls back from DeepFilterNet to RNNoise when DeepFilterNet cannot start', () async {
+    api.failing = <NativeNoiseFilterBackend>{
+      NativeNoiseFilterBackend.deepFilter,
+    };
     await prepare();
     expect(container.read(voiceNoiseFilterProvider), <NoiseSuppressionBackend>{
+      NoiseSuppressionBackend.deepFilter,
+    });
+    expect(api.applied.last, NativeNoiseFilterBackend.rnnoise);
+  });
+
+  test('falls back to none when both DeepFilterNet and RNNoise cannot start', () async {
+    api.failing = <NativeNoiseFilterBackend>{
+      NativeNoiseFilterBackend.deepFilter,
+      NativeNoiseFilterBackend.rnnoise,
+    };
+    await prepare();
+    expect(container.read(voiceNoiseFilterProvider), <NoiseSuppressionBackend>{
+      NoiseSuppressionBackend.deepFilter,
       NoiseSuppressionBackend.rnnoise,
     });
     expect(api.applied.last, NativeNoiseFilterBackend.none);

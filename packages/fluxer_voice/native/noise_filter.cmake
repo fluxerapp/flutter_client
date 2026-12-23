@@ -34,6 +34,7 @@ if(FLUXER_RNNOISE_X64)
 endif()
 
 add_library(fluxer_noise_filter STATIC
+  "${FLUXER_NOISE_FILTER_DIR}/src/deepfilter_engine.cc"
   "${FLUXER_NOISE_FILTER_DIR}/src/noise_filter.cc"
   "${FLUXER_NOISE_FILTER_DIR}/src/noise_gate.cc"
   "${FLUXER_NOISE_FILTER_DIR}/src/rnnoise_engine.cc"
@@ -100,4 +101,11 @@ else()
   if(FLUXER_NOISE_FILTER_LIBM)
     target_link_libraries(fluxer_noise_filter PUBLIC "${FLUXER_NOISE_FILTER_LIBM}")
   endif()
+endif()
+if(DEFINED FLUXER_DEEPFILTER_STATIC_LIB AND EXISTS "${FLUXER_DEEPFILTER_STATIC_LIB}")
+  target_compile_definitions(fluxer_noise_filter PUBLIC FNF_ENABLE_DEEPFILTER)
+  target_include_directories(fluxer_noise_filter PRIVATE
+    "${FLUXER_NOISE_FILTER_DIR}/deepfilter/include"
+  )
+  target_link_libraries(fluxer_noise_filter PUBLIC "${FLUXER_DEEPFILTER_STATIC_LIB}")
 endif()

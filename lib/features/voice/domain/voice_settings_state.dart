@@ -17,16 +17,18 @@ enum NoiseSuppressionBackend {
   none,
   standard,
   gate,
-  rnnoise;
+  rnnoise,
+  deepFilter;
 
   static const Set<NoiseSuppressionBackend> native = <NoiseSuppressionBackend>{
     gate,
     rnnoise,
+    deepFilter,
   };
 
   bool get isNative => native.contains(this);
 
-  bool get isEnhanced => this == rnnoise;
+  bool get isEnhanced => this == rnnoise || this == deepFilter;
 
   static NoiseSuppressionBackend? fromJson(String? value) {
     return NoiseSuppressionBackend.values.asNameMap()[value];
@@ -34,7 +36,7 @@ enum NoiseSuppressionBackend {
 }
 
 const NoiseSuppressionBackend kDefaultNoiseSuppressionBackend =
-    NoiseSuppressionBackend.rnnoise;
+    NoiseSuppressionBackend.deepFilter;
 
 enum CameraResolution {
   low,
