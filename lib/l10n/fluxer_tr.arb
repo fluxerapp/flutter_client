@@ -1696,7 +1696,7 @@
     "@premiumWarningPendingDiscriminator": {
         "description": "Warning shown when premium user is about to change their discriminator."
     },
-    "premiumWarningActiveDiscriminator": "Özel 4 haneli etiketin (#{discriminator}) Plutonium aboneliğin aktif olduğu sürece geçerlidir. Aboneliğin sona ererse ya da yenilenmezse 3 günlük ödemesiz dönemin ardından etiketin rastgele bir sayıya geri döner.",
+    "premiumWarningActiveDiscriminator": "Özel 4 haneli etiketin (#{discriminator}) Plutonium aboneliğin aktif olduğu sürece geçerlidir. Aboneliğin sona ererse veya yenilenmezse 3 günlük ödemesiz dönemin ardından etiketin rastgele bir sayıya geri döner.",
     "@premiumWarningActiveDiscriminator": {
         "description": "Warning shown when premium user already has a custom discriminator.",
         "placeholders": {
@@ -2337,7 +2337,7 @@
     "@securityPasskeyNameLabel": {
         "description": "Label for passkey name input."
     },
-    "securityPasskeyNameHint": "örn. YubiKey, iPhone, iş bilgisayarı",
+    "securityPasskeyNameHint": "ör. YubiKey, iPhone, iş bilgisayarı",
     "@securityPasskeyNameHint": {
         "description": "Hint for passkey name input."
     },
@@ -2389,7 +2389,7 @@
     "@backupCodesTitle": {
         "description": "Title for backup codes sheet."
     },
-    "backupCodesWarning": "Kimlik doğrulama uygulamana erişimini kaybedersen ve bu kodlar elinde değilse hesabına bir daha erişemezsin. Kodları şimdi indir ya da kopyala ve güvenli bir yerde sakla.",
+    "backupCodesWarning": "Kimlik doğrulama uygulamana erişimini kaybedersen ve bu kodlar elinde değilse hesabına bir daha erişemezsin. Kodları şimdi indir veya kopyala ve güvenli bir yerde sakla.",
     "@backupCodesWarning": {
         "description": "Warning about backup codes."
     },
@@ -3427,7 +3427,7 @@
     "@linkedDevicesTitle": {
         "description": "Heading for the Linked Devices settings page."
     },
-    "linkedDevicesDescription": "Hesabına giriş yapmış tüm cihazları gör. Tanımadığın oturumları kapat.",
+    "linkedDevicesDescription": "Hesabına giriş yapılmış tüm cihazları gör. Tanımadığın oturumları kapat.",
     "@linkedDevicesDescription": {
         "description": "Description shown under the Linked Devices heading."
     },
@@ -6143,7 +6143,7 @@
     "@instanceUrlPlaceholder": {
         "description": "Placeholder for the self-hosted instance URL input."
     },
-    "instanceUrlHelper": "Resmi sunucu için fluxer.com'u ya da kendi barındırdığın bir sunucunun tam URL'sini kullan.",
+    "instanceUrlHelper": "Resmi sunucu için fluxer.com'u veya kendi barındırdığın bir sunucunun tam URL'sini kullan.",
     "@instanceUrlHelper": {
         "description": "Helper text explaining official vs self-hosted instance URLs."
     },
@@ -6478,7 +6478,7 @@
     "@guildNavbarCopied": {
         "description": "Button label after copying the invite link."
     },
-    "guildNavbarInviteExpiresSevenDays": "Davet bağlantının süresi 7 gün içinde dolar.",
+    "guildNavbarInviteExpiresSevenDays": "Davet bağlantının süresi 7 gün sonra dolar.",
     "@guildNavbarInviteExpiresSevenDays": {
         "description": "Default invite link expiry notice."
     },
@@ -6486,7 +6486,7 @@
     "@guildNavbarInviteNeverExpires": {
         "description": "Notice when an invite link has no expiry."
     },
-    "guildNavbarInviteExpiresIn": "Davet bağlantının süresi {duration} içinde dolar.",
+    "guildNavbarInviteExpiresIn": "Davet bağlantının süresi {duration} sonra dolar.",
     "@guildNavbarInviteExpiresIn": {
         "description": "Notice when an invite link expires after a custom duration.",
         "placeholders": {
@@ -10539,7 +10539,7 @@
     "@groupDmGroupIcon": {
         "description": "Label for the group icon section in edit group."
     },
-    "groupDmInviteExpires24Hours": "Davetin 24 saat içinde sona erecek",
+    "groupDmInviteExpires24Hours": "Davetin 24 saat sonra sona erecek",
     "@groupDmInviteExpires24Hours": {
         "description": "Note below the invite link field in add friends to group."
     },
@@ -13730,7 +13730,7 @@
     "@channelDetailsSearchMoreFiltersPickDate": {
         "description": "Prompt to pick a date in the More filters sheet."
     },
-    "channelDetailsSearchMoreFiltersLink": "Bağlantı ana bilgisayar adı",
+    "channelDetailsSearchMoreFiltersLink": "Bağlantı alan adı",
     "@channelDetailsSearchMoreFiltersLink": {
         "description": "Link hostname field in the More filters sheet."
     },
@@ -13830,7 +13830,7 @@
     "@channelHeaderSearchFilterDescAuthorType": {
         "description": "Description for the author-type: search filter."
     },
-    "channelHeaderSearchFilterDescLinkFrom": "bir ana bilgisayar adı, örn. example.com",
+    "channelHeaderSearchFilterDescLinkFrom": "bir alan adı, ör. example.com",
     "@channelHeaderSearchFilterDescLinkFrom": {
         "description": "Description for the link-from: search filter."
     },
@@ -13838,7 +13838,7 @@
     "@channelHeaderSearchFilterDescFileName": {
         "description": "Description for the file-name: search filter."
     },
-    "channelHeaderSearchFilterDescFileType": "bir dosya uzantısı, örn. png",
+    "channelHeaderSearchFilterDescFileType": "bir dosya uzantısı, ör. png",
     "@channelHeaderSearchFilterDescFileType": {
         "description": "Description for the file-type: search filter."
     },
@@ -15817,7 +15817,7 @@
     "channelFollowAgeWarning": "Bu, yaş kısıtlamalı bir kanaldır. Güncellemeler yalnızca yaş kısıtlamalı kanallara gidebilir.",
     "channelFollowContentWarning": "Bu kanalda içerik uyarısı var. Güncellemeler yalnızca içerik uyarısı veya yaş kısıtlaması olan kanallara gidebilir.",
     "channelFollowHiddenHint": "Webhook'ları yönetemediğin topluluklar ve kanallar gizlenir.",
-    "channelFollowEmpty": "Hiçbir toplulukta webhook'ları yönetemiyorsun. Bu kanalı takip etmesini bir yöneticiden iste.",
+    "channelFollowEmpty": "Hiçbir toplulukta webhook yönetme yetkin yok. Bu kanalı takip etmesi için bir yöneticiye sor.",
     "channelFollowSubmit": "Takip et",
     "channelFollowFailed": "Bu kanal takip edilemedi.",
     "channelFollowSuccessTitle": "Güncellemeler yolda!",
@@ -16884,7 +16884,7 @@
     "@chatHeavyTitle": {
         "description": "Title of the dialog shown when a message has too many reactions or too many files are attached."
     },
-    "chatReactionsHeavyMessage": "Bu çok fazla tepki almış bir mesaj. Daha fazla ekleyebilmek için bazı tepkileri kaldırman gerekiyor.",
+    "chatReactionsHeavyMessage": "Bu mesajda çok fazla tepki var. Yeni tepki ekleyebilmek için önce bazı tepkilerin kaldırılması gerekiyor.",
     "@chatReactionsHeavyMessage": {
         "description": "Body of the dialog shown when a message has the maximum number of reactions."
     },
@@ -17821,7 +17821,7 @@
     "@threadErrorMaxForumTags": {
         "description": "Error shown when a thread or forum request is refused."
     },
-    "threadErrorTagNamesUnique": "Etiket adları benzersiz olmalıdır.",
+    "threadErrorTagNamesUnique": "Etiket adları benzersiz olmalı.",
     "@threadErrorTagNamesUnique": {
         "description": "Error shown when a thread or forum request is refused."
     },
@@ -18853,7 +18853,7 @@
     "@dangerZoneDeleteGooglePlayBilling": {
         "description": "Notice in the delete account sheet when the Plutonium subscription was bought in Google Play."
     },
-    "dangerZoneDeleteOwnsCommunitiesList": "Bu toplulukların sahibisin. Hesabını silmeden önce her birini sil ya da başka bir üyeye devret.",
+    "dangerZoneDeleteOwnsCommunitiesList": "Bu toplulukların sahibisin. Hesabını silmeden önce her birini sil veya başka bir üyeye devret.",
     "@dangerZoneDeleteOwnsCommunitiesList": {
         "description": "Text above the list of owned communities in the sheet shown when someone who owns communities tries to delete their account."
     },
@@ -20794,7 +20794,7 @@
     "@giftManage": {
         "description": "Button on a gift the viewer sent. Opens the gift list in settings at that gift."
     },
-    "giftLinkExpiresInMinutes": "{count, plural, =1{Bağlantının süresi 1 dakika içinde doluyor} other{Bağlantının süresi {count} dakika içinde doluyor}}",
+    "giftLinkExpiresInMinutes": "{count, plural, =1{Bağlantının süresi 1 dakika sonra doluyor} other{Bağlantının süresi {count} dakika sonra doluyor}}",
     "@giftLinkExpiresInMinutes": {
         "description": "Line in the gift list saying when a gift link stops working.",
         "placeholders": {
@@ -20803,7 +20803,7 @@
             }
         }
     },
-    "giftLinkExpiresInHours": "{count, plural, =1{Bağlantının süresi 1 saat içinde doluyor} other{Bağlantının süresi {count} saat içinde doluyor}}",
+    "giftLinkExpiresInHours": "{count, plural, =1{Bağlantının süresi 1 saat sonra doluyor} other{Bağlantının süresi {count} saat sonra doluyor}}",
     "@giftLinkExpiresInHours": {
         "description": "Line in the gift list saying when a gift link stops working.",
         "placeholders": {
@@ -20812,7 +20812,7 @@
             }
         }
     },
-    "giftLinkExpiresInDays": "{count, plural, =1{Bağlantının süresi 1 gün içinde doluyor} other{Bağlantının süresi {count} gün içinde doluyor}}",
+    "giftLinkExpiresInDays": "{count, plural, =1{Bağlantının süresi 1 gün sonra doluyor} other{Bağlantının süresi {count} gün sonra doluyor}}",
     "@giftLinkExpiresInDays": {
         "description": "Line in the gift list saying when a gift link stops working.",
         "placeholders": {
@@ -25784,7 +25784,7 @@
     "@communityAdultsOnlyMessage": {
         "description": "Error dialog text when someone who is not an adult tries to join a community marked 18+."
     },
-    "voiceConnectionConfirmLimitDescription": "{limit, plural, =1{Bu ses kanalında izin verilen tek bağlantıyı zaten kullanıyorsun. Bu cihaza geç ya da iptal et.} other{Bu ses kanalında izin verilen {limit} bağlantının hepsini zaten kullanıyorsun. Bu cihaza geç ya da iptal et.}}",
+    "voiceConnectionConfirmLimitDescription": "{limit, plural, =1{Bu ses kanalında izin verilen tek bağlantıyı zaten kullanıyorsun. Bu cihaza geç veya iptal et.} other{Bu ses kanalında izin verilen {limit} bağlantının hepsini zaten kullanıyorsun. Bu cihaza geç veya iptal et.}}",
     "@voiceConnectionConfirmLimitDescription": {
         "description": "Body of the multi-device voice join confirmation when you are at the channel's connection limit, so you can only switch devices or cancel.",
         "placeholders": {
@@ -25793,7 +25793,7 @@
             }
         }
     },
-    "stageOtherDevicesLimitPrompt": "{limit, plural, =1{Bu sahnede zaten başka bir cihazda bulunuyorsun. Bu cihaza geç ya da iptal et.} other{Bu sahnede izin verilen {limit} bağlantının hepsini zaten kullanıyorsun. Bu cihaza geç ya da iptal et.}}",
+    "stageOtherDevicesLimitPrompt": "{limit, plural, =1{Bu sahnede zaten başka bir cihazda bulunuyorsun. Bu cihaza geç veya iptal et.} other{Bu sahnede izin verilen {limit} bağlantının hepsini zaten kullanıyorsun. Bu cihaza geç veya iptal et.}}",
     "@stageOtherDevicesLimitPrompt": {
         "description": "Asked when you join a stage while at its connection limit, so you can only switch devices or cancel.",
         "placeholders": {
@@ -27050,7 +27050,7 @@
     "@favoriteItemsFirstTitle": {
         "description": "Title of the one-time hint shown after someone adds their first favorite."
     },
-    "favoriteItemsFirstText": "Eklediğin her şey bu sekmede görünür. Göndermek için birini seç ya da menüsünden yeniden adlandırıp etiketle.",
+    "favoriteItemsFirstText": "Eklediğin her şey bu sekmede görünür. Göndermek için birini seç veya menüsünden yeniden adlandırıp etiketle.",
     "@favoriteItemsFirstText": {
         "description": "Text of the one-time hint shown after someone adds their first favorite."
     },
@@ -27318,7 +27318,7 @@
     "@favoriteItemsTransferTitle": {
         "description": "Heading in Favorites settings."
     },
-    "favoriteItemsTransferText": "Dışa aktarılan dosya, tüm dosyaları ve her birinin adını, etiketlerini ve nereden geldiğini gösteren bir listeyi içeren tek bir .zip dosyasıdır. İçe aktarmak için orijinal mesajlar ya da bağlantılar gerekmez ve zaten sahip olduğun her şey atlanır.",
+    "favoriteItemsTransferText": "Dışa aktarılan dosya, tüm dosyaları ve her birinin adını, etiketlerini ve nereden geldiğini gösteren bir listeyi içeren tek bir .zip dosyasıdır. İçe aktarmak için orijinal mesajlar veya bağlantılar gerekmez ve zaten sahip olduğun her şey atlanır.",
     "@favoriteItemsTransferText": {
         "description": "Description of export and import in Favorites settings."
     },
@@ -28209,5 +28209,1367 @@
     "favoriteItemsUploadAgain": "Tekrar yükle",
     "@favoriteItemsUploadAgain": {
         "description": "Button and menu item on a favorite whose file is no longer available. It opens a picker to upload the same file again from this device."
+    },
+    "channelSearchOpenFailedTitle": "Arama sonucu açılamadı",
+    "@channelSearchOpenFailedTitle": {
+        "description": "Title of the error dialog shown when a message search result can't be opened."
+    },
+    "channelSearchOpenFailedBody": "Bu mesaj artık yok veya sohbete erişimini kaybettin.",
+    "@channelSearchOpenFailedBody": {
+        "description": "Body of the error dialog shown when a message search result can't be opened."
+    },
+    "channelSearchErrorTitle": "Hata",
+    "@channelSearchErrorTitle": {
+        "description": "Heading shown above the error message when a message search fails."
+    },
+    "channelSearchErrorFallback": "Arama sırasında bir hata oluştu.",
+    "@channelSearchErrorFallback": {
+        "description": "Fallback error message shown when a message search fails without a server message."
+    },
+    "channelSearchLoadMoreFailed": "Daha fazla sonuç yüklenemedi.",
+    "@channelSearchLoadMoreFailed": {
+        "description": "Error shown at the end of the mobile search results list when loading the next page fails."
+    },
+    "channelSearchTryAgain": "Tekrar dene",
+    "@channelSearchTryAgain": {
+        "description": "Button that retries a failed message search."
+    },
+    "channelSearchNothingToSearchTitle": "Aranacak bir şey yok",
+    "@channelSearchNothingToSearchTitle": {
+        "description": "Heading shown when the submitted search query produced no filter and no text the server could search on."
+    },
+    "channelSearchNothingToSearchBody": "{query} ifadesinin hiçbir bölümü uygulanamadı. Altı çizili değeri düzelt veya aranacak bir şey ekle.",
+    "@channelSearchNothingToSearchBody": {
+        "description": "Body under the nothing-to-search-for heading. Preserve {query}; it is the text the user submitted.",
+        "placeholders": {
+            "query": {
+                "type": "String"
+            }
+        }
+    },
+    "channelSearchPageLimitNotice": "Sonuçların yalnızca ilk {maxPages} sayfası gösterilebilir. Daha belirli bir arama dene.",
+    "@channelSearchPageLimitNotice": {
+        "description": "Notice under the search results when a search has more pages than can be shown. Preserve {maxPages}.",
+        "placeholders": {
+            "maxPages": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "uiPaginationGoToPage": "Sayfaya git: {page}",
+    "@uiPaginationGoToPage": {
+        "description": "Accessible label of each pagination page button. Preserve {page}.",
+        "placeholders": {
+            "page": {
+                "type": "int"
+            }
+        }
+    },
+    "uiPaginationJumpToPage": "Sayfaya atla",
+    "@uiPaginationJumpToPage": {
+        "description": "Accessible label of the pagination ellipsis button that reveals a page number input."
+    },
+    "uiPaginationPageInputLabel": "Sayfaya git",
+    "@uiPaginationPageInputLabel": {
+        "description": "Accessible label of the pagination page number input."
+    },
+    "channelSearchScopeStatus": "Arama kapsamı: {label}",
+    "@channelSearchScopeStatus": {
+        "description": "Accessible label of the search results scope button announcing the current scope. Preserve {label}.",
+        "placeholders": {
+            "label": {
+                "type": "String"
+            }
+        }
+    },
+    "channelSearchSortStatus": "Sıralama modu: {label}",
+    "@channelSearchSortStatus": {
+        "description": "Accessible label of the search results sort button announcing the current sort mode. Preserve {label}.",
+        "placeholders": {
+            "label": {
+                "type": "String"
+            }
+        }
+    },
+    "channelHeaderSearchFilterDescExcludeUser": "bir kullanıcıyı hariç tut",
+    "@channelHeaderSearchFilterDescExcludeUser": {
+        "description": "Description for the -from: and -mentions: search filters, which exclude a user. Sentence case, no trailing punctuation."
+    },
+    "channelHeaderSearchFilterDescExcludeHas": "{values} hariç tut",
+    "@channelHeaderSearchFilterDescExcludeHas": {
+        "description": "Description for the -has: search filter, which excludes content types. Preserve {values}; it is the list of content types.",
+        "placeholders": {
+            "values": {
+                "type": "String"
+            }
+        }
+    },
+    "channelHeaderSearchFilterDescExcludeIn": "bir kanalı hariç tut",
+    "@channelHeaderSearchFilterDescExcludeIn": {
+        "description": "Description for the -in: search filter, which excludes a channel. Sentence case, no trailing punctuation."
+    },
+    "channelHeaderSearchFilterDescExcludeLink": "bir alan adını hariç tut, ör. example.com",
+    "@channelHeaderSearchFilterDescExcludeLink": {
+        "description": "Description for the -link: search filter, which excludes links from a hostname. Sentence case, no trailing punctuation."
+    },
+    "channelHeaderSearchFilterDescExcludeFileName": "ek dosya adının bir kısmını hariç tut",
+    "@channelHeaderSearchFilterDescExcludeFileName": {
+        "description": "Description for the -filename: search filter. Sentence case, no trailing punctuation."
+    },
+    "channelHeaderSearchFilterDescExcludeFileType": "bir dosya uzantısını hariç tut, ör. png",
+    "@channelHeaderSearchFilterDescExcludeFileType": {
+        "description": "Description for the -ext: search filter. Sentence case, no trailing punctuation."
+    },
+    "channelHeaderSearchScopeButtonLabel": "Arama kapsamı: {label}",
+    "@channelHeaderSearchScopeButtonLabel": {
+        "description": "Tooltip and accessible label of the scope button inside the message search field. Preserve {label}; it is the current scope name.",
+        "placeholders": {
+            "label": {
+                "type": "String"
+            }
+        }
+    },
+    "channelHeaderSearchSuggestionsLabel": "Arama önerileri",
+    "@channelHeaderSearchSuggestionsLabel": {
+        "description": "Accessible label of the message search suggestions list; not visible."
+    },
+    "channelHeaderSearchShortcutsHint": "Ok tuşları önerilerde gezinir. Enter seçer, Esc temizler, Tab sonraki alana geçer.",
+    "@channelHeaderSearchShortcutsHint": {
+        "description": "Screen reader hint describing the keyboard shortcuts of the message search field. Announced when the field is focused."
+    },
+    "channelHeaderSearchSuggestionsAvailable": "{count, plural, =1{1 öneri var} other{{count} öneri var}}",
+    "@channelHeaderSearchSuggestionsAvailable": {
+        "description": "Screen reader announcement of how many message search suggestions are shown. Preserve {count}.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "channelHeaderSearchSuggestionPosition": "Öneri {position} / {total}",
+    "@channelHeaderSearchSuggestionPosition": {
+        "description": "Screen reader announcement of the highlighted message search suggestion position. Preserve {position} and {total}.",
+        "placeholders": {
+            "position": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "channelHeaderSearchUnnamedChannel": "Adsız",
+    "@channelHeaderSearchUnnamedChannel": {
+        "description": "Fallback name for a channel without a name in the message search suggestions."
+    },
+    "channelSearchDateNow": "Şimdi",
+    "@channelSearchDateNow": {
+        "description": "Date suggestion in message search for the before, after and on filters that inserts the current date and time."
+    },
+    "searchProviderPickerWebSearchTitle": "Web arama sağlayıcısı seç",
+    "@searchProviderPickerWebSearchTitle": {
+        "description": "Title of the dialog that asks the user to choose a web search provider the first time they search the web."
+    },
+    "searchProviderPickerReverseImageTitle": "Ters görsel arama sağlayıcısı seç",
+    "@searchProviderPickerReverseImageTitle": {
+        "description": "Title of the dialog that asks the user to choose a reverse image search provider the first time they reverse search an image."
+    },
+    "searchProviderPickerTranslationTitle": "Çeviri sağlayıcısı seç",
+    "@searchProviderPickerTranslationTitle": {
+        "description": "Title of the dialog that asks the user to choose a translation provider the first time they translate text."
+    },
+    "searchProviderPickerWebSearchLabel": "Web arama sağlayıcısı",
+    "@searchProviderPickerWebSearchLabel": {
+        "description": "Label of the provider select in the web search provider picker dialog."
+    },
+    "searchProviderPickerReverseImageLabel": "Ters görsel arama sağlayıcısı",
+    "@searchProviderPickerReverseImageLabel": {
+        "description": "Label of the provider select in the reverse image search provider picker dialog."
+    },
+    "searchProviderPickerTranslationLabel": "Çeviri sağlayıcısı",
+    "@searchProviderPickerTranslationLabel": {
+        "description": "Label of the provider select in the translation provider picker dialog."
+    },
+    "searchProviderPickerWebSearchDescription": "{productName} uygulamasının seçtiğin metni nerede arayacağını seç. Seçimini hatırlayacağız. Bunu daha sonra {settingsPath} bölümünden değiştirebilir veya kendi sağlayıcını ekleyebilirsin.",
+    "@searchProviderPickerWebSearchDescription": {
+        "description": "Body of the web search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            },
+            "settingsPath": {
+                "type": "String"
+            }
+        }
+    },
+    "searchProviderPickerReverseImageDescription": "{productName} uygulamasının ters görsel arama için görselleri nereye göndereceğini seç. Seçimini hatırlayacağız. Bunu daha sonra {settingsPath} bölümünden değiştirebilir veya kendi sağlayıcını ekleyebilirsin.",
+    "@searchProviderPickerReverseImageDescription": {
+        "description": "Body of the reverse image search provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            },
+            "settingsPath": {
+                "type": "String"
+            }
+        }
+    },
+    "searchProviderPickerTranslationDescription": "{productName} uygulamasının seçtiğin metni çeviri için nereye göndereceğini seç. Seçimini hatırlayacağız. Bunu daha sonra {settingsPath} bölümünden değiştirebilir veya kendi sağlayıcını ekleyebilirsin.",
+    "@searchProviderPickerTranslationDescription": {
+        "description": "Body of the translation provider picker dialog. {productName} is the app name. {settingsPath} is the settings location, like 'Settings > Advanced'.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            },
+            "settingsPath": {
+                "type": "String"
+            }
+        }
+    },
+    "searchProviderPickerSettingsPath": "{settings} > {section}",
+    "@searchProviderPickerSettingsPath": {
+        "description": "Settings location shown in the search provider picker dialog. {settings} is the settings screen name and {section} is the section name.",
+        "placeholders": {
+            "settings": {
+                "type": "String"
+            },
+            "section": {
+                "type": "String"
+            }
+        }
+    },
+    "searchProviderPickerSearchAction": "Ara",
+    "@searchProviderPickerSearchAction": {
+        "description": "Confirm button in the reverse image search provider picker dialog. Saves the choice and starts the search."
+    },
+    "quickSwitcherSectionPreviousChannels": "Önceki kanallar",
+    "@quickSwitcherSectionPreviousChannels": {
+        "description": "Quick switcher section header above the channels the user visited most recently."
+    },
+    "quickSwitcherSectionUnreadChannels": "Okunmamış kanallar",
+    "@quickSwitcherSectionUnreadChannels": {
+        "description": "Quick switcher section header above the unread channels of the current community."
+    },
+    "quickSwitcherSearchingTextChannels": "Metin kanalları aranıyor",
+    "@quickSwitcherSearchingTextChannels": {
+        "description": "Quick switcher header shown while the query starts with # and only text channels are searched."
+    },
+    "quickSwitcherSearchingVoiceChannels": "Ses kanalları aranıyor",
+    "@quickSwitcherSearchingVoiceChannels": {
+        "description": "Quick switcher header shown while the query starts with ! and only voice channels are searched."
+    },
+    "quickSwitcherSearchingCommunities": "Topluluklar aranıyor",
+    "@quickSwitcherSearchingCommunities": {
+        "description": "Quick switcher header shown while the query starts with * and only communities are searched."
+    },
+    "quickSwitcherGoToMessage": "Mesaja git",
+    "@quickSwitcherGoToMessage": {
+        "description": "Quick switcher result title shown when the query is a pasted channel or message link."
+    },
+    "quickSwitcherOpenLink": "Bağlantıyı aç",
+    "@quickSwitcherOpenLink": {
+        "description": "Quick switcher result title shown when the query is a pasted app deep link."
+    },
+    "quickSwitcherSearchingPeople": "Kişiler aranıyor...",
+    "@quickSwitcherSearchingPeople": {
+        "description": "Screen reader announcement while the quick switcher is fetching community members for an @ search."
+    },
+    "quickSwitcherSuggestionForQuery": "{query} için otomatik tamamlama önerisi: {label}, {position} / {count}",
+    "@quickSwitcherSuggestionForQuery": {
+        "description": "Screen reader announcement for the highlighted quick switcher result. query is what the user typed, label describes the result, position and count give its place in the list.",
+        "placeholders": {
+            "query": {
+                "type": "String"
+            },
+            "label": {
+                "type": "String"
+            },
+            "position": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickSwitcherSuggestion": "Otomatik tamamlama önerisi: {label}, {position} / {count}",
+    "@quickSwitcherSuggestion": {
+        "description": "Screen reader announcement for the highlighted quick switcher result when nothing is typed. label describes the result, position and count give its place in the list.",
+        "placeholders": {
+            "label": {
+                "type": "String"
+            },
+            "position": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickSwitcherResultPosition": "{position} / {count}",
+    "@quickSwitcherResultPosition": {
+        "description": "Screen reader detail on a quick switcher result row giving its place in the list, for example 2 of 9.",
+        "placeholders": {
+            "position": {
+                "type": "int"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "quickSwitcherRecentChannelsEmpty": "Son kanalların burada görünür",
+    "@quickSwitcherRecentChannelsEmpty": {
+        "description": "Empty state title in the quick switcher before typing, when there are no recent channels to list yet."
+    },
+    "quickSwitcherNoOtherAccounts": "Giriş yapılmış başka hesap yok",
+    "@quickSwitcherNoOtherAccounts": {
+        "description": "Empty state title in the quick switcher scoped to other accounts when no other account is signed in."
+    },
+    "favoriteItemsCopiesOnThisPhone": "Bu telefondaki kopyalar",
+    "@favoriteItemsCopiesOnThisPhone": {
+        "description": "Heading of the phone app feature that keeps a copy of every favorite on the phone."
+    },
+    "favoriteItemsCopiesOffTitlePhone": "Bu telefondaki kopyalar kapalı",
+    "@favoriteItemsCopiesOffTitlePhone": {
+        "description": "Status of the phone app feature that keeps a copy of every favorite on the phone."
+    },
+    "favoriteItemsCopiesOffDetailPhone": "Her favorinin bir kopyasını bu telefonda tut.",
+    "@favoriteItemsCopiesOffDetailPhone": {
+        "description": "Detail under the status when copies on this phone are off."
+    },
+    "favoriteItemsCopiesUpToDateTitlePhone": "Bu telefondaki kopyalar güncel",
+    "@favoriteItemsCopiesUpToDateTitlePhone": {
+        "description": "Status when every favorite has a copy on this phone."
+    },
+    "favoriteItemsKeepCopiesPhone": "Kopyaları bu telefonda tut",
+    "@favoriteItemsKeepCopiesPhone": {
+        "description": "Switch in Favorites settings in the phone app."
+    },
+    "favoriteItemsKeepCopiesTextPhone": "Fluxer her favoriyi bu telefona dosya olarak kaydeder ve favori ekleyip kaldırdığında kopyaları günceller. Bir favorinin orijinal dosyası artık mevcut değilse onu bu kopyadan geri yükleyebilirsin.",
+    "@favoriteItemsKeepCopiesTextPhone": {
+        "description": "Description of the switch that keeps copies of favorites on this phone."
+    },
+    "favoriteItemsCopiesTurnedOffPhone": "Kopyalama kapalı. Bu telefondaki mevcut kopyalar yerinde duruyor.",
+    "@favoriteItemsCopiesTurnedOffPhone": {
+        "description": "Description of the copies switch on a phone after someone turned copying off."
+    },
+    "favoriteItemsCopiesRemovedNotePhone": "Bir favoriyi kaldırdığında bu telefondaki kopyası 30 gün saklanır, sonra silinir.",
+    "@favoriteItemsCopiesRemovedNotePhone": {
+        "description": "Note in Favorites settings on a phone about what happens to copies of removed favorites."
+    },
+    "favoriteItemsCopiesDiskFullPhone": "Bu telefonun depolama alanı doldu. Biraz yer açıp tekrar dene.",
+    "@favoriteItemsCopiesDiskFullPhone": {
+        "description": "Error when copies of favorites can't be saved because the phone is full."
+    },
+    "favoriteItemsCopiesSaveFailedPhone": "Fluxer, kopyaları bu telefona kaydedemedi. Tekrar dene.",
+    "@favoriteItemsCopiesSaveFailedPhone": {
+        "description": "Error when copies of favorites can't be saved on a phone for another reason."
+    },
+    "favoriteItemsRestoreMismatchPhone": "{name} geri yüklenemedi. Bu telefondaki kopya farklı bir dosya.",
+    "@favoriteItemsRestoreMismatchPhone": {
+        "description": "Error when a favorite's copy on this phone doesn't match the original file.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "favoriteItemsRestoreBannerPhone": "{count, plural, =1{{count} favorinin orijinal dosyası artık mevcut değil. Bu telefondaki kopyadan geri yükleyebilirsin.} other{{count} favorinin orijinal dosyaları artık mevcut değil. Bu telefondaki kopyalardan geri yükleyebilirsin.}}",
+    "@favoriteItemsRestoreBannerPhone": {
+        "description": "Banner in Favorites settings on a phone when files are missing and copies on the phone exist.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "favoriteItemsCopiesStorageUsed": "Kullanılan depolama alanı",
+    "@favoriteItemsCopiesStorageUsed": {
+        "description": "Label in Favorites settings on a phone for how much storage the copies of favorites use."
+    },
+    "accountsRailLabel": "Hesaplar",
+    "@accountsRailLabel": {
+        "description": "Accessible name of the account rail that lists every signed-in account."
+    },
+    "accountsRailNotLoaded": "Yüklü değil",
+    "@accountsRailNotLoaded": {
+        "description": "State of a signed-in account that is not running in the background."
+    },
+    "accountsRailStopped": "Çalışmayı durdurdu",
+    "@accountsRailStopped": {
+        "description": "State of a signed-in account that failed to start."
+    },
+    "accountsRailInCall": "Aramada",
+    "@accountsRailInCall": {
+        "description": "State of a signed-in account that has an ongoing call."
+    },
+    "accountsRailInCallFor": "Aramada: {duration}",
+    "@accountsRailInCallFor": {
+        "description": "Account rail tooltip for an account with an ongoing call. {duration} is a clock time such as 12:34.",
+        "placeholders": {
+            "duration": {
+                "type": "String"
+            }
+        }
+    },
+    "accountsRailUnread": "Okunmamış mesajlar",
+    "@accountsRailUnread": {
+        "description": "State of a signed-in account that has unread messages."
+    },
+    "accountsRailMentions": "{count, plural, =1{1 bahsetme} other{{count} bahsetme}}",
+    "@accountsRailMentions": {
+        "description": "Number of unread mentions on a signed-in account.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "accountsRailNameOnHost": "{name} ({host})",
+    "@accountsRailNameOnHost": {
+        "description": "A display name or username and the instance it belongs to.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "host": {
+                "type": "String"
+            }
+        }
+    },
+    "accountsRailOpen": "Aç",
+    "@accountsRailOpen": {
+        "description": "Account menu item that switches to the account."
+    },
+    "accountsRailMoveUp": "Yukarı taşı",
+    "@accountsRailMoveUp": {
+        "description": "Account menu item that moves the account up in the list."
+    },
+    "accountsRailMoveDown": "Aşağı taşı",
+    "@accountsRailMoveDown": {
+        "description": "Account menu item that moves the account down in the list."
+    },
+    "accountsRailUnload": "Bellekten kaldır",
+    "@accountsRailUnload": {
+        "description": "Account menu item that stops running the account in the background without signing out."
+    },
+    "accountsRailCancelSignIn": "Girişi iptal et",
+    "@accountsRailCancelSignIn": {
+        "description": "Button that closes the sign-in screen while adding another account."
+    },
+    "accountSwitchedTo": "{name} hesabına geçildi",
+    "@accountSwitchedTo": {
+        "description": "Screen reader announcement after switching to another account.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "accountSwitchNext": "Sonraki hesap",
+    "@accountSwitchNext": {
+        "description": "Screen reader action that switches to the next account."
+    },
+    "accountSwitchPrevious": "Önceki hesap",
+    "@accountSwitchPrevious": {
+        "description": "Screen reader action that switches to the previous account."
+    },
+    "accountIdInUse": "Bu hesap, başka bir sunucuda kullandığın bir hesapla aynı kimliğe sahip. Önce o hesaptan çıkış yap.",
+    "@accountIdInUse": {
+        "description": "Sign-in error when an account has the same ID as an account already stored from a different instance."
+    },
+    "accountOtherActivity": "{count, plural, =0{Diğer hesaplarda etkinlik var} =1{Diğer hesaplarda 1 bahsetme} other{Diğer hesaplarda {count} bahsetme}}",
+    "@accountOtherActivity": {
+        "description": "Screen reader text for the dot on the You tab. {count} is the number of mentions.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "accountConnecting": "Bağlanıyor…",
+    "@accountConnecting": {
+        "description": "State of an account that is connecting in the account sheet."
+    },
+    "callSwitchTitle": "Arama değiştirilsin mi?",
+    "@callSwitchTitle": {
+        "description": "Title of the dialog shown when joining a call while another signed-in account is already in a call."
+    },
+    "callSwitchBody": "{channel} kanalında {username} ({host}) olarak bir aramadasın. Buna katılırsan o aramadan ayrılırsın.",
+    "@callSwitchBody": {
+        "description": "Body of the switch calls dialog.",
+        "placeholders": {
+            "channel": {
+                "type": "String"
+            },
+            "username": {
+                "type": "String"
+            },
+            "host": {
+                "type": "String"
+            }
+        }
+    },
+    "callSwitchBodyNoChannel": "{username} ({host}) olarak bir aramadasın. Buna katılırsan o aramadan ayrılırsın.",
+    "@callSwitchBodyNoChannel": {
+        "description": "Body of the switch calls dialog when the channel name is unknown.",
+        "placeholders": {
+            "username": {
+                "type": "String"
+            },
+            "host": {
+                "type": "String"
+            }
+        }
+    },
+    "callSwitchConfirm": "Aramayı değiştir",
+    "@callSwitchConfirm": {
+        "description": "Button that leaves the current call and joins the new one."
+    },
+    "callLeaveTitle": "Aramadan ayrıl?",
+    "@callLeaveTitle": {
+        "description": "Title of the dialog shown when unloading or signing out an account that is in a call."
+    },
+    "callLeaveBody": "{username}, {channel} kanalında bir aramada.",
+    "@callLeaveBody": {
+        "description": "Body of the leave call dialog.",
+        "placeholders": {
+            "username": {
+                "type": "String"
+            },
+            "channel": {
+                "type": "String"
+            }
+        }
+    },
+    "callLeaveBodyNoChannel": "{username} bir aramada.",
+    "@callLeaveBodyNoChannel": {
+        "description": "Body of the leave call dialog when the channel name is unknown.",
+        "placeholders": {
+            "username": {
+                "type": "String"
+            }
+        }
+    },
+    "callLeaveConfirm": "Aramadan ayrıl",
+    "@callLeaveConfirm": {
+        "description": "Button that leaves the call."
+    },
+    "callOtherAccount": "{username} olarak aramadasın",
+    "@callOtherAccount": {
+        "description": "Title of the bar shown while another signed-in account has an ongoing call.",
+        "placeholders": {
+            "username": {
+                "type": "String"
+            }
+        }
+    },
+    "callOtherAccountReturn": "Aramaya dön",
+    "@callOtherAccountReturn": {
+        "description": "Button that switches to the account with the ongoing call."
+    },
+    "tabsLabel": "Sekmeler",
+    "@tabsLabel": {
+        "description": "Accessible name of the tab strip."
+    },
+    "tabsNew": "Yeni sekme",
+    "@tabsNew": {
+        "description": "Button after the last tab that opens a new tab."
+    },
+    "tabsBack": "Geri",
+    "@tabsBack": {
+        "description": "Button that goes back in the history of the current tab."
+    },
+    "tabsForward": "İleri",
+    "@tabsForward": {
+        "description": "Button that goes forward in the history of the current tab."
+    },
+    "tabsClose": "Sekmeyi kapat",
+    "@tabsClose": {
+        "description": "Button, menu item and shortcut label that closes a tab."
+    },
+    "tabsOptions": "Sekme seçenekleri",
+    "@tabsOptions": {
+        "description": "Button on a pinned tab that opens its menu."
+    },
+    "tabsLimitTooltip": "En fazla 9 sekme açık olabilir",
+    "@tabsLimitTooltip": {
+        "description": "Tooltip on the disabled new tab button."
+    },
+    "tabsLimitToast": "En fazla 9 sekme açık olabilir. Başka bir sekme açmak için birini kapat.",
+    "@tabsLimitToast": {
+        "description": "Toast shown when opening a tab while 9 tabs are open."
+    },
+    "tabsPin": "Sekmeyi sabitle",
+    "@tabsPin": {
+        "description": "Tab menu item that pins the tab."
+    },
+    "tabsUnpin": "Sekmenin sabitlemesini kaldır",
+    "@tabsUnpin": {
+        "description": "Tab menu item that unpins the tab."
+    },
+    "tabsCloseOthers": "Diğer sekmeleri kapat",
+    "@tabsCloseOthers": {
+        "description": "Tab menu item that closes every other tab except pinned tabs."
+    },
+    "tabsCloseRight": "Sağdaki sekmeleri kapat",
+    "@tabsCloseRight": {
+        "description": "Tab menu item that closes the tabs after this one except pinned tabs."
+    },
+    "tabsInCall": "{label}, aramada",
+    "@tabsInCall": {
+        "description": "Accessible name of a tab whose channel has your ongoing call.",
+        "placeholders": {
+            "label": {
+                "type": "String"
+            }
+        }
+    },
+    "tabsWithMentions": "{label}, {count, plural, =1{1 bahsetme} other{{count} bahsetme}}",
+    "@tabsWithMentions": {
+        "description": "Accessible name of a tab with unread mentions.",
+        "placeholders": {
+            "label": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "tabsWithUnread": "{label}, okunmamış mesajlar",
+    "@tabsWithUnread": {
+        "description": "Accessible name of a tab with unread messages.",
+        "placeholders": {
+            "label": {
+                "type": "String"
+            }
+        }
+    },
+    "tabsShortcutOpen": "Yeni sekme aç",
+    "@tabsShortcutOpen": {
+        "description": "Shortcut label that opens a new tab with the quick switcher."
+    },
+    "tabsShortcutNext": "Sonraki sekme",
+    "@tabsShortcutNext": {
+        "description": "Shortcut label that moves to the next tab."
+    },
+    "tabsShortcutPrevious": "Önceki sekme",
+    "@tabsShortcutPrevious": {
+        "description": "Shortcut label that moves to the previous tab."
+    },
+    "tabsShortcutGoTo": "{number}. sekmeye git",
+    "@tabsShortcutGoTo": {
+        "description": "Shortcut label. {number} is the tab position from 1 to 9.",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "tabsShortcutPin": "Sekmeyi sabitle veya sabitlemeyi kaldır",
+    "@tabsShortcutPin": {
+        "description": "Shortcut label that pins or unpins the current tab."
+    },
+    "tabsSettingLabel": "Sekmeler",
+    "@tabsSettingLabel": {
+        "description": "Label of the experimental setting for tabs and several accounts."
+    },
+    "tabsSettingLabelPhone": "Hızlı hesap değiştirme",
+    "@tabsSettingLabelPhone": {
+        "description": "Label of the same experimental setting on phones, where it only keeps a second account ready. Phones have no channel tabs."
+    },
+    "tabsSettingDescriptionPhone": "Son kullandığın hesabı hazır tutar, böylece anında geri geçebilirsin. Geçiş yapmak için “Sen” sekmesini yana kaydır.",
+    "@tabsSettingDescriptionPhone": {
+        "description": "Description of the fast account switching setting on phones. \"You\" is the name of the profile tab in the bottom navigation bar."
+    },
+    "accountOptionsFor": "{name} için seçenekler",
+    "@accountOptionsFor": {
+        "description": "Accessible name of the button that opens the menu of an account in the account sheet.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "inboxOtherAccounts": "Diğer hesaplar",
+    "@inboxOtherAccounts": {
+        "description": "Heading of the inbox section with unread channels and mentions of the other signed-in accounts."
+    },
+    "inboxOtherAccountsMentions": "{accountCount, plural, =1{Diğer 1 hesapta} other{Diğer {accountCount} hesapta}} {mentionCount, plural, =1{1 bahsetme} other{{mentionCount} bahsetme}}",
+    "@inboxOtherAccountsMentions": {
+        "description": "Summary in the inbox. {mentionCount} is the total number of mentions and {accountCount} is how many other accounts have mentions.",
+        "placeholders": {
+            "mentionCount": {
+                "type": "int"
+            },
+            "accountCount": {
+                "type": "int"
+            }
+        }
+    },
+    "inboxOtherAccountsUnread": "{accountCount, plural, =1{Diğer 1 hesapta} other{Diğer {accountCount} hesapta}} okunmamış mesajlar var",
+    "@inboxOtherAccountsUnread": {
+        "description": "Summary in the inbox when other accounts have unread messages but no mentions. {accountCount} is how many.",
+        "placeholders": {
+            "accountCount": {
+                "type": "int"
+            }
+        }
+    },
+    "inboxOtherAccountsShow": "Diğer hesaplardaki etkinliği göster",
+    "@inboxOtherAccountsShow": {
+        "description": "Screen reader hint for the button that expands the other accounts section in the inbox."
+    },
+    "inboxOtherAccountsHide": "Diğer hesaplardaki etkinliği gizle",
+    "@inboxOtherAccountsHide": {
+        "description": "Screen reader hint for the button that collapses the other accounts section in the inbox."
+    },
+    "inboxOtherAccountsEmpty": "Diğer hesaplarında yeni bir şey yok.",
+    "@inboxOtherAccountsEmpty": {
+        "description": "Shown in the other accounts sheet of the inbox once everything has been read."
+    },
+    "inboxSwitch": "Geçiş yap",
+    "@inboxSwitch": {
+        "description": "Button in the inbox that switches to another signed-in account."
+    },
+    "inboxSwitchTo": "{accountName} hesabına geç",
+    "@inboxSwitchTo": {
+        "description": "Accessible label of the switch button in the inbox. {accountName} is the account's display name.",
+        "placeholders": {
+            "accountName": {
+                "type": "String"
+            }
+        }
+    },
+    "inboxMarkChannelRead": "{channelName} kanalını {accountName} hesabında okunmuş olarak işaretle",
+    "@inboxMarkChannelRead": {
+        "description": "Accessible label of the button that marks a channel on another account as read.",
+        "placeholders": {
+            "channelName": {
+                "type": "String"
+            },
+            "accountName": {
+                "type": "String"
+            }
+        }
+    },
+    "inboxChannelOnAccount": "{accountName} hesabında {communityName} topluluğundaki {channelName}",
+    "@inboxChannelOnAccount": {
+        "description": "Accessible label of an inbox row that opens a channel on another account.",
+        "placeholders": {
+            "channelName": {
+                "type": "String"
+            },
+            "communityName": {
+                "type": "String"
+            },
+            "accountName": {
+                "type": "String"
+            }
+        }
+    },
+    "inboxConversationOnAccount": "{accountName} hesabında {channelName}",
+    "@inboxConversationOnAccount": {
+        "description": "Accessible label of an inbox row that opens a direct message on another account. {channelName} is the conversation name.",
+        "placeholders": {
+            "channelName": {
+                "type": "String"
+            },
+            "accountName": {
+                "type": "String"
+            }
+        }
+    },
+    "inboxRecentMentions": "Son bahsetmeler",
+    "@inboxRecentMentions": {
+        "description": "Small heading above the newest mentions of another account in the inbox."
+    },
+    "inboxMentionFrom": "{accountName} hesabında, {channelName} kanalında {authorName} kullanıcısından gelen bahsetme",
+    "@inboxMentionFrom": {
+        "description": "Accessible label of an inbox row that opens a mention on another account.",
+        "placeholders": {
+            "authorName": {
+                "type": "String"
+            },
+            "channelName": {
+                "type": "String"
+            },
+            "accountName": {
+                "type": "String"
+            }
+        }
+    },
+    "inboxMentionPlace": "{channelName} · {communityName}",
+    "@inboxMentionPlace": {
+        "description": "Where a mention on another account was written. Keep the middle dot between the two names.",
+        "placeholders": {
+            "channelName": {
+                "type": "String"
+            },
+            "communityName": {
+                "type": "String"
+            }
+        }
+    },
+    "inboxDirectMessage": "Direkt mesaj",
+    "@inboxDirectMessage": {
+        "description": "Where a mention on another account was written, when it was a direct message."
+    },
+    "inboxMentionsFailed": "Bu hesabın bahsetmeleri yüklenemedi.",
+    "@inboxMentionsFailed": {
+        "description": "Shown in the inbox under another account when its recent mentions could not be loaded."
+    },
+    "inboxMentionsTryAgain": "Tekrar dene",
+    "@inboxMentionsTryAgain": {
+        "description": "Button that loads another account's mentions again after it failed."
+    },
+    "inboxMentionsHidden": "Bu hesabın kendi bahsetme filtreleri burada bazı bahsetmeleri gizliyor.",
+    "@inboxMentionsHidden": {
+        "description": "Shown in the inbox under another account when that account filters out @everyone, role or community mentions that this inbox would show."
+    },
+    "gifPickerFavoritesEmptyDescription": "Bir GIF'i Favorilere eklediğinde burada görünür.",
+    "@gifPickerFavoritesEmptyDescription": {
+        "description": "Empty state description for the GIF picker favorites view."
+    },
+    "ageRangeUnlockDeclined": "Yaş aralığı paylaşılmadığı için 18+ kanallardaki görseller ve videolar başta bulanık görünmeye devam eder. Yine de her birine dokunarak gösterebilirsin.",
+    "@ageRangeUnlockDeclined": {
+        "description": "Hint under the \"Share age range\" button when Apple or Google did not share an age range, for example because the request was declined or the account has none to share."
+    },
+    "ageRangeUnlockUnavailableGoogle": "Google Play bu cihazda yaş aralığını paylaşamadı. Play Store'un ve Google Play hizmetlerinin güncel olduğunu kontrol et, ardından tekrar dene.",
+    "@ageRangeUnlockUnavailableGoogle": {
+        "description": "Hint under the \"Share age range\" button on Android when Google Play could not be asked for an age range on this device."
+    },
+    "ageRangeUnlockNotNeeded": "Bulunduğun yerde 18+ kanallardaki görseller ve videolar başta bulanık görünmez, bu yüzden yaş aralığını paylaşman gerekmez.",
+    "@ageRangeUnlockNotNeeded": {
+        "description": "Hint under the \"Share age range\" button when Fluxer does not need an age range in the region the user is in."
+    },
+    "ageRangeUnlockDeviceNotTrusted": "Google Play bu cihazı doğrulayamadığı için Fluxer bu cihazdan alınan yaş aralığını kullanamıyor. Bu durum, Play Protect sertifikası olmayan cihazlarda yaşanabilir.",
+    "@ageRangeUnlockDeviceNotTrusted": {
+        "description": "Hint under the \"Share age range\" button on Android when the Google Play device check failed, for example on a device that is not Play Protect certified."
+    },
+    "lookAndFeelFavoritesSectionTitle": "Favori kanallar",
+    "@lookAndFeelFavoritesSectionTitle": {
+        "description": "Section title for favorites visibility."
+    },
+    "lookAndFeelEnableFavoritesLabel": "Favori kanalları göster",
+    "@lookAndFeelEnableFavoritesLabel": {
+        "description": "Toggle label — enable the Favorites feature."
+    },
+    "favoritesEmptyTitle": "Henüz favori kanal yok",
+    "@favoritesEmptyTitle": {
+        "description": "Empty state title when no channels are favorited."
+    },
+    "favoritesWelcomeTitle": "Favori kanallara hoş geldin",
+    "@favoritesWelcomeTitle": {
+        "description": "Welcome screen title for favorites."
+    },
+    "favoritesDisableButton": "Favori kanalları gizle",
+    "@favoritesDisableButton": {
+        "description": "Button to disable favorites from welcome screen."
+    },
+    "favoritesAddedToast": "Favori kanallara eklendi",
+    "@favoritesAddedToast": {
+        "description": "Toast when a channel is added to favorites."
+    },
+    "favoritesRemovedToast": "Favori kanallardan kaldırıldı",
+    "@favoritesRemovedToast": {
+        "description": "Toast when a channel is removed from favorites."
+    },
+    "favoritesHiddenToast": "Favori kanallar gizlendi",
+    "@favoritesHiddenToast": {
+        "description": "Toast when favorites UI is hidden."
+    },
+    "favoritesMute": "Favori kanalları sessize al",
+    "@favoritesMute": {
+        "description": "Action to mute the favorites section."
+    },
+    "favoritesUnmute": "Favori kanalları sessizden çıkar",
+    "@favoritesUnmute": {
+        "description": "Action to unmute the favorites section."
+    },
+    "favoritesHeaderMenu": "Favori kanallar menüsünü aç",
+    "@favoritesHeaderMenu": {
+        "description": "Accessibility label for favorites header menu."
+    },
+    "favoritesHideConfirmTitle": "Favori kanalları gizle",
+    "@favoritesHideConfirmTitle": {
+        "description": "Title for hide favorites confirmation."
+    },
+    "advancedSettingEnableFavoritesLabel": "Favori kanalları göster",
+    "advancedSettingEnableFavoritesDescription": "Favori kanalları topluluk listesinde ve menülerde göster",
+    "advancedSettingShowMediaFavoriteLabel": "Medyada “Favorilere ekle” düğmesini göster",
+    "savedMessagesEmptyBody": "Bir mesajı yer işaretlerine eklersen daha sonra burada bulabilirsin.",
+    "@savedMessagesEmptyBody": {
+        "description": "Empty-state body on the saved messages page."
+    },
+    "keybindCheatsheetSearch": "Tuş atamalarını ara",
+    "@keybindCheatsheetSearch": {
+        "description": "Placeholder of the search field in the keyboard shortcuts sheet. Filters by action or key."
+    },
+    "keybindCheatsheetEmpty": "Tuş ataması bulunamadı",
+    "@keybindCheatsheetEmpty": {
+        "description": "Shown in the keyboard shortcuts sheet when no shortcut matches the search."
+    },
+    "favoriteLinkOpen": "{filename} dosyasını aç",
+    "@favoriteLinkOpen": {
+        "description": "Accessible label for an inline pill that shows a link to media sent from the Favorites picker.",
+        "placeholders": {
+            "filename": {
+                "type": "String",
+                "description": "The media file name."
+            }
+        }
+    },
+    "favoriteLinkRole": "favori bağlantısı",
+    "@favoriteLinkRole": {
+        "description": "Spoken after the label of an inline pill that shows a link to media sent from the Favorites picker. Lowercase."
+    },
+    "favoriteItemsShowProviderGifs": "{gifProviderName} GIF'lerini göster",
+    "@favoriteItemsShowProviderGifs": {
+        "description": "Checkbox menu item and button in the Favorites picker. When off, favorite GIFs from the GIF provider are hidden from the picker.",
+        "placeholders": {
+            "gifProviderName": {
+                "type": "String",
+                "description": "Name of the GIF provider, such as Klipy or Tenor."
+            }
+        }
+    },
+    "favoriteItemsProviderGifsHidden": "{gifProviderName} GIF'leri gizli",
+    "@favoriteItemsProviderGifsHidden": {
+        "description": "Empty-state title in the Favorites picker when every favorite is a GIF from the GIF provider and those are hidden.",
+        "placeholders": {
+            "gifProviderName": {
+                "type": "String",
+                "description": "Name of the GIF provider, such as Klipy or Tenor."
+            }
+        }
+    },
+    "favoriteItemsAllProviderGifs": "Tüm favorilerin {gifProviderName} GIF'leri.",
+    "@favoriteItemsAllProviderGifs": {
+        "description": "Empty-state text in the Favorites picker when every favorite is a GIF from the GIF provider and those are hidden.",
+        "placeholders": {
+            "gifProviderName": {
+                "type": "String",
+                "description": "Name of the GIF provider, such as Klipy or Tenor."
+            }
+        }
+    },
+    "gifPickerFavoriteProviderGifs": "Favori {gifProviderName} GIF'leri",
+    "@gifPickerFavoriteProviderGifs": {
+        "description": "Short title in the GIF picker header when the favorite GIFs view shows only GIFs from the GIF provider.",
+        "placeholders": {
+            "gifProviderName": {
+                "type": "String",
+                "description": "Name of the GIF provider, such as Klipy or Tenor."
+            }
+        }
+    },
+    "gifPickerFavoriteGifOptions": "Favori GIF seçenekleri",
+    "@gifPickerFavoriteGifOptions": {
+        "description": "Tooltip and label of the menu button in the favorite GIFs view of the GIF picker."
+    },
+    "gifPickerProviderGifsOnly": "Yalnızca {gifProviderName} GIF'leri",
+    "@gifPickerProviderGifsOnly": {
+        "description": "Checkbox menu item in the favorite GIFs view of the GIF picker. When on, only favorite GIFs from the GIF provider show.",
+        "placeholders": {
+            "gifProviderName": {
+                "type": "String",
+                "description": "Name of the GIF provider, such as Klipy or Tenor."
+            }
+        }
+    },
+    "gifPickerNoFavoriteProviderGifs": "Favori {gifProviderName} GIF'i yok",
+    "@gifPickerNoFavoriteProviderGifs": {
+        "description": "Empty-state title in the favorite GIFs view of the GIF picker when only GIFs from the GIF provider are shown and none are favorited.",
+        "placeholders": {
+            "gifProviderName": {
+                "type": "String",
+                "description": "Name of the GIF provider, such as Klipy or Tenor."
+            }
+        }
+    },
+    "gifPickerTurnOffProviderGifsOnly": "Tüm favori GIF'lerini görmek için menüden “Yalnızca {gifProviderName} GIF'leri” seçeneğini kapat.",
+    "@gifPickerTurnOffProviderGifsOnly": {
+        "description": "Empty-state text in the favorite GIFs view of the GIF picker. Refers to the checkbox menu item named \"{gifProviderName} GIFs only\".",
+        "placeholders": {
+            "gifProviderName": {
+                "type": "String",
+                "description": "Name of the GIF provider, such as Klipy or Tenor."
+            }
+        }
+    },
+    "favoriteItemsLinksPlaceholder": "Bir veya daha fazla bağlantı yapıştır",
+    "@favoriteItemsLinksPlaceholder": {
+        "description": "Placeholder of the field where people paste links to add to Favorites. Links can be on separate lines or separated by spaces or commas."
+    },
+    "favoriteItemsLinkCount": "{count, plural, =0{Bağlantı bulunamadı} =1{{count} bağlantı} other{{count} bağlantı}}",
+    "@favoriteItemsLinkCount": {
+        "description": "Shown under the Links field while typing, with how many web addresses were found in the text.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "favoriteItemsTooManyLinks": "Aynı anda en fazla {max} bağlantı ekleyebilirsin. Birkaçını kaldırıp tekrar dene.",
+    "@favoriteItemsTooManyLinks": {
+        "description": "Error under the links field when more links were pasted than can be added in one go.",
+        "placeholders": {
+            "max": {
+                "type": "int",
+                "description": "The most links that can be added at once."
+            }
+        }
+    },
+    "favoriteItemsLinksFailedIntro": "{count, plural, =1{Bu bağlantı eklenemedi. Düzelt veya kaldır, ardından tekrar dene.} other{Bu bağlantılar eklenemedi. Düzelt veya kaldır, ardından tekrar dene.}}",
+    "@favoriteItemsLinksFailedIntro": {
+        "description": "Shown above the list of links that failed when the dialog for adding links to Favorites opens again.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "favoriteItemsLinksFailedList": "Eklenemeyen bağlantılar",
+    "@favoriteItemsLinksFailedList": {
+        "description": "Accessible label of the list of links that failed to be added to Favorites."
+    },
+    "favoriteItemsLinkReasonInvalid": "Bu geçerli bir bağlantı değil.",
+    "@favoriteItemsLinkReasonInvalid": {
+        "description": "Reason under a link that could not be added to Favorites because the address is not valid."
+    },
+    "favoriteItemsLinkReasonUnsupported": "{productName} bu bağlantıyı açamadı.",
+    "@favoriteItemsLinkReasonUnsupported": {
+        "description": "Reason under a link that could not be added to Favorites because the media behind it could not be loaded.",
+        "placeholders": {
+            "productName": {
+                "type": "String",
+                "description": "The name of the app."
+            }
+        }
+    },
+    "favoriteItemsLinkReasonBlocked": "Güvenlik sistemlerimiz tarafından engellendi.",
+    "@favoriteItemsLinkReasonBlocked": {
+        "description": "Reason under a link that could not be added to Favorites because the safety systems flagged it."
+    },
+    "favoriteItemsLinkReasonFailed": "Bir şeyler ters gitti. Tekrar dene.",
+    "@favoriteItemsLinkReasonFailed": {
+        "description": "Reason under a link that could not be added to Favorites because of an error, such as a network problem."
+    },
+    "favoriteItemsAddingLink": "{done}/{total} bağlantı ekleniyor",
+    "@favoriteItemsAddingLink": {
+        "description": "Progress shown while several links are added to Favorites one after another. Followed by a Cancel action.",
+        "placeholders": {
+            "done": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "favoriteItemsAddingLinksSpoken": "Bağlantılar Favorilere ekleniyor",
+    "@favoriteItemsAddingLinksSpoken": {
+        "description": "Read out by screen readers when adding several links to Favorites starts, in place of the changing progress."
+    },
+    "favoriteItemsLinksAdded": "{count, plural, =1{{count} bağlantı Favorilere eklendi} other{{count} bağlantı Favorilere eklendi}}",
+    "@favoriteItemsLinksAdded": {
+        "description": "Toast after several links were added to Favorites.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "favoriteItemsLinksAlreadyFavorite": "{count, plural, =1{{count} bağlantı zaten Favorilerdeydi} other{{count} bağlantı zaten Favorilerdeydi}}",
+    "@favoriteItemsLinksAlreadyFavorite": {
+        "description": "Toast after adding several links to Favorites where some of them were favorites already.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "favoriteItemsLinksCancelled": "Bağlantı ekleme durduruldu",
+    "@favoriteItemsLinksCancelled": {
+        "description": "Toast after someone cancelled adding several links to Favorites."
+    },
+    "emojiMenuPinToPicker": "Emoji seçiciye sabitle",
+    "@emojiMenuPinToPicker": {
+        "description": "Emoji context menu action that keeps the emoji at the top of the emoji picker."
+    },
+    "emojiMenuUnpinFromPicker": "Emoji seçiciden sabitlemeyi kaldır",
+    "@emojiMenuUnpinFromPicker": {
+        "description": "Emoji context menu action that stops keeping the emoji at the top of the emoji picker."
+    },
+    "stickerMenuPinToPicker": "Çıkartma seçiciye sabitle",
+    "@stickerMenuPinToPicker": {
+        "description": "Sticker context menu action that keeps the sticker at the top of the sticker picker."
+    },
+    "stickerMenuUnpinFromPicker": "Çıkartma seçiciden sabitlemeyi kaldır",
+    "@stickerMenuUnpinFromPicker": {
+        "description": "Sticker context menu action that stops keeping the sticker at the top of the sticker picker."
+    },
+    "bookmarksEditedAfterSave": "Yer işaretlerine ekledikten sonra düzenlendi",
+    "@bookmarksEditedAfterSave": {
+        "description": "Shown on a bookmarked message when the original was edited after the bookmark was made. The bookmark keeps the old text."
+    },
+    "bookmarksSavedOn": "{date} tarihinde yer işaretlerine eklendi",
+    "@bookmarksSavedOn": {
+        "description": "When a message was bookmarked. {date} is a date such as 9 Dec 2026.",
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "bookmarksLostAccess": "Yer işaretlerine eklediğin bu mesaja artık erişimin yok. Yer işareti kaldırılsın mı?",
+    "@bookmarksLostAccess": {
+        "description": "Saved-messages card prompt shown when the user no longer has access to a saved message and is offered to remove it."
+    },
+    "favoriteItemsUploadFiles": "Dosya yükle",
+    "@favoriteItemsUploadFiles": {
+        "description": "Menu item and button that adds images, GIFs, videos or audio files from this device to Favorites."
+    },
+    "favoriteItemsAddFromLinks": "Bağlantılardan ekle",
+    "@favoriteItemsAddFromLinks": {
+        "description": "Menu item, button and dialog title for adding one or more web links to Favorites."
+    },
+    "favoriteItemsLinksLabel": "Bağlantılar",
+    "@favoriteItemsLinksLabel": {
+        "description": "Form field label for the web addresses to add to Favorites. People can paste one link or many."
+    },
+    "notificationAccountContext": "{context} · {accountName}",
+    "@notificationAccountContext": {
+        "description": "Desktop notification title or subtitle for a message from an account that is not on screen. context is the sender or channel, accountName is the receiving account.",
+        "placeholders": {
+            "context": {
+                "type": "String"
+            },
+            "accountName": {
+                "type": "String"
+            }
+        }
+    },
+    "accountsRailMarkAllRead": "Tümünü okundu olarak işaretle",
+    "@accountsRailMarkAllRead": {
+        "description": "Account menu item that marks every community, channel and direct message of the account as read."
+    },
+    "tabsOpenInNew": "Yeni sekmede aç",
+    "@tabsOpenInNew": {
+        "description": "Menu item that opens a channel, DM, person or community in a new background tab."
+    },
+    "tabsGroupUnnamed": "Adsız grup",
+    "@tabsGroupUnnamed": {
+        "description": "Name shown for a tab group that has no name yet."
+    },
+    "tabsGroupLabel": "{name}, {count, plural, =1{1 sekme} other{{count} sekme}}",
+    "@tabsGroupLabel": {
+        "description": "Accessible name of a tab group in the tab strip. {name} is the group name, or \"Unnamed group\".",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "tabsGroupAddNew": "Yeni gruba ekle",
+    "@tabsGroupAddNew": {
+        "description": "Tab menu item that puts the tab in a new tab group."
+    },
+    "tabsGroupAdd": "Gruba ekle",
+    "@tabsGroupAdd": {
+        "description": "Tab menu item that lists the existing tab groups to move the tab into."
+    },
+    "tabsGroupRemove": "Gruptan çıkar",
+    "@tabsGroupRemove": {
+        "description": "Tab menu item that takes the tab out of its tab group."
+    },
+    "tabsGroupEdit": "Grubu düzenle",
+    "@tabsGroupEdit": {
+        "description": "Tab group menu item, and title of the dialog that names a tab group and picks its color."
+    },
+    "tabsGroupCollapse": "Grubu daralt",
+    "@tabsGroupCollapse": {
+        "description": "Tab group menu item that folds the group so only its name shows."
+    },
+    "tabsGroupExpand": "Grubu genişlet",
+    "@tabsGroupExpand": {
+        "description": "Tab group menu item that unfolds a collapsed group to show its tabs."
+    },
+    "tabsGroupUngroup": "Grubu dağıt",
+    "@tabsGroupUngroup": {
+        "description": "Tab group menu item that removes the group and keeps its tabs open."
+    },
+    "tabsGroupClose": "Grubu kapat",
+    "@tabsGroupClose": {
+        "description": "Tab group menu item that closes every tab in the group."
+    },
+    "tabsGroupName": "Grup adı",
+    "@tabsGroupName": {
+        "description": "Label of the name field in the tab group dialog."
+    },
+    "tabsGroupColor": "Renk",
+    "@tabsGroupColor": {
+        "description": "Label of the color choices in the tab group dialog."
+    },
+    "tabsGroupColorGrey": "Gri",
+    "@tabsGroupColorGrey": {
+        "description": "Name of a tab group color."
+    },
+    "tabsGroupColorBlue": "Mavi",
+    "@tabsGroupColorBlue": {
+        "description": "Name of a tab group color."
+    },
+    "tabsGroupColorTeal": "Turkuaz",
+    "@tabsGroupColorTeal": {
+        "description": "Name of a tab group color."
+    },
+    "tabsGroupColorGreen": "Yeşil",
+    "@tabsGroupColorGreen": {
+        "description": "Name of a tab group color."
+    },
+    "tabsGroupColorYellow": "Sarı",
+    "@tabsGroupColorYellow": {
+        "description": "Name of a tab group color."
+    },
+    "tabsGroupColorOrange": "Turuncu",
+    "@tabsGroupColorOrange": {
+        "description": "Name of a tab group color."
+    },
+    "tabsGroupColorRed": "Kırmızı",
+    "@tabsGroupColorRed": {
+        "description": "Name of a tab group color."
+    },
+    "tabsGroupColorPink": "Pembe",
+    "@tabsGroupColorPink": {
+        "description": "Name of a tab group color."
+    },
+    "tabsGroupColorPurple": "Mor",
+    "@tabsGroupColorPurple": {
+        "description": "Name of a tab group color."
+    },
+    "tabsShortcutSplit": "Bölünmüş görünümü aç veya kapat",
+    "@tabsShortcutSplit": {
+        "description": "Shortcut label that shows the current tab next to the nearest conversation tab, or ends split view when it is open."
+    },
+    "tabsSplitOpen": "Bölünmüş görünümde aç",
+    "@tabsSplitOpen": {
+        "description": "Tab menu item that shows this conversation next to the current tab. Also the label on the highlighted half of the window while a tab is dragged to its edge."
+    },
+    "tabsSplitReverse": "Görünümlerin yerini değiştir",
+    "@tabsSplitReverse": {
+        "description": "Menu item that swaps the left and right sides of split view."
+    },
+    "tabsSplitExit": "Bölünmüş görünümden çık",
+    "@tabsSplitExit": {
+        "description": "Menu item and button that ends split view and keeps both tabs open."
+    },
+    "tabsSplitOpenAsMain": "Ana görünüm olarak aç",
+    "@tabsSplitOpenAsMain": {
+        "description": "Button in the header of the right side of split view that ends split view and shows this conversation full width."
+    },
+    "tabsSplitOptions": "Bölünmüş görünüm seçenekleri",
+    "@tabsSplitOptions": {
+        "description": "Button in the header of the right side of split view that opens a menu of split view actions."
+    },
+    "tabsSplitMainView": "Ana görünüm",
+    "@tabsSplitMainView": {
+        "description": "Accessible name of the left side of split view, which shows the current page."
+    },
+    "tabsSplitPane": "{name}, bölünmüş görünümde",
+    "@tabsSplitPane": {
+        "description": "Accessible name of the right side of split view, and of a tab that is one half of split view. {name} is the conversation or tab name.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "tabsSplitResize": "Bölünmüş görünümü yeniden boyutlandır",
+    "@tabsSplitResize": {
+        "description": "Accessible name of the divider between the two sides of split view. The arrow keys move it."
+    },
+    "tabsShortcutMoveLeft": "Sekmeyi sola taşı",
+    "@tabsShortcutMoveLeft": {
+        "description": "Shortcut label that moves the current tab one place to the left."
+    },
+    "tabsShortcutMoveRight": "Sekmeyi sağa taşı",
+    "@tabsShortcutMoveRight": {
+        "description": "Shortcut label that moves the current tab one place to the right."
+    },
+    "accountsRailToggleShortcut": "Hesap çubuğunu göster veya gizle",
+    "@accountsRailToggleShortcut": {
+        "description": "Shortcut label that shows or hides the bar of signed-in accounts at the edge of the window."
+    },
+    "accountsRailShow": "Hesap çubuğunu göster",
+    "@accountsRailShow": {
+        "description": "Menu item that shows the bar of signed-in accounts again."
+    },
+    "accountsRailHide": "Hesap çubuğunu gizle",
+    "@accountsRailHide": {
+        "description": "Menu item that hides the bar of signed-in accounts."
+    },
+    "tabsSettingTitleBarDescription": "Kanalları ve DM'leri başlık çubuğundaki sekmelerde aç.",
+    "@tabsSettingTitleBarDescription": {
+        "description": "Description of the tabs setting on desktop."
+    },
+    "tabsSettingScreenDescription": "Kanalları ve DM'leri ekranın üst kısmındaki sekmelerde aç.",
+    "@tabsSettingScreenDescription": {
+        "description": "Description of the tabs setting on tablets and other large touch screens, which have no title bar."
+    },
+    "accountsSettingLabel": "Birden fazla hesap",
+    "@accountsSettingLabel": {
+        "description": "Label of the experimental setting that keeps several accounts signed in at once."
+    },
+    "accountsSettingDescription": "Fluxer'da ve diğer sunucularda aynı anda birden fazla hesapla giriş yapmış olarak kalırsın. Hepsi için bir hesap çubuğu, bir hesap değiştirici ve ortak bir gelen kutusu bulunur.",
+    "@accountsSettingDescription": {
+        "description": "Description of the multiple accounts setting. \"Other instances\" means self-hosted servers."
+    },
+    "accountBarSettingLabel": "Hesap çubuğunda gösterilen",
+    "@accountBarSettingLabel": {
+        "description": "Label of the setting that chooses whether the account bar shows profile pictures or instance icons."
+    },
+    "accountBarSettingDescription": "Hesap çubuğunda her hesabın profil fotoğrafını veya bulunduğu sunucunun simgesini göster. Aynı sunucudaki hesapların profil fotoğrafı küçük olarak görünmeye devam eder.",
+    "@accountBarSettingDescription": {
+        "description": "Description of the setting that chooses what the account bar shows. \"Instance\" means a server, such as fluxer.app or a self-hosted one."
+    },
+    "accountBarSettingPictures": "Profil fotoğrafları",
+    "@accountBarSettingPictures": {
+        "description": "Option for what the account bar shows for each account."
+    },
+    "accountBarSettingInstances": "Sunucu simgeleri",
+    "@accountBarSettingInstances": {
+        "description": "Option for what the account bar shows for each account."
+    },
+    "newTabSettingLabel": "Yeni sekmede açılan",
+    "@newTabSettingLabel": {
+        "description": "Label of the setting that chooses what a new tab shows when it opens."
+    },
+    "newTabSettingDescription": "Yeni sekme düğmesinin ve kısayolunun ne açacağını seç.",
+    "@newTabSettingDescription": {
+        "description": "Description of the new tabs setting."
+    },
+    "newTabSettingDuplicate": "Geçerli sekmenin kopyası",
+    "@newTabSettingDuplicate": {
+        "description": "Option for what a new tab opens: the same place as the current tab, with its history."
+    },
+    "navigationButtonsSettingLabel": "Geri ve ileri düğmeleri",
+    "@navigationButtonsSettingLabel": {
+        "description": "Label of the experimental setting that shows back and forward buttons at the top of the window."
+    },
+    "navigationButtonsSettingTitleBarDescription": "Başlık çubuğunda, ziyaret ettiğin yerler arasında geçiş yapmanı sağlayan geri ve ileri düğmelerini göster.",
+    "@navigationButtonsSettingTitleBarDescription": {
+        "description": "Description of the back and forward buttons setting on desktop."
+    },
+    "navigationButtonsSettingScreenDescription": "Ekranın üst kısmında, ziyaret ettiğin yerler arasında geçiş yapmanı sağlayan geri ve ileri düğmelerini göster.",
+    "@navigationButtonsSettingScreenDescription": {
+        "description": "Description of the back and forward buttons setting on tablets and other large touch screens, which have no title bar."
     }
 }

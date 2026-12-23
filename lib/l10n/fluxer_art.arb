@@ -44,5 +44,192 @@
     "userSettingsNavNotifications": "ijo sin",
     "@userSettingsNavNotifications": {
         "description": "User settings navigation item for notification settings."
+    },
+    "navYou": "sina",
+    "@navYou": {
+        "description": "Bottom navigation label for the profile tab."
+    },
+    "mentionConfirmHereBody": "ni li mu e jan lon {count}. sina wile awen ala awen?",
+    "@mentionConfirmHereBody": {
+        "description": "Body of the @here mention confirmation dialog.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "guildNavbarTextChannel": "sitelen",
+    "@guildNavbarTextChannel": {
+        "description": "Label for the text channel type option."
+    },
+    "forumPostHasNewMessagesShort": "sin",
+    "@forumPostHasNewMessagesShort": {
+        "description": "Short label in the footer of a forum post card when it has new messages but the number is unknown. Keep it as short as possible."
+    },
+    "forumPostHasNewMessages": "toki sin",
+    "@forumPostHasNewMessages": {
+        "description": "Screen reader label in the footer of a forum post card when it has new messages but the number is unknown."
+    },
+    "forumSortLatestActivity": "tenpo pi toki poka",
+    "@forumSortLatestActivity": {
+        "description": "Forum and media channel UI."
+    },
+    "scrollIndicatorNew": "sin",
+    "@scrollIndicatorNew": {
+        "description": "Scroll pill shown when unread guilds are off-screen in the guild navbar. Rendered in uppercase."
+    },
+    "scrollIndicatorNewMessages": "toki sin",
+    "@scrollIndicatorNewMessages": {
+        "description": "Scroll pill shown when unread channels are off-screen in the channel sidebar. Rendered in uppercase."
+    },
+    "guildNavbarTemporaryMembershipDescription": "jan il pini kepeken ilo Telo la ona li weka tan ma, taso, pana pi kule ken li awen e ona",
+    "@guildNavbarTemporaryMembershipDescription": {
+        "description": "Description for the temporary membership toggle."
+    },
+    "guildMenuSettingsMembers": "jan ma",
+    "@guildMenuSettingsMembers": {
+        "description": "Community settings tab for member management."
+    },
+    "quickSwitcherSectionTextChannels": "tomo sitelen",
+    "@quickSwitcherSectionTextChannels": {
+        "description": "Quick switcher section header for text channel results."
+    },
+    "chatUnreadDividerNew": "toki sin",
+    "@chatUnreadDividerNew": {
+        "description": "Badge on the unread divider line in the message list. Rendered in uppercase."
+    },
+    "forumSortCreationTime": "tenpo pi open tomo",
+    "@forumSortCreationTime": {
+        "description": "Forum and media channel UI."
+    },
+    "guildMembersChannelListLabel": "jan ma",
+    "@guildMembersChannelListLabel": {
+        "description": "Label for the Members item at the top of the guild channel list."
+    },
+    "notificationNewMessageFallback": "toki sin",
+    "@notificationNewMessageFallback": {
+        "description": "Notification text used when a push has no message body."
+    },
+    "channelSettingsContentWarningText": "toki pi ijo pi ken ike",
+    "@channelSettingsContentWarningText": {
+        "description": "Label for custom content warning text field."
+    },
+    "keybindActionSearchMessages": "o alasa e toki",
+    "guildSettingsMessageHistoryThresholdDateHint": "jan li ken ala lukin e toki majuna la ona li ken lukin e toki pi tenpo kama pi tenpo ni.",
+    "@guildSettingsMessageHistoryThresholdDateHint": {
+        "description": "Hint for threshold date picker."
+    },
+    "forumSearchPosts": "toki li alasa e tomo",
+    "@forumSearchPosts": {
+        "description": "Forum and media channel UI."
+    },
+    "forumViewOptions": "nasin lukin",
+    "@forumViewOptions": {
+        "description": "Forum and media channel UI."
+    },
+    "forumPostNewBadge": "sin",
+    "@forumPostNewBadge": {
+        "description": "Forum and media channel UI."
+    },
+    "channelDetailsTextChannel": "tomo sitelen",
+    "@channelDetailsTextChannel": {
+        "description": "Channel type subtitle for text channels."
+    },
+    "channelDetailsTabMembers": "jan ma",
+    "@channelDetailsTabMembers": {
+        "description": "Members tab label in channel details."
+    },
+    "channelDetailsSearchHint": "toki li alasa e toki",
+    "@channelDetailsSearchHint": {
+        "description": "Search field hint in channel details message search."
+    },
+    "channelDetailsMembersOnline": "jan lon",
+    "@channelDetailsMembersOnline": {
+        "description": "Online members section header in channel details."
+    },
+    "channelDetailsMembersOffline": "jan lon ala",
+    "@channelDetailsMembersOffline": {
+        "description": "Offline members section header in channel details."
+    },
+    "statusOnline": "mi lon",
+    "@statusOnline": {
+        "description": "Online presence status label."
+    },
+    "statusOffline": "mi lon ala",
+    "@statusOffline": {
+        "description": "Offline presence status label."
+    },
+    "statusInvisibleDescription": "jan ante la sina lon ala",
+    "@statusInvisibleDescription": {
+        "description": "Description shown for the invisible status option."
+    },
+    "channelA11yTextKind": "tomo sitelen",
+    "@channelA11yTextKind": {
+        "description": "Spoken channel kind after a channel name."
+    },
+    "mentionConfirmRoleBody": "ni li mu e jan {count} pi kule ken {roleName}. sina wile ala wile ni?",
+    "@mentionConfirmRoleBody": {
+        "description": "Body of the large role mention confirmation dialog.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "roleName": {
+                "type": "String"
+            }
+        }
+    },
+    "threadMembersCount": "jan tomo {count}",
+    "@threadMembersCount": {
+        "description": "Header above the thread member list.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "guildSettingsMembersResultsTitle": "jan ma  {count}",
+    "@guildSettingsMembersResultsTitle": {
+        "description": "Title for member search results.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "crosspostMembers": "jan {count}",
+    "@crosspostMembers": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "dmGroupMemberCount": "jan {count}",
+    "@dmGroupMemberCount": {
+        "description": "Member count label for group DMs.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "userProfileGroupMemberCount": "jan kulupu {count}",
+    "@userProfileGroupMemberCount": {
+        "description": "Subtitle under a mutual group DM in the full profile modal.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "bookmarksGroupMembers": "jan kulupu {count}",
+    "@bookmarksGroupMembers": {
+        "description": "Member count of a group DM shown under its name above bookmarked messages from it.",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
     }
 }

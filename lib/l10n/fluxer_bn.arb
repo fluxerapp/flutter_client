@@ -196,7 +196,7 @@
     "@splashViewOnStatusPage": {
         "description": "Link under incident title on splash to open the status page."
     },
-    "splashStatusPageLink": "স্ট্যাটাস পেজ",
+    "splashStatusPageLink": "স্ট্যাটাস পেজে যান",
     "@splashStatusPageLink": {
         "description": "Link label to the public service status site."
     },
@@ -204,7 +204,7 @@
     "@splashReadIncident": {
         "description": "Link label when an active incident exists."
     },
-    "splashIncidentHistory": "ঘটনাটির ইতিহাস",
+    "splashIncidentHistory": "ঘটনাটির ইতিহাস দেখুন",
     "@splashIncidentHistory": {
         "description": "Link label to incident history when no active incident."
     },
@@ -888,5 +888,87 @@
                 "example": "3"
             }
         }
+    },
+    "pollVoteCount": "{count, plural, =1{{count}টি ভোট} other{{count}টি ভোট}}",
+    "@pollVoteCount": {
+        "description": "Number of votes on a poll or on one answer of a poll.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollMinutesLeft": "{count, plural, =1{{count} মিনিট বাকি} other{{count} মিনিট বাকি}}",
+    "@pollMinutesLeft": {
+        "description": "Time left before a poll closes.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollHoursLeft": "{count, plural, =1{{count} ঘণ্টা বাকি} other{{count} ঘণ্টা বাকি}}",
+    "@pollHoursLeft": {
+        "description": "Time left before a poll closes.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollDaysLeft": "{count, plural, =1{{count} দিন বাকি} other{{count} দিন বাকি}}",
+    "@pollDaysLeft": {
+        "description": "Time left before a poll closes.",
+        "placeholders": {
+            "count": {
+                "type": "int",
+                "format": "decimalPattern"
+            }
+        }
+    },
+    "pollLessThanAMinuteLeft": "এক মিনিটেরও কম সময় বাকি",
+    "@pollLessThanAMinuteLeft": {
+        "description": "Time left before a poll closes, when it closes within a minute."
+    },
+    "pollResultTiedPercent": "প্রতিটি {percent} করে",
+    "@pollResultTiedPercent": {
+        "description": "Shown next to \"Tied answers\" in the message posted when a poll ends with a tie. percent is the share of the votes each tied answer got.",
+        "placeholders": {
+            "percent": {
+                "type": "String"
+            }
+        }
+    },
+    "userSettingsNavSecurityLogin": "অ্যাকাউন্টের লগ-ইন ও নিরাপত্তা",
+    "@userSettingsNavSecurityLogin": {
+        "description": "User settings navigation item for security and login settings."
+    },
+    "navNotifications": "নোটিফিকেশন",
+    "@navNotifications": {
+        "description": "Bottom navigation label for the notifications tab."
+    },
+    "streamerModeDisableNotificationsLabel": "নোটিফিকেশনগুলি বন্ধ করুন",
+    "@streamerModeDisableNotificationsLabel": {
+        "description": "Streamer mode option that stops desktop notifications."
+    },
+    "systemPermissionNotificationsMessage": "{productName}-এর নোটিফিকেশন পাঠানোর কোনো অনুমতি নেই। আপনার ডিভাইসের সেটিংসে গিয়ে আপনি এটি চালু করতে পারেন।",
+    "@systemPermissionNotificationsMessage": {
+        "description": "Body text when notification permission must be enabled in system settings.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "nagbarEnableNotifications": "নোটিফিকেশনগুলি চালু করুন",
+    "@nagbarEnableNotifications": {
+        "description": "Push notification permission nagbar CTA."
+    },
+    "inAppNotificationSemanticsHint": "দুবার টিপে নোটিফিকেশনটি খুলে দেখুন। পরের নোটিফিকেশনগুলি দেখতে বাঁদিকে সরান।",
+    "@inAppNotificationSemanticsHint": {
+        "description": "Screen reader hint for the in-app message notification banner shown at the top of the app."
     }
 }
