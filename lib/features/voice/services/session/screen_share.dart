@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/voice/providers/active_screen_share_source_p
 import 'package:fluxer_app/features/voice/providers/capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/services/linux_screen_audio_router.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
@@ -141,6 +142,18 @@ class ScreenShare {
         final VoiceSettingsApplicator applicator = _ctx.hotSwap
             .voiceSettingsApplicator();
         final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+        final bool wantLinuxScreenAudio =
+            enabled &&
+            Platform.isLinux &&
+            screenShareCapturesSystemAudio &&
+            settings.shareScreenAudio;
+        if (wantLinuxScreenAudio) {
+          await LinuxScreenAudioRouter.instance.start(
+            targetAppKey: LinuxScreenAudioRouter.instance.preferredTargetAppKey,
+          );
+        } else if (!enabled && Platform.isLinux) {
+          await LinuxScreenAudioRouter.instance.stop();
+        }
         if (mesh != null) {
           await mesh.setScreenShare(
             enabled
@@ -181,6 +194,9 @@ class ScreenShare {
             await disableLocalScreenShare(room: room, participant: lp);
           }
           await disableAndroidScreenShareBackground();
+          if (Platform.isLinux) {
+            await LinuxScreenAudioRouter.instance.stop();
+          }
           if (await _ctx.teardown.handleCaptureFailure(
             MediaPermissionBlockedKind.screen,
             e,
@@ -215,6 +231,9 @@ class ScreenShare {
           await disableLocalScreenShare(room: room, participant: lp);
         }
         await disableAndroidScreenShareBackground();
+        if (Platform.isLinux) {
+          await LinuxScreenAudioRouter.instance.stop();
+        }
         state = state.copyWith(
           errorMessage: kVoiceSessionErrorScreenShareToggle,
         );
@@ -358,6 +377,10 @@ class ScreenShare {
       }
     } on Object catch (e) {
       talker.warning('[Voice] Disabling local screen share failed: $e');
+    } finally {
+      if (Platform.isLinux) {
+        await LinuxScreenAudioRouter.instance.stop();
+      }
     }
   }
 
@@ -500,6 +523,9 @@ class ScreenShare {
           !refreshingScreenShare &&
           !state.isReconnecting) {
         unawaited(disableAndroidScreenShareBackground());
+        if (Platform.isLinux) {
+          unawaited(LinuxScreenAudioRouter.instance.stop());
+        }
       }
       await _applySelfStreamState(selfStream: actualSelfStream);
     } finally {

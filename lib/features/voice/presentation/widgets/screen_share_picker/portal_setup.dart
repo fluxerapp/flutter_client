@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/utils/audio_and_video/video_quality_labels.dart';
@@ -5,19 +8,30 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/video_quality_caps.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_settings_view_provider.dart';
+import 'package:fluxer_app/features/voice/services/linux_screen_audio_router.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_labels.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_target.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
+const String _kAllAppsAudioKey = '';
+
 /// Wayland delegates source selection to the desktop. Never enumerate windows
-/// here. The audio loopback covers the whole output, even for one window.
+/// here. On Linux with PipeWire, screen-share audio routes through an echo-free
+/// virtual sink that excludes Fluxer Oxygen's own call playback by default, or
+/// targets a single chosen playback app.
 Future<VoiceSettingsState?> showPortalScreenShareSetup(
   BuildContext context, {
   required VoiceSettingsState settings,
+  Future<List<LinuxAudioPlaybackApp>> Function()? listPlaybackApps,
 }) {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
   VoiceSettingsState draft = settings.copyWith(shareScreenAudio: false);
+  String selectedAudioAppKey =
+      LinuxScreenAudioRouter.instance.preferredTargetAppKey ??
+      _kAllAppsAudioKey;
+  List<LinuxAudioPlaybackApp> playbackApps = const <LinuxAudioPlaybackApp>[];
+  bool loadedApps = false;
   return FluxerModal.show<VoiceSettingsState>(
     context,
     useRootNavigator: true,
@@ -26,16 +40,48 @@ Future<VoiceSettingsState?> showPortalScreenShareSetup(
     title: l10n.voiceControlScreenShare,
     description: l10n.voiceScreenSharePortalDescription,
     builder: (BuildContext context, VoidCallback close) => StatefulBuilder(
-      builder: (BuildContext context, StateSetter setState) => _PortalOptions(
-        draft: draft,
-        onChanged: (VoiceSettingsState next) => setState(() => draft = next),
-      ),
+      builder: (BuildContext context, StateSetter setState) {
+        if (Platform.isLinux && draft.shareScreenAudio && !loadedApps) {
+          loadedApps = true;
+          final Future<List<LinuxAudioPlaybackApp>> future =
+              (listPlaybackApps ??
+                  LinuxScreenAudioRouter.instance.listPlaybackApps)();
+          unawaited(
+            future.then((List<LinuxAudioPlaybackApp> apps) {
+              if (!context.mounted) {
+                return;
+              }
+              setState(() {
+                playbackApps = apps;
+                if (selectedAudioAppKey.isNotEmpty &&
+                    !apps.any((a) => a.key == selectedAudioAppKey)) {
+                  selectedAudioAppKey = _kAllAppsAudioKey;
+                }
+              });
+            }),
+          );
+        }
+        return _PortalOptions(
+          draft: draft,
+          playbackApps: playbackApps,
+          selectedAudioAppKey: selectedAudioAppKey,
+          onAudioAppChanged: (String key) =>
+              setState(() => selectedAudioAppKey = key),
+          onChanged: (VoiceSettingsState next) => setState(() => draft = next),
+        );
+      },
     ),
     actionsBuilder: (pop) => <Widget>[
       FluxerButton.primary(
         label: l10n.voiceScreenSharePortalChoose,
         fitContent: true,
-        onPressed: () => pop(draft),
+        onPressed: () {
+          if (Platform.isLinux) {
+            LinuxScreenAudioRouter.instance.preferredTargetAppKey =
+                selectedAudioAppKey.isEmpty ? null : selectedAudioAppKey;
+          }
+          pop(draft);
+        },
       ),
       FluxerButton.secondary(
         label: l10n.cancel,
@@ -47,14 +93,25 @@ Future<VoiceSettingsState?> showPortalScreenShareSetup(
 }
 
 class _PortalOptions extends ConsumerWidget {
-  const _PortalOptions({required this.draft, required this.onChanged});
+  const _PortalOptions({
+    required this.draft,
+    required this.playbackApps,
+    required this.selectedAudioAppKey,
+    required this.onAudioAppChanged,
+    required this.onChanged,
+  });
 
   final VoiceSettingsState draft;
+  final List<LinuxAudioPlaybackApp> playbackApps;
+  final String selectedAudioAppKey;
+  final ValueChanged<String> onAudioAppChanged;
   final ValueChanged<VoiceSettingsState> onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final bool isPortuguese =
+        Localizations.localeOf(context).languageCode.toLowerCase() == 'pt';
     final VideoQualityCaps caps = ref.watch(screenShareEffectiveCapsProvider);
     ScreenShareQuality qualityFor(StreamingMode mode) =>
         resolveScreenShareQuality(
@@ -128,6 +185,28 @@ class _PortalOptions extends ConsumerWidget {
           onChanged: (value) =>
               onChanged(draft.copyWith(shareScreenAudio: value)),
         ),
+        if (Platform.isLinux && draft.shareScreenAudio)
+          FluxerSettingsSelectRow<String>(
+            label: isPortuguese ? 'Fonte de áudio' : 'Audio source',
+            description: isPortuguese
+                ? 'O áudio da chamada do Fluxer é excluído automaticamente para evitar eco.'
+                : 'Fluxer call audio is excluded automatically to prevent echo.',
+            value: selectedAudioAppKey,
+            items: <FluxerSelectItem<String>>[
+              FluxerSelectItem<String>(
+                value: _kAllAppsAudioKey,
+                label: isPortuguese
+                    ? 'Todo o sistema (sem eco)'
+                    : 'All apps (no echo)',
+              ),
+              for (final LinuxAudioPlaybackApp app in playbackApps)
+                FluxerSelectItem<String>(
+                  value: app.key,
+                  label: app.displayName,
+                ),
+            ],
+            onChanged: onAudioAppChanged,
+          ),
       ],
     );
   }

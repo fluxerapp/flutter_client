@@ -29,6 +29,7 @@ import 'package:fluxer_app/features/voice/providers/screen_share_fullscreen_prov
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
+import 'package:fluxer_app/features/voice/services/linux_screen_audio_router.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
@@ -198,6 +199,9 @@ class SessionTeardown {
     _ctx.localAudio.lastCanPublishAudio = null;
     _ctx.recovery.clearE2eeSyncCache();
     await disableAndroidScreenShareBackground();
+    if (Platform.isLinux) {
+      await LinuxScreenAudioRouter.instance.stop();
+    }
     _ctx.pendingRingAfterConnect = false;
     _ctx.pendingRingSilently = false;
     _ctx.outboundRingRecipients = null;

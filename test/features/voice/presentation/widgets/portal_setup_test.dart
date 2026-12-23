@@ -4,6 +4,7 @@ import 'package:fluxer_app/features/voice/domain/video_quality_caps.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/screen_share_picker/portal_setup.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_settings_view_provider.dart';
+import 'package:fluxer_app/features/voice/services/linux_screen_audio_router.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 import '../../../../helpers/pump_fluxer_app.dart';
@@ -29,7 +30,16 @@ void main() {
           body: Builder(
             builder: (context) => ElevatedButton(
               onPressed: () {
-                result = showPortalScreenShareSetup(context, settings: saved);
+                result = showPortalScreenShareSetup(
+                  context,
+                  settings: saved,
+                  listPlaybackApps: () async => const <LinuxAudioPlaybackApp>[
+                    LinuxAudioPlaybackApp(
+                      key: 'bin:firefox',
+                      displayName: 'Mozilla Firefox',
+                    ),
+                  ],
+                );
               },
               child: const Text('Open'),
             ),
