@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,6 +17,7 @@ import 'package:fluxer_app/features/input/domain/mac_key_codes.dart';
 import 'package:fluxer_app/features/input/presentation/keybind_recorder.dart';
 import 'package:fluxer_app/features/input/providers/default_keybinds_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
+import 'package:fluxer_app/features/input/services/linux_global_shortcuts.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -50,11 +52,26 @@ class GlobalShortcuts extends _$GlobalShortcuts {
   List<GlobalShortcutBinding> _bindings = const <GlobalShortcutBinding>[];
   GlobalShortcutListener? _listener;
   MacInputHook? _hook;
+  LinuxGlobalShortcutsClient? _linuxPortal;
   Future<void> _queue = Future<void>.value();
+
+  bool get _useMacHook => macPermissions.isSupported;
+
+  bool get _useLinuxPortal =>
+      !macPermissions.isSupported &&
+      Platform.isLinux &&
+      !Platform.environment.containsKey('FLUTTER_TEST');
+
+  bool get _isSupported => _useMacHook || _useLinuxPortal;
+
+  bool get supportsLinuxConfigure => _linuxPortal?.supportsConfigure ?? false;
+
+  Future<bool> configureLinuxShortcuts() async =>
+      await _linuxPortal?.configureShortcuts() ?? false;
 
   @override
   GlobalShortcutsState build() {
-    if (!macPermissions.isSupported) {
+    if (!_isSupported) {
       return const GlobalShortcutsState();
     }
     ref
@@ -66,24 +83,30 @@ class GlobalShortcuts extends _$GlobalShortcuts {
         defaultKeybindsProvider,
         (_, _) => _applyPreferences(ref.read(keybindPreferencesProvider)),
       )
-      ..listen<bool>(
-        macPermissionStatusesProvider.select(
-          (MacPermissionsState state) =>
-              state.isGranted(MacPermissionKind.inputMonitoring),
-        ),
-        (_, _) => _enqueueSync(),
-      )
       ..listen<SessionVisibility>(sessionVisibilityProvider, (
         _,
         SessionVisibility next,
       ) {
         if (next != SessionVisibility.active) {
           _emit(_matcher.releaseAll());
+          final LinuxGlobalShortcutsClient? linux = _linuxPortal;
+          if (linux != null) {
+            _emit(linux.releaseAll());
+          }
           _release();
           _setState(const GlobalShortcutsState());
         }
       })
       ..onDispose(_release);
+    if (_useMacHook) {
+      ref.listen<bool>(
+        macPermissionStatusesProvider.select(
+          (MacPermissionsState state) =>
+              state.isGranted(MacPermissionKind.inputMonitoring),
+        ),
+        (_, _) => _enqueueSync(),
+      );
+    }
     return const GlobalShortcutsState();
   }
 
@@ -93,7 +116,7 @@ class GlobalShortcuts extends _$GlobalShortcuts {
   }
 
   void attach(GlobalShortcutListener listener) {
-    if (!macPermissions.isSupported) {
+    if (!_isSupported) {
       return;
     }
     _listener = listener;
@@ -105,6 +128,10 @@ class GlobalShortcuts extends _$GlobalShortcuts {
       return;
     }
     _emit(_matcher.releaseAll());
+    final LinuxGlobalShortcutsClient? linux = _linuxPortal;
+    if (linux != null) {
+      _emit(linux.releaseAll());
+    }
     _listener = null;
     _enqueueSync();
   }
@@ -114,7 +141,7 @@ class GlobalShortcuts extends _$GlobalShortcuts {
       defaults: ref.read(defaultKeybindsProvider),
       customKeybinds: preferences.customKeybinds,
       disableBuiltinKeybinds: preferences.disableBuiltinKeybinds,
-      isMacOS: true,
+      isMacOS: _useMacHook,
     );
     _emit(_matcher.setBindings(_bindings));
     _enqueueSync();
@@ -123,7 +150,8 @@ class GlobalShortcuts extends _$GlobalShortcuts {
   bool get _wantsHook =>
       _listener != null &&
       _bindings.isNotEmpty &&
-      macPermissions.state.isGranted(MacPermissionKind.inputMonitoring);
+      (!_useMacHook ||
+          macPermissions.state.isGranted(MacPermissionKind.inputMonitoring));
 
   void _enqueueSync() {
     _queue = _queue.then((_) => _sync());
@@ -135,11 +163,24 @@ class GlobalShortcuts extends _$GlobalShortcuts {
     }
     try {
       if (!_wantsHook) {
-        if (state.running) {
+        if (state.running || _linuxPortal != null) {
           await _stopHook();
           _emit(_matcher.releaseAll());
         }
         _setState(const GlobalShortcutsState());
+        return;
+      }
+      if (_useLinuxPortal) {
+        final LinuxGlobalShortcutsClient portal =
+            _linuxPortal ??= LinuxGlobalShortcutsClient();
+        final bool running = await portal.sync(
+          bindings: _bindings,
+          onTransition: _handleLinuxTransition,
+          shouldIgnorePress: () => KeybindRecorder.isRecording,
+        );
+        _setState(
+          GlobalShortcutsState(running: running, startFailed: !running),
+        );
         return;
       }
       final MacInputHook hook = ref.read(macInputHookProvider);
@@ -174,13 +215,27 @@ class GlobalShortcuts extends _$GlobalShortcuts {
     }
   }
 
+  void _handleLinuxTransition(GlobalShortcutTransition transition) {
+    final GlobalShortcutListener? listener = _listener;
+    if (listener != null) {
+      listener(transition);
+    }
+  }
+
   Future<void> _stopHook() async {
     final MacInputHook? hook = _hook;
     _hook = null;
+    final LinuxGlobalShortcutsClient? linux = _linuxPortal;
+    _linuxPortal = null;
     try {
       await hook?.stop();
     } on Object catch (error, stackTrace) {
       talker.warning('[GlobalShortcuts] Stop failed', error, stackTrace);
+    }
+    try {
+      await linux?.stop();
+    } on Object catch (error, stackTrace) {
+      talker.warning('[GlobalShortcuts][Linux] Stop failed', error, stackTrace);
     }
   }
 

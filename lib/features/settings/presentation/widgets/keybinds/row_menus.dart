@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_controller.dart';
@@ -14,7 +15,7 @@ import 'package:fluxer_app/material_ui.dart';
 
 bool canMakeKeybindGlobal(KeybindAction? action) =>
     action != null &&
-    macPermissions.isSupported &&
+    (macPermissions.isSupported || Platform.isLinux) &&
     kGlobalKeybindActions.contains(action);
 
 bool isKeybindActionGlobal(

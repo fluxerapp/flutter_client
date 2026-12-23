@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/input/domain/custom_keybind.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/input/presentation/keybind_recorder.dart';
+import 'package:fluxer_app/features/input/providers/global_shortcuts_provider.dart';
 import 'package:fluxer_app/features/input/providers/keybind_preferences_provider.dart';
 import 'package:fluxer_app/features/input/utils/custom_keybind_chips.dart';
 import 'package:fluxer_app/features/input/utils/keybind_action_labels.dart';
@@ -123,6 +125,16 @@ class UserCustomKeybindsSection extends ConsumerWidget {
     final bool hasOverrides =
         preferences.customKeybinds.isNotEmpty ||
         preferences.disableBuiltinKeybinds;
+    final bool isPortuguese =
+        Localizations.localeOf(context).languageCode.toLowerCase() == 'pt';
+    final bool showLinuxPortalConfigure =
+        Platform.isLinux &&
+        ref.watch(
+          globalShortcutsProvider.select(
+            (GlobalShortcutsState s) => s.running,
+          ),
+        ) &&
+        ref.read(globalShortcutsProvider.notifier).supportsLinuxConfigure;
     final layout = context.layout;
     final TextStyle emptyStyle = context.textStyles.bodySmall.copyWith(
       color: context.colors.textTertiary,
@@ -158,6 +170,20 @@ class UserCustomKeybindsSection extends ConsumerWidget {
               label: l10n.keybindsAddKeybind,
               onPressed: () => unawaited(notifier.addCustomKeybind()),
             ),
+            if (showLinuxPortalConfigure)
+              FluxerButton.secondary(
+                size: FluxerButtonSize.compact,
+                fitContent: true,
+                icon: PhosphorIconsBold.keyboard,
+                label: isPortuguese
+                    ? 'Configurar atalhos globais (Wayland)'
+                    : 'Configure global shortcuts (Wayland)',
+                onPressed: () => unawaited(
+                  ref
+                      .read(globalShortcutsProvider.notifier)
+                      .configureLinuxShortcuts(),
+                ),
+              ),
             if (hasOverrides)
               FluxerButton.secondary(
                 size: FluxerButtonSize.compact,

@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/desktop/tray/linux_status_notifier_icon.dart';
 import 'package:fluxer_app/core/desktop/tray/native_status_icon.dart';
 import 'package:fluxer_app/core/desktop/tray/status_icon.dart';
 import 'package:fluxer_app/core/desktop/tray/status_notifier_host_provider.dart';
@@ -60,9 +62,14 @@ class DesktopTray with WindowListener {
   ({bool colored, MonochromeTrayIconTone tone})? _iconStyle;
   String? _visibilityLabelShown;
 
+  static StatusIcon _defaultCreateIcon({required VoidCallback onActivated}) =>
+      Platform.isLinux
+      ? LinuxStatusNotifierIcon.create(onActivated: onActivated)
+      : NativeStatusIcon.create(onActivated: onActivated);
+
   static Future<void> start(
     ProviderContainer container, {
-    StatusIconFactory createIcon = NativeStatusIcon.create,
+    StatusIconFactory createIcon = _defaultCreateIcon,
   }) async {
     if (_instance != null) {
       return;
