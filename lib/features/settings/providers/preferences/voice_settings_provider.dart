@@ -60,6 +60,10 @@ class VoiceSettings extends _$VoiceSettings {
     _update(state.copyWith(noiseSuppressionBackend: value));
   }
 
+  Future<void> setDeepFilterStrength(DeepFilterStrength value) async {
+    _update(state.copyWith(deepFilterStrength: value));
+  }
+
   Future<void> setEchoCancellation({required bool value}) async {
     _update(state.copyWith(echoCancellation: value));
   }

@@ -36,6 +36,11 @@ class _FakeSettings extends VoiceSettings {
   Future<void> setNoiseSuppressionBackend(NoiseSuppressionBackend value) async {
     state = state.copyWith(noiseSuppressionBackend: value);
   }
+
+  @override
+  Future<void> setDeepFilterStrength(DeepFilterStrength value) async {
+    state = state.copyWith(deepFilterStrength: value);
+  }
 }
 
 void main() {
@@ -134,5 +139,24 @@ void main() {
     await container.pump();
     await Future<void>.delayed(Duration.zero);
     expect(api.applied.last, NativeNoiseFilterBackend.none);
+  });
+
+  test('switches DeepFilterNet 3 strength presets live', () async {
+    await prepare();
+    expect(api.applied.last, NativeNoiseFilterBackend.deepFilter);
+
+    await container
+        .read(voiceSettingsProvider.notifier)
+        .setDeepFilterStrength(DeepFilterStrength.balanced);
+    await container.pump();
+    await Future<void>.delayed(Duration.zero);
+    expect(api.applied.last, NativeNoiseFilterBackend.deepFilterBalanced);
+
+    await container
+        .read(voiceSettingsProvider.notifier)
+        .setDeepFilterStrength(DeepFilterStrength.light);
+    await container.pump();
+    await Future<void>.delayed(Duration.zero);
+    expect(api.applied.last, NativeNoiseFilterBackend.deepFilterLight);
   });
 }

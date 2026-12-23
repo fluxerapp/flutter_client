@@ -38,6 +38,20 @@ enum NoiseSuppressionBackend {
 const NoiseSuppressionBackend kDefaultNoiseSuppressionBackend =
     NoiseSuppressionBackend.deepFilter;
 
+enum DeepFilterStrength {
+  light,
+  balanced,
+  maximum;
+
+  static DeepFilterStrength fromJson(String? value) {
+    return DeepFilterStrength.values.asNameMap()[value] ??
+        kDefaultDeepFilterStrength;
+  }
+}
+
+const DeepFilterStrength kDefaultDeepFilterStrength =
+    DeepFilterStrength.maximum;
+
 enum CameraResolution {
   low,
   medium,
@@ -169,6 +183,7 @@ class VoiceSettingsState {
     this.disableScreenSharePip = false,
     this.alwaysShowCallControls = false,
     this.shareScreenAudio = true,
+    this.deepFilterStrength = kDefaultDeepFilterStrength,
   });
 
   final String inputDeviceId;
@@ -210,6 +225,7 @@ class VoiceSettingsState {
   final bool disableScreenSharePip;
   final bool alwaysShowCallControls;
   final bool shareScreenAudio;
+  final DeepFilterStrength deepFilterStrength;
 
   bool get shouldMirrorOwnCamera =>
       mirrorCamera && cameraFacing == VoiceCameraFacing.front;
@@ -256,6 +272,7 @@ class VoiceSettingsState {
     bool? disableScreenSharePip,
     bool? alwaysShowCallControls,
     bool? shareScreenAudio,
+    DeepFilterStrength? deepFilterStrength,
   }) {
     return VoiceSettingsState(
       inputDeviceId: inputDeviceId ?? this.inputDeviceId,
@@ -316,6 +333,7 @@ class VoiceSettingsState {
       alwaysShowCallControls:
           alwaysShowCallControls ?? this.alwaysShowCallControls,
       shareScreenAudio: shareScreenAudio ?? this.shareScreenAudio,
+      deepFilterStrength: deepFilterStrength ?? this.deepFilterStrength,
     );
   }
 
@@ -359,6 +377,7 @@ class VoiceSettingsState {
       'disableScreenSharePip': disableScreenSharePip,
       'alwaysShowCallControls': alwaysShowCallControls,
       'shareScreenAudio': shareScreenAudio,
+      'deepFilterStrength': deepFilterStrength.name,
     };
   }
 
@@ -441,6 +460,9 @@ class VoiceSettingsState {
       disableScreenSharePip: json['disableScreenSharePip'] as bool? ?? false,
       alwaysShowCallControls: json['alwaysShowCallControls'] as bool? ?? false,
       shareScreenAudio: json['shareScreenAudio'] as bool? ?? true,
+      deepFilterStrength: DeepFilterStrength.fromJson(
+        json['deepFilterStrength'] as String?,
+      ),
     );
   }
 }

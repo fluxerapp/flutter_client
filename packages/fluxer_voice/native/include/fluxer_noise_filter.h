@@ -13,6 +13,8 @@ typedef enum {
   FNF_BACKEND_GATE = 1,
   FNF_BACKEND_RNNOISE = 2,
   FNF_BACKEND_DEEPFILTER = 3,
+  FNF_BACKEND_DEEPFILTER_BALANCED = 4,
+  FNF_BACKEND_DEEPFILTER_LIGHT = 5,
 } fnf_backend;
 
 typedef struct {

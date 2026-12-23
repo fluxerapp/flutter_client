@@ -92,6 +92,12 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
             color: context.colors.textPrimaryMuted,
           ),
         ),
+      if (resolveVoiceProcessing(
+            settings: settings,
+            unavailableBackends: ref.watch(voiceNoiseFilterProvider),
+          ).noiseSuppression ==
+          NoiseSuppressionBackend.deepFilter)
+        _deepFilterStrengthItem(context, ref, settings: settings),
       _automaticGainControlItem(context, ref, settings: settings),
     ];
   }
@@ -155,6 +161,9 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
           unawaited(settingsNotifier.setNoiseSuppressionBackend(value));
         },
       ),
+      if (selectedNoiseSuppressionBackend(settings) ==
+          NoiseSuppressionBackend.deepFilter)
+        _deepFilterStrengthItem(context, ref, settings: settings),
       FluxerSettingsSwitchItem(
         label: l10n.audioAndVideoEchoCancellationLabel,
         description: l10n.audioAndVideoEchoCancellationDescription,
@@ -165,6 +174,40 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
       ),
       _automaticGainControlItem(context, ref, settings: settings),
     ];
+  }
+
+  FluxerSettingsSelectRow<DeepFilterStrength> _deepFilterStrengthItem(
+    BuildContext context,
+    WidgetRef ref, {
+    required VoiceSettingsState settings,
+  }) {
+    final bool pt =
+        Localizations.localeOf(context).languageCode.toLowerCase() == 'pt';
+    String labelFor(DeepFilterStrength strength) => switch (strength) {
+      DeepFilterStrength.light => pt ? 'Suave (voz natural)' : 'Light (natural voice)',
+      DeepFilterStrength.balanced => pt ? 'Equilibrado' : 'Balanced',
+      DeepFilterStrength.maximum =>
+        pt ? 'Máximo (teclado mecânico)' : 'Maximum (mechanical keyboard)',
+    };
+    return FluxerSettingsSelectRow<DeepFilterStrength>(
+      label: pt ? 'Intensidade do DeepFilterNet 3' : 'DeepFilterNet 3 strength',
+      description: pt
+          ? 'Ajuste ao vivo entre voz mais natural ou corte máximo de teclas e ruído.'
+          : 'Switch live between natural voice preservation and maximum keyboard suppression.',
+      value: settings.deepFilterStrength,
+      items: <FluxerSelectItem<DeepFilterStrength>>[
+        for (final DeepFilterStrength strength in DeepFilterStrength.values)
+          FluxerSelectItem<DeepFilterStrength>(
+            value: strength,
+            label: labelFor(strength),
+          ),
+      ],
+      onChanged: (DeepFilterStrength value) {
+        unawaited(
+          ref.read(voiceSettingsProvider.notifier).setDeepFilterStrength(value),
+        );
+      },
+    );
   }
 
   FluxerSettingsSwitchItem _automaticGainControlItem(

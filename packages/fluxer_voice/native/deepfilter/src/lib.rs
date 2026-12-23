@@ -1,4 +1,4 @@
-use std::ffi::c_float;
+use std::ffi::{c_float, c_int};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use df::tract::{DfParams, DfTract, ReduceMask, RuntimeParams};
@@ -12,12 +12,17 @@ pub struct FnfDeepFilter {
 }
 
 impl FnfDeepFilter {
-    fn new() -> Option<Self> {
+    fn new(level: i32) -> Option<Self> {
         let params = DfParams::default();
+        let (atten_lim, min_db_thresh, post_filter_beta) = match level {
+            0 => (25.0, -18.0, 0.0),
+            1 => (45.0, -14.0, 0.01),
+            _ => (100.0, -10.0, 0.02),
+        };
         let runtime = RuntimeParams::default_with_ch(1)
-            .with_atten_lim(100.0)
-            .with_thresholds(-10.0, 35.0, 35.0)
-            .with_post_filter(0.02)
+            .with_atten_lim(atten_lim)
+            .with_thresholds(min_db_thresh, 35.0, 35.0)
+            .with_post_filter(post_filter_beta)
             .with_mask_reduce(ReduceMask::MAX);
         let template = DfTract::new(params, &runtime).ok()?;
         if template.hop_size != EXPECTED_HOP_SIZE {
@@ -30,7 +35,12 @@ impl FnfDeepFilter {
 
 #[no_mangle]
 pub extern "C" fn fnf_df_create() -> *mut FnfDeepFilter {
-    match catch_unwind(FnfDeepFilter::new) {
+    fnf_df_create_with_level(2)
+}
+
+#[no_mangle]
+pub extern "C" fn fnf_df_create_with_level(level: c_int) -> *mut FnfDeepFilter {
+    match catch_unwind(|| FnfDeepFilter::new(level)) {
         Ok(Some(state)) => Box::into_raw(Box::new(state)),
         _ => std::ptr::null_mut(),
     }

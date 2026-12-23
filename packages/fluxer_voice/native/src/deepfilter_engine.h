@@ -10,7 +10,7 @@ namespace fluxer_voice {
 
 class DeepFilterEngine {
  public:
-  static DeepFilterEngine* Create();
+  static DeepFilterEngine* Create(int level = 2);
 
   DeepFilterEngine(const DeepFilterEngine&) = delete;
   DeepFilterEngine& operator=(const DeepFilterEngine&) = delete;
@@ -28,7 +28,7 @@ class DeepFilterEngine {
   DeepFilterEngine() = default;
   ~DeepFilterEngine();
 
-  bool Init();
+  bool Init(int level);
 
   void Warm();
 

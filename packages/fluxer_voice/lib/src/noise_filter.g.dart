@@ -97,7 +97,14 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-enum NativeNoiseFilterBackend { none, gate, rnnoise, deepFilter }
+enum NativeNoiseFilterBackend {
+  none,
+  gate,
+  rnnoise,
+  deepFilter,
+  deepFilterBalanced,
+  deepFilterLight,
+}
 
 class NativeNoiseFilterStatus {
   NativeNoiseFilterStatus({

@@ -128,6 +128,26 @@ class VoiceHudMoreOptionsMenu extends ConsumerWidget {
             isSelected: selectedBackend == backend,
             onPressed: () => selectNoiseBackend(backend),
           ),
+        if (selectedBackend == NoiseSuppressionBackend.deepFilter) ...<Widget>[
+          const FluxerMenuDivider(),
+          FluxerMenuSectionHeader(
+            label:
+                Localizations.localeOf(context).languageCode.toLowerCase() ==
+                    'pt'
+                ? 'Intensidade DeepFilterNet 3'
+                : 'DeepFilterNet 3 Strength',
+          ),
+          for (final DeepFilterStrength strength in DeepFilterStrength.values)
+            FluxerMenuRadioItem(
+              label: _strengthLabel(context, strength),
+              isSelected: settings.deepFilterStrength == strength,
+              onPressed: () => unawaited(
+                ref
+                    .read(voiceSettingsProvider.notifier)
+                    .setDeepFilterStrength(strength),
+              ),
+            ),
+        ],
         const FluxerMenuDivider(),
         if (showSwitchToStandard)
           FluxerMenuItem(
@@ -149,5 +169,15 @@ class VoiceHudMoreOptionsMenu extends ConsumerWidget {
         voiceSettingsMenuItem(l10n, close: onClose, onOpen: onOpenSettings),
       ],
     );
+  }
+
+  String _strengthLabel(BuildContext context, DeepFilterStrength strength) {
+    final bool pt =
+        Localizations.localeOf(context).languageCode.toLowerCase() == 'pt';
+    return switch (strength) {
+      DeepFilterStrength.light => pt ? 'Suave' : 'Light',
+      DeepFilterStrength.balanced => pt ? 'Equilibrado' : 'Balanced',
+      DeepFilterStrength.maximum => pt ? 'Máximo' : 'Maximum',
+    };
   }
 }

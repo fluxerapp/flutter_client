@@ -309,7 +309,10 @@ void Benchmark(int backend, const char* name, int rate) {
 void TestKeyboardComparison() {
   for (const auto& entry :
        {std::pair<int, const char*>{FNF_BACKEND_RNNOISE, "rnnoise"},
-        std::pair<int, const char*>{FNF_BACKEND_DEEPFILTER, "deepfilter"}}) {
+        std::pair<int, const char*>{FNF_BACKEND_DEEPFILTER_LIGHT, "df_light"},
+        std::pair<int, const char*>{FNF_BACKEND_DEEPFILTER_BALANCED,
+                                    "df_bal"},
+        std::pair<int, const char*>{FNF_BACKEND_DEEPFILTER, "df_max"}}) {
     if (fnf_set_backend(entry.first) != 1) {
       continue;
     }
@@ -320,8 +323,11 @@ void TestKeyboardComparison() {
     const double after = Rms(clicks, 48000);
     std::printf("%-10s 48000 Hz keyboard clicks: %.1f dB\n", entry.second,
                 Db((after + 1e-6) / before));
-    if (entry.first == FNF_BACKEND_DEEPFILTER) {
+    if (entry.first == FNF_BACKEND_DEEPFILTER ||
+        entry.first == FNF_BACKEND_DEEPFILTER_BALANCED) {
       CHECK(Db((after + 1e-6) / before) < -20.0);
+    } else if (entry.first == FNF_BACKEND_DEEPFILTER_LIGHT) {
+      CHECK(Db((after + 1e-6) / before) < -12.0);
     }
   }
 }

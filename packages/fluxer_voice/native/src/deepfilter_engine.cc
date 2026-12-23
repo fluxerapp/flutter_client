@@ -55,12 +55,13 @@ bool ProcessUnit48k(FnfDeepFilter* state, const float* in, float* out) {
 
 }  // namespace
 
-DeepFilterEngine* DeepFilterEngine::Create() {
+DeepFilterEngine* DeepFilterEngine::Create(int level) {
 #ifndef FNF_ENABLE_DEEPFILTER
+  (void)level;
   return nullptr;
 #else
   auto* engine = new (std::nothrow) DeepFilterEngine();
-  if (engine != nullptr && !engine->Init()) {
+  if (engine != nullptr && !engine->Init(level)) {
     delete engine;
     return nullptr;
   }
@@ -84,14 +85,15 @@ DeepFilterEngine::~DeepFilterEngine() {
   }
 }
 
-bool DeepFilterEngine::Init() {
+bool DeepFilterEngine::Init(int level) {
 #ifndef FNF_ENABLE_DEEPFILTER
+  (void)level;
   return false;
 #else
   if (fnf_df_frame_size() != kModelFrames) {
     return false;
   }
-  state_ = fnf_df_create();
+  state_ = fnf_df_create_with_level(level);
   narrow_.up =
       speex_resampler_init(1, 16000, kModelRate, kResamplerQuality, nullptr);
   narrow_.down =

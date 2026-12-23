@@ -25,7 +25,8 @@ class VoiceNoiseFilter extends _$VoiceNoiseFilter {
     ) {
       if (previous == null ||
           requestedNoiseSuppressionBackend(previous) !=
-              requestedNoiseSuppressionBackend(next)) {
+              requestedNoiseSuppressionBackend(next) ||
+          previous.deepFilterStrength != next.deepFilterStrength) {
         unawaited(_applyBackend());
       }
     });
@@ -63,11 +64,12 @@ class VoiceNoiseFilter extends _$VoiceNoiseFilter {
       if (!ref.mounted || !FluxerNoiseFilter.instance.isSupported) {
         return;
       }
+      final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
       final NoiseSuppressionBackend backend = requestedNoiseSuppressionBackend(
-        ref.read(voiceSettingsProvider),
+        settings,
       );
       final bool applied = await FluxerNoiseFilter.instance.setBackend(
-        _nativeBackend(backend),
+        _nativeBackend(backend, settings.deepFilterStrength),
       );
       if (!backend.isNative) {
         _publish();
@@ -113,12 +115,20 @@ class VoiceNoiseFilter extends _$VoiceNoiseFilter {
   }
 }
 
-NativeNoiseFilterBackend _nativeBackend(NoiseSuppressionBackend backend) {
+NativeNoiseFilterBackend _nativeBackend(
+  NoiseSuppressionBackend backend,
+  DeepFilterStrength strength,
+) {
   return switch (backend) {
     NoiseSuppressionBackend.none ||
     NoiseSuppressionBackend.standard => NativeNoiseFilterBackend.none,
     NoiseSuppressionBackend.gate => NativeNoiseFilterBackend.gate,
     NoiseSuppressionBackend.rnnoise => NativeNoiseFilterBackend.rnnoise,
-    NoiseSuppressionBackend.deepFilter => NativeNoiseFilterBackend.deepFilter,
+    NoiseSuppressionBackend.deepFilter => switch (strength) {
+      DeepFilterStrength.light => NativeNoiseFilterBackend.deepFilterLight,
+      DeepFilterStrength.balanced =>
+        NativeNoiseFilterBackend.deepFilterBalanced,
+      DeepFilterStrength.maximum => NativeNoiseFilterBackend.deepFilter,
+    },
   };
 }

@@ -21,7 +21,14 @@ import 'package:pigeon/pigeon.dart';
     gobjectOptions: GObjectOptions(module: 'FluxerVoice'),
   ),
 )
-enum NativeNoiseFilterBackend { none, gate, rnnoise, deepFilter }
+enum NativeNoiseFilterBackend {
+  none,
+  gate,
+  rnnoise,
+  deepFilter,
+  deepFilterBalanced,
+  deepFilterLight,
+}
 
 class NativeNoiseFilterStatus {
   NativeNoiseFilterStatus({
