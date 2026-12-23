@@ -113,9 +113,7 @@ void main() {
             content: 'historical $i',
           ),
       ];
-      final String serverMessageId = _snowflakeForUtc(
-        DateTime.now().toUtc().add(const Duration(days: 1)),
-      );
+      final String serverMessageId = _snowflakeForUtc(DateTime.now().toUtc());
       final _SendAdapter adapter = _SendAdapter(
         serverMessageId: serverMessageId,
         latestMessages: latestMessages,
