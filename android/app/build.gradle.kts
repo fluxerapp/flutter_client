@@ -257,12 +257,12 @@ flutter {
 }
 
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.14.1")
-    add("fcmImplementation", platform("com.google.firebase:firebase-bom:35.2.0"))
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    add("fcmImplementation", platform("com.google.firebase:firebase-bom:35.3.0"))
     add("fcmImplementation", "com.google.firebase:firebase-messaging")
     add("fcmImplementation", "com.google.android.gms:play-services-cloud-messaging:17.4.0")
-    add("fcmImplementation", "com.google.android.play:age-signals:0.0.4")
-    add("fcmImplementation", "com.google.android.play:integrity:1.5.0")
+    add("fcmImplementation", "com.google.android.play:age-signals:0.0.6")
+    add("fcmImplementation", "com.google.android.play:integrity:1.7.0")
 }
