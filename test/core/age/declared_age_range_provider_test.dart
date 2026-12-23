@@ -467,20 +467,35 @@ void main() {
     }
   });
 
-  test('a self-declared Google age is never submitted', () async {
+  test('Google adult ages are sent with their source', () async {
+    for (final String source in <String>[
+      'tier_a',
+      'tier_b',
+      'tier_c',
+      'tier_d',
+    ]) {
+      final _Harness harness = _Harness(
+        platform: TargetPlatform.android,
+        payload: <String, Object>{..._adult, 'ageRangeSource': source},
+      );
+
+      expect(await harness.unlock(), isTrue);
+      expect(harness.outcome, DeclaredAgeUnlockOutcome.sent);
+      expect(harness.sends, <String>['submitPlay']);
+      expect(harness.api.sentClientData.single['age_range_source'], source);
+    }
+  });
+
+  test('the server can refuse a self-declared Google age', () async {
     final _Harness harness = _Harness(
       platform: TargetPlatform.android,
       payload: <String, Object>{..._adult, 'ageRangeSource': 'tier_a'},
     );
+    harness.api.playSubmitError = _refusal('AGE_RANGE_SOURCE_NOT_VERIFIED');
 
     expect(await harness.unlock(), isFalse);
+    expect(harness.sends, <String>['submitPlay']);
     expect(harness.outcome, DeclaredAgeUnlockOutcome.sourceNotVerified);
-    expect(
-      harness.container.read(declaredAgeFloorProvider),
-      DeclaredAgeFloor.none,
-    );
-    expect(harness.api.calls, isEmpty);
-    expect(harness.nativeCalls, <String>['age:request']);
   });
 
   test('an unverified source keeps the message from the server', () async {
