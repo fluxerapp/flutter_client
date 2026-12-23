@@ -34,7 +34,8 @@ List<Widget> buildVoiceStreamMenuItems(
           unawaited(
             ref
                 .read(voiceSessionProvider.notifier)
-                .toggleSelfStream(
+                .setSelfStream(
+                  enabled: false,
                   screenShareNotificationText:
                       l10n.voiceScreenShareNotificationText,
                 ),

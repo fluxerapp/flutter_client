@@ -6,6 +6,8 @@ import 'package:fluxer_app/features/settings/presentation/widgets/audio_level_me
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/services/mesh/mesh_signal.dart';
+import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/utils/audio/visualizer_level.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -13,10 +15,15 @@ import 'package:livekit_client/livekit_client.dart';
 
 const double _kMeterHeight = 24;
 
-AudioTrack? _localMicrophoneTrack(Room? room) {
-  final Track? track = room?.localParticipant
-      ?.getTrackPublicationBySource(TrackSource.microphone)
-      ?.track;
+typedef _InputSource = ({Room? room, VoiceMeshTransport? mesh});
+
+AudioTrack? _localMicrophoneTrack(_InputSource source) {
+  final VoiceMeshTransport? mesh = source.mesh;
+  final Track? track = mesh != null
+      ? mesh.localTrack(VoiceMeshSource.microphone)
+      : source.room?.localParticipant
+            ?.getTrackPublicationBySource(TrackSource.microphone)
+            ?.track;
   return track is AudioTrack ? track : null;
 }
 
@@ -34,35 +41,34 @@ class _VoiceInputLevelMeterState extends ConsumerState<VoiceInputLevelMeter> {
   AudioVisualizer? _visualizer;
   EventsListener<AudioVisualizerEvent>? _listener;
   int _generation = 0;
-  Room? _room;
+  _InputSource _source = (room: null, mesh: null);
+
+  Listenable? get _changes => _source.mesh?.local ?? _source.room;
 
   @override
   void initState() {
     super.initState();
-    ref.listenManual<Room?>(
-      voiceSessionProvider.select((VoiceSessionState s) => s.liveKitRoom),
-      (Room? _, Room? room) => _bindRoom(room),
+    ref.listenManual<_InputSource>(
+      voiceSessionProvider.select(
+        (VoiceSessionState s) => (room: s.liveKitRoom, mesh: s.mesh),
+      ),
+      (_, _InputSource source) {
+        _changes?.removeListener(_handleSourceChanged);
+        _source = source;
+        _changes?.addListener(_handleSourceChanged);
+        _handleSourceChanged();
+      },
       fireImmediately: true,
     );
   }
 
-  void _bindRoom(Room? room) {
-    if (!identical(room, _room)) {
-      _room?.removeListener(_handleRoomChanged);
-      _room = room;
-      room?.addListener(_handleRoomChanged);
-    }
-    _handleRoomChanged();
-  }
-
-  void _handleRoomChanged() {
-    unawaited(_attach(_localMicrophoneTrack(_room)));
+  void _handleSourceChanged() {
+    unawaited(_attach(_localMicrophoneTrack(_source)));
   }
 
   @override
   void dispose() {
-    _room?.removeListener(_handleRoomChanged);
-    _room = null;
+    _changes?.removeListener(_handleSourceChanged);
     _generation++;
     unawaited(_teardown());
     _level.dispose();
@@ -86,7 +92,7 @@ class _VoiceInputLevelMeterState extends ConsumerState<VoiceInputLevelMeter> {
     _track = track;
     final int generation = ++_generation;
     await _teardown();
-    if (!mounted) {
+    if (!mounted || generation != _generation) {
       return;
     }
     _level.value = 0;
@@ -98,10 +104,6 @@ class _VoiceInputLevelMeterState extends ConsumerState<VoiceInputLevelMeter> {
         track,
         options: const AudioVisualizerOptions(barCount: 8),
       );
-      if (generation != _generation) {
-        await visualizer.dispose();
-        return;
-      }
       _visualizer = visualizer;
       _listener = visualizer.createListener()
         ..on<AudioVisualizerEvent>((AudioVisualizerEvent event) {

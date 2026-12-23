@@ -290,21 +290,20 @@ class VoiceSession extends _$VoiceSession {
 
   Future<void> flipCamera() => _ctx.media.flipCamera();
 
-  Future<void> toggleSelfStream({
+  bool hasLocalScreenShare() => _ctx.screenShare.hasLocalScreenShare();
+
+  Future<void> setSelfStream({
+    required bool enabled,
     required String screenShareNotificationText,
     ScreenShareSource? source,
-  }) => _ctx.screenShare.toggleSelfStream(
+  }) => _ctx.screenShare.setSelfStream(
+    enabled: enabled,
     screenShareNotificationText: screenShareNotificationText,
     source: source,
   );
 
-  Future<void> changeSelfStreamSource({
-    required String screenShareNotificationText,
-    required ScreenShareSource source,
-  }) => _ctx.screenShare.changeSelfStreamSource(
-    screenShareNotificationText: screenShareNotificationText,
-    source: source,
-  );
+  Future<void> changeSelfStreamSource({required ScreenShareSource source}) =>
+      _ctx.screenShare.changeSelfStreamSource(source: source);
 
   Future<void> handleChannelUpdated(String channelId) =>
       _ctx.events.handleChannelUpdated(channelId);

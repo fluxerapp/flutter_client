@@ -37,6 +37,7 @@ import 'package:fluxer_app/features/voice/utils/connection/connection_voice_stat
 import 'package:fluxer_app/features/voice/utils/connection/media_teardown.dart';
 import 'package:fluxer_app/features/voice/utils/lifecycle/lifecycle_log.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_share_background.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_capability.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -353,7 +354,8 @@ class SessionTeardown {
     final String reasonSuffix = reason == null ? '' : ' after $reason';
     try {
       final LocalParticipant? localParticipant = room.localParticipant;
-      if (localParticipant != null && releaseLocalCapture) {
+      if (localParticipant != null &&
+          (releaseLocalCapture || screenSharePortalPicksSource)) {
         try {
           await localParticipant.setScreenShareEnabled(false);
         } on Object catch (error) {
@@ -361,6 +363,8 @@ class SessionTeardown {
             '[Voice] failed to disable screen share on disconnect: $error',
           );
         }
+      }
+      if (localParticipant != null && releaseLocalCapture) {
         try {
           await localParticipant.setCameraEnabled(false);
         } on Object catch (error) {

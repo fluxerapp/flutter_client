@@ -195,13 +195,10 @@ class SelfMedia {
     if (_ctx.teardown.selfConnectionVoiceState()?.selfVideo ?? false) {
       await toggleSelfVideo();
     }
-    if (_ctx.screenShare.hasPublishedLocalScreenShareVideo(
-      requireTrack: false,
-    )) {
-      await _ctx.screenShare.toggleSelfStream(
-        screenShareNotificationText: screenShareNotificationText,
-      );
-    }
+    await _ctx.screenShare.setSelfStream(
+      enabled: false,
+      screenShareNotificationText: screenShareNotificationText,
+    );
   }
 
   Future<void> flipCamera() async {

@@ -19,6 +19,8 @@ const Duration _kToolTimeout = Duration(seconds: 10);
 /// The application id linux/CMakeLists.txt gives a build of [environment].
 String linuxApplicationIdFor(AppBuildEnvironment environment) =>
     switch (environment) {
+      AppBuildEnvironment.canary when AppBuildEnvironment.localLinux =>
+        'com.fluxer.oxygen.custom',
       AppBuildEnvironment.canary => 'com.fluxer.oxygen.canary',
       AppBuildEnvironment.beta ||
       AppBuildEnvironment.stable => 'com.fluxer.oxygen',

@@ -73,17 +73,6 @@ class PublishPermissions {
     );
   }
 
-  bool _hasLocalScreenShareCapture() {
-    final VoiceMeshTransport? mesh = state.mesh;
-    if (mesh != null) {
-      return mesh.hasScreenShare;
-    }
-    return state.liveKitRoom?.localParticipant?.getTrackPublicationBySource(
-          TrackSource.screenShareVideo,
-        ) !=
-        null;
-  }
-
   bool _hasLocalCameraCapture() {
     final VoiceMeshTransport? mesh = state.mesh;
     if (mesh != null) {
@@ -104,7 +93,7 @@ class PublishPermissions {
       return;
     }
     if (!_ctx.screenShare.togglingScreenShare &&
-        _hasLocalScreenShareCapture()) {
+        _ctx.screenShare.hasLocalScreenShare()) {
       talker.info(
         '[Voice] Stopping screen share without permission ($reason).',
       );

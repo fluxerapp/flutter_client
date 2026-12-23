@@ -25,6 +25,7 @@ import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_share_background.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_capability.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
@@ -52,7 +53,15 @@ class ScreenShare {
 
   bool? lastReportedSelfStream;
 
-  Future<void> toggleSelfStream({
+  bool hasLocalScreenShare() =>
+      state.mesh?.hasScreenShare ??
+      (state.liveKitRoom?.localParticipant?.getTrackPublicationBySource(
+            TrackSource.screenShareVideo,
+          ) !=
+          null);
+
+  Future<void> setSelfStream({
+    required bool enabled,
     required String screenShareNotificationText,
     ScreenShareSource? source,
   }) async {
@@ -60,15 +69,17 @@ class ScreenShare {
     if (!s.isInVoice || s.channelId == null || !s.isConnected) {
       return;
     }
-    if (togglingScreenShare) {
+    if (togglingScreenShare || enabled == hasLocalScreenShare()) {
       return;
     }
-    final bool isSupported = ref
-        .read(screenShareCapabilityProvider)
-        .maybeWhen(data: (bool value) => value, orElse: () => false);
+    final bool isSupported =
+        !enabled ||
+        ref
+            .read(screenShareCapabilityProvider)
+            .maybeWhen(data: (bool value) => value, orElse: () => false);
     if (!isSupported) {
       talker.warning(
-        '[Voice] toggleSelfStream blocked: screen sharing is not supported '
+        '[Voice] setSelfStream blocked: screen sharing is not supported '
         'on this platform/device.',
       );
       state = state.copyWith(
@@ -77,18 +88,15 @@ class ScreenShare {
       return;
     }
     final VoiceMeshTransport? mesh = s.mesh;
-    if (mesh != null && Platform.isIOS) {
+    if (enabled && mesh != null && Platform.isIOS) {
       state = state.copyWith(
         errorMessage: kVoiceSessionErrorP2pScreenShareUnavailable,
       );
       return;
     }
-    final bool nextSelfStream = !hasPublishedLocalScreenShareVideo(
-      requireTrack: false,
-    );
-    if (nextSelfStream && !_ctx.permissions.canStreamInChannel()) {
+    if (enabled && !_ctx.permissions.canStreamInChannel()) {
       talker.warning(
-        '[Voice] toggleSelfStream blocked: no stream permission in channel.',
+        '[Voice] setSelfStream blocked: no stream permission in channel.',
       );
       return;
     }
@@ -97,12 +105,12 @@ class ScreenShare {
     if (mesh == null && (room == null || lp == null)) {
       return;
     }
-    talker.debug('[Voice] toggleSelfStream requested: enable=$nextSelfStream');
+    talker.debug('[Voice] setSelfStream requested: enable=$enabled');
     _clearScreenShareError();
     togglingScreenShare = true;
     try {
       final bool hasCapturePermission = await _requestScreenCapturePermission(
-        shouldEnableScreenShare: nextSelfStream,
+        shouldEnableScreenShare: enabled,
       );
       if (!hasCapturePermission) {
         if (!macPermissions.isSupported) {
@@ -112,7 +120,7 @@ class ScreenShare {
         }
         return;
       }
-      if (nextSelfStream) {
+      if (enabled) {
         final bool hasBackground = await enableAndroidScreenShareBackground(
           notificationText: screenShareNotificationText,
         );
@@ -135,7 +143,7 @@ class ScreenShare {
         final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
         if (mesh != null) {
           await mesh.setScreenShare(
-            nextSelfStream
+            enabled
                 ? applicator.buildScreenShareCaptureOptions(
                     settings,
                     sourceId: source?.id,
@@ -149,9 +157,9 @@ class ScreenShare {
             participant: lp,
             room: room,
             settings: settings,
-            enabled: nextSelfStream,
+            enabled: enabled,
             captureScreenAudio:
-                nextSelfStream &&
+                enabled &&
                 screenShareCapturesSystemAudio &&
                 settings.shareScreenAudio,
             sourceId: source?.id,
@@ -161,11 +169,17 @@ class ScreenShare {
       } on Object catch (e, st) {
         talker.error(
           '[Voice] setScreenShareEnabled failed '
-          '(enable=$nextSelfStream): $e',
+          '(enable=$enabled): $e',
           e,
           st,
         );
-        if (nextSelfStream) {
+        if (enabled) {
+          if (screenSharePortalPicksSource &&
+              identical(state.mesh, mesh) &&
+              identical(state.liveKitRoom, room)) {
+            // Audio publication can fail after LiveKit published the video.
+            await disableLocalScreenShare(room: room, participant: lp);
+          }
           await disableAndroidScreenShareBackground();
           if (await _ctx.teardown.handleCaptureFailure(
             MediaPermissionBlockedKind.screen,
@@ -180,24 +194,26 @@ class ScreenShare {
       if (awaitingBroadcast) {
         return;
       }
-      if (!nextSelfStream) {
+      if (!enabled) {
         await disableAndroidScreenShareBackground();
       }
-      talker.debug(
-        '[Voice] setScreenShareEnabled completed: enable=$nextSelfStream',
-      );
+      talker.debug('[Voice] setScreenShareEnabled completed: enable=$enabled');
       await reconcileSelfStreamState(
-        reason: nextSelfStream ? 'toggle_enable' : 'toggle_disable',
-        waitForPublication: nextSelfStream,
+        reason: enabled ? 'toggle_enable' : 'toggle_disable',
+        waitForPublication: enabled,
       );
       final bool published = hasPublishedLocalScreenShareVideo(
         requireTrack: true,
       );
-      if (nextSelfStream && !published) {
+      if (enabled && !published) {
         talker.warning(
           '[Voice] Screen-share track did not publish within the wait window.',
         );
-        await _cancelTimedOutAndroidScreenShare(room: room, participant: lp);
+        if ((Platform.isAndroid || screenSharePortalPicksSource) &&
+            identical(state.mesh, mesh) &&
+            identical(state.liveKitRoom, room)) {
+          await disableLocalScreenShare(room: room, participant: lp);
+        }
         await disableAndroidScreenShareBackground();
         state = state.copyWith(
           errorMessage: kVoiceSessionErrorScreenShareToggle,
@@ -206,9 +222,9 @@ class ScreenShare {
       }
       ref
           .read(activeScreenShareSourceProvider.notifier)
-          .set(nextSelfStream ? source : null);
+          .set(enabled ? source : null);
       _playScreenShareSound(
-        nextSelfStream ? FluxerSfxClip.streamStart : FluxerSfxClip.streamStop,
+        enabled ? FluxerSfxClip.streamStart : FluxerSfxClip.streamStop,
       );
     } finally {
       togglingScreenShare = false;
@@ -216,14 +232,9 @@ class ScreenShare {
   }
 
   Future<void> changeSelfStreamSource({
-    required String screenShareNotificationText,
     required ScreenShareSource source,
   }) async {
     if (!hasPublishedLocalScreenShareVideo(requireTrack: false)) {
-      await toggleSelfStream(
-        screenShareNotificationText: screenShareNotificationText,
-        source: source,
-      );
       return;
     }
     final VoiceSessionState s = state;
@@ -329,16 +340,6 @@ class ScreenShare {
     _playScreenShareSound(FluxerSfxClip.streamStart);
   }
 
-  Future<void> _cancelTimedOutAndroidScreenShare({
-    required Room? room,
-    required LocalParticipant? participant,
-  }) async {
-    if (!Platform.isAndroid) {
-      return;
-    }
-    await disableLocalScreenShare(room: room, participant: participant);
-  }
-
   Future<void> disableLocalScreenShare({
     required Room? room,
     required LocalParticipant? participant,
@@ -391,9 +392,6 @@ class ScreenShare {
       return;
     }
     final VoiceState? current = _ctx.teardown.selfConnectionVoiceState();
-    if (current?.selfStream == selfStream) {
-      return;
-    }
     ref
         .read(gatewayConnectionProvider)
         .updateVoiceState(
@@ -487,10 +485,9 @@ class ScreenShare {
           hasPublishedLocalScreenShareVideo(requireTrack: true)) {
         _clearScreenShareError();
       }
-      if (actualSelfStream == currentSelfStream) {
-        return;
-      }
-      if (lastReportedSelfStream == actualSelfStream) {
+      // A stop may arrive before the gateway echoes our start. Compare
+      // against our last update first so the stop is still delivered.
+      if ((lastReportedSelfStream ?? currentSelfStream) == actualSelfStream) {
         return;
       }
       talker.debug(

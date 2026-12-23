@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/voice/utils/e2ee/e2ee_status.dart';
 import 'package:fluxer_app/features/voice/utils/e2ee/p2p_mode.dart';
 import 'package:fluxer_app/features/voice/utils/lifecycle/lifecycle_log.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_share_background.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_capability.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -194,6 +195,13 @@ class RegionHotSwap {
           !identical(state.liveKitRoom, newRoom)) {
         return;
       }
+      if (screenSharePortalPicksSource) {
+        // The old room released the portal session and its audio loopback.
+        // Publish the stop even if the gateway is still echoing the start.
+        await _ctx.screenShare.reconcileSelfStreamState(
+          reason: 'region_portal_share_ended',
+        );
+      }
       _ctx.connection.runVoiceAsync(
         () => _ctx.localAudio.applyVoiceOutputRouting(
           ref.read(voiceSettingsProvider),
@@ -300,7 +308,7 @@ class RegionHotSwap {
       );
     }
     var shareDropped = false;
-    if (voiceState?.selfStream ?? false) {
+    if (!screenSharePortalPicksSource && (voiceState?.selfStream ?? false)) {
       final bool hasBackground = await isAndroidScreenShareBackgroundRunning();
       if (!hasBackground) {
         shareDropped = true;

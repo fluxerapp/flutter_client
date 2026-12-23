@@ -116,6 +116,18 @@ class VoiceSettings extends _$VoiceSettings {
     _update(state.copyWith(streamingMode: value));
   }
 
+  void applyScreenShareSetup(VoiceSettingsState draft) {
+    // Preserve device and call settings changed while the dialog was open.
+    _update(
+      state.copyWith(
+        streamingMode: draft.streamingMode,
+        screenshareResolution: draft.screenshareResolution,
+        videoFrameRate: draft.videoFrameRate,
+        shareScreenAudio: draft.shareScreenAudio,
+      ),
+    );
+  }
+
   Future<void> setScreenShareQuality({
     ScreenshareResolution? resolution,
     int? frameRate,

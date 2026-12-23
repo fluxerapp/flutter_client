@@ -107,15 +107,18 @@ class _VoiceScreenSharePickerModalState
       return;
     }
     setState(() => _pending = true);
-    final String notificationText = FluxerLocalizations.of(
-      context,
-    ).voiceScreenShareNotificationText;
-    await ref
-        .read(voiceSessionProvider.notifier)
-        .changeSelfStreamSource(
-          screenShareNotificationText: notificationText,
-          source: source,
-        );
+    final VoiceSession session = ref.read(voiceSessionProvider.notifier);
+    if (widget.mode == ScreenSharePickerMode.change) {
+      await session.changeSelfStreamSource(source: source);
+    } else {
+      await session.setSelfStream(
+        enabled: true,
+        screenShareNotificationText: FluxerLocalizations.of(
+          context,
+        ).voiceScreenShareNotificationText,
+        source: source,
+      );
+    }
     _close();
   }
 

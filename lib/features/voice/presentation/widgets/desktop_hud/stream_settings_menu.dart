@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_quality_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_quality_submenu.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_settings_view_provider.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_capability.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_labels.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_target.dart';
@@ -79,7 +80,9 @@ class VoiceStreamSettingsMenu extends ConsumerWidget {
           ),
         ],
         const FluxerMenuDivider(),
-        if (screenShareCapturesSystemAudio && screenShareAudioToggleAvailable)
+        if (!screenSharePortalPicksSource &&
+            screenShareCapturesSystemAudio &&
+            screenShareAudioToggleAvailable)
           FluxerMenuCheckboxItem(
             label: l10n.voiceScreenShareShareAudio,
             isChecked: shareAudio,

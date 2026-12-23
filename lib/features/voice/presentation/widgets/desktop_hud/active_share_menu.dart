@@ -36,7 +36,7 @@ class VoiceActiveShareMenu extends StatelessWidget {
             onStop();
           },
         ),
-        if (!screenSharePortalPicksSource)
+        if (usesScreenShareSourcePicker)
           FluxerMenuItem(
             label: l10n.voiceScreenShareChangeStream,
             icon: PhosphorIconsFill.monitorPlay,

@@ -737,8 +737,11 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
       _publishLocalChange();
       return;
     }
-    final List<LocalTrack> tracks =
-        await LocalVideoTrack.createScreenShareTracksWithAudio(options);
+    // LiveKit's audio helper forces captureScreenAudio on, even if the
+    // options explicitly disable it. Avoid requesting loopback altogether.
+    final List<LocalTrack> tracks = options.captureScreenAudio
+        ? await LocalVideoTrack.createScreenShareTracksWithAudio(options)
+        : <LocalTrack>[await LocalVideoTrack.createScreenShareTrack(options)];
     if (_closed) {
       for (final LocalTrack track in tracks) {
         await track.dispose();

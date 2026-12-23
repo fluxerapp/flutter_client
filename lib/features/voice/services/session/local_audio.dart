@@ -24,6 +24,7 @@ import 'package:fluxer_app/features/voice/utils/audio/effective_audio_state.dart
 import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/features/voice/utils/audio/publish_options.dart';
 import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_capability.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -268,7 +269,9 @@ class LocalAudio {
       final bool sharing = _ctx.screenShare.hasPublishedLocalScreenShareVideo(
         requireTrack: false,
       );
-      if (screenShareCodecChanged && sharing) {
+      // A new codec needs a fresh capture. On Wayland defer it to the
+      // next user-initiated share instead of reopening the system portal.
+      if (screenShareCodecChanged && sharing && !screenSharePortalPicksSource) {
         _ctx.screenShare.refreshingScreenShare = true;
         try {
           await applicator.refreshScreenShare(room: room, settings: next);
