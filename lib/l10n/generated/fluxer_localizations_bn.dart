@@ -163,13 +163,13 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get splashConnectionIssuesPrompt => 'Connection issues?';
 
   @override
-  String get splashStatusPageLink => 'স্ট্যাটাস পেজ';
+  String get splashStatusPageLink => 'স্ট্যাটাস পেজে যান';
 
   @override
   String get splashReadIncident => 'ঘটনাটি সম্পর্কে পড়ুন';
 
   @override
-  String get splashIncidentHistory => 'ঘটনাটির ইতিহাস';
+  String get splashIncidentHistory => 'ঘটনাটির ইতিহাস দেখুন';
 
   @override
   String get nagbarLearnMore => 'আরো জানুন';
@@ -234,7 +234,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
 
   @override
   String systemPermissionNotificationsMessage(String productName) {
-    return '$productName doesn\'t have permission to send notifications. You can enable it in your device settings.';
+    return '$productName-এর নোটিফিকেশন পাঠানোর কোনো অনুমতি নেই। আপনার ডিভাইসের সেটিংসে গিয়ে আপনি এটি চালু করতে পারেন।';
   }
 
   @override
@@ -305,7 +305,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
       'Enable notifications so you don\'t miss messages and mentions.';
 
   @override
-  String get nagbarEnableNotifications => 'Enable notifications';
+  String get nagbarEnableNotifications => 'নোটিফিকেশনগুলি চালু করুন';
 
   @override
   String get email => 'ই-মেইল';
@@ -10201,7 +10201,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get userSettingsNavProfile => 'Profile';
 
   @override
-  String get userSettingsNavSecurityLogin => 'Security & login';
+  String get userSettingsNavSecurityLogin => 'অ্যাকাউন্টের লগ-ইন ও নিরাপত্তা';
 
   @override
   String get userSettingsNavFluxerPlutonium => 'Fluxer Plutonium';
@@ -13546,7 +13546,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get navHome => 'Home';
 
   @override
-  String get navNotifications => 'Notifications';
+  String get navNotifications => 'নোটিফিকেশন';
 
   @override
   String get navYou => 'You';
@@ -18714,7 +18714,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
 
   @override
   String get inAppNotificationSemanticsHint =>
-      'Double tap to open. Swipe left for the next notification.';
+      'দুবার টিপে নোটিফিকেশনটি খুলে দেখুন। পরের নোটিফিকেশনগুলি দেখতে বাঁদিকে সরান।';
 
   @override
   String get notificationsUnreadMessageBadgeLabel =>
@@ -18969,7 +18969,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get streamerModeDisableSoundsLabel => 'Disable all sound effects';
 
   @override
-  String get streamerModeDisableNotificationsLabel => 'Disable notifications';
+  String get streamerModeDisableNotificationsLabel =>
+      'নোটিফিকেশনগুলি বন্ধ করুন';
 
   @override
   String get streamerModeNagbarMessage =>
@@ -22159,8 +22160,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString votes',
-      one: '$countString vote',
+      other: '$countStringটি ভোট',
+      one: '$countStringটি ভোট',
     );
     return '$_temp0';
   }
@@ -22174,7 +22175,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   }
 
   @override
-  String get pollLessThanAMinuteLeft => 'Less than a minute left';
+  String get pollLessThanAMinuteLeft => 'এক মিনিটেরও কম সময় বাকি';
 
   @override
   String pollMinutesLeft(int count) {
@@ -22185,8 +22186,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString minutes left',
-      one: '$countString minute left',
+      other: '$countString মিনিট বাকি',
+      one: '$countString মিনিট বাকি',
     );
     return '$_temp0';
   }
@@ -22200,8 +22201,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString hours left',
-      one: '$countString hour left',
+      other: '$countString ঘণ্টা বাকি',
+      one: '$countString ঘণ্টা বাকি',
     );
     return '$_temp0';
   }
@@ -22215,8 +22216,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString days left',
-      one: '$countString day left',
+      other: '$countString দিন বাকি',
+      one: '$countString দিন বাকি',
     );
     return '$_temp0';
   }
@@ -22274,7 +22275,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
 
   @override
   String pollResultTiedPercent(String percent) {
-    return '$percent each';
+    return 'প্রতিটি $percent করে';
   }
 
   @override
