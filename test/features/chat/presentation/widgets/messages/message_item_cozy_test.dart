@@ -2,6 +2,7 @@
 // ProviderScope written inline in pumpWidget.
 // ignore_for_file: riverpod_lint/scoped_providers_should_specify_dependencies
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
@@ -13,6 +14,7 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/author/message_author_line.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_row_layout.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/chat_preferences_provider.dart';
@@ -22,6 +24,7 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
+import '../../../../../helpers/input_modality_override.dart';
 import '../../../../../helpers/instance_runtime_config_override.dart';
 import '../../../../../helpers/message_item_test_overrides.dart';
 import '../../../../../helpers/open_test_database.dart';
@@ -142,7 +145,7 @@ void main() {
     );
 
     messageItemTestWidgets(
-      'long author names truncate instead of wrapping timestamp',
+      'timestamp wraps below an author name that fills the line',
       (tester) async {
         const String longName = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
         final DateTime now = DateTime.now();
@@ -165,16 +168,106 @@ void main() {
 
         final Finder nameFinder = find.textContaining('AAAA');
         final Finder timestampFinder = find.textContaining('12:00');
-        expect(nameFinder, findsOneWidget);
-        expect(timestampFinder, findsOneWidget);
+        final Rect name = tester.getRect(nameFinder);
+        final Rect stamp = tester.getRect(timestampFinder);
         expect(
-          (tester.getTopLeft(timestampFinder).dy -
-                  tester.getTopLeft(nameFinder).dy)
-              .abs(),
-          lessThan(10),
+          tester.renderObject<RenderParagraph>(nameFinder).didExceedMaxLines,
+          isTrue,
         );
+        expect(name.right, lessThanOrEqualTo(320 - 16));
+        expect(stamp.top, greaterThanOrEqualTo(name.bottom));
+        expect(stamp.left, moreOrLessEquals(name.left + 7.2));
       },
     );
+
+    messageItemTestWidgets(
+      'timestamp wraps while a fitting author name stays whole',
+      (tester) async {
+        final DateTime now = DateTime.now();
+        final DateTime timestamp = DateTime(now.year, now.month, now.day, 12);
+        await tester.binding.setSurfaceSize(const Size(320, 640));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        Future<void> pumpName(String name) async {
+          await tester.pumpWidget(
+            _app(
+              MessageItem(
+                message: _message().copyWith(
+                  authorName: name,
+                  timestamp: timestamp,
+                ),
+                renderSettings: _cozySettings,
+              ),
+            ),
+          );
+          await tester.pump();
+        }
+
+        await pumpName('A');
+        final Finder timestampFinder = find.textContaining('12:00');
+        final double glyph = tester.getSize(find.text('A')).width;
+        final double stampWidth = tester.getSize(timestampFinder).width;
+        final double lineWidth = tester
+            .renderObject<RenderBox>(find.byType(MessageAuthorLine))
+            .constraints
+            .maxWidth;
+        final String name = 'A' * (lineWidth / glyph).floor();
+        expect(name.length * glyph + 7.2 + stampWidth, greaterThan(lineWidth));
+
+        await pumpName(name);
+        final Finder nameFinder = find.text(name);
+        final Rect nameRect = tester.getRect(nameFinder);
+        final Rect stamp = tester.getRect(timestampFinder);
+        expect(
+          tester.renderObject<RenderParagraph>(nameFinder).didExceedMaxLines,
+          isFalse,
+        );
+        expect(stamp.top, greaterThanOrEqualTo(nameRect.bottom));
+        expect(stamp.left, moreOrLessEquals(nameRect.left + 7.2));
+      },
+    );
+
+    for (final bool touch in <bool>[false, true]) {
+      messageItemTestWidgets(
+        'author line keeps the action bar inset only off the body '
+        '(touch: $touch)',
+        (tester) async {
+          await tester.binding.setSurfaceSize(const Size(800, 600));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          await tester.pumpWidget(
+            _app(
+              Align(
+                alignment: AlignmentDirectional.topStart,
+                child: SizedBox(
+                  width: 402,
+                  child: MessageItem(
+                    message: _message(),
+                    renderSettings: _cozySettings,
+                  ),
+                ),
+              ),
+              overrides: [inputModalityOverride(touch: touch)],
+            ),
+          );
+          await tester.pump();
+
+          final double line = tester
+              .renderObject<RenderBox>(find.byType(MessageAuthorLine))
+              .constraints
+              .maxWidth;
+          final double body = tester
+              .renderObject<RenderBox>(
+                find.textContaining('hello world', findRichText: true).first,
+              )
+              .constraints
+              .maxWidth;
+          expect(
+            line,
+            402 - 2 * kMessageRowPaddingHorizontal - kMessageAvatarColumnWidth,
+          );
+          expect(line - body, touch ? 0 : 48);
+        },
+      );
+    }
 
     messageItemTestWidgets('relative day label follows the local day', (
       tester,

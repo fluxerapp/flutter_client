@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoDatePicker;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/age/age_blocks_provider.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/instance_constants.dart';
 import 'package:fluxer_app/core/instance/runtime_config.dart';
@@ -21,9 +22,11 @@ import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/checkbox/fluxer_checkbox.dart';
 import 'package:fluxer_app/features/ui/input/fluxer_input.dart';
 import 'package:fluxer_app/features/ui/text_link/fluxer_text_link.dart';
+import 'package:fluxer_app/features/ui/tooltip/fluxer_missing_fields_tooltip.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
+import '../../../../helpers/fake_email_sign_in_repository.dart';
 import '../../../../helpers/test_l10n.dart';
 
 const RegistrationDraft _completeDraft = RegistrationDraft(
@@ -157,6 +160,82 @@ void main() {
 
     expect(find.text(testL10n.registerClosed), findsOneWidget);
     expect(_submitButton(tester).onPressed, isNull);
+  });
+
+  testWidgets('blocks submit with a notice after an age block', (tester) async {
+    final InstanceConfigSnapshot instance = _snapshot(selfHosted: true);
+    final ProviderContainer container = _containerFor(instance);
+    container.read(registrationDraftProvider.notifier).update(_completeDraft);
+    container.read(ageBlocksProvider.notifier).blockAfterRemoval(instance);
+
+    await tester.pumpWidget(_app(container));
+    await tester.pumpAndSettle();
+
+    expect(find.text(testL10n.ageBlockedDescription), findsOneWidget);
+    expect(_submitButton(tester).onPressed, isNull);
+  });
+
+  for (final bool available in <bool>[true, false]) {
+    testWidgets('a unique username is checked, available: $available', (
+      tester,
+    ) async {
+      final ProviderContainer container = _containerFor(
+        _snapshot(selfHosted: true, tagStyle: TagStyleSchema.none),
+        repository: FakeEmailSignInRepository()..usernameAvailable = available,
+      );
+      container
+          .read(registrationDraftProvider.notifier)
+          .update(
+            RegistrationDraft(
+              email: _completeDraft.email,
+              username: 'anna',
+              password: _completeDraft.password,
+              confirmPassword: _completeDraft.confirmPassword,
+              birthMonth: _completeDraft.birthMonth,
+              birthDay: _completeDraft.birthDay,
+              birthYear: _completeDraft.birthYear,
+              consent: true,
+            ),
+          );
+
+      await tester.pumpWidget(_app(container));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(testL10n.registerUsernameAvailable),
+        available ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text(testL10n.registerUsernameTaken),
+        available ? findsNothing : findsOneWidget,
+      );
+      expect(_submitButton(tester).onPressed, available ? isNotNull : isNull);
+    });
+  }
+
+  testWidgets('names the fields that are still empty', (tester) async {
+    final ProviderContainer container = _containerFor(
+      _snapshot(selfHosted: true),
+    );
+
+    await tester.pumpWidget(_app(container));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<FluxerMissingFieldsTooltip>(
+            find.byType(FluxerMissingFieldsTooltip),
+          )
+          .fields,
+      <String>[
+        testL10n.email,
+        testL10n.password,
+        testL10n.registerConfirmPassword,
+        testL10n.registerDateOfBirth,
+      ],
+    );
   });
 
   testWidgets('accepts the same draft when registration is open', (
@@ -445,6 +524,7 @@ InstanceConfigSnapshot _snapshot({
   InstanceRegistrationModeSchema mode = InstanceRegistrationModeSchema.open,
   bool collectDateOfBirth = true,
   bool adminRegistrationUrlsEnabled = false,
+  TagStyleSchema tagStyle = TagStyleSchema.random,
 }) {
   return InstanceConfigSnapshot(
     apiBaseUrl: 'https://self.example/api',
@@ -478,7 +558,7 @@ InstanceConfigSnapshot _snapshot({
         emailsEnabled: true,
         phoneVerificationEnabled: false,
         accountIdentity: AccountIdentityModeSchema.email,
-        tagStyle: TagStyleSchema.random,
+        tagStyle: tagStyle,
       ),
       gif: const InstanceGifSchema(
         provider: 'tenor',

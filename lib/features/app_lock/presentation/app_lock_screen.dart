@@ -223,6 +223,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
       backgroundColor: Colors.transparent,
       body: StarfieldBackground(
         child: AuthViewport(
+          overStarfield: true,
           maxWidth: 448,
           padding: EdgeInsets.symmetric(
             horizontal: layout.s6,

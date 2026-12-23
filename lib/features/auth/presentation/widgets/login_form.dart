@@ -9,18 +9,14 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/providers/screen_reader_active_provider.dart';
 import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/auth/data/browser_sign_in_service.dart';
-import 'package:fluxer_app/features/auth/domain/login_error.dart';
 import 'package:fluxer_app/features/auth/presentation/sheets/instance_selector_sheet.dart';
-import 'package:fluxer_app/features/auth/presentation/widgets/form_error_text.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/error_notice.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/instance_selector.dart';
-import 'package:fluxer_app/features/auth/presentation/widgets/offline_account_switcher_link.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/sso_button.dart';
 import 'package:fluxer_app/features/auth/providers/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/features/auth/providers/instance_selector_provider.dart';
 import 'package:fluxer_app/features/auth/providers/instance_snapshot_provider.dart';
-import 'package:fluxer_app/features/auth/providers/login_error_l10n.dart';
 import 'package:fluxer_app/features/auth/providers/login_view_model.dart';
-import 'package:fluxer_app/features/shell/presentation/widgets/service_status_connection_footer.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/input/fluxer_input.dart';
 import 'package:fluxer_app/features/ui/text_link/fluxer_text_link.dart';
@@ -206,7 +202,6 @@ class _LoginFormState extends ConsumerState<LoginForm>
     final vm = ref.watch(loginViewModelProvider);
     final notifier = ref.read(loginViewModelProvider.notifier);
     final layout = context.layout;
-    final errorText = resolveLoginError(vm, strings);
     final bool canAuthenticate = ref.watch(
       instanceSelectorCanAuthenticateProvider,
     );
@@ -331,31 +326,7 @@ class _LoginFormState extends ConsumerState<LoginForm>
                 color: context.colors.textTertiary,
               ),
             SizedBox(height: layout.s6),
-            AnimatedSize(
-              duration: context.motion.fast,
-              curve: context.motion.curve,
-              alignment: Alignment.topCenter,
-              child: errorText != null
-                  ? Padding(
-                      padding: EdgeInsets.only(bottom: layout.s2),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AuthFormErrorText(errorText),
-                          if (vm.errorType ==
-                              LoginError.serviceUnavailable) ...[
-                            SizedBox(height: layout.s2),
-                            OfficialInstanceStatusPageLink(
-                              style: context.textStyles.bodySmall,
-                            ),
-                            SizedBox(height: layout.s2),
-                            const OfflineAccountSwitcherLink(),
-                          ],
-                        ],
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
+            SignInErrorNotice(padding: EdgeInsets.only(bottom: layout.s2)),
             FluxerButton.primary(
               onPressed: canSubmit ? _submitLogin : null,
               label: strings.logIn,

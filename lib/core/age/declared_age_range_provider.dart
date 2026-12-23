@@ -243,9 +243,6 @@ class DeclaredAgeUnlock extends Notifier<DeclaredAgeUnlockResult?> {
         if (range == null) {
           return _result(DeclaredAgeUnlockOutcome.failed);
         }
-        if (range.isSelfDeclared) {
-          return _result(DeclaredAgeUnlockOutcome.sourceNotVerified);
-        }
         await sendPlayIntegrityAdultAge(
           ref,
           range: range,

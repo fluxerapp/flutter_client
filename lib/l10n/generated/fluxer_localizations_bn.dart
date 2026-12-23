@@ -163,13 +163,13 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get splashConnectionIssuesPrompt => 'Connection issues?';
 
   @override
-  String get splashStatusPageLink => 'স্ট্যাটাস পেজ';
+  String get splashStatusPageLink => 'স্ট্যাটাস পেজে যান';
 
   @override
   String get splashReadIncident => 'ঘটনাটি সম্পর্কে পড়ুন';
 
   @override
-  String get splashIncidentHistory => 'ঘটনাটির ইতিহাস';
+  String get splashIncidentHistory => 'ঘটনাটির ইতিহাস দেখুন';
 
   @override
   String get nagbarLearnMore => 'আরো জানুন';
@@ -234,7 +234,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
 
   @override
   String systemPermissionNotificationsMessage(String productName) {
-    return '$productName doesn\'t have permission to send notifications. You can enable it in your device settings.';
+    return '$productName-এর নোটিফিকেশন পাঠানোর কোনো অনুমতি নেই। আপনার ডিভাইসের সেটিংসে গিয়ে আপনি এটি চালু করতে পারেন।';
   }
 
   @override
@@ -305,7 +305,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
       'Enable notifications so you don\'t miss messages and mentions.';
 
   @override
-  String get nagbarEnableNotifications => 'Enable notifications';
+  String get nagbarEnableNotifications => 'নোটিফিকেশনগুলি চালু করুন';
 
   @override
   String get email => 'ই-মেইল';
@@ -355,6 +355,131 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
           'By signing in, you agree to the <privacy>Privacy policy</privacy>.',
     });
     return '$_temp0';
+  }
+
+  @override
+  String get signInOrCreateHeading => 'Sign in or create an account';
+
+  @override
+  String get signInCreateAccountHeading => 'Create your account';
+
+  @override
+  String get signInPasswordHeading => 'Enter your password';
+
+  @override
+  String signInCodeSentTo(String email) {
+    return 'Enter the code we sent to $email.';
+  }
+
+  @override
+  String get signInCodeHint => '6-digit code';
+
+  @override
+  String signInCodeResendIn(int seconds) {
+    return 'Send a new code in ${seconds}s';
+  }
+
+  @override
+  String get signInCodeResent => 'We sent a new code.';
+
+  @override
+  String get signInUseDifferentEmail => 'Use a different email';
+
+  @override
+  String get signInRegistrationClosed =>
+      'No account uses this email, and this instance isn\'t taking new accounts right now.';
+
+  @override
+  String get signUpProfileHeading => 'Welcome! Let\'s set up your profile';
+
+  @override
+  String get signUpProfileDescription =>
+      'This is how other people will see you.';
+
+  @override
+  String signUpUsernameTagHint(String example) {
+    return 'A number is added after your username, like $example. You can change both later.';
+  }
+
+  @override
+  String get signUpUsernameUniqueHint =>
+      'Pick a username nobody else has. You can change it later.';
+
+  @override
+  String get signUpUsernameSample => 'name';
+
+  @override
+  String signUpCodeNote(String email) {
+    return 'You sign in with a code we email to $email. You can set a password later in Settings, under Account.';
+  }
+
+  @override
+  String get signUpNameNotAllowed => 'Try a different name.';
+
+  @override
+  String signUpLegalNotice(String links) {
+    String _temp0 = intl.Intl.selectLogic(links, {
+      'both':
+          'By creating an account, you agree to the <terms>terms of service</terms>. The <privacy>privacy policy</privacy> explains how we handle your data.',
+      'terms':
+          'By creating an account, you agree to the <terms>terms of service</terms>.',
+      'other':
+          'The <privacy>privacy policy</privacy> explains how we handle your data.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get signUpBuiltInRulesNotice =>
+      'By creating an account, you agree that this instance has no tolerance for objectionable content or abusive users, and that its administrators can remove content and accounts that break these rules.';
+
+  @override
+  String get signInWithoutEmail => 'Continue without email';
+
+  @override
+  String get signInUseEmailInstead => 'Use email instead';
+
+  @override
+  String get signUpNameHeading => 'What should we call you?';
+
+  @override
+  String get signUpNameDescription =>
+      'You can add an email later to sign in on other devices.';
+
+  @override
+  String ageBlockedHeading(String productName) {
+    return 'You can\'t use $productName yet';
+  }
+
+  @override
+  String get ageBlockedDescription =>
+      'You need to be a little older to have an account.';
+
+  @override
+  String get ageBlockedAccountDeletedDescription =>
+      'You need to be a little older to have an account. We\'ve signed you out, and this account and the date you entered will be deleted.';
+
+  @override
+  String get ageBlockedSignInExisting => 'Sign in to an existing account';
+
+  @override
+  String missingFieldsTooltip(String fields) {
+    return 'Fill out the following fields: $fields';
+  }
+
+  @override
+  String listConjunctionPair(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String listConjunctionMiddle(String items, String next) {
+    return '$items, $next';
+  }
+
+  @override
+  String listConjunctionLast(String items, String last) {
+    return '$items, and $last';
   }
 
   @override
@@ -10076,7 +10201,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get userSettingsNavProfile => 'Profile';
 
   @override
-  String get userSettingsNavSecurityLogin => 'Security & login';
+  String get userSettingsNavSecurityLogin => 'অ্যাকাউন্টের লগ-ইন ও নিরাপত্তা';
 
   @override
   String get userSettingsNavFluxerPlutonium => 'Fluxer Plutonium';
@@ -13421,7 +13546,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get navHome => 'Home';
 
   @override
-  String get navNotifications => 'Notifications';
+  String get navNotifications => 'নোটিফিকেশন';
 
   @override
   String get navYou => 'You';
@@ -18589,7 +18714,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
 
   @override
   String get inAppNotificationSemanticsHint =>
-      'Double tap to open. Swipe left for the next notification.';
+      'দুবার টিপে নোটিফিকেশনটি খুলে দেখুন। পরের নোটিফিকেশনগুলি দেখতে বাঁদিকে সরান।';
 
   @override
   String get notificationsUnreadMessageBadgeLabel =>
@@ -18844,7 +18969,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   String get streamerModeDisableSoundsLabel => 'Disable all sound effects';
 
   @override
-  String get streamerModeDisableNotificationsLabel => 'Disable notifications';
+  String get streamerModeDisableNotificationsLabel =>
+      'নোটিফিকেশনগুলি বন্ধ করুন';
 
   @override
   String get streamerModeNagbarMessage =>
@@ -22034,8 +22160,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString votes',
-      one: '$countString vote',
+      other: '$countStringটি ভোট',
+      one: '$countStringটি ভোট',
     );
     return '$_temp0';
   }
@@ -22049,7 +22175,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   }
 
   @override
-  String get pollLessThanAMinuteLeft => 'Less than a minute left';
+  String get pollLessThanAMinuteLeft => 'এক মিনিটেরও কম সময় বাকি';
 
   @override
   String pollMinutesLeft(int count) {
@@ -22060,8 +22186,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString minutes left',
-      one: '$countString minute left',
+      other: '$countString মিনিট বাকি',
+      one: '$countString মিনিট বাকি',
     );
     return '$_temp0';
   }
@@ -22075,8 +22201,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString hours left',
-      one: '$countString hour left',
+      other: '$countString ঘণ্টা বাকি',
+      one: '$countString ঘণ্টা বাকি',
     );
     return '$_temp0';
   }
@@ -22090,8 +22216,8 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$countString days left',
-      one: '$countString day left',
+      other: '$countString দিন বাকি',
+      one: '$countString দিন বাকি',
     );
     return '$_temp0';
   }
@@ -22149,7 +22275,7 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
 
   @override
   String pollResultTiedPercent(String percent) {
-    return '$percent each';
+    return 'প্রতিটি $percent করে';
   }
 
   @override

@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/shell/presentation/widgets/service_status_co
 import 'package:fluxer_app/features/shell/providers/service_status/incident_provider.dart';
 import 'package:fluxer_app/features/shell/providers/service_status/maintenance_provider.dart';
 import 'package:fluxer_app/features/ui/background/starfield_background.dart';
+import 'package:fluxer_app/features/ui/background/starfield_readable_content.dart';
 import 'package:fluxer_app/features/ui/icons/instance_branding_image.dart'
     show InstanceBrandMark;
 import 'package:fluxer_app/material_ui.dart';
@@ -99,14 +100,21 @@ class _ReconnectingScreenState extends ConsumerState<ReconnectingScreen> {
                     const Spacer(flex: 2),
                     const InstanceBrandMark(size: _kBrandMarkSize),
                     SizedBox(height: context.layout.s6),
-                    const InstanceUnavailableMessage(),
-                    SizedBox(height: context.layout.s6),
-                    ServiceStatusConnectionFooter(
-                      promptStyle: context.textStyles.bodySmall.copyWith(
-                        color: context.colors.textPrimaryMuted,
-                      ),
-                      linkStyle: context.textStyles.bodySmall.copyWith(
-                        color: context.colors.textLink,
+                    StarfieldReadableContent(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const InstanceUnavailableMessage(),
+                          SizedBox(height: context.layout.s6),
+                          ServiceStatusConnectionFooter(
+                            promptStyle: context.textStyles.bodySmall.copyWith(
+                              color: context.colors.textPrimaryMuted,
+                            ),
+                            linkStyle: context.textStyles.bodySmall.copyWith(
+                              color: context.colors.textLink,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const Spacer(flex: 3),

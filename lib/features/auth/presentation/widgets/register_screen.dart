@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/age/age_blocks_provider.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/instance/legal_links.dart';
 import 'package:fluxer_app/core/instance/runtime_config.dart';
@@ -11,26 +12,23 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/accessibility/utils/screen_reader_announce.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/date_of_birth_field.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/form_error_text.dart';
-import 'package:fluxer_app/features/auth/providers/auth_providers.dart';
+import 'package:fluxer_app/features/auth/providers/age_block_provider.dart';
 import 'package:fluxer_app/features/auth/providers/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/features/auth/providers/instance_snapshot_provider.dart';
 import 'package:fluxer_app/features/auth/providers/login_error_l10n.dart';
 import 'package:fluxer_app/features/auth/providers/login_view_model.dart';
 import 'package:fluxer_app/features/auth/providers/pending_registration_url_code_provider.dart';
 import 'package:fluxer_app/features/auth/providers/registration_draft_provider.dart';
+import 'package:fluxer_app/features/auth/providers/username_availability_provider.dart';
+import 'package:fluxer_app/features/auth/utils/username_format.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/checkbox/fluxer_checkbox.dart';
 import 'package:fluxer_app/features/ui/input/fluxer_input.dart';
 import 'package:fluxer_app/features/ui/text_link/fluxer_text_link.dart';
+import 'package:fluxer_app/features/ui/tooltip/fluxer_missing_fields_tooltip.dart';
 import 'package:fluxer_app/features/ui/warning_alert/fluxer_warning_alert.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-
-enum _UsernameAvailability { idle, checking, available, taken }
-
-const int _kMaxUsernameLength = 32;
-final RegExp _kUsernamePattern = RegExp(r'^[a-zA-Z0-9_]+$');
-const Duration _kAvailabilityCheckDelay = Duration(milliseconds: 350);
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({required this.onBack, super.key});
@@ -59,10 +57,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _consent = false;
   bool _isRestoringDraft = false;
 
-  Timer? _availabilityTimer;
-  String _availabilityUsername = '';
-  _UsernameAvailability _availability = _UsernameAvailability.idle;
-
   void _onDateOfBirthChanged(int? year, int? month, int? day) {
     setState(() {
       _birthYear = year;
@@ -86,9 +80,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     });
     _emailController.addListener(_saveDraft);
     _displayNameController.addListener(_saveDraft);
-    _usernameController
-      ..addListener(_saveDraft)
-      ..addListener(_scheduleAvailabilityCheck);
+    _usernameController.addListener(_saveDraft);
     _passwordController.addListener(_saveDraft);
     _confirmController.addListener(_saveDraft);
   }
@@ -145,58 +137,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   String get _trimmedUsername => _usernameController.text.trim();
 
-  bool get _usernameFormatValid =>
-      _trimmedUsername.length <= _kMaxUsernameLength &&
-      _kUsernamePattern.hasMatch(_trimmedUsername);
-
-  _UsernameAvailability get _currentAvailability =>
-      _availabilityUsername == _trimmedUsername
-      ? _availability
-      : _UsernameAvailability.idle;
-
-  void _scheduleAvailabilityCheck() {
-    _availabilityTimer?.cancel();
-    final String username = _trimmedUsername;
-    if (!ref.read(authInstanceRuntimeConfigProvider).uniqueUsernames ||
-        username.isEmpty ||
-        !_usernameFormatValid) {
-      return;
-    }
-    if (username == _availabilityUsername &&
-        _availability != _UsernameAvailability.idle) {
-      return;
-    }
-    _availabilityTimer = Timer(
-      _kAvailabilityCheckDelay,
-      () => unawaited(_checkAvailability(username)),
-    );
-  }
-
-  Future<void> _checkAvailability(String username) async {
-    setState(() {
-      _availabilityUsername = username;
-      _availability = _UsernameAvailability.checking;
-    });
-    _UsernameAvailability next;
-    try {
-      final bool available = await ref
-          .read(authRepositoryProvider)
-          .isUsernameAvailable(username);
-      next = available
-          ? _UsernameAvailability.available
-          : _UsernameAvailability.taken;
-    } on Exception {
-      next = _UsernameAvailability.idle;
-    }
-    if (!mounted || _availabilityUsername != username) {
-      return;
-    }
-    setState(() => _availability = next);
-  }
-
   @override
   void dispose() {
-    _availabilityTimer?.cancel();
     _emailController.dispose();
     _displayNameController.dispose();
     _usernameController.dispose();
@@ -212,14 +154,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _isFormValid({
     required bool requiresDateOfBirth,
     required bool usernameSignIn,
-    required bool uniqueUsernames,
+    required bool usernameTaken,
   }) {
     final bool identityValid = usernameSignIn
-        ? _trimmedUsername.isNotEmpty && _usernameFormatValid
+        ? isValidUsername(_trimmedUsername)
         : _emailRegex.hasMatch(_emailController.text.trim());
     return identityValid &&
-        !(uniqueUsernames &&
-            _currentAvailability == _UsernameAvailability.taken) &&
+        !usernameTaken &&
         _passwordController.text.isNotEmpty &&
         _confirmController.text.isNotEmpty &&
         (!requiresDateOfBirth ||
@@ -241,11 +182,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       registrationUrlCode: registrationUrlCode,
     );
     if (!canRegister ||
+        ref.read(authInstanceAgeBlockProvider) != AgeBlockStatus.none ||
         ref.read(loginViewModelProvider).pendingApprovalUserId != null ||
         !_isFormValid(
           requiresDateOfBirth: runtime.collectDateOfBirth,
           usernameSignIn: runtime.usernameSignIn,
-          uniqueUsernames: runtime.uniqueUsernames,
+          usernameTaken:
+              ref.read(usernameAvailabilityProvider(_trimmedUsername)).value ==
+              false,
         )) {
       return;
     }
@@ -324,6 +268,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       ),
     );
     final bool isRegistrationClosed = !canRegister;
+    final bool ageBlocked =
+        ref.watch(authInstanceAgeBlockProvider) != AgeBlockStatus.none;
     final bool usernameSignIn = ref.watch(
       authInstanceRuntimeConfigProvider.select(
         (InstanceRuntimeConfig config) => config.usernameSignIn,
@@ -334,10 +280,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         (InstanceRuntimeConfig config) => config.uniqueUsernames,
       ),
     );
-    final _UsernameAvailability availability = _currentAvailability;
-    final String? usernameStatus = switch (availability) {
-      _UsernameAvailability.taken => l10n.registerUsernameTaken,
-      _UsernameAvailability.available => l10n.registerUsernameAvailable,
+    final bool? usernameAvailable = ref
+        .watch(usernameAvailabilityProvider(_trimmedUsername))
+        .value;
+    final String? usernameStatus = switch (usernameAvailable) {
+      false => l10n.registerUsernameTaken,
+      true => l10n.registerUsernameAvailable,
       _ when usernameSignIn => l10n.registerUsernameSignInHint,
       _ when uniqueUsernames => null,
       _ => l10n.registerUsernameTagHint,
@@ -364,6 +312,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             SizedBox(height: layout.s6),
             if (isRegistrationClosed) ...[
               FluxerWarningAlert(message: l10n.registerClosed),
+              SizedBox(height: layout.s5),
+            ],
+            if (ageBlocked) ...[
+              FluxerWarningAlert(
+                message: l10n.ageBlockedDescription,
+                variant: FluxerAlertVariant.info,
+              ),
               SizedBox(height: layout.s5),
             ],
             if (pendingApprovalUserId != null) ...[
@@ -423,10 +378,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               Text(
                 usernameStatus,
                 style: textStyles.bodySmall.copyWith(
-                  color: switch (availability) {
-                    _UsernameAvailability.taken => colors.textDanger,
-                    _UsernameAvailability.available => colors.accentSuccess,
-                    _ => colors.textTertiary,
+                  color: switch (usernameAvailable) {
+                    false => colors.textDanger,
+                    true => colors.accentSuccess,
+                    null => colors.textTertiary,
                   },
                   fontSize: 12,
                 ),
@@ -537,20 +492,34 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               SizedBox(height: layout.s2),
             ],
 
-            FluxerButton.primary(
-              onPressed:
-                  _isFormValid(
-                        requiresDateOfBirth: collectDateOfBirth,
-                        usernameSignIn: usernameSignIn,
-                        uniqueUsernames: uniqueUsernames,
-                      ) &&
-                      !vm.isLoggingIn &&
-                      canRegister &&
-                      pendingApprovalUserId == null
-                  ? _submit
-                  : null,
-              label: l10n.registerSubmit,
-              isLoading: vm.isLoggingIn,
+            FluxerMissingFieldsTooltip(
+              fields: [
+                if (!usernameSignIn && _emailController.text.isEmpty)
+                  l10n.email,
+                if (usernameSignIn && _trimmedUsername.isEmpty)
+                  l10n.usernameLabel,
+                if (_passwordController.text.isEmpty) l10n.password,
+                if (_confirmController.text.isEmpty)
+                  l10n.registerConfirmPassword,
+                if (collectDateOfBirth && _dateOfBirth == null)
+                  l10n.registerDateOfBirth,
+              ],
+              child: FluxerButton.primary(
+                onPressed:
+                    _isFormValid(
+                          requiresDateOfBirth: collectDateOfBirth,
+                          usernameSignIn: usernameSignIn,
+                          usernameTaken: usernameAvailable == false,
+                        ) &&
+                        !vm.isLoggingIn &&
+                        canRegister &&
+                        !ageBlocked &&
+                        pendingApprovalUserId == null
+                    ? _submit
+                    : null,
+                label: l10n.registerSubmit,
+                isLoading: vm.isLoggingIn,
+              ),
             ),
             SizedBox(height: layout.s4),
 

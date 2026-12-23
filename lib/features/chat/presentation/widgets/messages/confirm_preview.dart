@@ -24,6 +24,8 @@ class MessageConfirmPreview extends ConsumerWidget {
           : MessageItem(
               message: message,
               inboxPreviewMode: true,
+              previewChatRowInsets: true,
+              previewTextStyle: messagePreviewCardTextStyle(context),
               hideMentionHighlight: true,
               previewRoleGuildId: guildId,
               currentUserId: ref.watch(currentUserIdProvider),

@@ -1,11 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/age/age_blocks_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/auth/domain/auth_session.dart';
 import 'package:fluxer_app/features/auth/presentation/mfa_screen.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/account_closure_notice_alert.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/age_blocked_notice.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/forgot_password_screen.dart';
+import 'package:fluxer_app/features/auth/presentation/widgets/identifier/flow.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/ip_authorization_screen.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/login_form.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/recover_account_screen.dart';
@@ -14,6 +17,7 @@ import 'package:fluxer_app/features/auth/presentation/widgets/reset_password_scr
 import 'package:fluxer_app/features/auth/presentation/widgets/sso_button.dart';
 import 'package:fluxer_app/features/auth/presentation/widgets/suspended_account_screen.dart';
 import 'package:fluxer_app/features/auth/providers/account_closure_notice_provider.dart';
+import 'package:fluxer_app/features/auth/providers/age_block_provider.dart';
 import 'package:fluxer_app/features/auth/providers/instance_runtime_config_provider.dart';
 import 'package:fluxer_app/features/auth/providers/instance_snapshot_provider.dart';
 import 'package:fluxer_app/features/auth/providers/login_view_model.dart';
@@ -28,6 +32,12 @@ class AuthFlowContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final LoginViewState vm = ref.watch(loginViewModelProvider);
     final LoginViewModel notifier = ref.read(loginViewModelProvider.notifier);
+
+    final bool identifierFirst = ref.watch(
+      authInstanceRuntimeConfigProvider.select(
+        (config) => config.identifierFirst,
+      ),
+    );
 
     if (vm.resetToken != null) {
       return ResetPasswordScreen(
@@ -48,7 +58,9 @@ class AuthFlowContent extends ConsumerWidget {
     if (vm.showForgotPassword) {
       return ForgotPasswordScreen(
         onBack: notifier.backFromForgotPassword,
-        onRegister: notifier.showRegisterScreen,
+        onRegister: identifierFirst
+            ? notifier.startOver
+            : notifier.showRegisterScreen,
       );
     }
 
@@ -84,8 +96,15 @@ class AuthFlowContent extends ConsumerWidget {
     final AccountClosureNotice? closure = ref.watch(
       pendingAccountClosureNoticeProvider,
     );
-    final Widget form = ref.watch(isAuthInstanceSsoEnforcedProvider)
+    final bool accountRemoved =
+        ref.watch(authInstanceAgeBlockProvider) ==
+        AgeBlockStatus.accountRemoved;
+    final Widget form = accountRemoved
+        ? const AgeBlockedNotice(accountRemoved: true)
+        : ref.watch(isAuthInstanceSsoEnforcedProvider)
         ? const SsoLoginPanel()
+        : identifierFirst
+        ? IdentifierSignInFlow(heading: heading)
         : LoginForm(heading: heading);
     if (closure == null) {
       return form;

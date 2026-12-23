@@ -64,7 +64,7 @@ class ForwardedMessageContent extends ConsumerWidget {
     final String snapshotScope = forwardedSnapshotScope(message.id);
 
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.only(top: 2),
       child: Stack(
         children: [
           PositionedDirectional(
@@ -98,8 +98,7 @@ class ForwardedMessageContent extends ConsumerWidget {
                       channelId: message.channelId,
                       mentionChannels: snapshot.mentionChannels,
                       baseStyle: context.textStyles.messageText.copyWith(
-                        fontSize: 13,
-                        color: context.colors.textChat,
+                        height: 1.5,
                       ),
                       revealSpoilers: revealSpoilers,
                       spoilerSyncController: spoilerSyncController,
@@ -186,23 +185,27 @@ class _ForwardedHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.colors.textPrimaryMuted;
-    return Row(
-      children: [
-        PhosphorIcon(
-          PhosphorIconsBold.arrowBendUpRight,
-          size: 14,
-          color: color,
-        ),
-        const SizedBox(width: 4),
-        Text(
-          FluxerLocalizations.of(context).chatForwardedLabel,
-          style: context.textStyles.timestamp.copyWith(
+    final Color color = context.colors.textChatMuted;
+    return SizedBox(
+      height: 16,
+      child: Row(
+        children: [
+          PhosphorIcon(
+            PhosphorIconsBold.arrowBendUpRight,
+            size: 12,
             color: color,
-            fontStyle: FontStyle.italic,
           ),
-        ),
-      ],
+          const SizedBox(width: 4),
+          Text(
+            FluxerLocalizations.of(context).chatForwardedLabel,
+            style: context.textStyles.timestamp.copyWith(
+              color: color,
+              height: 16 / 12,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

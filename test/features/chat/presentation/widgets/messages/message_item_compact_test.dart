@@ -105,7 +105,7 @@ void main() {
         await tester.pump();
 
         expect(find.textContaining('Alice'), findsOneWidget);
-        expect(find.text(':'), findsOneWidget);
+        expect(find.text(':'), findsNothing);
         final DateTime timestamp = DateTime(2026, 1, 1, 12);
         final String expectedTime = formatUserTime(
           timestamp,
@@ -152,7 +152,7 @@ void main() {
       await tester.pump();
 
       expect(find.textContaining('Alice'), findsOneWidget);
-      expect(find.text(':'), findsOneWidget);
+      expect(find.text(':'), findsNothing);
     });
 
     messageItemTestWidgets(

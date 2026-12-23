@@ -14,10 +14,16 @@ import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
 class SsoButton extends ConsumerWidget {
-  const SsoButton({required this.enabled, this.subtitle, super.key});
+  const SsoButton({
+    required this.enabled,
+    this.subtitle,
+    this.showError = true,
+    super.key,
+  });
 
   final bool enabled;
   final String? subtitle;
+  final bool showError;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,7 +38,7 @@ class SsoButton extends ConsumerWidget {
       instanceSelectorCanAuthenticateProvider,
     );
     final bool canStartSso = enabled && canAuthenticate && !vm.isLoggingIn;
-    final String? errorText = resolveLoginError(vm, strings);
+    final String? errorText = showError ? resolveLoginError(vm, strings) : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -357,6 +357,131 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   }
 
   @override
+  String get signInOrCreateHeading => 'Sign in or create an account';
+
+  @override
+  String get signInCreateAccountHeading => 'Create your account';
+
+  @override
+  String get signInPasswordHeading => 'Enter your password';
+
+  @override
+  String signInCodeSentTo(String email) {
+    return 'Enter the code we sent to $email.';
+  }
+
+  @override
+  String get signInCodeHint => '6-digit code';
+
+  @override
+  String signInCodeResendIn(int seconds) {
+    return 'Send a new code in ${seconds}s';
+  }
+
+  @override
+  String get signInCodeResent => 'We sent a new code.';
+
+  @override
+  String get signInUseDifferentEmail => 'Use a different email';
+
+  @override
+  String get signInRegistrationClosed =>
+      'No account uses this email, and this instance isn\'t taking new accounts right now.';
+
+  @override
+  String get signUpProfileHeading => 'Welcome! Let\'s set up your profile';
+
+  @override
+  String get signUpProfileDescription =>
+      'This is how other people will see you.';
+
+  @override
+  String signUpUsernameTagHint(String example) {
+    return 'A number is added after your username, like $example. You can change both later.';
+  }
+
+  @override
+  String get signUpUsernameUniqueHint =>
+      'Pick a username nobody else has. You can change it later.';
+
+  @override
+  String get signUpUsernameSample => 'name';
+
+  @override
+  String signUpCodeNote(String email) {
+    return 'You sign in with a code we email to $email. You can set a password later in Settings, under Account.';
+  }
+
+  @override
+  String get signUpNameNotAllowed => 'Try a different name.';
+
+  @override
+  String signUpLegalNotice(String links) {
+    String _temp0 = intl.Intl.selectLogic(links, {
+      'both':
+          'By creating an account, you agree to the <terms>terms of service</terms>. The <privacy>privacy policy</privacy> explains how we handle your data.',
+      'terms':
+          'By creating an account, you agree to the <terms>terms of service</terms>.',
+      'other':
+          'The <privacy>privacy policy</privacy> explains how we handle your data.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get signUpBuiltInRulesNotice =>
+      'By creating an account, you agree that this instance has no tolerance for objectionable content or abusive users, and that its administrators can remove content and accounts that break these rules.';
+
+  @override
+  String get signInWithoutEmail => 'Continue without email';
+
+  @override
+  String get signInUseEmailInstead => 'Use email instead';
+
+  @override
+  String get signUpNameHeading => 'What should we call you?';
+
+  @override
+  String get signUpNameDescription =>
+      'You can add an email later to sign in on other devices.';
+
+  @override
+  String ageBlockedHeading(String productName) {
+    return 'You can\'t use $productName yet';
+  }
+
+  @override
+  String get ageBlockedDescription =>
+      'You need to be a little older to have an account.';
+
+  @override
+  String get ageBlockedAccountDeletedDescription =>
+      'You need to be a little older to have an account. We\'ve signed you out, and this account and the date you entered will be deleted.';
+
+  @override
+  String get ageBlockedSignInExisting => 'Sign in to an existing account';
+
+  @override
+  String missingFieldsTooltip(String fields) {
+    return 'Fill out the following fields: $fields';
+  }
+
+  @override
+  String listConjunctionPair(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String listConjunctionMiddle(String items, String next) {
+    return '$items, $next';
+  }
+
+  @override
+  String listConjunctionLast(String items, String last) {
+    return '$items, and $last';
+  }
+
+  @override
   String continueWithSso(String provider) {
     return 'Continue with $provider';
   }
@@ -529,7 +654,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get statusOnlineStatusSection => 'Online status';
 
   @override
-  String get statusOnline => 'Online';
+  String get statusOnline => 'mi lon';
 
   @override
   String get statusIdle => 'Idle';
@@ -541,7 +666,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get statusInvisible => 'Invisible';
 
   @override
-  String get statusOffline => 'Offline';
+  String get statusOffline => 'mi lon ala';
 
   @override
   String get statusUntilIChangeIt => 'Until I change it';
@@ -584,7 +709,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
       'You won\'t receive notifications on desktop';
 
   @override
-  String get statusInvisibleDescription => 'You\'ll appear offline';
+  String get statusInvisibleDescription => 'jan ante la sina lon ala';
 
   @override
   String get customStatusSetTitle => 'Set custom status';
@@ -1457,13 +1582,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
 
   @override
   String dmGroupMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Members',
-      one: '1 Member',
-    );
-    return '$_temp0';
+    return 'jan $count';
   }
 
   @override
@@ -7531,7 +7650,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get notificationChannelDescription => 'Messages and alerts';
 
   @override
-  String get notificationNewMessageFallback => 'New message';
+  String get notificationNewMessageFallback => 'toki sin';
 
   @override
   String get notificationLocalUserName => 'Me';
@@ -8780,7 +8899,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
       'Turns on a consent prompt before entering this channel.';
 
   @override
-  String get channelSettingsContentWarningText => 'Custom warning text';
+  String get channelSettingsContentWarningText => 'toki pi ijo pi ken ike';
 
   @override
   String get channelSettingsContentWarningDefault =>
@@ -9025,7 +9144,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get channelDetailsSystemMessage => 'System message';
 
   @override
-  String get channelDetailsTextChannel => 'Text channel';
+  String get channelDetailsTextChannel => 'tomo sitelen';
 
   @override
   String get channelDetailsVoiceChannel => 'Voice channel';
@@ -9056,7 +9175,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
       'Notification settings updated';
 
   @override
-  String get channelDetailsTabMembers => 'Members';
+  String get channelDetailsTabMembers => 'jan ma';
 
   @override
   String get channelDetailsTabPins => 'Pins';
@@ -9131,7 +9250,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get channelDetailsSearchTitle => 'Search';
 
   @override
-  String get channelDetailsSearchHint => 'Search messages';
+  String get channelDetailsSearchHint => 'toki li alasa e toki';
 
   @override
   String get channelDetailsSearchFilterFrom => 'From';
@@ -9531,10 +9650,10 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
       'Try different search terms or filters.';
 
   @override
-  String get channelDetailsMembersOnline => 'Online';
+  String get channelDetailsMembersOnline => 'jan lon';
 
   @override
-  String get channelDetailsMembersOffline => 'Offline';
+  String get channelDetailsMembersOffline => 'jan lon ala';
 
   @override
   String get channelDetailsMemberYou => 'You';
@@ -12871,7 +12990,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get quickSwitcherSectionPeople => 'People';
 
   @override
-  String get quickSwitcherSectionTextChannels => 'Text channels';
+  String get quickSwitcherSectionTextChannels => 'tomo sitelen';
 
   @override
   String get quickSwitcherSectionVoiceChannels => 'Voice channels';
@@ -12929,7 +13048,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get chatJumpToBottom => 'Jump to bottom';
 
   @override
-  String get chatUnreadDividerNew => 'New';
+  String get chatUnreadDividerNew => 'toki sin';
 
   @override
   String get uiConfirm => 'Confirm';
@@ -13001,12 +13120,12 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
 
   @override
   String mentionConfirmHereBody(int count) {
-    return 'This will notify $count online members. Continue?';
+    return 'ni li mu e jan lon $count. sina wile awen ala awen?';
   }
 
   @override
   String mentionConfirmRoleBody(int count, String roleName) {
-    return 'This will notify $count members with the $roleName role. Continue?';
+    return 'ni li mu e jan $count pi kule ken $roleName. sina wile ala wile ni?';
   }
 
   @override
@@ -13256,10 +13375,10 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get guildNavbarHelp => 'Help';
 
   @override
-  String get scrollIndicatorNew => 'New';
+  String get scrollIndicatorNew => 'sin';
 
   @override
-  String get scrollIndicatorNewMessages => 'New messages';
+  String get scrollIndicatorNewMessages => 'toki sin';
 
   @override
   String guildNavbarCollapseFolder(String folderName) {
@@ -13417,7 +13536,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get navNotifications => 'ijo sin';
 
   @override
-  String get navYou => 'You';
+  String get navYou => 'sina';
 
   @override
   String get guildFolderSettingsTitle => 'Folder settings';
@@ -13508,7 +13627,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get guildNavbarChannelType => 'Channel type';
 
   @override
-  String get guildNavbarTextChannel => 'Text';
+  String get guildNavbarTextChannel => 'sitelen';
 
   @override
   String get guildNavbarTextChannelDescription =>
@@ -13628,7 +13747,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
 
   @override
   String get guildNavbarTemporaryMembershipDescription =>
-      'Members will be removed when they go offline unless a role is assigned';
+      'jan il pini kepeken ilo Telo la ona li weka tan ma, taso, pana pi kule ken li awen e ona';
 
   @override
   String get guildNavbarCreateNewLink => 'Create new link';
@@ -13791,7 +13910,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get guildMenuSettingsDiscovery => 'Explore';
 
   @override
-  String get guildMenuSettingsMembers => 'Members';
+  String get guildMenuSettingsMembers => 'jan ma';
 
   @override
   String get guildMenuSettingsInviteLinks => 'Invites';
@@ -14512,13 +14631,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
 
   @override
   String threadMembersCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count members',
-      one: '1 member',
-    );
-    return '$_temp0';
+    return 'jan tomo $count';
   }
 
   @override
@@ -15573,7 +15686,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
 
   @override
   String guildSettingsMembersResultsTitle(int count) {
-    return '$count members';
+    return 'jan ma  $count';
   }
 
   @override
@@ -15738,7 +15851,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   }
 
   @override
-  String get guildMembersChannelListLabel => 'Members';
+  String get guildMembersChannelListLabel => 'jan ma';
 
   @override
   String get guildSettingsInvitesTitle => 'Invites';
@@ -16045,7 +16158,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
 
   @override
   String get guildSettingsMessageHistoryThresholdDateHint =>
-      'Members without Read message history can view messages sent after this date.';
+      'jan li ken ala lukin e toki majuna la ona li ken lukin e toki pi tenpo kama pi tenpo ni.';
 
   @override
   String get guildSettingsMessageHistoryThresholdUpdated =>
@@ -16757,7 +16870,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get keybindActionOpenHelp => 'Open help';
 
   @override
-  String get keybindActionSearchMessages => 'Search messages';
+  String get keybindActionSearchMessages => 'o alasa e toki';
 
   @override
   String get keybindActionOpenContextMenu => 'Open the context menu';
@@ -17081,7 +17194,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
 
   @override
   String crosspostMembers(int count) {
-    return '$count members';
+    return 'jan $count';
   }
 
   @override
@@ -17142,10 +17255,10 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get forumNewMediaPost => 'New media post';
 
   @override
-  String get forumSearchPosts => 'Search posts';
+  String get forumSearchPosts => 'toki li alasa e tomo';
 
   @override
-  String get forumViewOptions => 'Sort and view';
+  String get forumViewOptions => 'nasin lukin';
 
   @override
   String get forumSearchIndexing =>
@@ -17186,7 +17299,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get forumPostArchived => 'Archived';
 
   @override
-  String get forumPostNewBadge => 'New';
+  String get forumPostNewBadge => 'sin';
 
   @override
   String get forumPostStarterDeleted => 'The original message was deleted.';
@@ -17225,10 +17338,10 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   }
 
   @override
-  String get forumPostHasNewMessagesShort => 'New';
+  String get forumPostHasNewMessagesShort => 'sin';
 
   @override
-  String get forumPostHasNewMessages => 'New messages';
+  String get forumPostHasNewMessages => 'toki sin';
 
   @override
   String get forumPostReact => 'Add the default reaction';
@@ -17317,10 +17430,10 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get forumPostContentRequired => 'Write a message or add a file.';
 
   @override
-  String get forumSortLatestActivity => 'Recently active';
+  String get forumSortLatestActivity => 'tenpo pi toki poka';
 
   @override
-  String get forumSortCreationTime => 'Date posted';
+  String get forumSortCreationTime => 'tenpo pi open tomo';
 
   @override
   String get forumLayoutList => 'List view';
@@ -19675,13 +19788,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
 
   @override
   String userProfileGroupMemberCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count members',
-      one: '1 member',
-    );
-    return '$_temp0';
+    return 'jan kulupu $count';
   }
 
   @override
@@ -20672,7 +20779,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get a11yOpensMenu => 'Opens a menu';
 
   @override
-  String get channelA11yTextKind => 'text channel';
+  String get channelA11yTextKind => 'tomo sitelen';
 
   @override
   String get channelA11yVoiceKind => 'voice channel';
@@ -22777,13 +22884,7 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
 
   @override
   String bookmarksGroupMembers(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count members',
-      one: '$count member',
-    );
-    return '$_temp0';
+    return 'jan kulupu $count';
   }
 
   @override

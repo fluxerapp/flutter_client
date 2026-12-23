@@ -647,6 +647,186 @@ abstract class FluxerLocalizations {
   /// **'{links, select, both{By signing in, you agree to the <terms>Terms of service</terms> and <privacy>Privacy policy</privacy>.} terms{By signing in, you agree to the <terms>Terms of service</terms>.} other{By signing in, you agree to the <privacy>Privacy policy</privacy>.}}'**
   String loginLegalAgreement(String links);
 
+  /// Heading of the single sign-in screen. The same screen signs people in and creates new accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account'**
+  String get signInOrCreateHeading;
+
+  /// Heading of the sign-up step where a new person confirms their email with a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get signInCreateAccountHeading;
+
+  /// Heading of the password sign-in step.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get signInPasswordHeading;
+
+  /// Text under the heading of the email code step. email is the address the code went to.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code we sent to {email}.'**
+  String signInCodeSentTo(String email);
+
+  /// Placeholder in the field where people type the code we emailed them.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get signInCodeHint;
+
+  /// Disabled text button while a new sign-in code cannot be sent yet. seconds counts down.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code in {seconds}s'**
+  String signInCodeResendIn(int seconds);
+
+  /// Status on the email code step after another sign-in code was emailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a new code.'**
+  String get signInCodeResent;
+
+  /// Quiet text button that goes back to the email step of sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different email'**
+  String get signInUseDifferentEmail;
+
+  /// Error under the email field when the address is new and the instance does not allow sign-ups.
+  ///
+  /// In en, this message translates to:
+  /// **'No account uses this email, and this instance isn\'t taking new accounts right now.'**
+  String get signInRegistrationClosed;
+
+  /// Heading of the sign-up step where a new person picks their display name and username, before their account is created.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome! Let\'s set up your profile'**
+  String get signUpProfileHeading;
+
+  /// Text under the heading of the sign-up step where a new person picks their display name and username.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how other people will see you.'**
+  String get signUpProfileDescription;
+
+  /// Hint under the username field at sign-up on instances where usernames get a number tag. example is the username the person typed followed by a sample tag, such as anna#1234.
+  ///
+  /// In en, this message translates to:
+  /// **'A number is added after your username, like {example}. You can change both later.'**
+  String signUpUsernameTagHint(String example);
+
+  /// Hint under the username field at sign-up on instances where every username is unique.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a username nobody else has. You can change it later.'**
+  String get signUpUsernameUniqueHint;
+
+  /// Placeholder username used in the tag example on the sign-up profile step before the person types one.
+  ///
+  /// In en, this message translates to:
+  /// **'name'**
+  String get signUpUsernameSample;
+
+  /// Note at the bottom of the sign-up profile step. Tells a new person how they sign in next time and where to add a password. email is their address.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with a code we email to {email}. You can set a password later in Settings, under Account.'**
+  String signUpCodeNote(String email);
+
+  /// Error under the username field at sign-up when the server does not allow the name.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different name.'**
+  String get signUpNameNotAllowed;
+
+  /// Notice right above the Create account button. Keep the <terms> and <privacy> tags around the words that open each document, and inflect those words to fit the sentence. Creating the account accepts the terms of service. The privacy policy is only explained, people never agree to it. 'both' shows both links, 'terms' only the terms of service, 'other' only the privacy policy.
+  ///
+  /// In en, this message translates to:
+  /// **'{links, select, both{By creating an account, you agree to the <terms>terms of service</terms>. The <privacy>privacy policy</privacy> explains how we handle your data.} terms{By creating an account, you agree to the <terms>terms of service</terms>.} other{The <privacy>privacy policy</privacy> explains how we handle your data.}}'**
+  String signUpLegalNotice(String links);
+
+  /// Notice right above the Create account button on an instance that has no terms or privacy policy links.
+  ///
+  /// In en, this message translates to:
+  /// **'By creating an account, you agree that this instance has no tolerance for objectionable content or abusive users, and that its administrators can remove content and accounts that break these rules.'**
+  String get signUpBuiltInRulesNotice;
+
+  /// Quiet text button on the sign-in screen that creates an account without an email address.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without email'**
+  String get signInWithoutEmail;
+
+  /// Quiet text button that goes back from the sign-up step without an email to the email field.
+  ///
+  /// In en, this message translates to:
+  /// **'Use email instead'**
+  String get signInUseEmailInstead;
+
+  /// Heading of the sign-up step without an email. The person types the name other people will see.
+  ///
+  /// In en, this message translates to:
+  /// **'What should we call you?'**
+  String get signUpNameHeading;
+
+  /// Text under the heading of the sign-up step without an email.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add an email later to sign in on other devices.'**
+  String get signUpNameDescription;
+
+  /// Heading shown after someone enters a date of birth below the minimum age. Calm and neutral. productName is the app name.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t use {productName} yet'**
+  String ageBlockedHeading(String productName);
+
+  /// Text shown instead of account creation for a day after someone entered a date of birth below the minimum age.
+  ///
+  /// In en, this message translates to:
+  /// **'You need to be a little older to have an account.'**
+  String get ageBlockedDescription;
+
+  /// Text under the heading shown right after someone enters a date of birth below the minimum age. Calm and neutral.
+  ///
+  /// In en, this message translates to:
+  /// **'You need to be a little older to have an account. We\'ve signed you out, and this account and the date you entered will be deleted.'**
+  String get ageBlockedAccountDeletedDescription;
+
+  /// Quiet text button under the age notice that goes to sign-in for an account that already exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to an existing account'**
+  String get ageBlockedSignInExisting;
+
+  /// Tooltip on a disabled submit button. fields is a list of field labels, such as Display name and Username. Keep the tone plain and specific.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill out the following fields: {fields}'**
+  String missingFieldsTooltip(String fields);
+
+  /// Joins a list of exactly two items.
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String listConjunctionPair(String first, String second);
+
+  /// Adds an item to a list that is not finished yet. items is the list so far.
+  ///
+  /// In en, this message translates to:
+  /// **'{items}, {next}'**
+  String listConjunctionMiddle(String items, String next);
+
+  /// Adds the last item to a list of three or more. items is the list so far.
+  ///
+  /// In en, this message translates to:
+  /// **'{items}, and {last}'**
+  String listConjunctionLast(String items, String last);
+
   /// Button label that starts single sign-on.
   ///
   /// In en, this message translates to:

@@ -15,15 +15,19 @@ class WebAuthnService {
   const WebAuthnService(this._authenticator);
 
   Future<Map<String, dynamic>> authenticate(
-    Map<String, dynamic> options,
-  ) async {
+    Map<String, dynamic> options, {
+    bool autofill = false,
+  }) async {
     final request = AuthenticateRequestType.fromJson(
       _withCredentialTransports(options),
+      mediation: autofill ? MediationType.Conditional : MediationType.Optional,
       preferImmediatelyAvailableCredentials: false,
     );
     final response = await _authenticator.authenticate(request);
     return response.toJson();
   }
+
+  Future<void> cancel() => _authenticator.cancelCurrentAuthenticatorOperation();
 
   Map<String, dynamic> _withCredentialTransports(Map<String, dynamic> options) {
     final allowCredentials = options['allowCredentials'];

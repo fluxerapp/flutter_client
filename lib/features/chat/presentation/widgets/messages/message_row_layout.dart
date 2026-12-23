@@ -12,6 +12,7 @@ const double kMessageRowPaddingHorizontal = 16;
 const double kMessageRowPaddingVertical = 8;
 const double kMessagePreviewRowPadding = 8;
 const double kMessageAvatarTopPadding = 4;
+const double kMessageAvatarAlignOffset = 2;
 
 const double kSystemMessageIconSize = 18;
 const double kSystemMessageBodyFontSize = 14;
@@ -27,7 +28,6 @@ const double kCompactTimestampLineHeight =
 const double kCompactUsernameGap = 7.2;
 const double kCompactTextIndentFromUsername = 32;
 const double kCompactReplySpineInlineOffset = 4;
-const double kCompactAuthorGap = kCompactUsernameGap;
 const double kCompactSystemIconSize = 14;
 
 TextStyle compactTimestampTextStyle({
@@ -59,7 +59,7 @@ double measureCompactTimestampColumnWidth(
           textDirection: TextDirection.ltr,
           maxLines: 1,
         )..layout();
-        return painter.width.ceilToDouble();
+        return painter.width;
       })
       .fold<double>(0, math.max);
 }

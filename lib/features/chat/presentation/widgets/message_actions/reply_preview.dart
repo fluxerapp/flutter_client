@@ -42,6 +42,7 @@ import 'package:fluxer_markdown/fluxer_markdown.dart';
 const double _kReplyPreviewFontSize = 14;
 const double _kReplyPreviewLineHeight = 18 / _kReplyPreviewFontSize;
 const double _kReplyPreviewAuthorMaxWidthRatio = 0.3;
+const double _kReplyPreviewAuthorTextGap = 5.2;
 
 class InlineReplyPreview extends ConsumerWidget {
   final Message message;
@@ -265,7 +266,7 @@ class InlineReplyPreview extends ConsumerWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: _kReplyPreviewAuthorTextGap),
                 Expanded(
                   child: _ReplyPreviewContent(
                     message: replyMsg,

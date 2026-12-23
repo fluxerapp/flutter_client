@@ -269,7 +269,11 @@ DateFormat _cachedFormat(
   return _formatCache[key] ??= _buildFormat(
     kind,
     locale,
-    _timePattern(locale, use12Hour: use12Hour, withSeconds: withSeconds),
+    _timePattern(
+      locale,
+      use12Hour: use12Hour,
+      withSeconds: withSeconds,
+    ).replaceAll('\u202f', ' '),
   );
 }
 

@@ -153,6 +153,9 @@ class DateOfBirthField extends StatelessWidget {
         ? ''
         : DateFormat.yMMMMd(locale).format(selected);
     final String? error = errorText;
+    final Color placeholderColor =
+        Theme.of(context).inputDecorationTheme.hintStyle?.color ??
+        colors.textTertiary;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -189,7 +192,7 @@ class DateOfBirthField extends StatelessWidget {
                   borderRadius: layout.radiusMd,
                   border: Border.all(
                     color: error != null
-                        ? colors.textDanger
+                        ? colors.statusDanger
                         : colors.backgroundModifierAccent,
                   ),
                 ),
@@ -204,7 +207,7 @@ class DateOfBirthField extends StatelessWidget {
                   style: textStyles.bodySmall.copyWith(
                     color: formatted.isNotEmpty
                         ? colors.textPrimary
-                        : colors.textTertiary,
+                        : placeholderColor,
                   ),
                 ),
               ),

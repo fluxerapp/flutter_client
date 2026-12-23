@@ -27,7 +27,9 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
-  final _emailController = TextEditingController();
+  late final TextEditingController _emailController = TextEditingController(
+    text: ref.read(loginViewModelProvider).email,
+  );
 
   @override
   void dispose() {

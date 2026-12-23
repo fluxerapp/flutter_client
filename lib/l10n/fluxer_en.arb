@@ -465,6 +465,185 @@
       }
     }
   },
+  "signInOrCreateHeading": "Sign in or create an account",
+  "@signInOrCreateHeading": {
+    "description": "Heading of the single sign-in screen. The same screen signs people in and creates new accounts."
+  },
+  "signInCreateAccountHeading": "Create your account",
+  "@signInCreateAccountHeading": {
+    "description": "Heading of the sign-up step where a new person confirms their email with a code."
+  },
+  "signInPasswordHeading": "Enter your password",
+  "@signInPasswordHeading": {
+    "description": "Heading of the password sign-in step."
+  },
+  "signInCodeSentTo": "Enter the code we sent to {email}.",
+  "@signInCodeSentTo": {
+    "description": "Text under the heading of the email code step. email is the address the code went to.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "signInCodeHint": "6-digit code",
+  "@signInCodeHint": {
+    "description": "Placeholder in the field where people type the code we emailed them."
+  },
+  "signInCodeResendIn": "Send a new code in {seconds}s",
+  "@signInCodeResendIn": {
+    "description": "Disabled text button while a new sign-in code cannot be sent yet. seconds counts down.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "signInCodeResent": "We sent a new code.",
+  "@signInCodeResent": {
+    "description": "Status on the email code step after another sign-in code was emailed."
+  },
+  "signInUseDifferentEmail": "Use a different email",
+  "@signInUseDifferentEmail": {
+    "description": "Quiet text button that goes back to the email step of sign-in."
+  },
+  "signInRegistrationClosed": "No account uses this email, and this instance isn't taking new accounts right now.",
+  "@signInRegistrationClosed": {
+    "description": "Error under the email field when the address is new and the instance does not allow sign-ups."
+  },
+  "signUpProfileHeading": "Welcome! Let's set up your profile",
+  "@signUpProfileHeading": {
+    "description": "Heading of the sign-up step where a new person picks their display name and username, before their account is created."
+  },
+  "signUpProfileDescription": "This is how other people will see you.",
+  "@signUpProfileDescription": {
+    "description": "Text under the heading of the sign-up step where a new person picks their display name and username."
+  },
+  "signUpUsernameTagHint": "A number is added after your username, like {example}. You can change both later.",
+  "@signUpUsernameTagHint": {
+    "description": "Hint under the username field at sign-up on instances where usernames get a number tag. example is the username the person typed followed by a sample tag, such as anna#1234.",
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "signUpUsernameUniqueHint": "Pick a username nobody else has. You can change it later.",
+  "@signUpUsernameUniqueHint": {
+    "description": "Hint under the username field at sign-up on instances where every username is unique."
+  },
+  "signUpUsernameSample": "name",
+  "@signUpUsernameSample": {
+    "description": "Placeholder username used in the tag example on the sign-up profile step before the person types one."
+  },
+  "signUpCodeNote": "You sign in with a code we email to {email}. You can set a password later in Settings, under Account.",
+  "@signUpCodeNote": {
+    "description": "Note at the bottom of the sign-up profile step. Tells a new person how they sign in next time and where to add a password. email is their address.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "signUpNameNotAllowed": "Try a different name.",
+  "@signUpNameNotAllowed": {
+    "description": "Error under the username field at sign-up when the server does not allow the name."
+  },
+  "signUpLegalNotice": "{links, select, both{By creating an account, you agree to the <terms>terms of service</terms>. The <privacy>privacy policy</privacy> explains how we handle your data.} terms{By creating an account, you agree to the <terms>terms of service</terms>.} other{The <privacy>privacy policy</privacy> explains how we handle your data.}}",
+  "@signUpLegalNotice": {
+    "description": "Notice right above the Create account button. Keep the <terms> and <privacy> tags around the words that open each document, and inflect those words to fit the sentence. Creating the account accepts the terms of service. The privacy policy is only explained, people never agree to it. 'both' shows both links, 'terms' only the terms of service, 'other' only the privacy policy.",
+    "placeholders": {
+      "links": {
+        "type": "String"
+      }
+    }
+  },
+  "signUpBuiltInRulesNotice": "By creating an account, you agree that this instance has no tolerance for objectionable content or abusive users, and that its administrators can remove content and accounts that break these rules.",
+  "@signUpBuiltInRulesNotice": {
+    "description": "Notice right above the Create account button on an instance that has no terms or privacy policy links."
+  },
+  "signInWithoutEmail": "Continue without email",
+  "@signInWithoutEmail": {
+    "description": "Quiet text button on the sign-in screen that creates an account without an email address."
+  },
+  "signInUseEmailInstead": "Use email instead",
+  "@signInUseEmailInstead": {
+    "description": "Quiet text button that goes back from the sign-up step without an email to the email field."
+  },
+  "signUpNameHeading": "What should we call you?",
+  "@signUpNameHeading": {
+    "description": "Heading of the sign-up step without an email. The person types the name other people will see."
+  },
+  "signUpNameDescription": "You can add an email later to sign in on other devices.",
+  "@signUpNameDescription": {
+    "description": "Text under the heading of the sign-up step without an email."
+  },
+  "ageBlockedHeading": "You can't use {productName} yet",
+  "@ageBlockedHeading": {
+    "description": "Heading shown after someone enters a date of birth below the minimum age. Calm and neutral. productName is the app name.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "ageBlockedDescription": "You need to be a little older to have an account.",
+  "@ageBlockedDescription": {
+    "description": "Text shown instead of account creation for a day after someone entered a date of birth below the minimum age."
+  },
+  "ageBlockedAccountDeletedDescription": "You need to be a little older to have an account. We've signed you out, and this account and the date you entered will be deleted.",
+  "@ageBlockedAccountDeletedDescription": {
+    "description": "Text under the heading shown right after someone enters a date of birth below the minimum age. Calm and neutral."
+  },
+  "ageBlockedSignInExisting": "Sign in to an existing account",
+  "@ageBlockedSignInExisting": {
+    "description": "Quiet text button under the age notice that goes to sign-in for an account that already exists."
+  },
+  "missingFieldsTooltip": "Fill out the following fields: {fields}",
+  "@missingFieldsTooltip": {
+    "description": "Tooltip on a disabled submit button. fields is a list of field labels, such as Display name and Username. Keep the tone plain and specific.",
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "listConjunctionPair": "{first} and {second}",
+  "@listConjunctionPair": {
+    "description": "Joins a list of exactly two items.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "listConjunctionMiddle": "{items}, {next}",
+  "@listConjunctionMiddle": {
+    "description": "Adds an item to a list that is not finished yet. items is the list so far.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "listConjunctionLast": "{items}, and {last}",
+  "@listConjunctionLast": {
+    "description": "Adds the last item to a list of three or more. items is the list so far.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
   "continueWithSso": "Continue with {provider}",
   "@continueWithSso": {
     "description": "Button label that starts single sign-on.",

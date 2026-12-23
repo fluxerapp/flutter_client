@@ -202,6 +202,87 @@ void main() {
     });
   });
 
+  group('identifier-first sign-in', () {
+    InstanceRuntimeConfig configFor({
+      String? accountIdentity,
+      bool? identifierFirst,
+      bool? emailCodes,
+    }) => InstanceRuntimeConfig.fromWellKnown(
+      wellKnownFixture(
+        media: 'https://chat.example/media',
+        staticCdn: 'https://chat.example/static',
+        accountIdentity: accountIdentity,
+        identifierFirst: identifierFirst,
+        emailCodes: emailCodes,
+      ),
+    );
+
+    test('stays off on an older server without the fields', () {
+      final InstanceRuntimeConfig config = configFor();
+      expect(config.identifierFirst, isFalse);
+      expect(config.emailCodes, isFalse);
+    });
+
+    test('follows the server', () {
+      final InstanceRuntimeConfig config = configFor(
+        identifierFirst: true,
+        emailCodes: true,
+      );
+      expect(config.identifierFirst, isTrue);
+      expect(config.emailCodes, isTrue);
+      expect(config, isNot(configFor(identifierFirst: true)));
+    });
+
+    test('stays off where people sign in with a username', () {
+      final InstanceRuntimeConfig config = configFor(
+        accountIdentity: 'username',
+        identifierFirst: true,
+      );
+      expect(config.identifierFirst, isFalse);
+    });
+  });
+
+  group('offersInstantAccounts', () {
+    InstanceRuntimeConfig configFor({bool? enabled, String? availability}) =>
+        InstanceRuntimeConfig.fromWellKnown(
+          wellKnownFixture(
+            media: 'https://chat.example/media',
+            staticCdn: 'https://chat.example/static',
+            instantAccounts: enabled,
+            instantAccountAvailability: availability,
+          ),
+        );
+
+    test('follows the plain switch on servers without a reason', () {
+      expect(configFor().offersInstantAccounts(), isFalse);
+      expect(configFor(enabled: true).offersInstantAccounts(), isTrue);
+      expect(configFor(enabled: true), isNot(configFor()));
+    });
+
+    test('a registration link lifts the registration limits only', () {
+      for (final String availability in <String>[
+        'registration_closed',
+        'approval_required',
+        'email_domains_restricted',
+      ]) {
+        final InstanceRuntimeConfig config = configFor(
+          availability: availability,
+        );
+        expect(config.offersInstantAccounts(), isFalse);
+        expect(config.offersInstantAccounts(registrationUrlCode: 'c'), isTrue);
+      }
+      for (final String availability in <String>['disabled', 'captcha_off']) {
+        expect(
+          configFor(
+            enabled: true,
+            availability: availability,
+          ).offersInstantAccounts(registrationUrlCode: 'c'),
+          isFalse,
+        );
+      }
+    });
+  });
+
   group('connection providers', () {
     InstanceRuntimeConfig configWith(List<Map<String, dynamic>>? providers) =>
         InstanceRuntimeConfig.fromWellKnown(
