@@ -1,61 +1,49 @@
-# HANDOFF — Fluxer Oxygen Local (Chamadas, Áudio, Anti-ruído DeepFilterNet 3 e Compartilhamento de Tela)
+# HANDOFF — Fluxer Oxygen Local (Voz, Áudio, Anti-ruído, Bandeja KDE, Atalhos Wayland e PiP)
 
-Data: 2026-12-22  
+Data: 2026-12-23  
 Branch: `codex/oxygen-desktop`  
 Repositório: `/home/quini/Documentos/ChatGPT/Fluxer Oxygen`
 
 ## 1. O que foi concluído
 
-### Anti-ruído neural nível Krisp: **DeepFilterNet 3** integrado nativamente
-- Discord usa **Krisp** (proprietário/fechado). Para atingir qualidade equivalente contra **digitação de teclado mecânico, cliques de mouse e ruído de fundo** em código aberto (MIT/Apache-2.0), o **DeepFilterNet 3** (`Rikorose/DeepFilterNet`, modelo ONNX 48 kHz / 480 amostras embarcado no binário) foi integrado diretamente no plugin nativo `libfluxer_voice_plugin.so`:
-  - **Wrapper Rust panic-safe (`packages/fluxer_voice/native/deepfilter/`):** compila `libfnf_deepfilter.a` dentro de container Ubuntu 22.04 (`GLIBC_2.35`, compatível com `org.gnome.Platform/x86_64/50` / `GLIBC_2.42`), com `tract` fixado em `=0.21.4`, `atten_lim = 100 dB`, `post_filter_beta = 0.02`, `min_db_thresh = -10 dB`, `ReduceMask::MAX`, modelo embarcado (`default-model`) e reset instantâneo via clone de template limpo.
-  - **Engine C++ (`packages/fluxer_voice/native/src/deepfilter_engine.{h,cc}`):** normaliza `[-32768, 32767]` ↔ `[-1, 1]`, processa 48 kHz diretamente e reamostra 16/32 kHz com `speexdsp`, com `kDeepFilterWarmupFrames = 4` (40 ms) para troca ao vivo sem cliques e recuperação automática de NaN/Inf.
-  - **Build e ABI (`tool/linux_flatpak/build_local_voice_plugin.sh`):** linka `libfluxer_voice_plugin.so` com `-Wl,--exclude-libs,ALL`, `-Wl,-z,noexecstack` (necessário para `dlopen` no `glibc 2.42`, já que o assembly AVX2 do `tract-linalg` marcava `GNU_STACK` como `RWE`) e `-fno-devirtualize` em `webrtc_noise_filter.cc` (evita devirtualização especulativa de `FlutterWebRTCBase::audio_processing()` que referenciava símbolo interno oculto `EnsureWebRTCInitialized`).
-  - **Integração no Flutter e UI:**
-    - Novo backend `NoiseSuppressionBackend.deepFilter` (`NativeNoiseFilterBackend.deepFilter` = 3) definido como padrão em **Voz focada** (`kDefaultNoiseSuppressionBackend`), com fallback em cascata `DeepFilterNet 3 → RNNoise → WebRTC`.
-    - Selecionável ao vivo (sem derrubar a call) em Configurações → Voz e Vídeo e no menu da call (`Nenhum`, `WebRTC`, `Noise gate`, `RNNoise`, `DeepFilterNet 3`), com descrições em `pt_BR` e `en`.
-  - **Benchmark nativo (`noise_filter_test` no AMD Ryzen 5 5600):**
-    - Cliques de teclado mecânico (48 kHz): RNNoise `-28,0 dB` vs **DeepFilterNet 3 `-170,0 dB`** (silenciado a zero digital).
-    - Preservação de voz (48/32/16 kHz): **`-0,2 dB`** (voz preservada).
-    - Ruído branco: `-38,0 dB` (48 kHz) / `-175,6 dB` (32 e 16 kHz).
-    - Latência por frame de `10 ms`: média **`0,53 ms`** (`529 µs`), máx. `1,71 ms` — < 1% de CPU total.
+### Anti-ruído neural DeepFilterNet 3 + presets ao vivo (`Suave`, `Equilibrado`, `Máximo`)
+- **DeepFilterNet 3** (`Rikorose/DeepFilterNet`, modelo ONNX 48 kHz embarcado, MIT/Apache-2.0) integrado nativamente em `libfluxer_voice_plugin.so` como padrão em **Voz focada**, com fallback em cascata `DeepFilterNet 3 → RNNoise → WebRTC`:
+  - **Wrapper Rust (`packages/fluxer_voice/native/deepfilter/`):** `fnf_df_create_with_level` com 3 níveis selecionáveis ao vivo (lazy-loaded sem gastar RAM extra se não usados):
+    - **Suave** (`light`): `atten_lim = 25 dB`, `min_db_thresh = -18 dB`, `post_filter = 0.0` (voz/sussurros mais naturais; teclado `-25,0 dB`).
+    - **Equilibrado** (`balanced`): `atten_lim = 45 dB`, `min_db_thresh = -14 dB`, `post_filter = 0.01` (teclado `-45,0 dB`).
+    - **Máximo** (`maximum`, padrão): `atten_lim = 100 dB`, `min_db_thresh = -10 dB`, `post_filter = 0.02` (teclado mecânico silenciado em `-170,0 dB`, voz preservada em `-0,2 dB`, latência média `~0,72 ms/frame`).
+  - **UI:** seletor de intensidade em **Configurações → Voz e Vídeo** (em *Voz focada* e *Personalizado*) e no menu `...` da chamada (`hud_more_options_menu.dart`).
 
-### Entrada em call sem travamento (Flatpak sandbox + fallback nativo em Dart)
-- **Override só de leitura (`~/.local/share/flatpak/overrides/com.fluxer.oxygen.custom`):** idêntico ao de `com.fluxer.oxygen.canary`, reutilizando o serviço `fluxer-oxygen-network.service` sem alterá-lo (`xdg-run/fluxer-oxygen-network:ro` + `DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/user/1000/fluxer-oxygen-network/bus`). Validado no sandbox: leitura de `NetworkManager` funciona, escrita (`Enable`) e sockets reais de sistema continuam bloqueados.
-- **Fallback em Dart (`lib/core/desktop/linux/safe_connectivity_platform.dart` + `lib/main.dart`):** envolve `ConnectivityPlatform.instance` em pacotes Linux sandboxed (Flatpak/Snap) com timeout de `2 s` e absorção de erros do stream. Se o proxy D-Bus estiver ativo, responde normalmente em ~7 ms; se estiver desligado, faz fallback para online (`ConnectivityResult.other`) em vez de travar o LiveKit por 35 s.
+### Ícone da bandeja no KDE/Flatpak sempre visível (`org.kde.StatusNotifierItem`)
+- **Causa raiz:** o `libnativeapi` tentava reivindicar o nome de barramento `org.kde.StatusNotifierItem-<pid>-<n>` (PID `2` dentro do sandbox Flatpak), que o `xdg-dbus-proxy` rejeita e colide entre Flatpaks — disparando `OnNameLost` e impedindo o registro no `StatusNotifierWatcher`. O único ícone que o usuário via ao fechar a janela era o indicador genérico de app em segundo plano do KDE.
+- **Solução (`lib/core/desktop/tray/linux_status_notifier_icon.dart` + `tray.dart`):** implementação nativa em Dart via `package:dbus` sobre conexão D-Bus dedicada, exportando `/StatusNotifierItem` (`IconPixmap` ARGB32, `Status: Active`, clique esquerdo alterna janela) e `/StatusNotifierItem/Menu` (`com.canonical.dbusmenu` completo: Mostrar/Ocultar, Configurações, Status, Contas, Mutar, Ensurdecer, Desconectar, Reiniciar e Sair) e registrando pelo nome único (`:1.xxx/StatusNotifierItem`) desde a abertura do app, com re-registro automático se o painel do Plasma reiniciar.
 
-### Correções anteriores de voz, medidor e compartilhamento de tela (Wayland/KDE)
-- **Medidor de microfone em chamadas diretas (P2P/mesh):** `lib/features/voice/presentation/widgets/settings_menus/input_level_meter.dart` observa `room` e `mesh.local`, corrigindo o medidor zerado em chamadas diretas e corridas de troca de track.
-- **Áudio do sistema em P2P:** `lib/features/voice/services/mesh/mesh_transport.dart` usa `createScreenShareTrack` quando `captureScreenAudio` é `false` (evita loopback forçado pelo helper do LiveKit).
-- **Fluxo pré-portal no Wayland/KDE:** diálogo `lib/features/voice/presentation/widgets/screen_share_picker/portal_setup.dart` antes do seletor do KDE, com áudio do sistema sempre iniciando desligado, seleção de modo/resolução/FPS e teardown/reconciliação corrigidos (`setSelfStream`, `local_audio.dart`, `region_hot_swap.dart`, `teardown.dart`).
+### Auréola de fala instantânea, volume dos amigos e correção do mini player (PiP)
+- **Delay na auréola de fala (`lib/features/voice/providers/active_speakers_provider.dart`):** em salas LiveKit (servidores), a auréola esperava o evento `ActiveSpeakersChangedEvent` vindo do servidor (~500–800 ms). Agora o participante local é dirigido diretamente pelo `AudioVisualizer` local do microfone (`smoothTransition: false`, emissão imediata sem debounce de entrada, release de `220 ms` e limpeza imediata quando mutado/desabilitado), mantendo fallback automático para eventos do servidor se o visualizador falhar.
+- **Volume individual dos participantes (`room_events.dart`, `remote_audio.dart`, `participant_volume_utils.dart`, `participant_track_resolver.dart`, `participant_menu.dart`, `stream_items.dart`, `participant_volume_provider.dart`):**
+  - **Causa raiz:** em chamadas LiveKit, `RoomEvents` nunca escutava `TrackSubscribedEvent` (nem `TrackUnmutedEvent`); `publication.subscribe()` só envia sinalização e retorna com `publication.track == null`, então o volume salvo (ex.: `200%`) nunca era aplicado quando a faixa de áudio chegava ao entrar, reconectar ou receber outro participante. Além disso, o slider usava `commitOnEnd: true` (sem retorno ao vivo ao arrastar), `parseUserIdFromParticipantIdentity` ignorava identidades numéricas puras ou por `connectionId`/`sessionId`, e erros de `Helper.setVolume` eram silenciosos.
+  - **Solução:** aplicação automática ao receber `TrackSubscribedEvent` e `TrackUnmutedEvent` em faixas remotas de voz, atualização ao vivo enquanto arrasta o slider (tanto de participante quanto de stream), resolução de `userId` com fallback via `voiceStatesMapProvider` (incluindo `connectionId`/`sessionId`) e proteção contra dispose/erro isolado por faixa.
+- **Mini player colado/cortado na borda (`lib/features/voice/presentation/widgets/pip/pip_layer.dart`):** `VoicePipLayer` usava `MediaQuery.sizeOf(context)` (altura total da janela) mesmo estando dentro de `Padding(top: kNativeTitlebarHeight)` (`32 px`) em `lib/app.dart`, cortando `12 px` da borda inferior do PiP. Agora mede o tamanho real da área útil com `LayoutBuilder`, mantendo margem simétrica de `20 px` em todas as bordas com os 4 cantos arredondados visíveis.
 
-### Build, instalação, testes e comparação de RAM
-- **Testes automatizados:**
-  - Nativos C++/Rust (`noise_filter_test`): **100% passaram (`OK`)**, incluindo testes e benchmarks do DeepFilterNet 3.
-  - Flutter (`tool/linux_flatpak/test_local.sh`): **161/161 testes executados passaram** (109 da rodada anterior + 52 desta rodada: `safe_connectivity_platform_test`, `noise_filter_provider_test`, `processing_profile_test`, `voice_settings_state_test`, `settings_applicator_test`, `local_settings_providers_test`).
-- **Pacote Flatpak local instalado (`--user`):**
-  - ID: `com.fluxer.oxygen.custom` / Nome: `Fluxer Oxygen Local`
-  - Bundle: `build/local/Oxygen-Local.flatpak` (`95 MB` comprimido / `345,1 MB` instalado)
-  - Commit instalado: `fbc8bedc9598a20cf2f13f9bdddfe6de67db75230361484b6b540561bdbff728`
-  - `dlopen` de `/app/oxygen/lib/libfluxer_voice_plugin.so` validado dentro do sandbox real (`GNOME Platform 50` / `glibc 2.42`).
-  - `com.fluxer.oxygen.custom` iniciado com sucesso no Wayland/KDE, proprietário de `com.fluxer.oxygen.custom` no D-Bus (`true`).
-- **Comparação de RAM medida na máquina (PSS = RAM real sem duplicar memória compartilhada):**
-  - **Fluxer original (`app.fluxer.Fluxer`, Electron, 15 processos):** `664,5 MiB` PSS (`1147,5 MiB` RSS somado, `0 MiB` swap).
-  - **Fluxer Oxygen Local (`com.fluxer.oxygen.custom`, Flutter, 6 processos):**
-    - Recém-aberto (com DeepFilterNet 3 embutido): **`70,2 MiB` PSS** (`87,6 MiB` RSS, `0 MiB` swap).
-    - Em segundo plano / ocioso: **`272,7 MiB`** totais (`131,5 MiB` PSS + `141,2 MiB` SwapPss).
-    - Em call ativa (pico sem swap): **`452,1 MiB` PSS** (`502,8 MiB` RSS, `0 MiB` swap).
-- **Isolamento preservado:**
-  - `com.fluxer.oxygen.canary` intacto (commit `75cdc8af7b7fc462fdf036bea2171cadfac58ebc4ebbbb480fd10c74356bc06c`).
-  - Handler `fluxer://` preservado em `com.fluxer.oxygen.canary.desktop`.
-  - `fluxer-oxygen-network.service` não modificado (segue `active`).
-  - `app.fluxer.Fluxer` não foi alterado nem encerrado.
+### Compartilhamento de tela no Linux/PipeWire sem eco da call (e por aplicativo)
+- **Roteador PipeWire/PulseAudio (`lib/features/voice/services/linux_screen_audio_router.dart`):**
+  - Cria um sink virtual `fluxer_screen_audio_<pid>` (`priority.session=0`, sem alterar a saída padrão do usuário nem o EasyEffects).
+  - Liga via `pw-link` as portas de saída dos aplicativos de reprodução (`Stream/Output/Audio`), **excluindo automaticamente** os streams do próprio Fluxer Oxygen (`WEBRTC VoiceEngine` / `fluxer_oxygen` / `FLATPAK_ID`) para eliminar eco da chamada.
+  - Redireciona automaticamente o stream `"System audio loopback"` do `flutter_webrtc` via `pactl move-source-output` (com `LC_ALL=C` para independência de idioma) e acompanha novos apps em tempo real via `pactl subscribe`, descarregando o módulo ao encerrar o compartilhamento ou sair da call.
+- **Seletor no modal pré-portal (`portal_setup.dart`):** ao ativar *Compartilhar áudio*, permite escolher **Todo o sistema (sem eco)** (padrão) ou **um aplicativo específico** atualmente reproduzindo áudio.
+
+### Atalhos globais e Push-to-Talk no Wayland/KDE (`org.freedesktop.portal.GlobalShortcuts`)
+- **Cliente XDG Portal (`lib/features/input/services/linux_global_shortcuts.dart` + `global_shortcuts_provider.dart`):** integra `org.freedesktop.portal.GlobalShortcuts` (v1/v2) no Linux/Wayland, convertendo atalhos para a sintaxe XKB (`CTRL+SHIFT+m`, `F13`, `grave`, etc.), escutando `Activated` (press) e `Deactivated` (release — suportando Push-to-Talk e Push-to-Mute mesmo em jogos/outras janelas), habilitando a opção **Atalho global** em `row_menus.dart` e expondo o botão **Configurar atalhos globais (Wayland)** em Configurações → Atalhos (`ConfigureShortcuts` v2 do KDE).
+
+### Base já consolidada (commits anteriores)
+- Entrada em call no Flatpak corrigida (override só de leitura `com.fluxer.oxygen.custom` reutilizando `fluxer-oxygen-network.service` + fallback de conectividade em Dart `safe_connectivity_platform.dart`).
+- Medidor de microfone P2P e correção de áudio indesejado em compartilhamento P2P (`mesh_transport.dart`).
+- Identidade, perfil (`~/.var/app/com.fluxer.oxygen.custom/`) e atalho independentes (`Fluxer Oxygen Local`), preservando `com.fluxer.oxygen.canary`, `fluxer://`, `fluxer-oxygen-network.service` e `app.fluxer.Fluxer`.
 
 ## 2. Como abrir, reconstruir e testar a versão local
 
 - **Abrir:** menu do KDE → **Fluxer Oxygen Local**, ou `flatpak run com.fluxer.oxygen.custom`.
-- **Encerrar apenas o local:** `flatpak kill com.fluxer.oxygen.custom`.
-- **Perfil isolado:** `~/.var/app/com.fluxer.oxygen.custom/`.
+- **Encerrar apenas o local:** clique direito no ícone da bandeja → **Sair**, ou `flatpak kill com.fluxer.oxygen.custom`.
 - **Recompilar apenas Dart/UI + empacotar + instalar:**
   ```bash
   cd "/home/quini/Documentos/ChatGPT/Fluxer Oxygen"
@@ -75,15 +63,9 @@ Repositório: `/home/quini/Documentos/ChatGPT/Fluxer Oxygen`
   bash tool/linux_flatpak/test_local.sh -r expanded test/caminho/do_teste.dart
   ```
 
-## 3. Próximas etapas
-
-### Validação manual em chamada real
-1. No **Fluxer Oxygen Local** já aberto, entrar em call e verificar em **Configurações → Voz e Vídeo** (ou menu da call) se **Voz focada** (ou Personalizado → **DeepFilterNet 3**) está ativo.
-2. Digitar no teclado mecânico com amigos na call (com e sem falar ao mesmo tempo) e validar que o som das teclas desapareceu sem cortar sua voz. Se achar muito agressivo ou suave em sussurros, podemos ajustar `min_db_thresh` (atual `-10 dB`) e `post_filter_beta` (atual `0.02`) em `packages/fluxer_voice/native/deepfilter/src/lib.rs` (ou expor um seletor de intensidade Normal/Agressivo na UI).
-3. Validar também o medidor de microfone em chamada direta P2P e o compartilhamento de tela no Wayland/KDE (modal pré-portal com áudio do sistema desligado por padrão).
-
-### Próximas melhorias técnicas e de paridade 1:1
-- **Áudio por aplicativo / sem eco no compartilhamento de tela no Linux:** excluir áudio da própria chamada do loopback do PipeWire.
-- **Organização Git:** todas as alterações continuam no working tree de `codex/oxygen-desktop` sem commit automático; revisar e commitar após validar a call real.
-- **Pigeon em outras plataformas:** `packages/fluxer_voice/pigeons/noise_filter.dart` foi atualizado junto com Dart e Linux (`noise_filter.g.dart` / `linux/noise_filter.g.h`); se for compilar para Windows/Android/iOS/macOS no futuro, rodar `dart run pigeon` para sincronizar os outros alvos.
-- **Demais frentes de paridade 1:1:** interface, atalhos globais, notificações, bandeja e eventuais preferências extras.
+## 3. Validação e notas
+- **Testes nativos (`noise_filter_test`):** 100% passaram (`OK`), incluindo todos os 3 níveis do DeepFilterNet 3.
+- **Testes Flutter (`test_local.sh`):** 60/60 nos testes diretos das alterações (e 100/100 na suíte ampliada de voz/desktop: bandeja SNI, conectividade, atalhos globais Wayland, auréola local de fala, volume individual com `TrackSubscribedEvent`/`TrackUnmutedEvent`, mini player PiP, roteador PipeWire sem eco, modal pré-portal, DeepFilterNet 3 e medidor P2P).
+- **Notas para próximas etapas:**
+  - `pubspec.yaml` e `pubspec.lock` mantêm o perfil OSS local (sem `fluxer_billing`) fora dos commits.
+  - Em `packages/fluxer_voice/pigeons/noise_filter.dart`, apenas Dart e Linux foram atualizados; se compilar para Android/iOS/Windows no futuro, rode `dart run pigeon`.
