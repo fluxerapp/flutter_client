@@ -94,7 +94,7 @@ cat > "$files/share/metainfo/$id.metainfo.xml" <<META
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>AGPL-3.0-or-later</project_license>
   <icon type="stock">$id</icon>
-  <description><p>Personal build of the open-source Fluxer Oxygen client for Linux.</p></description>
+  <description><p>Community Linux build of the open-source Fluxer Oxygen client.</p></description>
   <releases><release version="$version" date="$(date -u +%F)"/></releases>
 </component>
 META
