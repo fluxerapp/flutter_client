@@ -5973,10 +5973,6 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       'Vähennetty liike rajoittaa tarrat animoitumaan vain vuorovaikutuksessa. Valitse ”animoi aina” ohittaaksesi tämän.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Oletuksena animaatiot näkyvät mobiililaitteilla vain vuorovaikutuksen yhteydessä akun säästämiseksi.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Liike';
 
   @override

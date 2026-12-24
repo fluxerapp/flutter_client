@@ -6051,10 +6051,6 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
       'Le mouvement réduit limite l\'animation des autocollants à l\'interaction. Choisissez « Toujours animer » pour annuler cette option.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Par défaut, les animations se déclenchent lors d\'une interaction sur mobile afin de préserver la batterie.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Mouvement';
 
   @override

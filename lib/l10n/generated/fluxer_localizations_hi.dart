@@ -5940,10 +5940,6 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       'कम की गई गति स्टिकर को इंटरैक्शन पर एनिमेट करने तक सीमित करती है। ओवरराइड करने के लिए हमेशा एनिमेट चुनें।';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'बैटरी बचाने के लिए मोबाइल पर इंटरैक्शन पर डिफ़ॉल्ट रूप से ऐनिमेट होता है।';
-
-  @override
   String get accessibilityMotionGroupTitle => 'मोशन';
 
   @override

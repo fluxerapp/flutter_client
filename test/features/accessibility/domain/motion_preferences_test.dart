@@ -47,6 +47,57 @@ void main() {
       );
       expect(model.effectiveGifAutoPlay, isTrue);
     });
+
+    test('mobile stickers always animate by default', () {
+      final model = resolveMotionPreferencesModel(
+        const MotionPreferencesInput(isMobile: true),
+      );
+      expect(
+        model.effectiveAnimateStickers,
+        StickerAnimationOptions.alwaysAnimate,
+      );
+    });
+
+    test('mobile stickers follow the account setting when not overridden', () {
+      final model = resolveMotionPreferencesModel(
+        const MotionPreferencesInput(
+          isMobile: true,
+          animateStickers: StickerAnimationOptions.neverAnimate,
+        ),
+      );
+      expect(
+        model.effectiveAnimateStickers,
+        StickerAnimationOptions.neverAnimate,
+      );
+    });
+
+    test('mobile sticker override wins over the account setting', () {
+      final model = resolveMotionPreferencesModel(
+        const MotionPreferencesInput(
+          isMobile: true,
+          mobileStickerAnimationOverridden: true,
+          mobileStickerAnimationValue: StickerAnimationOptions.neverAnimate,
+        ),
+      );
+      expect(
+        model.effectiveAnimateStickers,
+        StickerAnimationOptions.neverAnimate,
+      );
+    });
+
+    test('reduced motion still limits mobile stickers to interaction', () {
+      final model = resolveMotionPreferencesModel(
+        const MotionPreferencesInput(
+          isMobile: true,
+          syncWithSystem: false,
+          manualReducedMotion: true,
+        ),
+      );
+      expect(
+        model.effectiveAnimateStickers,
+        StickerAnimationOptions.animateOnInteraction,
+      );
+    });
   });
 
   group('resolveStickerPlaybackActive', () {

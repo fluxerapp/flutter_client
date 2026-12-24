@@ -33,6 +33,7 @@ Widget _wrap(
   Widget child, {
   StickerAnimationOptions animateStickers =
       StickerAnimationOptions.alwaysAnimate,
+  Size size = const Size(1200, 900),
 }) {
   return ProviderScope(
     overrides: [
@@ -45,7 +46,7 @@ Widget _wrap(
     ],
     child: MaterialApp(
       home: MediaQuery(
-        data: const MediaQueryData(size: Size(1200, 900)),
+        data: MediaQueryData(size: size),
         child: Scaffold(body: child),
       ),
     ),
@@ -449,6 +450,26 @@ void main() {
       expect(image.playing, isFalse);
       expect(image.loadAnimated, isTrue);
       await gesture.removePointer();
+    });
+
+    testWidgets('sticker mode plays on mobile without interaction', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const EmbedAnimatedImage(
+            animatedUrl: 'https://x/a.webp',
+            staticUrl: 'https://x/a.png',
+            useStickerAnimationPreference: true,
+          ),
+          size: const Size(390, 844),
+        ),
+      );
+      await tester.pump();
+      final FluxerAnimatedImage image = tester.widget<FluxerAnimatedImage>(
+        find.byType(FluxerAnimatedImage),
+      );
+      expect(image.playing, isTrue);
     });
 
     testWidgets('sticker mode plays when always animate', (tester) async {

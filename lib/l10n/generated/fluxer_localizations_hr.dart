@@ -5980,10 +5980,6 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
       'Smanjeno kretanje ograničava animaciju naljepnica na interakciju. Odaberite „uvijek animiraj” za nadjačavanje.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Zadano je animiranje pri interakciji na mobilnom uređaju radi očuvanja trajanja baterije.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Kretanje';
 
   @override

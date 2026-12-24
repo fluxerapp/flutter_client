@@ -5959,10 +5959,6 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Azaltılmış hareket, çıkartmaların yalnızca etkileşim üzerine canlanmasını sağlar. Geçersiz kılmak için her zaman canlandır seçeneğini belirle.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Pil ömrünü korumak için mobil cihazlarda etkileşimde animasyon varsayılan olarak açıktır.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Hareket';
 
   @override

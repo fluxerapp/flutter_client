@@ -5905,10 +5905,6 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
       'การเคลื่อนไหวแบบลดจะจำกัดสติกเกอร์ให้เคลื่อนไหวเมื่อมีการโต้ตอบเท่านั้น หากต้องการให้เคลื่อนไหวตลอดเวลา ให้เลือก \'เคลื่อนไหวตลอดเวลา\'';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'ค่าเริ่มต้นคือเล่นภาพเคลื่อนไหวเมื่อมีการโต้ตอบบนมือถือเพื่อประหยัดแบตเตอรี่';
-
-  @override
   String get accessibilityMotionGroupTitle => 'การเคลื่อนไหว';
 
   @override

@@ -6086,10 +6086,6 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Пры памяншэнні руху стыкеры анімуюцца толькі пры ўзаемадзеянні. Каб змяніць гэта, выберыце «Заўсёды аніміраваць».';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Прадвызначана на мабільных прыладах анімацыя ўключаецца пры ўзаемадзеянні, каб берагчы зарад батарэі.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Рух';
 
   @override

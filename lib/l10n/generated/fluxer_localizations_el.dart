@@ -6028,10 +6028,6 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       'Η μειωμένη κίνηση περιορίζει τα αυτοκόλλητα να κινούνται μόνο κατά την αλληλεπίδραση. Επιλέξτε «Πάντα κινούμενα» για παράκαμψη.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Εκ προεπιλογής, οι κινούμενες εικόνες ενεργοποιούνται με την αλληλεπίδραση στο κινητό, για εξοικονόμηση μπαταρίας.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Κίνηση';
 
   @override

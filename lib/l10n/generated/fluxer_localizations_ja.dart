@@ -5731,10 +5731,6 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
       '動作軽減モードでは、スタンプは操作時にアニメーション表示されます。常にアニメーション表示するには、「常にアニメーション表示」を選択してください。';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'バッテリーを節約するため、モバイルでは操作時にアニメーションを再生します。';
-
-  @override
   String get accessibilityMotionGroupTitle => 'モーション';
 
   @override

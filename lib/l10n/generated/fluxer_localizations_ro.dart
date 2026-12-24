@@ -6001,10 +6001,6 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
       'Mișcarea redusă limitează animarea autocolantelor la interacțiune. Alegeți „Animați întotdeauna” pentru a anula.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Implicit, se animă la interacțiune pe mobil pentru a conserva bateria.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Mișcare';
 
   @override

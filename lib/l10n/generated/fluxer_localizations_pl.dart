@@ -6018,10 +6018,6 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
       'Ograniczone animacje sprawiają, że naklejki animują się tylko po interakcji. Wybierz „zawsze animuj”, aby to zmienić.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Domyślnie animacje są włączone przy interakcji na urządzeniach mobilnych, aby oszczędzać baterię.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Ruch';
 
   @override

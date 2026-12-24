@@ -6000,10 +6000,6 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
       'Намаленото движение ограничава стикерите да анимират при взаимодействие. Изберете „винаги анимиране“, за да отмените.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'По подразбиране анимациите се възпроизвеждат при взаимодействие на мобилни устройства, за да се пести батерия.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Движение';
 
   @override

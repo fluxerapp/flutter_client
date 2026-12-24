@@ -5936,10 +5936,6 @@ class FluxerLocalizationsFil extends FluxerLocalizations {
       'Reduced motion limits stickers to animate on interaction. Choose always animate to override.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Defaults to animate on interaction on mobile to preserve battery life.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Motion';
 
   @override

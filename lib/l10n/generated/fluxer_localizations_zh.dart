@@ -5621,10 +5621,6 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
       '开启“减少动态效果”后，贴纸仅在互动时播放动画。选择“始终播放动画”可覆盖此设置。';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      '在移动设备上，默认仅在交互时播放动画，以节省电量。';
-
-  @override
   String get accessibilityMotionGroupTitle => '动态效果';
 
   @override
@@ -28397,9 +28393,6 @@ class FluxerLocalizationsZhHant extends FluxerLocalizationsZh {
   @override
   String get accessibilityStickersReducedMotionHint =>
       '「減少動態效果」會限制貼圖只在互動時播放動畫。選擇「總是播放動畫」來覆寫此設定。';
-
-  @override
-  String get accessibilityStickersDefaultsOnMobile => '預設為在行動裝置上互動時播放動畫，以節省電力。';
 
   @override
   String get accessibilityMotionGroupTitle => '動態效果';

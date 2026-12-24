@@ -5941,10 +5941,6 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
       'Chế độ giảm chuyển động giới hạn nhãn dán chỉ hiển thị ảnh động khi có tương tác. Chọn luôn hiển thị ảnh động để ghi đè.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Mặc định là ảnh động khi tương tác trên di động để tiết kiệm pin.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Chuyển động';
 
   @override

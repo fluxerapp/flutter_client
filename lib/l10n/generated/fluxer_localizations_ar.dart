@@ -5946,10 +5946,6 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
       'تحد حركة الرسوم المتحركة الملصقات لتتحرك عند التفاعل. اختر \"تحريك دائمًا\" للتجاوز.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'يتم التفعيل افتراضيًا عند التفاعل على الهاتف المحمول للحفاظ على عمر البطارية.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'الحركة';
 
   @override

@@ -5956,10 +5956,6 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
       'Begrænset bevægelse begrænser klistermærker til at animere ved interaktion. Vælg altid animer for at tilsidesætte.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Standardindstillingen er at animere ved interaktion på mobil for at spare på batteriet.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Bevægelse';
 
   @override

@@ -6016,10 +6016,6 @@ class FluxerLocalizationsDe extends FluxerLocalizations {
       'Bei reduzierter Bewegung werden Sticker nur bei Interaktion animiert. Wähle „Immer animieren“, um dies zu überschreiben.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Standardmäßig werden Animationen auf Mobilgeräten bei Interaktion abgespielt, um Akkulaufzeit zu sparen.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Bewegung';
 
   @override

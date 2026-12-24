@@ -5732,10 +5732,6 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       '동작 줄이기가 활성화되면 스티커는 상호 작용 시에만 움직입니다. 항상 애니메이션을 선택하여 이 설정을 재정의할 수 있습니다.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      '배터리 수명 보존을 위해 모바일에서는 상호작용 시 애니메이션이 기본으로 적용됩니다.';
-
-  @override
   String get accessibilityMotionGroupTitle => '움직임';
 
   @override

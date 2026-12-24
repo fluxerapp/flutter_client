@@ -5973,10 +5973,6 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
       'Begränsad rörelse gör att dekaler bara animeras vid interaktion. Välj ”animera alltid” för att åsidosätta detta.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Standardinställningen är att animera vid interaktion på mobilen för att spara batteri.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Rörelse';
 
   @override

@@ -5984,10 +5984,6 @@ class FluxerLocalizationsNl extends FluxerLocalizations {
       'Beperkte beweging zorgt ervoor dat stickers alleen bij interactie animeren. Kies \'altijd animeren\' om dit te overschrijven.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Standaard geanimeerd bij interactie op mobiel om de batterij te sparen.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Beweging';
 
   @override

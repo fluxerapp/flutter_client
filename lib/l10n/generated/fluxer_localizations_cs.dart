@@ -5985,10 +5985,6 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
       'Omezený pohyb omezuje animaci nálepek na interakci. Chcete-li to přepsat, zvolte vždy animovat.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Ve výchozím nastavení se animace na mobilu spouští při interakci, aby se šetřila baterie.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Pohyb';
 
   @override

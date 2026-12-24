@@ -53,8 +53,6 @@ class UserAccessibilityAnimationSection extends ConsumerWidget {
       stickerDescription = l10n.accessibilityStickersAlwaysDespiteReducedMotion;
     } else if (model.reducedMotion) {
       stickerDescription = l10n.accessibilityStickersReducedMotionHint;
-    } else if (isMobile && !appearance.mobileStickerAnimationOverridden) {
-      stickerDescription = l10n.accessibilityStickersDefaultsOnMobile;
     }
 
     Future<void> applyWrite(MotionPreferencesWrite write) async {

@@ -6014,10 +6014,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
       'При включенном режиме уменьшения движения стикеры анимируются только при взаимодействии. Выберите «Всегда анимировать», чтобы отменить это.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'По умолчанию анимация на мобильных устройствах включается при взаимодействии для экономии заряда батареи.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Движение';
 
   @override

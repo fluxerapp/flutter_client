@@ -9524,12 +9524,6 @@ abstract class FluxerLocalizations {
   /// **'Reduced motion limits stickers to animate on interaction. Choose always animate to override.'**
   String get accessibilityStickersReducedMotionHint;
 
-  /// Helper text for sticker animation default on mobile.
-  ///
-  /// In en, this message translates to:
-  /// **'Defaults to animate on interaction on mobile to preserve battery life.'**
-  String get accessibilityStickersDefaultsOnMobile;
-
   /// Section title for motion accessibility settings.
   ///
   /// In en, this message translates to:

@@ -5894,10 +5894,6 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
       'הפחתת תנועה מגבילה מדבקות להנפשה בעת אינטראקציה. בחר באפשרות \"הנפש תמיד\" כדי לעקוף.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'ברירת המחדל היא אנימציה בעת אינטראקציה בנייד כדי לשמר את חיי הסוללה.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'תנועה';
 
   @override

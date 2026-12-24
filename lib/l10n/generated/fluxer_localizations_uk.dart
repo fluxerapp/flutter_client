@@ -6006,10 +6006,6 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
       'Зменшення руху обмежує анімацію стікерів лише під час взаємодії. Виберіть «Завжди анімувати», щоб скасувати це обмеження.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'За замовчуванням анімація на мобільних пристроях вмикається під час взаємодії для збереження заряду батареї.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Рух';
 
   @override

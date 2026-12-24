@@ -5996,10 +5996,6 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       'A csökkentett mozgás korlátozza a matricák animálását interakcióra. Az „mindig animálja” választásával felülbírálhatja.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Alapértelmezés szerint mobilon interakcióra animál, az akkumulátor kímélése érdekében.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Mozgás';
 
   @override

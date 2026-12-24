@@ -5993,10 +5993,6 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       'La riduzione del movimento limita l\'animazione degli adesivi all\'interazione. Scegli \"Anima sempre\" per ignorare l\'impostazione.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Per impostazione predefinita, le animazioni si attivano con l\'interazione su mobile per preservare la durata della batteria.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Movimento';
 
   @override

@@ -5936,10 +5936,6 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
       'Reduced motion limits stickers to animate on interaction. Choose always animate to override.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Defaults to animate on interaction on mobile to preserve battery life.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Motion';
 
   @override
@@ -29943,10 +29939,6 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
       'Reduced motion limits stickers to animate on interaction. Choose always animate to override.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Defaults to animating on interaction on mobile to preserve battery life.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Motion';
 
   @override
@@ -49891,10 +49883,6 @@ class FluxerLocalizationsEnUs extends FluxerLocalizationsEn {
   @override
   String get accessibilityStickersReducedMotionHint =>
       'Reduced motion limits stickers to animate on interaction. Choose always animate to override.';
-
-  @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Defaults to animate on interaction on mobile to preserve battery life.';
 
   @override
   String get accessibilityMotionGroupTitle => 'Motion';

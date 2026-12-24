@@ -6001,10 +6001,6 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
       'Sumažintas judesys apriboja lipdukų animaciją iki sąveikos. Pasirinkite „visada animuoti“, kad nepaisytumėte.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Numatytoji nuostata – animuoti sąveikaujant mobiliajame įrenginyje, siekiant taupyti baterijos energiją.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Judesys';
 
   @override
