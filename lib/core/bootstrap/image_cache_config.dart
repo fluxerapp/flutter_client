@@ -11,14 +11,15 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 import 'package:path_provider/path_provider.dart';
 
-const int kDesktopImageCacheMaxBytes = 100 << 20;
+const int kDesktopImageCacheMaxBytes = 48 << 20;
 const int kMobileImageCacheMaxBytes = 40 << 20;
 const int kLowMemoryImageCacheMaxBytes = 20 << 20;
-const int kDesktopImageCacheMaxEntries = 4000;
+const int kDesktopImageCacheMaxEntries = 2500;
 const int kMobileImageCacheMaxEntries = 2000;
 const int kLowMemoryImageCacheMaxEntries = 1000;
 const int kAndroidSkiaResourceCacheMaxBytes = 64 << 20;
 const int kAndroidLowMemorySkiaResourceCacheMaxBytes = 32 << 20;
+const int kLinuxSkiaResourceCacheMaxBytes = 48 << 20;
 const int kLowMemoryDeviceMaxTotalBytes = 4608 << 20;
 
 bool isFluxerLowMemoryDevice([int? totalMemoryBytes]) {
@@ -75,17 +76,44 @@ void configureFluxerImageCache({int? totalMemoryBytes}) {
 }
 
 void configureFluxerGpuResourceCache({int? totalMemoryBytes}) {
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+  if (kIsWeb) {
+    return;
+  }
+  final int? maxBytes = switch (defaultTargetPlatform) {
+    TargetPlatform.android =>
+      isFluxerLowMemoryDevice(totalMemoryBytes)
+          ? kAndroidLowMemorySkiaResourceCacheMaxBytes
+          : kAndroidSkiaResourceCacheMaxBytes,
+    TargetPlatform.linux => kLinuxSkiaResourceCacheMaxBytes,
+    _ => null,
+  };
+  if (maxBytes == null) {
     return;
   }
   unawaited(
     SystemChannels.skia.invokeMethod<void>(
       'Skia.setResourceCacheMaxBytes',
-      isFluxerLowMemoryDevice(totalMemoryBytes)
-          ? kAndroidLowMemorySkiaResourceCacheMaxBytes
-          : kAndroidSkiaResourceCacheMaxBytes,
+      maxBytes,
     ),
   );
+}
+
+Future<void> flushFluxerLinuxGpuResourceCache() async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.linux) {
+    return;
+  }
+  try {
+    await SystemChannels.skia.invokeMethod<void>(
+      'Skia.setResourceCacheMaxBytes',
+      0,
+    );
+    await SystemChannels.skia.invokeMethod<void>(
+      'Skia.setResourceCacheMaxBytes',
+      kLinuxSkiaResourceCacheMaxBytes,
+    );
+  } on Object {
+    // Best-effort cache eviction during background trim.
+  }
 }
 
 void clearFluxerImageCache() {

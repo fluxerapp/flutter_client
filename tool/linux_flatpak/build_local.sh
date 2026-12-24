@@ -21,10 +21,10 @@ fi
 test "$(cat .dart_tool/fluxer_build_profile)" = oss
 out="$root/build/local"
 mkdir -p "$out"
-if [[ ! -x "$out/fluxer_oxygen" || ! -f "$out/libflutter_secure_storage_linux_plugin.so" ]]; then
+if [[ ! -x "$out/fluxer_oxygen" || ! -f "$out/libflutter_secure_storage_linux_plugin.so" || linux/runner/my_application.cc -nt "$out/fluxer_oxygen" || tool/linux_flatpak/build_local_runner.sh -nt "$out/fluxer_oxygen" ]]; then
   bash tool/linux_flatpak/build_local_runner.sh
 fi
-if [[ ! -f "$out/libfluxer_voice_plugin.so" ]]; then
+if [[ ! -f "$out/libfluxer_voice_plugin.so" || packages/fluxer_voice/native/src/noise_filter.cc -nt "$out/libfluxer_voice_plugin.so" ]]; then
   bash tool/linux_flatpak/build_local_voice_plugin.sh
 fi
 
@@ -70,6 +70,9 @@ install -m755 "$out/fluxer_oxygen" "$files/oxygen/"
 install -m644 "$work/libapp.so" "$out/libflutter_secure_storage_linux_plugin.so" "$out/libfluxer_voice_plugin.so" "$files/oxygen/lib/"
 ln -s ../oxygen/fluxer_oxygen "$files/bin/fluxer_oxygen"
 sed "s/^name=$base$/name=$id/" "$source_dir/metadata" > "$app/metadata"
+# Cap glibc malloc arenas to prevent 90+ WebRTC/Flutter threads from holding
+# dozens of fragmented 64 MiB arenas in RSS.
+printf 'MALLOC_ARENA_MAX=2\n' >> "$app/metadata"
 # Leave the user's fluxer:// protocol handler untouched.
 sed -e "s/@APPLICATION_ID@/$id/g" -e 's/@APPLICATION_NAME@/Fluxer Oxygen Local/g' \
     -e '/^MimeType=/d' -e 's/ %u$//' linux/runner/resources/application.desktop.in > "$files/share/applications/$id.desktop"

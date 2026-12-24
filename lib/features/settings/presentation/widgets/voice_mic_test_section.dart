@@ -188,6 +188,9 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
   Future<void> _stopTest() async {
     await _disposeTestResources();
     await releaseNativeVoiceAudioSession(kVoiceMicTestAudioOwner);
+    if (!ref.read(voiceSessionProvider).isInVoice) {
+      await ref.read(voiceNoiseFilterProvider.notifier).releaseCapture();
+    }
     if (!mounted) {
       return;
     }

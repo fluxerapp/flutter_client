@@ -5,6 +5,12 @@
 #include <cmath>
 #include <cstring>
 #include <mutex>
+#include <thread>
+#include <vector>
+
+#ifdef __linux__
+#include <malloc.h>
+#endif
 
 #include "deepfilter_engine.h"
 #include "noise_gate.h"
@@ -63,6 +69,7 @@ class NoiseFilter {
       return false;
     }
     requested_.store(backend, std::memory_order_release);
+    ReclaimUnusedDeepFilters(backend);
     return true;
   }
 
@@ -130,6 +137,62 @@ class NoiseFilter {
     }
     deepfilter_[level].store(engine, std::memory_order_release);
     return true;
+  }
+
+  void ReclaimUnusedDeepFilters(int requested) {
+    bool any_loaded = false;
+    for (int i = 0; i < 3; ++i) {
+      if (deepfilter_[i].load(std::memory_order_acquire) != nullptr) {
+        any_loaded = true;
+        break;
+      }
+    }
+    if (!any_loaded) {
+      return;
+    }
+    std::lock_guard<std::mutex> lock(prepare_mutex_);
+    std::vector<DeepFilterEngine*> stale;
+    const int keep_requested = DeepFilterLevelIndex(requested);
+    // Briefly synchronize with ProcessExclusive (only pointer swaps under busy_).
+    while (busy_.test_and_set(std::memory_order_acquire)) {
+      std::this_thread::yield();
+    }
+    if (requested == FNF_BACKEND_NONE) {
+      if (DeepFilterLevelIndex(active_) >= 0 ||
+          DeepFilterLevelIndex(next_) >= 0) {
+        active_ = FNF_BACKEND_NONE;
+        next_ = FNF_BACKEND_NONE;
+        running_.store(FNF_BACKEND_NONE, std::memory_order_relaxed);
+      }
+      for (int i = 0; i < 3; ++i) {
+        if (DeepFilterEngine* engine =
+                deepfilter_[i].exchange(nullptr, std::memory_order_acq_rel)) {
+          stale.push_back(engine);
+        }
+      }
+    } else {
+      const int keep_active = DeepFilterLevelIndex(active_);
+      const int keep_next = DeepFilterLevelIndex(next_);
+      for (int i = 0; i < 3; ++i) {
+        if (i == keep_requested || i == keep_active || i == keep_next) {
+          continue;
+        }
+        if (DeepFilterEngine* engine =
+                deepfilter_[i].exchange(nullptr, std::memory_order_acq_rel)) {
+          stale.push_back(engine);
+        }
+      }
+    }
+    busy_.clear(std::memory_order_release);
+
+    for (DeepFilterEngine* engine : stale) {
+      delete engine;
+    }
+#ifdef __linux__
+    if (!stale.empty()) {
+      malloc_trim(0);
+    }
+#endif
   }
 
   bool ProcessExclusive(float* samples, size_t frames) {

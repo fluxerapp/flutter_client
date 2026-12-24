@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:fluxer_app/core/desktop/linux_runtime.dart';
 import 'package:fluxer_app/features/ui/modal/fluxer_modal.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -18,7 +19,11 @@ Future<Uri?> showSignInWebViewDialog(
   required String url,
   required String callbackScheme,
   required bool Function(Uri link) isCallback,
-}) {
+}) async {
+  await ensureLinuxWebViewPlugin();
+  if (!context.mounted) {
+    return null;
+  }
   bool completed = false;
   return FluxerModal.show<Uri>(
     context,

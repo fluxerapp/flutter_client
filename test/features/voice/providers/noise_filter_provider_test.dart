@@ -159,4 +159,20 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(api.applied.last, NativeNoiseFilterBackend.deepFilterLight);
   });
+
+  test('releaseCapture resets backend to none and skips reloads while idle', () async {
+    await prepare();
+    expect(api.applied.last, NativeNoiseFilterBackend.deepFilter);
+
+    await container.read(voiceNoiseFilterProvider.notifier).releaseCapture();
+    expect(api.applied.last, NativeNoiseFilterBackend.none);
+
+    final int countBeforeIdleChange = api.applied.length;
+    await container
+        .read(voiceSettingsProvider.notifier)
+        .setDeepFilterStrength(DeepFilterStrength.light);
+    await container.pump();
+    await Future<void>.delayed(Duration.zero);
+    expect(api.applied.length, countBeforeIdleChange);
+  });
 }

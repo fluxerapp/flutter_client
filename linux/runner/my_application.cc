@@ -1,6 +1,8 @@
 #include "my_application.h"
 
+#include <dlfcn.h>
 #include <flutter_linux/flutter_linux.h>
+#include <malloc.h>
 #include <string.h>
 
 #include "flutter/generated_plugin_registrant.h"
@@ -10,6 +12,8 @@
 // lib/core/desktop/window/desktop_relaunch.dart.
 static constexpr char kRelaunchArgument[] = "--relaunch";
 static constexpr guint kRelaunchWaitSeconds = 30;
+static constexpr char kLinuxRuntimeChannel[] =
+    "com.fluxer.oxygen/linux_runtime";
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -19,6 +23,9 @@ struct _MyApplication {
   // that fires on the freed runner:
   // https://github.com/flutter/flutter/issues/193742
   FlEngine* engine;
+  FlView* view;
+  FlMethodChannel* runtime_channel;
+  gboolean webview_plugin_loaded;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -83,6 +90,73 @@ static gboolean window_map_cb(GtkWidget* window, GdkEvent* event,
   return FALSE;
 }
 
+static gboolean ensure_webview_plugin_loaded(MyApplication* self) {
+  if (self->webview_plugin_loaded) {
+    return TRUE;
+  }
+  if (self->view == nullptr) {
+    return FALSE;
+  }
+  g_autofree gchar* exe_path = g_file_read_link("/proc/self/exe", nullptr);
+  if (exe_path == nullptr) {
+    return FALSE;
+  }
+  g_autofree gchar* exe_dir = g_path_get_dirname(exe_path);
+  g_autofree gchar* plugin_path = g_build_filename(
+      exe_dir, "lib", "libflutter_inappwebview_linux_plugin.so", nullptr);
+  // Keep handle alive for the lifetime of the process (plugin owns static GTypes).
+  void* handle = dlopen(plugin_path, RTLD_NOW | RTLD_LOCAL);
+  if (handle == nullptr) {
+    g_warning("Failed to lazy-load WebView plugin %s: %s", plugin_path,
+              dlerror());
+    return FALSE;
+  }
+  using RegisterFn = void (*)(FlPluginRegistrar*);
+  auto register_fn = reinterpret_cast<RegisterFn>(
+      dlsym(handle, "flutter_inappwebview_linux_plugin_register_with_registrar"));
+  if (register_fn == nullptr) {
+    g_warning("WebView plugin missing register symbol: %s", dlerror());
+    return FALSE;
+  }
+  g_autoptr(FlPluginRegistrar) registrar =
+      fl_plugin_registry_get_registrar_for_plugin(
+          FL_PLUGIN_REGISTRY(self->view), "FlutterInappwebviewLinuxPlugin");
+  register_fn(registrar);
+  self->webview_plugin_loaded = TRUE;
+  return TRUE;
+}
+
+static void linux_runtime_method_call_cb(FlMethodChannel* channel,
+                                         FlMethodCall* method_call,
+                                         gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  const gchar* method = fl_method_call_get_name(method_call);
+  g_autoptr(FlMethodResponse) response = nullptr;
+  if (g_strcmp0(method, "ensureWebViewPlugin") == 0) {
+    g_autoptr(FlValue) result =
+        fl_value_new_bool(ensure_webview_plugin_loaded(self));
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(result));
+  } else if (g_strcmp0(method, "mallocTrim") == 0) {
+    g_autoptr(FlValue) result = fl_value_new_bool(malloc_trim(0) != 0);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(result));
+  } else {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  }
+  fl_method_call_respond(method_call, response, nullptr);
+}
+
+static void linux_runtime_register(MyApplication* self, FlView* view) {
+  self->view = view;
+  FlEngine* engine = fl_view_get_engine(view);
+  FlBinaryMessenger* messenger = fl_engine_get_binary_messenger(engine);
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  g_clear_object(&self->runtime_channel);
+  self->runtime_channel = fl_method_channel_new(
+      messenger, kLinuxRuntimeChannel, FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      self->runtime_channel, linux_runtime_method_call_cb, self, nullptr);
+}
+
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
 
@@ -126,6 +200,7 @@ static void my_application_activate(GApplication* application) {
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
   launcher_badge_register(view);
+  linux_runtime_register(self, view);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -197,6 +272,12 @@ static void my_application_shutdown(GApplication* application) {
 
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
+  if (self->runtime_channel != nullptr) {
+    fl_method_channel_set_method_call_handler(self->runtime_channel, nullptr,
+                                              nullptr, nullptr);
+    g_clear_object(&self->runtime_channel);
+  }
+  self->view = nullptr;
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   g_clear_object(&self->engine);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);

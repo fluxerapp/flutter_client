@@ -55,10 +55,20 @@ void main() {
     expect(calls.single.arguments, 67108864);
   });
 
-  test('non-android platforms leave the engine cache limit alone', () async {
+  test('linux caps the Skia cache at 48 MiB', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+
+    configureFluxerGpuResourceCache();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(calls, hasLength(1));
+    expect(calls.single.method, 'Skia.setResourceCacheMaxBytes');
+    expect(calls.single.arguments, kLinuxSkiaResourceCacheMaxBytes);
+  });
+
+  test('other non-android platforms leave the engine cache limit alone', () async {
     for (final TargetPlatform platform in <TargetPlatform>[
       TargetPlatform.iOS,
-      TargetPlatform.linux,
       TargetPlatform.macOS,
       TargetPlatform.windows,
     ]) {

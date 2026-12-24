@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:fluxer_app/core/desktop/linux_runtime.dart';
 import 'package:fluxer_app/features/chat/utils/embeds/youtube_utils.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class ChatYouTubeWebView extends StatelessWidget {
+class ChatYouTubeWebView extends StatefulWidget {
   ChatYouTubeWebView({required this.embedUrl, String? pageOrigin, super.key})
     : pageOrigin = pageOrigin ?? youtubeEmbedPageOrigin();
 
@@ -20,13 +21,38 @@ class ChatYouTubeWebView extends StatelessWidget {
       };
 
   @override
+  State<ChatYouTubeWebView> createState() => _ChatYouTubeWebViewState();
+}
+
+class _ChatYouTubeWebViewState extends State<ChatYouTubeWebView> {
+  bool _pluginReady = isLinuxWebViewPluginReady;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_pluginReady) {
+      unawaited(_ensurePlugin());
+    }
+  }
+
+  Future<void> _ensurePlugin() async {
+    final bool ready = await ensureLinuxWebViewPlugin();
+    if (mounted && ready != _pluginReady) {
+      setState(() => _pluginReady = ready);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    if (!_pluginReady) {
+      return const SizedBox.shrink();
+    }
     return InAppWebView(
       initialUrlRequest: URLRequest(
-        url: WebUri(embedUrl),
-        headers: <String, String>{'Referer': pageOrigin},
+        url: WebUri(widget.embedUrl),
+        headers: <String, String>{'Referer': widget.pageOrigin},
       ),
-      gestureRecognizers: _gestureRecognizers,
+      gestureRecognizers: ChatYouTubeWebView._gestureRecognizers,
       initialSettings: InAppWebViewSettings(
         incognito: true,
         mediaPlaybackRequiresUserGesture: false,

@@ -38,9 +38,15 @@ packages = {
     package["name"]: Path(unquote(urlparse(urljoin(config.as_uri(), package["rootUri"])).path))
     for package in json.loads(config.read_text())["packages"]
 }
-registrant = (work / "flutter/generated_plugin_registrant.cc").read_text()
+registrant_path = work / "flutter/generated_plugin_registrant.cc"
+registrant = registrant_path.read_text()
+# Lazy-load flutter_inappwebview_linux via dlopen in my_application.cc so WPE
+# WebKit and WPENetworkProcess (~58 MiB PSS) are not loaded until a WebView opens.
+lazy_plugins = {"flutter_inappwebview_linux"}
 for header in re.findall(r"^#include <([\w/]+\.h)>", registrant, re.MULTILINE):
     plugin = header.split("/")[0]
+    if plugin in lazy_plugins:
+        continue
     linux = packages[plugin] / "linux"
     include = linux if plugin == "flutter_webrtc" else linux / "include"
     target = work / "include" / header
@@ -51,6 +57,21 @@ for header in re.findall(r"^#include <([\w/]+\.h)>", registrant, re.MULTILINE):
         shutil.copytree(linux, work / "secure")
     else:
         shutil.copyfile(lib / f"lib{plugin}_plugin.so", work / "lib" / f"lib{plugin}_plugin.so")
+registrant = re.sub(
+    r"^#include <flutter_inappwebview_linux/[^>]+>\n",
+    "",
+    registrant,
+    flags=re.MULTILINE,
+)
+registrant = re.sub(
+    r"^\s*g_autoptr\(FlPluginRegistrar\) flutter_inappwebview_linux_registrar =\n"
+    r"\s*fl_plugin_registry_get_registrar_for_plugin\([^\n]+\n"
+    r"\s*flutter_inappwebview_linux_plugin_register_with_registrar\([^\n]+\n",
+    "",
+    registrant,
+    flags=re.MULTILINE,
+)
+registrant_path.write_text(registrant)
 PY
 
 # Use the same Ubuntu release as the upstream Linux job. Only the temporary
@@ -75,7 +96,7 @@ g++ "${flags[@]}" "${cflags[@]}" '-DAPPLICATION_NAME="Fluxer Oxygen Local"' \
   runner/main.cc runner/launcher_badge.cc runner/my_application.cc flutter/generated_plugin_registrant.cc \
   -o fluxer_oxygen -Wl,--push-state,--no-as-needed,-lgcc_s,--pop-state \
   -Wl,-rpath,'$ORIGIN/lib' -Wl,--allow-shlib-undefined \
-  lib/*_plugin.so -lflutter_linux_gtk "${libs[@]}"
+  lib/*_plugin.so -lflutter_linux_gtk "${libs[@]}" -ldl
 CONTAINER
 
 install -C -m 755 "$work/fluxer_oxygen" build/local/

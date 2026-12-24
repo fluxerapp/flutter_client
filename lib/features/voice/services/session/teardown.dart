@@ -24,6 +24,7 @@ import 'package:fluxer_app/features/voice/providers/call_display_preferences_pro
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/desktop_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_video_disabled_provider.dart';
+import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
 import 'package:fluxer_app/features/voice/providers/priority_speaker_provider.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
@@ -232,6 +233,7 @@ class SessionTeardown {
     _ctx.handledRoomConnectedAttempt = null;
     state = const VoiceSessionState();
     ref.read(voiceSettingsProvider.notifier).clearOutputRouteOverride();
+    unawaited(ref.read(voiceNoiseFilterProvider.notifier).releaseCapture());
   }
 
   void _abortInFlightLiveKitConnects() {

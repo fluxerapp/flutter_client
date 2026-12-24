@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/bootstrap/image_cache_config.dart';
+import 'package:fluxer_app/core/desktop/linux_runtime.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
@@ -34,6 +35,7 @@ void trimFluxerAppMemory(WidgetRef ref, {required bool aggressive}) {
   }
   unawaited(_trimMessageCache(ref));
   if (!aggressive) {
+    unawaited(trimLinuxNativeHeap());
     return;
   }
   clearMarkdownParseCaches();
@@ -50,8 +52,14 @@ void trimFluxerAppMemory(WidgetRef ref, {required bool aggressive}) {
       );
     }
   }
-  unawaited(_shrinkDatabaseMemory(ref));
+  unawaited(_finishAggressiveTrim(ref));
   talker.debug('[Memory] Trimmed app memory (aggressive: $aggressive)');
+}
+
+Future<void> _finishAggressiveTrim(WidgetRef ref) async {
+  await flushFluxerLinuxGpuResourceCache();
+  await _shrinkDatabaseMemory(ref);
+  await trimLinuxNativeHeap();
 }
 
 const int kMaxCachedMessagesPerChannel = 1000;

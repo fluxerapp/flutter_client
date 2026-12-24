@@ -360,6 +360,19 @@ void TestDeepFilterIfEnabled() {
   TestKeyboardComparison();
   Benchmark(FNF_BACKEND_DEEPFILTER, "deepflt", 48000);
   Benchmark(FNF_BACKEND_DEEPFILTER, "deepflt", 16000);
+  // Verify releasing models on NONE and re-creating works cleanly.
+  CHECK(fnf_set_backend(FNF_BACKEND_NONE) == 1);
+  Drain(480);
+  CHECK(fnf_set_backend(FNF_BACKEND_DEEPFILTER_BALANCED) == 1);
+  Drain(480);
+  // Second call after crossfade finishes reclaims any previous level.
+  CHECK(fnf_set_backend(FNF_BACKEND_DEEPFILTER_BALANCED) == 1);
+  std::vector<float> clicks = KeyboardClicks(48000 * 2, 48000, 4500.0f, 31);
+  const double before = Rms(clicks, 24000);
+  Run(clicks, 480);
+  const double after = Rms(clicks, 24000);
+  CHECK(Db((after + 1e-6) / before) < -20.0);
+  CHECK(fnf_set_backend(FNF_BACKEND_NONE) == 1);
 #endif
 }
 
