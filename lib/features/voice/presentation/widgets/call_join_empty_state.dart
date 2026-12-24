@@ -8,15 +8,15 @@ import 'package:fluxer_app/features/dm/presentation/widgets/group_dm_avatar.dart
 import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar.dart';
 import 'package:fluxer_app/features/ui/voice/channel_join_button.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/channel_joining.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/e2ee_indicator.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/join_empty_state.dart';
-import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 
-class VoiceCallJoinEmptyState extends ConsumerWidget {
+class VoiceCallJoinEmptyState extends ConsumerStatefulWidget {
   const VoiceCallJoinEmptyState({
     required this.channelId,
     required this.participantPreviewCount,
@@ -27,7 +27,18 @@ class VoiceCallJoinEmptyState extends ConsumerWidget {
   final int participantPreviewCount;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<VoiceCallJoinEmptyState> createState() =>
+      _VoiceCallJoinEmptyStateState();
+}
+
+class _VoiceCallJoinEmptyStateState
+    extends ConsumerState<VoiceCallJoinEmptyState>
+    with VoiceChannelJoining {
+  @override
+  Widget build(BuildContext context) {
+    final String channelId = widget.channelId;
+    final int participantPreviewCount = widget.participantPreviewCount;
+    final bool joining = isJoining(channelId);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final conversations = ref.watch(
       dmViewModelProvider.select((s) => s.conversations),
@@ -54,17 +65,10 @@ class VoiceCallJoinEmptyState extends ConsumerWidget {
           disabledTooltip: canJoinVoice
               ? null
               : l10n.directVoiceCallNotEligible,
-          onPressed: canJoinVoice
-              ? () {
-                  unawaited(
-                    joinVoiceChannelWithConfirmation(
-                      ref: ref,
-                      context: context,
-                      guildId: null,
-                      channelId: channelId,
-                    ),
-                  );
-                }
+          isLoading: joining,
+          onPressed: canJoinVoice && !joining
+              ? () =>
+                    unawaited(joinChannel(guildId: null, channelId: channelId))
               : null,
         ),
         VoiceE2eeIndicator(

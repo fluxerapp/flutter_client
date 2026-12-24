@@ -8141,6 +8141,10 @@
   "@voiceInChat": {
     "description": "Short status label shown when the user is currently connected to voice chat."
   },
+  "voiceErrorGatewayReconnecting": "Fluxer is reconnecting. Wait until you're back online, then try again.",
+  "@voiceErrorGatewayReconnecting": {
+    "description": "Error shown when joining a voice call fails because the connection to the server was lost."
+  },
   "voiceConnectionFailed": "Connection failed",
   "@voiceConnectionFailed": {
     "description": "Voice connection status when the most recent attempt to join the channel failed."
@@ -25377,6 +25381,10 @@
   "stageJoinAndWait": "You can join now and wait.",
   "@stageJoinAndWait": {
     "description": "Shown to listeners on a stage that has not started."
+  },
+  "stageResizeChat": "Resize chat",
+  "@stageResizeChat": {
+    "description": "Accessible label for the draggable handle that resizes the chat beside a stage. The arrow keys move it."
   },
   "stageChat": "Chat",
   "@stageChat": {

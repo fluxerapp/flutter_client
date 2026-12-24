@@ -6373,6 +6373,10 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   String get voiceInChat => 'Trong trò chuyện thoại';
 
   @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
+
+  @override
   String get voiceConnectionFailed => 'Kết nối thất bại';
 
   @override
@@ -20775,6 +20779,9 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

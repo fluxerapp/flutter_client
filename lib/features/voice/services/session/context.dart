@@ -19,7 +19,6 @@ import 'package:fluxer_app/features/voice/services/session/screen_share.dart';
 import 'package:fluxer_app/features/voice/services/session/self_media.dart';
 import 'package:fluxer_app/features/voice/services/session/teardown.dart';
 import 'package:fluxer_app/features/voice/services/session/transport_recovery.dart';
-import 'package:fluxer_app/features/voice/utils/connection/channel_permissions.dart';
 import 'package:fluxer_app/features/voice/utils/connection/join_timing.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -77,19 +76,23 @@ class SessionContext {
 
   Future<void>? leaveVoiceInFlight;
 
+  Completer<void> connectAbort = Completer<void>();
+
   bool endCallRequested = false;
 
   String? leaveChannelId;
 
   int? boundRoomAttemptId;
 
+  String? activeConnectionGuildId;
+
   bool pendingSelfMute = false;
 
   bool pendingSelfDeaf = false;
 
-  int? lastChannelBitrate;
+  bool mutedBeforeDeafen = false;
 
-  VoiceChannelPermissions? channelPermissions;
+  int? lastChannelBitrate;
 
   String? voiceServerRoom;
 

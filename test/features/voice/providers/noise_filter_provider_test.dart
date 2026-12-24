@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/account_sessions/call_lease.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
+import 'package:fluxer_app/core/account_sessions/session.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
@@ -25,6 +28,18 @@ class _FakeApi implements VoiceNoiseFilterHostApi {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _HeldLease extends Fake implements CallLease {
+  @override
+  AccountSession? otherHolder(String? accountId) => _FakeHolder();
+}
+
+class _FakeHolder extends Fake implements AccountSession {}
+
+class _OtherAccountInCall extends Fake implements AccountSessionsController {
+  @override
+  final CallLease callLease = _HeldLease();
 }
 
 class _FakeSettings extends VoiceSettings {
@@ -67,6 +82,18 @@ void main() {
       NativeNoiseFilterBackend.rnnoise,
     ]);
     expect(container.read(voiceNoiseFilterProvider), isEmpty);
+  });
+
+  test('leaves the filter alone while another account is in a call', () async {
+    final ProviderContainer idle = ProviderContainer(
+      overrides: [
+        voiceSettingsProvider.overrideWith(_FakeSettings.new),
+        accountSessionsProvider.overrideWithValue(_OtherAccountInCall()),
+      ],
+    );
+    addTearDown(idle.dispose);
+    await idle.read(voiceNoiseFilterProvider.notifier).prepareCapture();
+    expect(api.applied, isEmpty);
   });
 
   test('marks native backends unavailable when attach fails', () async {

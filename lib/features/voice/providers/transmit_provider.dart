@@ -82,12 +82,6 @@ class VoiceTransmitHold extends _$VoiceTransmitHold {
     }
     state = state.copyWith(voiceActivityOpen: open);
   }
-
-  void reset() {
-    _releaseTimer?.cancel();
-    _releaseTimer = null;
-    state = const VoiceTransmitHoldState();
-  }
 }
 
 @Riverpod(keepAlive: true)

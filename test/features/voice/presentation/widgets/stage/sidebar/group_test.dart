@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
@@ -69,6 +70,17 @@ void main() {
   testWidgets('long press lists the speakers', (WidgetTester tester) async {
     await _pump(tester, touch: true);
     await tester.longPress(find.byType(VoiceStageSidebarGroup));
+    await tester.pumpAndSettle();
+    for (final StageSpeaker s in kStageTestSpeakers) {
+      expect(find.text(s.displayName), findsOneWidget);
+    }
+  });
+
+  testWidgets('the keyboard lists the speakers', (WidgetTester tester) async {
+    await _pump(tester, touch: true);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.contextMenu);
     await tester.pumpAndSettle();
     for (final StageSpeaker s in kStageTestSpeakers) {
       expect(find.text(s.displayName), findsOneWidget);

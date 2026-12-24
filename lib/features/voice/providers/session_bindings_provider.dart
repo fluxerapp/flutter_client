@@ -1,0 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/features/voice/providers/stage_session_effects_provider.dart';
+import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider.dart';
+import 'package:fluxer_app/features/voice/services/viewer_stream_coordinator.dart';
+
+final sessionBindingsProvider = Provider<void>((Ref ref) {
+  final ProviderContainer container = ref.container;
+  final List<ProviderSubscription<Object?>> subscriptions =
+      <ProviderSubscription<Object?>>[
+        container.listen<void>(stageSessionEffectsProvider, (_, _) {}),
+        container.listen<VoiceActivityGateConfig>(
+          voiceActivityGateControllerProvider,
+          (_, _) {},
+        ),
+      ];
+  ref
+    ..onDispose(() {
+      for (final ProviderSubscription<Object?> subscription in subscriptions) {
+        subscription.close();
+      }
+    })
+    ..read(viewerStreamCoordinatorProvider);
+});

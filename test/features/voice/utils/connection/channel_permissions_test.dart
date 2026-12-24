@@ -3,46 +3,6 @@ import 'package:fluxer_app/features/voice/utils/connection/channel_permissions.d
 import 'package:fluxer_dart/constants.dart';
 
 void main() {
-  group('resolveVoiceChannelPermissions', () {
-    test('includes priority speaker when bit is set', () {
-      final VoiceChannelPermissions permissions =
-          resolveVoiceChannelPermissions(PermissionBits.prioritySpeaker);
-
-      expect(permissions.canPrioritySpeaker, isTrue);
-      expect(permissions.canSpeak, isFalse);
-    });
-
-    test('defaults canPrioritySpeaker to false without bit', () {
-      final VoiceChannelPermissions permissions =
-          resolveVoiceChannelPermissions(
-            PermissionBits.speak | PermissionBits.connect,
-          );
-
-      expect(permissions.canPrioritySpeaker, isFalse);
-      expect(permissions.canSpeak, isTrue);
-      expect(permissions.canConnect, isTrue);
-    });
-  });
-
-  group('resolveVoiceChannelPermissionsForChannel', () {
-    test('returns null when channel or bits are missing', () {
-      expect(
-        resolveVoiceChannelPermissionsForChannel(
-          channelId: null,
-          permissionBits: PermissionBits.speak,
-        ),
-        isNull,
-      );
-      expect(
-        resolveVoiceChannelPermissionsForChannel(
-          channelId: 'voice-1',
-          permissionBits: null,
-        ),
-        isNull,
-      );
-    });
-  });
-
   group('resolveSelfCanStream', () {
     bool resolve({
       bool isStage = false,

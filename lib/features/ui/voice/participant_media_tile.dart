@@ -35,7 +35,6 @@ class VoiceParticipantMediaTile extends StatefulWidget {
     required this.streamPreviewUrl,
     this.isTileFocused = true,
     this.pauseOwnScreenSharePreviewOnUnfocus = true,
-    this.fillContainer = false,
     this.videoCornerRadius = 12,
     this.user,
     this.userDisplay,
@@ -59,7 +58,6 @@ class VoiceParticipantMediaTile extends StatefulWidget {
   final Color backgroundColor;
   final VoiceParticipantTileSource tileSource;
   final bool isActiveScreenShare;
-  final bool fillContainer;
   final double videoCornerRadius;
   final bool isTileFocused;
   final bool pauseOwnScreenSharePreviewOnUnfocus;
@@ -586,6 +584,7 @@ class _SettledVideoSizeState extends State<_SettledVideoSize> {
         }
         setState(() => _layoutSize = frame);
       });
+      WidgetsBinding.instance.ensureVisualUpdate();
     });
   }
 }

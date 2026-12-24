@@ -49,8 +49,7 @@ class SelfMedia {
       );
       return;
     }
-    final VoiceState? vs = _ctx.teardown.selfConnectionVoiceState();
-    final bool nextMute = !(vs?.selfMute ?? false);
+    final bool nextMute = !_ctx.pendingSelfMute;
     if (!nextMute) {
       final bool micGranted = await _ctx.teardown
           .ensureSystemPermissionForVoice(
@@ -60,6 +59,25 @@ class SelfMedia {
       if (!ref.mounted || !micGranted) {
         return;
       }
+    }
+    if (!nextMute && _ctx.pendingSelfDeaf) {
+      final LocalVoiceState local = ref.read(localVoiceStateProvider.notifier);
+      await local.setSelfDeaf(deafened: false);
+      await local.setSelfMute(muted: false);
+      _ctx.mutedBeforeDeafen = false;
+      await applySelfVoiceState(
+        selfMute: false,
+        selfDeaf: false,
+        selfVideo: _ctx.teardown.selfConnectionVoiceState()?.selfVideo ?? false,
+      );
+      unawaited(
+        playFluxerSoundEffect(
+          prefs: ref.read(soundPreferencesProvider),
+          sfx: ref.read(fluxerSfxProvider),
+          clip: FluxerSfxClip.undeaf,
+        ),
+      );
+      return;
     }
     await setSelfMute(isMuted: nextMute, playSound: true);
     await ref
@@ -75,15 +93,13 @@ class SelfMedia {
     if (!s.isInVoice || s.channelId == null) {
       return;
     }
-    final VoiceState? vs = _ctx.teardown.selfConnectionVoiceState();
-    if ((vs?.selfMute ?? false) == isMuted) {
+    if (_ctx.pendingSelfMute == isMuted) {
       return;
     }
-    final bool nextDeaf = vs?.selfDeaf ?? false;
     await applySelfVoiceState(
       selfMute: isMuted,
-      selfDeaf: nextDeaf,
-      selfVideo: vs?.selfVideo ?? false,
+      selfDeaf: _ctx.pendingSelfDeaf,
+      selfVideo: _ctx.teardown.selfConnectionVoiceState()?.selfVideo ?? false,
     );
     if (playSound) {
       unawaited(
@@ -111,13 +127,17 @@ class SelfMedia {
       return;
     }
     final VoiceState? vs = _ctx.teardown.selfConnectionVoiceState();
-    final bool isDeaf = vs?.selfDeaf ?? false;
-    await ref
-        .read(localVoiceStateProvider.notifier)
-        .setSelfDeaf(deafened: !isDeaf);
+    final bool isDeaf = _ctx.pendingSelfDeaf;
+    final LocalVoiceState localState = ref.read(
+      localVoiceStateProvider.notifier,
+    );
+    if (!isDeaf) {
+      _ctx.mutedBeforeDeafen = _ctx.pendingSelfMute;
+    }
+    await localState.setSelfDeaf(deafened: !isDeaf);
     final LocalVoiceStateData local = ref.read(localVoiceStateProvider);
     await applySelfVoiceState(
-      selfMute: local.selfMute,
+      selfMute: local.selfMute || _ctx.mutedBeforeDeafen,
       selfDeaf: local.selfDeaf,
       selfVideo: vs?.selfVideo ?? false,
     );
@@ -127,6 +147,23 @@ class SelfMedia {
         sfx: ref.read(fluxerSfxProvider),
         clip: isDeaf ? FluxerSfxClip.undeaf : FluxerSfxClip.deaf,
       ),
+    );
+  }
+
+  bool get _isMeshCameraMissing {
+    final VoiceMeshTransport? mesh = state.mesh;
+    return mesh != null && !mesh.isCameraOn;
+  }
+
+  Future<void> reportLostMeshCamera() async {
+    if (!_isMeshCameraMissing ||
+        !(_ctx.teardown.selfConnectionVoiceState()?.selfVideo ?? false)) {
+      return;
+    }
+    await applySelfVoiceState(
+      selfMute: _ctx.pendingSelfMute,
+      selfDeaf: _ctx.pendingSelfDeaf,
+      selfVideo: false,
     );
   }
 
@@ -172,9 +209,12 @@ class SelfMedia {
         );
         return;
       }
+      if (nextVideo && _isMeshCameraMissing) {
+        return;
+      }
       await applySelfVoiceState(
-        selfMute: vs?.selfMute ?? false,
-        selfDeaf: vs?.selfDeaf ?? false,
+        selfMute: _ctx.pendingSelfMute,
+        selfDeaf: _ctx.pendingSelfDeaf,
         selfVideo: nextVideo,
       );
       unawaited(

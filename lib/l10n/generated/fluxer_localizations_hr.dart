@@ -6409,6 +6409,10 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
   String get voiceInChat => 'U glasovnom razgovoru';
 
   @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
+
+  @override
   String get voiceConnectionFailed => 'Veza nije uspjela';
 
   @override
@@ -20861,6 +20865,9 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

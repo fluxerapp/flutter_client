@@ -15,8 +15,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import com.fluxer.handoff.FluxerHandoff
-import com.hiennv.flutter_callkit_incoming.CallkitEventCallback
-import com.hiennv.flutter_callkit_incoming.FlutterCallkitIncomingPlugin
 import com.ryanheise.audioservice.AudioServiceFragmentActivity
 import com.ryanheise.audioservice.AudioServicePlugin
 import io.flutter.embedding.android.FlutterActivityLaunchConfigs
@@ -29,13 +27,6 @@ import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
 class MainActivity : AudioServiceFragmentActivity(), FlutterUiDisplayListener {
     private val imeEditingShortcutBridge = ImeEditingShortcutBridge()
     private val appLockBridge = AppLockBridge(this)
-
-    private val callkitEventCallback = object : CallkitEventCallback {
-        override fun onCallEvent(
-            event: CallkitEventCallback.CallEvent,
-            callData: Bundle,
-        ) {}
-    }
 
     private var restoredFromSavedState = false
     private var engineRanBeforeActivity = false
@@ -61,7 +52,6 @@ class MainActivity : AudioServiceFragmentActivity(), FlutterUiDisplayListener {
                     .start()
             }
         }
-        FlutterCallkitIncomingPlugin.registerEventCallback(callkitEventCallback)
     }
 
     private fun registerBackToBackgroundFallback() {
@@ -98,11 +88,6 @@ class MainActivity : AudioServiceFragmentActivity(), FlutterUiDisplayListener {
     override fun onStop() {
         MainEngineState.onActivityStopped()
         super.onStop()
-    }
-
-    override fun onDestroy() {
-        FlutterCallkitIncomingPlugin.unregisterEventCallback(callkitEventCallback)
-        super.onDestroy()
     }
 
     override fun createFlutterFragment(): FlutterFragment {

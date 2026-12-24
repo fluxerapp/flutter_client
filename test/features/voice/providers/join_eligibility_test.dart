@@ -1,8 +1,24 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart'
+    show ChannelsCompanion, FluxerDatabase;
+import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
+import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
+import 'package:fluxer_app/features/guilds/domain/guild.dart';
+import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
+import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/voice/providers/join_eligibility_provider.dart';
 import 'package:fluxer_dart/constants.dart';
+import 'package:fluxer_dart/gateway.dart';
+
+import '../../../helpers/open_test_database.dart';
+import '../../../helpers/test_account_user_id.dart';
 
 VoiceJoinEligibility _resolve({
   bool channelExists = true,
@@ -214,4 +230,73 @@ void main() {
       expect(_resolve().blockReason, isNull);
     });
   });
+
+  group('voice channel user limit', () {
+    Future<VoiceJoinEligibility> joinWith(List<String> userIds) async {
+      final FluxerDatabase db = openTestDatabase();
+      await db.channelDao.upsertChannel(
+        ChannelsCompanion.insert(
+          id: 'c1',
+          guildId: 'g1',
+          name: 'voice',
+          type: Value<int>(ChannelType.guildVoice.wireValue),
+          userLimit: const Value<int?>(1),
+        ),
+      );
+      final ProviderContainer container = ProviderContainer(
+        overrides: [
+          fluxerDatabaseProvider.overrideWithValue(db),
+          userSettingsViewModelProvider.overrideWith(_Settings.new),
+          guildListViewModelProvider.overrideWithValue(
+            const GuildListViewState(guilds: <Guild>[]),
+          ),
+          instanceRuntimeConfigProvider.overrideWithValue(
+            InstanceRuntimeConfig.defaults,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container
+          .read(voiceStatesMapProvider(readAccountUserId(container)).notifier)
+          .updateBulk(<VoiceState>[
+            for (final String userId in userIds)
+              VoiceState(
+                userId: userId,
+                guildId: 'g1',
+                channelId: 'c1',
+                connectionId: 'connection-$userId',
+              ),
+          ]);
+      container.listen(voiceJoinEligibilityProvider('c1'), (_, _) {});
+      return await container.read(voiceJoinEligibilityProvider('c1').future);
+    }
+
+    test('does not count your own other device', () async {
+      expect((await joinWith(<String>[kTestAccountUserId])).canJoin, isTrue);
+    });
+
+    test('still counts everyone else', () async {
+      expect(
+        (await joinWith(<String>[kTestAccountUserId, 'other'])).blockReason,
+        VoiceJoinBlockReason.userLimit,
+      );
+    });
+  });
+}
+
+class _Settings extends UserSettingsViewModel {
+  @override
+  UserSettingsViewState build() => const UserSettingsViewState(
+    userId: kTestAccountUserId,
+    username: 'user',
+    displayName: 'user',
+    discriminator: '0001',
+    avatar: null,
+    avatarColor: null,
+    memberSince: null,
+    status: 'online',
+    messageDisplayCompact: false,
+    developerMode: false,
+    trustedDomains: <String>[],
+  );
 }

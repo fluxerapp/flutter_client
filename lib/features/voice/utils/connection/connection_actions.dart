@@ -36,6 +36,8 @@ const Duration _kOtherDeviceDisconnectPollInterval = Duration(
   milliseconds: 100,
 );
 
+final Expando<Set<String>> _joinsInFlight = Expando<Set<String>>();
+
 enum VoiceJoinResult {
   cancelled,
   succeeded,
@@ -273,6 +275,49 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
     );
     return VoiceJoinResult.failed;
   }
+  final Set<String> joining = _joinsInFlight[container] ??= <String>{};
+  if (!joining.add(channelId)) {
+    talker.info(
+      '[Voice] Join ignored: already pending (channelId=$channelId).',
+    );
+    return VoiceJoinResult.cancelled;
+  }
+  try {
+    return await _confirmAndJoinVoiceChannel(
+      container: container,
+      guildId: guildId,
+      channelId: channelId,
+      context: context,
+      channel: channel,
+      startOutgoingCall: startOutgoingCall,
+      ringSilently: ringSilently,
+      outboundRingRecipients: outboundRingRecipients,
+      initialSelfMute: initialSelfMute,
+      initialSelfDeaf: initialSelfDeaf,
+      initialSelfVideo: initialSelfVideo,
+      startP2p: startP2p,
+      skipConfirmation: skipConfirmation,
+    );
+  } finally {
+    joining.remove(channelId);
+  }
+}
+
+Future<VoiceJoinResult> _confirmAndJoinVoiceChannel({
+  required ProviderContainer container,
+  required String? guildId,
+  required String channelId,
+  required BuildContext? context,
+  required Channel? channel,
+  required bool startOutgoingCall,
+  required bool ringSilently,
+  required List<String>? outboundRingRecipients,
+  required bool initialSelfMute,
+  required bool initialSelfDeaf,
+  required bool initialSelfVideo,
+  required bool startP2p,
+  required bool skipConfirmation,
+}) async {
   final AdvancedPreferencesState advancedPrefs = container.read(
     advancedPreferencesProvider,
   );
@@ -431,7 +476,7 @@ Future<VoiceJoinResult> joinVoiceChannelWithConfirmation({
       container
           .read(voiceSessionProvider.notifier)
           .reportJoinError(kVoiceSessionErrorMultiDeviceDisconnectFailed);
-      await _showJoinFailureIfNeeded(container, null);
+      await _showJoinFailure(container);
       return VoiceJoinResult.failed;
     }
     await _prepareForVoiceJoinAfterDeviceSwitch(
@@ -498,18 +543,21 @@ Future<VoiceJoinResult> _connectAndResolveJoinResult({
   )) {
     return VoiceJoinResult.gated;
   }
-  await _showJoinFailureIfNeeded(container, null);
+  final VoiceSessionState session = container.read(voiceSessionProvider);
+  if (session.isInVoice &&
+      session.channelId == channelId &&
+      session.errorMessage == null) {
+    return VoiceJoinResult.cancelled;
+  }
+  await _showJoinFailure(container);
   return VoiceJoinResult.failed;
 }
 
-Future<void> _showJoinFailureIfNeeded(
-  ProviderContainer container,
-  BuildContext? context,
-) async {
+Future<void> _showJoinFailure(ProviderContainer container) async {
   final String? errorMessage = container
       .read(voiceSessionProvider)
       .errorMessage;
-  final BuildContext? modalContext = _modalContext(context);
+  final BuildContext? modalContext = _modalContext(null);
   if (modalContext == null) {
     return;
   }

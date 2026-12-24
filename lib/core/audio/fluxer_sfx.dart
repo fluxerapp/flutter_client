@@ -107,6 +107,7 @@ class FluxerSFX {
   FluxerSfxClip? _loadedOneShotClip;
   double? _oneShotVolume;
   int _oneShotGeneration = 0;
+  int _loopGeneration = 0;
 
   Future<void> playOneShot(
     FluxerSfxClip clip, {
@@ -148,9 +149,14 @@ class FluxerSFX {
       }
       return true;
     }
+    final int generation = ++_loopGeneration;
     _activeLoopClip = clip;
     try {
-      if (await shouldSuppressRingerRespectingSfx(clip)) {
+      final bool suppressed = await shouldSuppressRingerRespectingSfx(clip);
+      if (generation != _loopGeneration) {
+        return false;
+      }
+      if (suppressed) {
         _activeLoopClip = null;
         return false;
       }
@@ -163,19 +169,42 @@ class FluxerSFX {
       await _loopPlayer.setReleaseMode(ReleaseMode.loop);
       await _loopPlayer.stop();
       await _loopPlayer.setVolume(_clampVolume(volume));
+      if (await _loopSuperseded(generation)) {
+        return false;
+      }
       await _loopPlayer.play(AssetSource(_relativeAssetPath(clip.assetKey)));
+      if (await _loopSuperseded(generation)) {
+        return false;
+      }
       _loopPlaybackActive = true;
       return true;
     } on Object {
-      _activeLoopClip = null;
-      _loopPlaybackActive = false;
+      if (generation == _loopGeneration) {
+        _activeLoopClip = null;
+        _loopPlaybackActive = false;
+      }
       return false;
     }
   }
 
   Future<void> stopLoop() async {
+    _loopGeneration++;
     _activeLoopClip = null;
     _loopPlaybackActive = false;
+    await _silenceLoop();
+  }
+
+  Future<bool> _loopSuperseded(int generation) async {
+    if (generation == _loopGeneration) {
+      return false;
+    }
+    if (_activeLoopClip == null) {
+      await _silenceLoop();
+    }
+    return true;
+  }
+
+  Future<void> _silenceLoop() async {
     try {
       await _loopPlayer.stop();
       _lastLoopContext = null;

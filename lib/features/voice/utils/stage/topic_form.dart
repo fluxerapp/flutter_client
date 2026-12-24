@@ -42,6 +42,7 @@ class VoiceStageTopicFormController extends ChangeNotifier {
   bool notifyEveryone;
   bool submitting = false;
   String? error;
+  bool _disposed = false;
 
   int get topicLength => topic.text.trim().length;
 
@@ -118,12 +119,15 @@ class VoiceStageTopicFormController extends ChangeNotifier {
       return false;
     } finally {
       submitting = false;
-      notifyListeners();
+      if (!_disposed) {
+        notifyListeners();
+      }
     }
   }
 
   @override
   void dispose() {
+    _disposed = true;
     topic.dispose();
     super.dispose();
   }

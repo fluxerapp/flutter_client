@@ -599,10 +599,7 @@ class _VoiceLatencyIcon extends ConsumerWidget {
       voiceConnectionStatsProvider.select((VoiceConnectionStats stats) {
         return (
           stats.currentLatencyMs,
-          voiceLatencySignalTone(
-            latencyMs: stats.currentLatencyMs,
-            history: stats.latencyHistory,
-          ),
+          voiceLatencySignalTone(latencyMs: stats.currentLatencyMs),
         );
       }),
     );

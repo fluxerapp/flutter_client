@@ -11,7 +11,6 @@ export 'package:fluxer_voice/fluxer_voice.dart'
         liveKitPrefersSpeaker,
         newlyConnectedExternalVoiceOutputDevice,
         resolveVoiceCallOutputRoute,
-        resolveVoiceOutputRoute,
         selectedVoiceOutputDevice,
         voiceOutputDeviceIds,
         voiceOutputDeviceOptions,

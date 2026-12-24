@@ -85,7 +85,8 @@ if(MSVC)
     _USE_MATH_DEFINES
     _CRT_SECURE_NO_WARNINGS
   )
-  target_compile_options(fluxer_noise_filter PRIVATE /O2)
+  target_compile_options(fluxer_noise_filter PRIVATE
+    "$<$<NOT:$<CONFIG:Debug>>:/O2>")
   set_source_files_properties(
     ${FLUXER_RNNOISE_SOURCES}
     "${FLUXER_SPEEXDSP_DIR}/resample.c"

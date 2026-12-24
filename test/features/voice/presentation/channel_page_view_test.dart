@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
@@ -27,6 +31,7 @@ import 'package:fluxer_app/features/voice/presentation/channel_page_view.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/channel_join_empty_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_control_bar.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/join_empty_state.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/channel_text_chat_provider.dart';
 import 'package:fluxer_app/features/voice/providers/join_eligibility_provider.dart';
@@ -37,6 +42,7 @@ import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
+import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 import 'package:visibility_detector/visibility_detector.dart';
 
@@ -152,6 +158,64 @@ void main() {
         find.textContaining('microphone', findRichText: true),
         findsOneWidget,
       );
+    });
+
+    testWidgets('hides an error that belongs to another channel', (
+      WidgetTester tester,
+    ) async {
+      final _MutableVoiceSession session = _MutableVoiceSession();
+      await _pumpPage(tester, voiceSession: session);
+      session.setSession(
+        const VoiceSessionState(
+          errorMessage: kVoiceSessionErrorMicPermission,
+          channelId: 'other-voice-channel',
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(VoiceChannelJoinEmptyState), findsOneWidget);
+      expect(find.byType(VoiceJoinErrorBanner), findsNothing);
+
+      session.setSession(
+        const VoiceSessionState(
+          errorMessage: kVoiceSessionErrorMicPermission,
+          channelId: _channelId,
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(VoiceJoinErrorBanner), findsOneWidget);
+    });
+
+    testWidgets('a second tap on join is ignored while the first is pending', (
+      WidgetTester tester,
+    ) async {
+      final _PendingJoinSession session = _PendingJoinSession();
+      final GatewayConnection gateway = GatewayConnection(
+        token: 'test-token',
+        dio: Dio(),
+      );
+      addTearDown(gateway.dispose);
+      await _pumpPage(
+        tester,
+        voiceSession: session,
+        overrides: <Override>[
+          gatewayConnectionProvider.overrideWithValue(gateway),
+        ],
+      );
+      final Finder join = find.byType(VoiceChannelJoinButton);
+      await tester.tap(join);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.widget<VoiceChannelJoinButton>(join).onPressed, isNull);
+      expect(tester.widget<VoiceChannelJoinButton>(join).isLoading, isTrue);
+      await tester.tap(join, warnIfMissed: false);
+      await tester.pump();
+      session.pending.complete(true);
+      await tester.pump();
+      await tester.pump();
+      expect(session.connectCallCount, 1);
+      expect(find.text(testL10n.voiceJoinFailedTitle), findsNothing);
+      expect(tester.widget<VoiceChannelJoinButton>(join).onPressed, isNotNull);
+      await releaseTestWidgetTree(tester);
     });
 
     testWidgets('still shows join UI when connecting to a different channel', (
@@ -333,6 +397,7 @@ Future<void> _pumpPage(
   Size size = const Size(390, 844),
   bool textChatSupported = false,
   bool touchPrimary = false,
+  List<Override> overrides = const <Override>[],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -351,6 +416,7 @@ Future<void> _pumpPage(
           textChatSupported: textChatSupported,
         ),
         inputModalityOverride(touch: touchPrimary),
+        ...overrides,
       ],
       child: MaterialApp(
         locale: kTestLocale,
@@ -479,5 +545,28 @@ class _MutableVoiceSession extends VoiceSession {
   void setSession(VoiceSessionState next) {
     _sessionState = next;
     state = next;
+  }
+}
+
+class _PendingJoinSession extends _MutableVoiceSession {
+  final Completer<bool> pending = Completer<bool>();
+  int connectCallCount = 0;
+
+  @override
+  Future<bool> connectToVoiceChannel({
+    required String? guildId,
+    required String channelId,
+    bool startOutgoingCall = false,
+    bool ringSilently = false,
+    List<String>? outboundRingRecipients,
+    bool initialSelfMute = false,
+    bool initialSelfDeaf = false,
+    bool initialSelfVideo = false,
+    bool forceJoin = false,
+    bool skipChannelGate = false,
+    bool p2p = false,
+  }) {
+    connectCallCount++;
+    return pending.future;
   }
 }

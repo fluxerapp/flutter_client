@@ -80,6 +80,9 @@ const String kVoiceSessionErrorMicPermission = 'VOICE_ERR_MIC_PERM';
 
 const String kVoiceSessionErrorTransportFailed = 'VOICE_ERR_TRANSPORT';
 
+const String kVoiceSessionErrorGatewayReconnecting =
+    'VOICE_ERR_GATEWAY_RECONNECTING';
+
 const String kVoiceSessionErrorMultiDeviceDisconnectFailed =
     'VOICE_ERR_MULTI_DEVICE_DISCONNECT';
 
@@ -116,6 +119,8 @@ String resolveVoiceSessionErrorMessage(
       return l10n.voiceMicPermissionRequired;
     case kVoiceSessionErrorTransportFailed:
       return l10n.voiceJoinCallFailed;
+    case kVoiceSessionErrorGatewayReconnecting:
+      return l10n.voiceErrorGatewayReconnecting;
     case kVoiceSessionErrorMultiDeviceDisconnectFailed:
       return l10n.voiceMultiDeviceDisconnectFailed;
     case kVoiceSessionErrorTimedOut:

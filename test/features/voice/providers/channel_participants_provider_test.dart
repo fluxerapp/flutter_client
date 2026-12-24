@@ -10,6 +10,10 @@ import 'package:fluxer_dart/gateway.dart';
 
 import '../../../helpers/open_test_database.dart';
 
+final Provider<void> _clearCacheProvider = Provider<void>(
+  clearVoiceParticipantUsersCache,
+);
+
 void main() {
   test(
     'sidebar shows each guild its own nickname for a user in two guilds',
@@ -112,6 +116,98 @@ void main() {
     await pumpEventQueue();
 
     expect(emitted.last.single.displayName, 'latecomer');
+  });
+
+  test('names survive clearing the cache on a new gateway session', () async {
+    final database.FluxerDatabase db = openTestDatabase();
+    addTearDown(db.close);
+    await db.userDao.upsertUser(
+      database.UsersCompanion.insert(id: 'u1', username: 'account'),
+    );
+    await db.memberDao.upsertMembers(<database.MembersCompanion>[
+      database.MembersCompanion.insert(
+        userId: 'u1',
+        guildId: 'g1',
+        nick: const Value<String?>('Nick One'),
+      ),
+    ]);
+    final ProviderContainer container = ProviderContainer(
+      overrides: [fluxerDatabaseProvider.overrideWithValue(db)],
+    );
+    addTearDown(container.dispose);
+    const List<VoiceState> states = <VoiceState>[
+      VoiceState(
+        userId: 'u1',
+        guildId: 'g1',
+        channelId: 'c1',
+        connectionId: 'conn-1',
+      ),
+    ];
+    final VoiceStatesMap voiceStates = container.read(
+      voiceStatesMapProvider(readAccountUserId(container)).notifier,
+    )..updateBulk(states);
+    container.listen(
+      voiceChannelSidebarParticipantsProvider('g1|c1'),
+      (_, _) {},
+    );
+    List<String> names() => container
+        .read(voiceChannelSidebarParticipantsProvider('g1|c1'))
+        .map((VoiceSidebarParticipant p) => p.displayName)
+        .toList();
+    await pumpEventQueue();
+    expect(names(), <String>['Nick One']);
+
+    container.read(_clearCacheProvider);
+    voiceStates
+      ..clear()
+      ..updateBulk(states);
+    await pumpEventQueue();
+
+    expect(names(), <String>['Nick One']);
+  });
+
+  test('sidebar follows a nickname change during the call', () async {
+    final database.FluxerDatabase db = openTestDatabase();
+    addTearDown(db.close);
+    await db.userDao.upsertUser(
+      database.UsersCompanion.insert(id: 'u1', username: 'account'),
+    );
+    Future<void> setNick(String nick) =>
+        db.memberDao.upsertMembers(<database.MembersCompanion>[
+          database.MembersCompanion.insert(
+            userId: 'u1',
+            guildId: 'g1',
+            nick: Value<String?>(nick),
+          ),
+        ]);
+    await setNick('Before');
+    final ProviderContainer container = ProviderContainer(
+      overrides: [fluxerDatabaseProvider.overrideWithValue(db)],
+    );
+    addTearDown(container.dispose);
+    container
+        .read(voiceStatesMapProvider(readAccountUserId(container)).notifier)
+        .updateBulk(<VoiceState>[
+          const VoiceState(
+            userId: 'u1',
+            guildId: 'g1',
+            channelId: 'c1',
+            connectionId: 'conn-1',
+          ),
+        ]);
+    final List<List<VoiceSidebarParticipant>> emitted =
+        <List<VoiceSidebarParticipant>>[];
+    container.listen(
+      voiceChannelSidebarParticipantsProvider('g1|c1'),
+      (_, List<VoiceSidebarParticipant> next) => emitted.add(next),
+    );
+    await pumpEventQueue();
+    expect(emitted.last.single.displayName, 'Before');
+
+    await setNick('After');
+    await pumpEventQueue();
+
+    expect(emitted.last.single.displayName, 'After');
   });
 
   test('uniqueVoiceChannelParticipants keeps one entry per user', () {

@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
 import 'package:fluxer_app/features/voice/utils/connection/media_teardown.dart';
+import 'package:fluxer_app/features/voice/utils/connection/server_update_decision.dart';
 import 'package:fluxer_app/features/voice/utils/lifecycle/lifecycle_log.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -57,6 +58,10 @@ class MeshLink {
     final String? moveFromChannelId = _ctx.voiceMovePreviousChannelId;
     _ctx.voiceMovePreviousChannelId = null;
     await _ctx.teardown.disconnectRoomOnly(
+      skipGatewayDisconnect: !shouldSendVoiceDisconnectForReplacedRoom(
+        state: state,
+        incomingConnectionId: event.connectionId,
+      ),
       releaseAudioSession: false,
       replacing: true,
     );
@@ -101,6 +106,7 @@ class MeshLink {
       },
     );
     _ctx.managedMesh = mesh;
+    _ctx.activeConnectionGuildId = resolvedGuildId;
     _ctx.boundRoomAttemptId = attempt;
     _ctx.intentionalLiveKitTeardown = false;
     state = state.copyWith(
@@ -249,7 +255,13 @@ class MeshLink {
       await mesh.applyInputGain(inputGain);
     }
     if (cameraChanged) {
-      await mesh.applyCameraOptions(applicator.buildCameraCaptureOptions(next));
+      try {
+        await mesh.applyCameraOptions(
+          applicator.buildCameraCaptureOptions(next),
+        );
+      } finally {
+        await _ctx.media.reportLostMeshCamera();
+      }
     }
     if (screenShareQualityChanged) {
       await mesh.applyScreenShareTarget(

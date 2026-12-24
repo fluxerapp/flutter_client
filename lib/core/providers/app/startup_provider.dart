@@ -63,6 +63,7 @@ import 'package:fluxer_app/features/settings/providers/view_models/user_settings
 import 'package:fluxer_app/features/shell/providers/service_status/maintenance_provider.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/features/voice/providers/p2p_consent_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_bindings_provider.dart';
 import 'package:fluxer_app/features/voice/services/callkit_coordinator.dart';
 import 'package:fluxer_app/features/voice/services/system_pip_coordinator.dart';
 import 'package:fluxer_app/features/voice/services/wakelock_coordinator.dart';
@@ -100,6 +101,7 @@ void authenticatedSessionBindings(Ref ref) {
     ..read(voiceCallKitCoordinatorProvider)
     ..read(voiceWakelockCoordinatorProvider)
     ..read(voiceSystemPipCoordinatorProvider)
+    ..read(sessionBindingsProvider)
     ..read(gatewayPresenceCoordinatorProvider)
     ..read(guildListSyncProvider)
     ..read(slowmodeSyncProvider)

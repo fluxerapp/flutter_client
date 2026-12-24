@@ -158,6 +158,7 @@ class AccountSessionsController extends ChangeNotifier {
       }
     }
     if (session != null) {
+      await callLease.release(session);
       await _dispose(session);
     }
     if (remove) {

@@ -16,6 +16,7 @@ import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
+import 'package:fluxer_app/features/voice/utils/audio/device_selection.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_app/features/voice/utils/audio/visualizer_level.dart';
 import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
@@ -82,7 +83,7 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
       await acquireNativeVoiceAudioSession(kVoiceMicTestAudioOwner);
       await applicator.applySpeakerOutput(settings: settings);
       await _configureOutputDevice(settings.outputDeviceId);
-      final LocalAudioTrack track = await LocalAudioTrack.create(
+      final LocalAudioTrack track = await createVoiceMicrophoneTrack(
         applicator.buildAudioCaptureOptions(settings),
       );
       _track = track;
@@ -125,14 +126,7 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
     if (AudioManager.instance.canSwitchSpeakerphone) {
       return;
     }
-    if (outputDeviceId == kDefaultVoiceDeviceId || outputDeviceId.isEmpty) {
-      return;
-    }
-    try {
-      await Helper.selectAudioOutput(outputDeviceId);
-    } on Object catch (error, stackTrace) {
-      talker.warning('Failed to set mic test output device', error, stackTrace);
-    }
+    await voiceDeviceSelection.applyOutput(outputDeviceId);
   }
 
   Future<void> _startPlayback(

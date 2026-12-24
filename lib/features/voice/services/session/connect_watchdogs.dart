@@ -109,7 +109,7 @@ class ConnectWatchdogs {
       state = state.copyWith(
         isConnecting: false,
         isConnected: false,
-        errorMessage: 'Voice connection timed out.',
+        errorMessage: kVoiceSessionErrorTransportFailed,
         clearRoom: true,
         clearChannel: true,
         clearActiveConnectionId: true,

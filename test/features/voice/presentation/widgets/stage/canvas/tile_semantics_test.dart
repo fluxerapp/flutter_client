@@ -67,6 +67,35 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('long press opens the menu of a wide speaker tile', (
+    WidgetTester tester,
+  ) async {
+    useStageTestView(tester);
+    await pumpStageTestWidget(
+      tester,
+      role: StageRole.speaker,
+      child: Center(
+        child: SizedBox(
+          width: 300,
+          height: 170,
+          child: VoiceStageSpeakerTile(
+            guildId: 'g1',
+            channelId: 'c1',
+            speaker: speaker,
+            height: 170,
+            moderator: true,
+            isSelf: false,
+          ),
+        ),
+      ),
+    );
+    expect(find.text(testL10n.userMenuViewProfile), findsNothing);
+    await tester.longPress(find.byType(VoiceStageSpeakerTile));
+    await tester.pumpAndSettle();
+    expect(find.text(testL10n.userMenuViewProfile), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a compact speaker tile offers the same actions', (
     WidgetTester tester,
   ) async {

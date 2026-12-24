@@ -75,7 +75,6 @@ class VoiceParticipantCardMedia extends ConsumerWidget {
         userDisplay: data.userDisplay,
         tileSource: data.source,
         isActiveScreenShare: data.isWatching,
-        fillContainer: data.slot.fillContainer,
         videoCornerRadius: desktop != null
             ? voiceDesktopTileRadius(desktop)
             : VoiceTouchTile.radius(data.slot),

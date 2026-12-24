@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/transmit_provider.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
+import 'package:fluxer_app/features/voice/utils/audio/device_selection.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -92,7 +93,7 @@ class VoiceActivityGateController extends _$VoiceActivityGateController {
       final VoiceSettingsApplicator applicator = ref.read(
         voiceSettingsApplicatorProvider,
       );
-      final LocalAudioTrack track = await LocalAudioTrack.create(
+      final LocalAudioTrack track = await createVoiceMicrophoneTrack(
         applicator.buildAudioCaptureOptions(ref.read(voiceSettingsProvider)),
       );
       if (generation != _generation) {

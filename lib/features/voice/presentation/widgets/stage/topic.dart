@@ -92,6 +92,12 @@ Future<void> showVoiceStageTopic(
           notifyEveryone: notifyEveryone,
         ),
       );
+  ModalRoute<Object?>? route;
+  Widget inRoute(BuildContext routeContext, Widget child) {
+    route = ModalRoute.of(routeContext);
+    return child;
+  }
+
   final Listenable changes = Listenable.merge(<Listenable>[
     controller,
     controller.topic,
@@ -124,12 +130,14 @@ Future<void> showVoiceStageTopic(
     if (mode == StageTopicMode.start && !dialog) {
       await FluxerBottomSheet.show<void>(
         context,
-        builder: (BuildContext sheetContext, VoidCallback close) =>
-            _StartStageSheet(
-              controller: controller,
-              submitButton: sheetSubmitButton(),
-              onSubmitted: () => unawaited(_submit(sheetContext, controller)),
-            ),
+        builder: (BuildContext sheetContext, VoidCallback close) => inRoute(
+          sheetContext,
+          _StartStageSheet(
+            controller: controller,
+            submitButton: sheetSubmitButton(),
+            onSubmitted: () => unawaited(_submit(sheetContext, controller)),
+          ),
+        ),
       );
       return;
     }
@@ -138,13 +146,15 @@ Future<void> showVoiceStageTopic(
         context,
         useRootNavigator: true,
         semanticLabel: l10n.stageStartTitle,
-        builder: (BuildContext dialogContext, VoidCallback close) =>
-            _StartStageDialog(
-              controller: controller,
-              onClose: close,
-              submitButton: submitButton(),
-              onSubmitted: () => unawaited(_submit(dialogContext, controller)),
-            ),
+        builder: (BuildContext dialogContext, VoidCallback close) => inRoute(
+          dialogContext,
+          _StartStageDialog(
+            controller: controller,
+            onClose: close,
+            submitButton: submitButton(),
+            onSubmitted: () => unawaited(_submit(dialogContext, controller)),
+          ),
+        ),
       );
       return;
     }
@@ -153,11 +163,13 @@ Future<void> showVoiceStageTopic(
         context,
         title: l10n.stageEditTopic,
         centered: true,
-        builder: (BuildContext dialogContext, VoidCallback close) =>
-            VoiceStageTopicFields(
-              controller: controller,
-              onSubmitted: () => unawaited(_submit(dialogContext, controller)),
-            ),
+        builder: (BuildContext dialogContext, VoidCallback close) => inRoute(
+          dialogContext,
+          VoiceStageTopicFields(
+            controller: controller,
+            onSubmitted: () => unawaited(_submit(dialogContext, controller)),
+          ),
+        ),
         actionsBuilder: (void Function([void result]) pop) => <Widget>[
           FluxerButton.secondary(onPressed: pop, label: l10n.cancel),
           submitButton(),
@@ -168,29 +180,37 @@ Future<void> showVoiceStageTopic(
     await FluxerBottomSheet.show<void>(
       context,
       title: l10n.stageEditTopic,
-      builder: (BuildContext sheetContext, VoidCallback close) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          sheetContext.layout.s4,
-          sheetContext.layout.s2,
-          sheetContext.layout.s4,
-          0,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            VoiceStageTopicFields(
-              controller: controller,
-              onSubmitted: () => unawaited(_submit(sheetContext, controller)),
-            ),
-            SizedBox(height: sheetContext.layout.s4),
-            sheetSubmitButton(),
-          ],
+      builder: (BuildContext sheetContext, VoidCallback close) => inRoute(
+        sheetContext,
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            sheetContext.layout.s4,
+            sheetContext.layout.s2,
+            sheetContext.layout.s4,
+            0,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              VoiceStageTopicFields(
+                controller: controller,
+                onSubmitted: () => unawaited(_submit(sheetContext, controller)),
+              ),
+              SizedBox(height: sheetContext.layout.s4),
+              sheetSubmitButton(),
+            ],
+          ),
         ),
       ),
     );
   } finally {
-    controller.dispose();
+    final ModalRoute<Object?>? shown = route;
+    if (shown == null) {
+      controller.dispose();
+    } else {
+      unawaited(shown.completed.whenComplete(controller.dispose));
+    }
   }
 }
 
@@ -199,9 +219,16 @@ Future<void> _submit(
   VoiceStageTopicFormController controller,
 ) async {
   final NavigatorState navigator = Navigator.of(context);
+  final ModalRoute<Object?>? route = ModalRoute.of(context);
   final bool done = await controller.submit(FluxerLocalizations.of(context));
-  if (done && navigator.mounted) {
-    navigator.pop();
+  if (done) {
+    if (navigator.mounted && route != null && route.isActive) {
+      if (route.isCurrent) {
+        navigator.pop();
+      } else {
+        navigator.removeRoute(route);
+      }
+    }
     return;
   }
   final String? error = controller.error;

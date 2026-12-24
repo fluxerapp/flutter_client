@@ -51,7 +51,6 @@ class FluxerTts {
     FluxerTtsSpeakingTarget? target,
     void Function()? onEnd,
     void Function()? onError,
-    bool interrupt = true,
   }) async {
     final String trimmed = text.trim();
     if (trimmed.isEmpty || _disposed || !Speak.isSupported) {
@@ -74,7 +73,6 @@ class FluxerTts {
         truncateTtsText(trimmed),
         rate: clampTtsRate(rate ?? kDefaultTtsRate),
         language: _normalizeLocale(locale),
-        queue: interrupt ? SpeakQueue.interrupt : SpeakQueue.append,
       );
       failed = outcome == SpeakOutcome.blocked;
     } on Object {
@@ -136,15 +134,19 @@ class FluxerTts {
     String text, {
     required double rate,
     required String? language,
-    required SpeakQueue queue,
   }) async {
     try {
-      return await _engine(text, rate: rate, language: language, queue: queue);
+      return await _engine(
+        text,
+        rate: rate,
+        language: language,
+        queue: SpeakQueue.interrupt,
+      );
     } on SpeakException catch (error) {
       if (language == null || error.error != SpeakError.languageUnavailable) {
         rethrow;
       }
-      return await _engine(text, rate: rate, queue: queue);
+      return await _engine(text, rate: rate, queue: SpeakQueue.interrupt);
     }
   }
 

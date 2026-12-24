@@ -19,6 +19,8 @@ class VoiceTrackRendererCache<T> {
   final Map<String, _RendererSlot<T>> _slots = <String, _RendererSlot<T>>{};
   var _sessionEnded = false;
 
+  bool isHeld(String key) => (_slots[key]?.refs ?? 0) > 0;
+
   T? retainIfPresent(String key) {
     final _RendererSlot<T>? slot = _slots[key];
     final T? value = slot?.value;
@@ -152,7 +154,6 @@ class VoiceTrackRendererCache<T> {
     if (inFlight != null) {
       return inFlight;
     }
-    slot.destroying = true;
     final Future<void> destroyFuture = _destroyImpl(key, slot);
     slot.destroyFuture = destroyFuture;
     return destroyFuture;
@@ -171,9 +172,7 @@ class VoiceTrackRendererCache<T> {
       }
     }
     if (slot.refs > 0 || !identical(_slots[key], slot)) {
-      slot
-        ..destroying = false
-        ..destroyFuture = null;
+      slot.destroyFuture = null;
       return;
     }
     _slots.remove(key);
@@ -192,5 +191,4 @@ class _RendererSlot<T> {
   Future<void>? destroyFuture;
   int refs = 0;
   Timer? evictTimer;
-  var destroying = false;
 }

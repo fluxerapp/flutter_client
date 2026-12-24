@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/ui/background/starfield_dark_theme.dart';
+import 'package:fluxer_app/features/ui/resizable_pane/fluxer_pane_resize_handle.dart';
 import 'package:fluxer_app/features/voice/domain/stage_instance.dart';
 import 'package:fluxer_app/features/voice/domain/stage_panel_kind.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
@@ -28,6 +29,7 @@ import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart
 import 'package:fluxer_app/features/voice/providers/stage_panel_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
 import 'package:fluxer_app/features/voice/utils/stage/hud.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -69,14 +71,11 @@ class _VoiceStageSurfaceState extends ConsumerState<VoiceStageSurface> {
   static const double _kChatFloorWidth = 280;
   static const double _kChatMainReserve = 320;
   static const double _kChatViewportShare = 0.6;
-  static const double _kHandleWidth = 8;
   static const double _kCornerBottom = 12;
   static const double _kCornerLiftedBottom = 88;
   static const double _kCornerInsetShare = 0.02;
 
   double? _chatWidth;
-  double _dragStartWidth = 0;
-  double _dragDelta = 0;
 
   String get _channelId => widget.channel.id;
 
@@ -102,20 +101,21 @@ class _VoiceStageSurfaceState extends ConsumerState<VoiceStageSurface> {
     math.max(_kChatFloorWidth, available - _kChatMainReserve),
   );
 
-  void _onDragStart(double rendered) {
-    _dragStartWidth = math.min(_storedChatWidth(), rendered);
-    _dragDelta = 0;
+  int _chatWidthPercent(double width, double available) {
+    if (available <= 0) {
+      return 0;
+    }
+    final double rendered = math.min(
+      _clampChatWidth(width),
+      _chatMaxWidth(available),
+    );
+    return (rendered / available * 100).round();
   }
 
-  void _onDragUpdate(DragUpdateDetails details) {
-    final double sign = Directionality.of(context) == TextDirection.rtl
-        ? 1
-        : -1;
-    _dragDelta += details.delta.dx * sign;
-    setState(() => _chatWidth = _clampChatWidth(_dragStartWidth + _dragDelta));
-  }
+  void _onResize(double width) =>
+      setState(() => _chatWidth = _clampChatWidth(width));
 
-  void _onDragEnd() {
+  void _onResizeEnd() {
     final double? width = _chatWidth;
     if (width == null) {
       return;
@@ -261,20 +261,16 @@ class _VoiceStageSurfaceState extends ConsumerState<VoiceStageSurface> {
             ),
             if (chat)
               PositionedDirectional(
-                end: width - _kHandleWidth / 2,
+                end: width - FluxerPaneResizeHandle.kHitWidth / 2,
                 top: 0,
                 bottom: 0,
-                width: _kHandleWidth,
-                child: MouseRegion(
-                  cursor: SystemMouseCursors.resizeColumn,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    excludeFromSemantics: true,
-                    onHorizontalDragStart: (_) => _onDragStart(width),
-                    onHorizontalDragUpdate: _onDragUpdate,
-                    onHorizontalDragEnd: (_) => _onDragEnd(),
-                    onHorizontalDragCancel: _onDragEnd,
-                  ),
+                child: FluxerPaneResizeHandle(
+                  width: width,
+                  label: FluxerLocalizations.of(context).stageResizeChat,
+                  percentOf: (double width) =>
+                      _chatWidthPercent(width, constraints.maxWidth),
+                  onResize: _onResize,
+                  onResizeEnd: _onResizeEnd,
                 ),
               ),
           ],

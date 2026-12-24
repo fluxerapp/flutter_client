@@ -37,6 +37,7 @@ class VoiceTouchPaginatedGrid extends StatefulWidget {
 
 class _VoiceTouchPaginatedGridState extends State<VoiceTouchPaginatedGrid> {
   static const double _kDotsHeight = 24;
+  static const Duration _kPageTurn = Duration(milliseconds: 250);
 
   final PageController _controller = PageController();
   final ValueNotifier<int> _page = ValueNotifier<int>(0);
@@ -61,6 +62,21 @@ class _VoiceTouchPaginatedGridState extends State<VoiceTouchPaginatedGrid> {
     if (page != null) {
       _page.value = page;
     }
+  }
+
+  void _showPage(int page) {
+    if (!_controller.hasClients) {
+      return;
+    }
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpToPage(page);
+      return;
+    }
+    _controller.animateToPage(
+      page,
+      duration: _kPageTurn,
+      curve: Curves.easeOut,
+    );
   }
 
   void _clampPage(int pageCount) {
@@ -123,15 +139,7 @@ class _VoiceTouchPaginatedGridState extends State<VoiceTouchPaginatedGrid> {
           builder: (BuildContext _, int page, Widget? _) => VoiceTouchPageDots(
             pageCount: pages.length,
             currentPage: page,
-            onPageRequested: (int next) {
-              if (_controller.hasClients) {
-                _controller.animateToPage(
-                  next,
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOut,
-                );
-              }
-            },
+            onPageRequested: _showPage,
           ),
         ),
       ],

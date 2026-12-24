@@ -1,6 +1,9 @@
 import 'package:fluxer_app/features/voice/utils/callkit/callkit_policy.dart';
 
 class VoiceCallKitSessionStore {
+  VoiceCallKitSessionStore({this.onSessionEnded});
+
+  final void Function(String channelId)? onSessionEnded;
   final Map<String, VoiceCallKitSession> _sessionsByCallKitId =
       <String, VoiceCallKitSession>{};
   final Map<String, String> _callKitIdByChannelId = <String, String>{};
@@ -133,13 +136,16 @@ class VoiceCallKitSessionStore {
   }
 
   void unregisterSession(String callKitId, {required String channelId}) {
-    _sessionsByCallKitId.remove(callKitId);
+    final VoiceCallKitSession? ended = _sessionsByCallKitId.remove(callKitId);
     _connectedCallKitIds.remove(callKitId);
     final String? mapped = _callKitIdByChannelId[channelId];
     if (mapped == callKitId) {
       _callKitIdByChannelId.remove(channelId);
     }
     _presentedIncomingChannelIds.remove(channelId);
+    if (ended != null) {
+      onSessionEnded?.call(ended.channelId);
+    }
   }
 
   void promoteSessionToActiveVoice({
@@ -169,9 +175,13 @@ class VoiceCallKitSessionStore {
   }
 
   void clearAll() {
+    final List<String> endedChannelIds = _callKitIdByChannelId.keys.toList();
     _sessionsByCallKitId.clear();
     _callKitIdByChannelId.clear();
     _presentedIncomingChannelIds.clear();
     _connectedCallKitIds.clear();
+    for (final String channelId in endedChannelIds) {
+      onSessionEnded?.call(channelId);
+    }
   }
 }

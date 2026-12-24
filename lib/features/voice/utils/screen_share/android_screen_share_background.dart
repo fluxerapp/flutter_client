@@ -1,9 +1,5 @@
 import 'package:fluxer_voice/fluxer_voice.dart';
 
-Future<bool> isAndroidScreenShareBackgroundRunning() {
-  return FluxerVoiceScreenShareService.instance.isRunning();
-}
-
 Future<bool> enableAndroidScreenShareBackground({
   required String notificationText,
 }) {

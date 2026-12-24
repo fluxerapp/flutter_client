@@ -128,7 +128,6 @@ class ScreenShareTarget {
     required this.rung,
     required this.maxBitrate,
     required this.degradationPreference,
-    required this.tierLimited,
   });
 
   final StreamingMode mode;
@@ -139,7 +138,6 @@ class ScreenShareTarget {
   final ScreenshareResolution rung;
   final int maxBitrate;
   final DegradationPreference degradationPreference;
-  final bool tierLimited;
 
   VideoDimensions get dimensions => VideoDimensions(width, height);
 
@@ -361,7 +359,6 @@ ScreenShareTarget resolveScreenShareTarget({
       rung: fit.rung,
       maxBitrate: maxBitrate,
     ),
-    tierLimited: isScreenShareTierLimited(settings, caps),
   );
 }
 

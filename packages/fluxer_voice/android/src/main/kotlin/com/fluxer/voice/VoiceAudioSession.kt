@@ -1041,7 +1041,7 @@ private class RecordingListener(
             val voice = configs.firstOrNull {
                 it.clientAudioSource == MediaRecorder.AudioSource.VOICE_COMMUNICATION
             } ?: configs.firstOrNull()
-            onChanged(configs.any { it.isClientSilenced }, voice?.audioDevice?.type)
+            onChanged(voice?.isClientSilenced == true, voice?.audioDevice?.type)
         }
     }
 

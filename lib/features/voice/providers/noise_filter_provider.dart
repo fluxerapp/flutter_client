@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:fluxer_app/core/account_sessions/controller.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
@@ -58,9 +60,18 @@ class VoiceNoiseFilter extends _$VoiceNoiseFilter {
     return attached;
   }
 
+  bool get _isOtherAccountInCall =>
+      ref
+          .read(accountSessionsProvider)
+          ?.callLease
+          .otherHolder(ref.read(sessionAccountIdProvider)) !=
+      null;
+
   Future<void> _applyBackend() {
     return _pending = _pending.then((_) async {
-      if (!ref.mounted || !FluxerNoiseFilter.instance.isSupported) {
+      if (!ref.mounted ||
+          !FluxerNoiseFilter.instance.isSupported ||
+          _isOtherAccountInCall) {
         return;
       }
       final NoiseSuppressionBackend backend = requestedNoiseSuppressionBackend(

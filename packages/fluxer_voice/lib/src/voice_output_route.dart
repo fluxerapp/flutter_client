@@ -47,22 +47,6 @@ VoiceOutputRoute voiceOutputRouteFromSpeakerPreference({
   return VoiceOutputRoute.speaker;
 }
 
-VoiceOutputRoute resolveVoiceOutputRoute({
-  required VoiceOutputRoute preference,
-  required Set<VoiceOutputRoute> available,
-}) {
-  if (available.contains(preference)) {
-    return preference;
-  }
-  if (available.contains(VoiceOutputRoute.speaker)) {
-    return VoiceOutputRoute.speaker;
-  }
-  if (available.contains(VoiceOutputRoute.headset)) {
-    return VoiceOutputRoute.headset;
-  }
-  return VoiceOutputRoute.earpiece;
-}
-
 VoiceOutputRoute resolveVoiceCallOutputRoute({
   required VoiceOutputRoute preference,
   required VoiceOutputRoute? override,

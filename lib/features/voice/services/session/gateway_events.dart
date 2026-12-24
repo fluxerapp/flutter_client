@@ -337,10 +337,8 @@ class GatewayEvents {
     if (room == null) {
       return;
     }
-    await _ctx.hotSwap.voiceSettingsApplicator().refreshMicrophone(
+    await _ctx.hotSwap.voiceSettingsApplicator().applyMicrophonePublishSettings(
       room: room,
-      settings: ref.read(voiceSettingsProvider),
-      microphoneEnabled: true,
       channelBitrate: next,
     );
   }

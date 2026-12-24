@@ -20,6 +20,7 @@ import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/reconnect_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
 import 'package:fluxer_app/core/push/apns/voip_mobile_device_registration.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
@@ -98,7 +99,9 @@ class VoiceCallKitCoordinatorLogic {
   final AccountSessionsController? _accounts;
   final String? _accountId;
   final bool _isMobileCallKitPlatform;
-  final VoiceCallKitSessionStore _sessions = VoiceCallKitSessionStore();
+  late final VoiceCallKitSessionStore _sessions = VoiceCallKitSessionStore(
+    onSessionEnded: _dismissForeignSheet,
+  );
   StreamSubscription<CallEvent?>? _eventSubscription;
   Future<void> _syncQueue = Future<void>.value();
   bool _permissionsRequested = false;
@@ -116,7 +119,8 @@ class VoiceCallKitCoordinatorLogic {
   bool _mutedForHold = false;
   final Set<String> _acceptInFlight = <String>{};
   final Set<String> _foreignJoinChannels = <String>{};
-  final Set<String> _foreignSheets = <String>{};
+  final Map<String, Completer<void>> _foreignSheets =
+      <String, Completer<void>>{};
   final Set<String> _pendingRingsSeen = <String>{};
   final Set<String> _handledAcceptIds = <String>{};
   final Set<String> _handledEndIds = <String>{};
@@ -146,6 +150,17 @@ class VoiceCallKitCoordinatorLogic {
       _acceptInFlight.isNotEmpty ||
       _foreignJoinChannels.isNotEmpty ||
       _ref.read(pendingForeignCallJoinProvider) != null;
+
+  bool get _callUsesAudioSession =>
+      _sessions.hasActiveVoiceSession ||
+      _otherAccounts.any(
+        (VoiceCallKitCoordinatorLogic logic) =>
+            logic._sessions.hasActiveVoiceSession ||
+            logic._callKitOwnsAudioSession,
+      );
+
+  bool _isInVoiceOn(String channelId) =>
+      _holdsCall && _ref.read(voiceSessionProvider).channelId == channelId;
 
   bool _isOtherAccountsActiveCall(String callKitId) => _otherAccounts.any(
     (VoiceCallKitCoordinatorLogic logic) =>
@@ -255,6 +270,13 @@ class VoiceCallKitCoordinatorLogic {
           await _flushForeignCallJoin();
           await _leaveInterruptedVoiceSessionIfNeeded();
         });
+      })
+      ..listen<int>(gatewayFullRecoveryProvider, (int? previous, int next) {
+        if (next <= 0 || previous == next) {
+          return;
+        }
+        _pendingRingsSeen.clear();
+        _scheduleRingSweepAfterReady();
       })
       ..listen<bool>(appUiForegroundProvider, (bool? previous, bool next) {
         if (previous == next) {
@@ -453,7 +475,9 @@ class VoiceCallKitCoordinatorLogic {
       await _applySpeakerOutputAndRetry(reason: 'audio session activate');
       return;
     }
-    await _setEngineAvailabilityForCallKitAudioSession(isActive: false);
+    await _setEngineAvailabilityForCallKitAudioSession(
+      isActive: !_callUsesAudioSession,
+    );
     if (shouldScheduleCallKitAudioSessionRecovery(
       isAudioSessionActive: false,
       hasActiveVoiceSession: _sessions.hasActiveVoiceSession,
@@ -921,22 +945,46 @@ class VoiceCallKitCoordinatorLogic {
       kVoiceCallKitExtraTargetUserId,
     );
     final String? guildId = _callKitExtra(params, kVoiceCallKitExtraGuildId);
+    final String? messageId = _callKitExtra(
+      params,
+      kVoiceCallKitExtraMessageId,
+    );
+    final bool isOwnRing =
+        !params.isAccepted &&
+        !incomingRingBelongsToOtherAccount(
+          ringTargetUserId: targetUserId,
+          activeUserId: _ref.read(currentUserIdProvider),
+        );
+    if (isOwnRing && _isInVoiceOn(channelId)) {
+      _scheduleSync(
+        () => _endRingForJoinedChannel(params.id, channelId: channelId),
+      );
+      return false;
+    }
     _sessions
       ..registerSession(
         channelId: channelId,
         callKitId: params.id,
-        messageId: _callKitExtra(params, kVoiceCallKitExtraMessageId),
+        messageId: messageId,
         kind: VoiceCallKitSessionKind.incomingRing,
         targetUserId: targetUserId,
         guildId: guildId,
       )
       ..markIncomingPresented(channelId);
     _publishIncomingHold();
+    if (isOwnRing && _isPendingOnGateway(channelId, messageId: messageId)) {
+      _pendingRingsSeen.add(channelId);
+    }
     await nudgeGatewayReconnectAfterResume(
       _ref.read(gatewayConnectionProvider),
     );
     if (!_ref.mounted) {
       return false;
+    }
+    if (isOwnRing &&
+        !_pendingRingsSeen.contains(channelId) &&
+        _ref.read(gatewayReadyProvider)) {
+      _scheduleRingSweepAfterReady();
     }
     if (!params.isAccepted &&
         !_isIOS &&
@@ -959,24 +1007,69 @@ class VoiceCallKitCoordinatorLogic {
     return params.isAccepted;
   }
 
+  bool _isPendingOnGateway(String channelId, {required String? messageId}) {
+    if (!_ref.read(gatewayReadyProvider) ||
+        !_ref
+            .read(pendingIncomingVoiceChannelIdsProvider)
+            .contains(channelId)) {
+      return false;
+    }
+    final String? pendingMessageId = _ref
+        .read(activeCallsProvider(readAccountUserId(_ref)))[channelId]
+        ?.messageId;
+    return messageId == null ||
+        pendingMessageId == null ||
+        messageId == pendingMessageId;
+  }
+
+  Future<void> _endRingForJoinedChannel(
+    String callKitId, {
+    required String channelId,
+  }) async {
+    if (!_isInVoiceOn(channelId) ||
+        _acceptInFlight.contains(callKitId) ||
+        _acceptInFlight.contains(channelId) ||
+        _foreignJoinChannels.contains(channelId)) {
+      return;
+    }
+    final VoiceCallKitSession? session = _sessions.sessionForCallKitId(
+      callKitId,
+    );
+    if (session?.kind == VoiceCallKitSessionKind.activeVoice) {
+      return;
+    }
+    if (session != null) {
+      await _endCallKitSession(callKitId, channelId: channelId);
+      return;
+    }
+    _markProgrammaticEnd(callKitId);
+    await _runProgrammaticCallKitEnd(() => _endNativeCall(callKitId));
+  }
+
   Future<void> _endRingsMissingFromGateway() async {
     if (!_ref.read(gatewayReadyProvider)) {
       return;
     }
     final List<String> stale = _sessions.incomingRingChannelIdsAbsentFrom(
-      _ref.read(activeCallsProvider(readAccountUserId(_ref))).keys.toSet(),
+      _ref.read(pendingIncomingVoiceChannelIdsProvider).toSet(),
     );
+    if (stale.isNotEmpty &&
+        _ref.read(gatewayConnectionProvider).state != GatewayState.connected) {
+      _scheduleRingSweepAfterReady();
+      return;
+    }
     final String? activeUserId = _ref.read(currentUserIdProvider);
     final String? pendingChannelId = _ref
         .read(pendingForeignCallJoinProvider)
         ?.channelId;
     for (final String channelId in stale) {
+      final String? callKitId = _sessions.callKitIdForChannel(channelId);
       if (_acceptInFlight.contains(channelId) ||
+          _acceptInFlight.contains(callKitId) ||
           _foreignJoinChannels.contains(channelId) ||
           channelId == pendingChannelId) {
         continue;
       }
-      final String? callKitId = _sessions.callKitIdForChannel(channelId);
       final VoiceCallKitSession? session = callKitId == null
           ? null
           : _sessions.sessionForCallKitId(callKitId);
@@ -1018,9 +1111,11 @@ class VoiceCallKitCoordinatorLogic {
       l10n: _resolveLocalizations(),
       messageId: callState?.messageId,
     );
+    _forgetHandledRing(callKitId);
     try {
       await FlutterCallkitIncoming.showCallkitIncoming(params);
       _sessions.markIncomingPresented(channelId);
+      _pendingRingsSeen.add(channelId);
       _publishIncomingHold();
     } on Object catch (error) {
       talker.warning('[VoiceCallKit] showCallkitIncoming failed: $error');
@@ -1614,6 +1709,12 @@ class VoiceCallKitCoordinatorLogic {
           );
         }
       case CallEventActionCallIncoming(:final callKitParams):
+        if (!callKitParams.isAccepted) {
+          _forgetHandledRing(callKitParams.id);
+          _scheduleSync(
+            () async => _programmaticEndAt.remove(callKitParams.id),
+          );
+        }
         await _adoptCall(callKitParams);
       case CallEventActionCallToggleHold(:final id, :final isOnHold):
         _scheduleSync(() => _handleToggleHold(id, isOnHold: isOnHold));
@@ -1631,6 +1732,16 @@ class VoiceCallKitCoordinatorLogic {
       case CallEventActionCallConnected(:final id):
         await _handleCallConnectedById(id);
     }
+  }
+
+  void _forgetHandledRing(String callKitId) {
+    if (_acceptInFlight.contains(callKitId) ||
+        _sessions.sessionForCallKitId(callKitId)?.kind ==
+            VoiceCallKitSessionKind.activeVoice) {
+      return;
+    }
+    _handledAcceptIds.remove(callKitId);
+    _handledEndIds.remove(callKitId);
   }
 
   String? _callKitIdOf(CallEvent event) => switch (event) {
@@ -1772,37 +1883,54 @@ class VoiceCallKitCoordinatorLogic {
       if (!connected) {
         return;
       }
-      final VoiceCallKitVoiceSnapshot voice = _voiceCallKitVoiceSnapshot(
-        _ref.read(voiceSessionProvider),
+      await _finishAnsweredJoin(
+        callKitId: pending.callKitId,
+        channelId: pending.channelId,
+        targetUserId: pending.accountUserId,
+        guildId: pending.guildId,
       );
-      final VoiceCallKitSession? session = _sessions.sessionForCallKitId(
-        pending.callKitId,
-      );
-      if (session == null) {
-        _sessions.registerExistingSession(
-          VoiceCallKitSession(
-            callKitId: pending.callKitId,
-            channelId: pending.channelId,
-            kind: VoiceCallKitSessionKind.activeVoice,
-            connectionId: voice.activeConnectionId,
-            targetUserId: pending.accountUserId,
-            guildId: pending.guildId,
-          ),
-        );
-      } else if (session.kind != VoiceCallKitSessionKind.activeVoice) {
-        _sessions.promoteSessionToActiveVoice(
-          callKitId: pending.callKitId,
-          channelId: pending.channelId,
-          voice: voice,
-        );
-      }
-      await _markCallConnected(pending.callKitId);
-      await _applySpeakerOutputAndRetry(reason: 'call accept');
     } on Object catch (error) {
       talker.warning('[VoiceCallKit] foreign call join failed: $error');
     } finally {
       _foreignJoinChannels.remove(pending.channelId);
     }
+  }
+
+  Future<void> _finishAnsweredJoin({
+    required String callKitId,
+    required String channelId,
+    String? messageId,
+    String? targetUserId,
+    String? guildId,
+  }) async {
+    final VoiceCallKitVoiceSnapshot voice = _voiceCallKitVoiceSnapshot(
+      _ref.read(voiceSessionProvider),
+    );
+    if (_sessions.sessionForCallKitId(callKitId) == null) {
+      _sessions.registerExistingSession(
+        VoiceCallKitSession(
+          callKitId: callKitId,
+          channelId: channelId,
+          kind: VoiceCallKitSessionKind.activeVoice,
+          messageId: messageId,
+          connectionId: voice.activeConnectionId,
+          targetUserId: targetUserId,
+          guildId: guildId,
+        ),
+      );
+    } else {
+      _sessions.promoteSessionToActiveVoice(
+        callKitId: callKitId,
+        channelId: channelId,
+        voice: voice,
+      );
+    }
+    await _markCallConnected(callKitId);
+    await _applySpeakerOutputAndRetry(reason: 'call accept');
+  }
+
+  void _dismissForeignSheet(String channelId) {
+    _foreignSheets.remove(channelId)?.complete();
   }
 
   Future<void> _presentForeignIncomingSheet({
@@ -1813,16 +1941,20 @@ class VoiceCallKitCoordinatorLogic {
     String? guildId,
     String? avatarUrl,
   }) async {
-    if (!_foreignSheets.add(channelId)) {
+    if (_foreignSheets.containsKey(channelId)) {
       return;
     }
+    final Completer<void> dismissal = Completer<void>();
+    _foreignSheets[channelId] = dismissal;
     try {
       BuildContext? ctx = rootNavigatorKey.currentContext;
       if (ctx == null || !ctx.mounted) {
         await Future<void>.delayed(const Duration(milliseconds: 200));
         ctx = rootNavigatorKey.currentContext;
       }
-      if (ctx == null || !ctx.mounted) {
+      if (ctx == null ||
+          !ctx.mounted ||
+          !_sessions.containsChannel(channelId)) {
         return;
       }
       final String? result = resolveIncomingVoiceSheetResult(
@@ -1830,9 +1962,13 @@ class VoiceCallKitCoordinatorLogic {
           ctx,
           callerName: callerName,
           avatarUrl: avatarUrl,
+          remoteDismiss: dismissal.future,
         ),
         stillRinging: true,
       );
+      if (dismissal.isCompleted) {
+        return;
+      }
       if (result == kIncomingVoiceResultAccept) {
         if (_acceptInFlight.contains(callKitId) ||
             _acceptInFlight.contains(channelId)) {
@@ -1867,7 +2003,9 @@ class VoiceCallKitCoordinatorLogic {
         await _endCallKitSession(callKitId, channelId: channelId);
       }
     } finally {
-      _foreignSheets.remove(channelId);
+      if (identical(_foreignSheets[channelId], dismissal)) {
+        _foreignSheets.remove(channelId);
+      }
     }
   }
 
@@ -1952,32 +2090,11 @@ class VoiceCallKitCoordinatorLogic {
       if (!connected) {
         return;
       }
-      final VoiceCallKitVoiceSnapshot voice = _voiceCallKitVoiceSnapshot(
-        _ref.read(voiceSessionProvider),
+      await _finishAnsweredJoin(
+        callKitId: resolved.id,
+        channelId: channelId,
+        messageId: resolved.extra?[kVoiceCallKitExtraMessageId] as String?,
       );
-      final String callKitId = resolved.id;
-      final VoiceCallKitSession? session = _sessions.sessionForCallKitId(
-        callKitId,
-      );
-      if (session == null) {
-        _sessions.registerExistingSession(
-          VoiceCallKitSession(
-            callKitId: callKitId,
-            channelId: channelId,
-            kind: VoiceCallKitSessionKind.activeVoice,
-            messageId: resolved.extra?[kVoiceCallKitExtraMessageId] as String?,
-            connectionId: voice.activeConnectionId,
-          ),
-        );
-      } else if (session.kind != VoiceCallKitSessionKind.activeVoice) {
-        _sessions.promoteSessionToActiveVoice(
-          callKitId: callKitId,
-          channelId: channelId,
-          voice: voice,
-        );
-      }
-      await _markCallConnected(callKitId);
-      await _applySpeakerOutputAndRetry(reason: 'call accept');
     } finally {
       _acceptInFlight.remove(params.id);
       final String? acceptedChannelId = channelId;
@@ -2060,6 +2177,7 @@ class VoiceCallKitCoordinatorLogic {
   }
 
   void _unregisterCallKitSessionForChannel(String channelId) {
+    _pendingRingsSeen.remove(channelId);
     final String? callKitId = _sessions.callKitIdForChannel(channelId);
     if (callKitId != null) {
       _sessions.unregisterSession(callKitId, channelId: channelId);

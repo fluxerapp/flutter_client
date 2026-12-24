@@ -10164,6 +10164,12 @@ abstract class FluxerLocalizations {
   /// **'In voice chat'**
   String get voiceInChat;
 
+  /// Error shown when joining a voice call fails because the connection to the server was lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer is reconnecting. Wait until you\'re back online, then try again.'**
+  String get voiceErrorGatewayReconnecting;
+
   /// Voice connection status when the most recent attempt to join the channel failed.
   ///
   /// In en, this message translates to:
@@ -33619,6 +33625,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'You can join now and wait.'**
   String get stageJoinAndWait;
+
+  /// Accessible label for the draggable handle that resizes the chat beside a stage. The arrow keys move it.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize chat'**
+  String get stageResizeChat;
 
   /// Opens the text chat of a stage.
   ///

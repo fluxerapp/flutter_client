@@ -11,7 +11,6 @@ import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/voice/domain/stage_speaker.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/pip/pip_card.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/pip/pip_layer.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/pip_card.dart';
 import 'package:fluxer_app/features/voice/providers/pip_providers.dart';
@@ -47,34 +46,6 @@ const RouteState _onCallRoute = RouteState(
 );
 
 void main() {
-  group('VoicePipCard', () {
-    testWidgets('renders stream content without live indicators', (
-      tester,
-    ) async {
-      final colorTheme = buildDarkColorTheme();
-      await tester.pumpWidget(
-        MaterialApp(
-          locale: kTestLocale,
-          localizationsDelegates: fluxerLocalizationsDelegates,
-          supportedLocales: FluxerLocalizations.supportedLocales,
-          theme: buildFluxerTheme(
-            colorTheme: colorTheme,
-            textTheme: FluxerTextTheme.fromColors(colorTheme),
-            layoutTheme: FluxerLayoutTheme.scaled(),
-          ),
-          home: const Scaffold(
-            body: SizedBox(
-              width: 160,
-              height: 90,
-              child: VoicePipCard(child: ColoredBox(color: Color(0xFF222222))),
-            ),
-          ),
-        ),
-      );
-      expect(find.text('LIVE'), findsNothing);
-    });
-  });
-
   group('VoicePipLayer', () {
     testWidgets('shows collapsed pip off the voice page', (tester) async {
       await _pumpCollapsedPip(

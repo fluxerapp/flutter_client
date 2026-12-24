@@ -280,6 +280,16 @@ void main() {
     expect(controller.active.accountId, isNotNull);
   });
 
+  test('signing out leaves the call first', () async {
+    final _Hooks hooks = _Hooks()..inCall.add('a');
+    final AccountSessionsController controller = controllerWith(hooks)
+      ..open('a');
+    await controller.closeAccount('a', remove: true);
+
+    expect(hooks.inCall, isEmpty);
+    expect(controller.sessionFor('a'), isNull);
+  });
+
   test('with tabs off signing out returns to sign-in', () async {
     final AccountSessionsController controller = controllerWith(
       _Hooks(),

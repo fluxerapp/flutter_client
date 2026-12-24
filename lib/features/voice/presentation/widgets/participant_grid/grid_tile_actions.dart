@@ -100,7 +100,9 @@ class VoiceGridTileActions {
 
   void openMenu(VoiceGridTile tile, Offset position) {
     unawaited(() async {
-      ref.read(voiceCallOverlayProvider.notifier).setMenuPinned(value: true);
+      final VoiceCallOverlay overlay = ref.read(
+        voiceCallOverlayProvider.notifier,
+      )..setMenuPinned(value: true);
       try {
         await showVoiceParticipantMenu(
           _context,
@@ -115,11 +117,7 @@ class VoiceGridTileActions {
           position: position,
         );
       } finally {
-        if (_context.mounted) {
-          ref
-              .read(voiceCallOverlayProvider.notifier)
-              .setMenuPinned(value: false);
-        }
+        overlay.setMenuPinned(value: false);
       }
     }());
   }

@@ -6151,6 +6151,10 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get voiceInChat => '음성 채팅 중';
 
   @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
+
+  @override
   String get voiceConnectionFailed => '연결에 실패했습니다';
 
   @override
@@ -20044,6 +20048,9 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

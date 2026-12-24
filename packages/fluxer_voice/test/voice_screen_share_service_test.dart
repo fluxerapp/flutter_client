@@ -9,7 +9,6 @@ import 'package:fluxer_voice/src/screen_share_service.g.dart';
 class _FakeScreenShareServiceApi extends VoiceScreenShareServiceHostApi {
   final List<String> calls = <String>[];
   Future<bool> Function() onStart = () async => true;
-  Future<bool> Function() onIsRunning = () async => true;
   Future<void> Function() onStop = () async {};
 
   @override
@@ -22,12 +21,6 @@ class _FakeScreenShareServiceApi extends VoiceScreenShareServiceHostApi {
   Future<void> stop() {
     calls.add('stop');
     return onStop();
-  }
-
-  @override
-  Future<bool> isRunning() {
-    calls.add('isRunning');
-    return onIsRunning();
   }
 }
 
@@ -44,30 +37,20 @@ void main() {
 
   tearDown(() => debugDefaultTargetPlatformOverride = null);
 
-  test('Android starts, queries and stops the native service', () async {
+  test('Android starts and stops the native service', () async {
     expect(await service.start(title: 'Fluxer', text: 'Sharing'), isTrue);
-    expect(await service.isRunning(), isTrue);
     await service.stop();
 
-    expect(api.calls, <String>['start Fluxer/Sharing', 'isRunning', 'stop']);
-  });
-
-  test('running state always comes from the native side', () async {
-    await service.start(title: 'Fluxer', text: 'Sharing');
-    api.onIsRunning = () async => false;
-
-    expect(await service.isRunning(), isFalse);
+    expect(api.calls, <String>['start Fluxer/Sharing', 'stop']);
   });
 
   test('native failures report a stopped service', () async {
     Future<bool> fail() async => throw PlatformException(code: 'failed');
     api
       ..onStart = fail
-      ..onIsRunning = fail
       ..onStop = () async => throw PlatformException(code: 'failed');
 
     expect(await service.start(title: 'Fluxer', text: 'Sharing'), isFalse);
-    expect(await service.isRunning(), isFalse);
     await service.stop();
   });
 
@@ -92,7 +75,6 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
 
     expect(await service.start(title: 'Fluxer', text: 'Sharing'), isTrue);
-    expect(await service.isRunning(), isTrue);
     await service.stop();
 
     expect(api.calls, isEmpty);

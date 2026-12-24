@@ -24,13 +24,12 @@ import 'package:fluxer_app/features/settings/providers/preferences/voice_setting
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
-import 'package:fluxer_app/l10n/fluxer_localizations_delegates.dart';
-import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
 import '../../../../helpers/open_test_database.dart';
+import '../../../../helpers/test_l10n.dart';
 
 const String _userId = 'self';
 const String _guildId = 'g1';
@@ -349,6 +348,88 @@ void main() {
       expect(voiceSession.connectCallCount, 1);
     });
 
+    testWidgets('a second join is ignored while the first is pending', (
+      WidgetTester tester,
+    ) async {
+      final _RecordingGateway gateway = _RecordingGateway();
+      final Completer<bool> pending = Completer<bool>();
+      final _RecordingVoiceSession voiceSession = _RecordingVoiceSession(
+        connect: (_) => pending.future,
+      );
+      addTearDown(gateway.dispose);
+      final List<VoiceJoinResult> results = <VoiceJoinResult>[];
+      await _pumpJoinHarness(
+        tester,
+        gateway: gateway,
+        voiceSession: voiceSession,
+        onJoinPressed: (WidgetRef ref, BuildContext context) => unawaited(
+          joinVoiceChannelWithConfirmation(
+            ref: ref,
+            guildId: _guildId,
+            channelId: _channelId,
+            context: context,
+          ).then(results.add),
+        ),
+      );
+
+      await tester.tap(find.text('Join'));
+      await tester.tap(find.text('Join'));
+      await tester.pumpAndSettle();
+      expect(results, <VoiceJoinResult>[VoiceJoinResult.cancelled]);
+
+      pending.complete(true);
+      await tester.pumpAndSettle();
+      expect(results.last, VoiceJoinResult.succeeded);
+      expect(voiceSession.connectCallCount, 1);
+      expect(find.text(testL10n.voiceJoinFailedTitle), findsNothing);
+
+      await tester.tap(find.text('Join'));
+      await tester.pumpAndSettle();
+      expect(voiceSession.connectCallCount, 2);
+    });
+
+    testWidgets('a join skipped while already connecting shows no error', (
+      WidgetTester tester,
+    ) async {
+      final _RecordingGateway gateway = _RecordingGateway();
+      final _RecordingVoiceSession voiceSession = _RecordingVoiceSession(
+        connect: (_RecordingVoiceSession session) async {
+          session.connecting();
+          return false;
+        },
+      );
+      addTearDown(gateway.dispose);
+
+      final VoiceJoinResult? result = await _runJoinFromHarness(
+        tester,
+        gateway: gateway,
+        voiceSession: voiceSession,
+      );
+
+      expect(result, VoiceJoinResult.cancelled);
+      expect(find.text(testL10n.voiceJoinFailedTitle), findsNothing);
+    });
+
+    testWidgets('a failed join still shows the error', (
+      WidgetTester tester,
+    ) async {
+      final _RecordingGateway gateway = _RecordingGateway();
+      final _RecordingVoiceSession voiceSession = _RecordingVoiceSession(
+        connect: (_) async => false,
+      );
+      addTearDown(gateway.dispose);
+      await _pumpJoinHarness(
+        tester,
+        gateway: gateway,
+        voiceSession: voiceSession,
+      );
+
+      await tester.tap(find.text('Join'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(testL10n.voiceJoinFailedTitle), findsOneWidget);
+    });
+
     testWidgets('does not join when a content warning gate is required', (
       WidgetTester tester,
     ) async {
@@ -562,7 +643,10 @@ class _RecordingGateway extends GatewayConnection {
 }
 
 class _RecordingVoiceSession extends VoiceSession {
-  _RecordingVoiceSession() : _initialState = const VoiceSessionState();
+  _RecordingVoiceSession({this.connect})
+    : _initialState = const VoiceSessionState();
+
+  final Future<bool> Function(_RecordingVoiceSession session)? connect;
 
   final VoiceSessionState _initialState;
   @visibleForTesting
@@ -589,8 +673,14 @@ class _RecordingVoiceSession extends VoiceSession {
   }) async {
     connectCallCount++;
     lastForceJoin = forceJoin;
-    return true;
+    return await connect?.call(this) ?? true;
   }
+
+  void connecting() => state = const VoiceSessionState(
+    isConnecting: true,
+    guildId: _guildId,
+    channelId: _channelId,
+  );
 }
 
 class _LoadedAgreements extends MatureContentAgreements {

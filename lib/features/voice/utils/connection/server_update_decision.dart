@@ -53,7 +53,6 @@ bool isVoiceServerRegionChange({
   required String incomingEndpoint,
   required String incomingToken,
   required String? incomingChannelId,
-  required String? e2eeKey,
   String? currentRoom,
   String? incomingRoom,
 }) {
@@ -96,7 +95,6 @@ bool shouldIgnoreVoiceServerUpdateForStableSession({
   required String incomingEndpoint,
   required String incomingToken,
   required String? incomingChannelId,
-  required String? e2eeKey,
   String? currentRoom,
   String? incomingRoom,
 }) {
@@ -108,7 +106,6 @@ bool shouldIgnoreVoiceServerUpdateForStableSession({
     incomingEndpoint: incomingEndpoint,
     incomingToken: incomingToken,
     incomingChannelId: incomingChannelId,
-    e2eeKey: e2eeKey,
     currentRoom: currentRoom,
     incomingRoom: incomingRoom,
   )) {

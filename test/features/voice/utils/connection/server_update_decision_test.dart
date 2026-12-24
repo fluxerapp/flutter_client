@@ -174,7 +174,6 @@ void main() {
           incomingEndpoint: moveUpdate.endpoint,
           incomingToken: moveUpdate.token,
           incomingChannelId: moveUpdate.channelId,
-          e2eeKey: moveUpdate.e2eeKey,
         ),
         isFalse,
       );
@@ -187,7 +186,6 @@ void main() {
           incomingEndpoint: moveUpdate.endpoint,
           incomingToken: moveUpdate.token,
           incomingChannelId: moveUpdate.channelId,
-          e2eeKey: moveUpdate.e2eeKey,
         ),
         isFalse,
       );
@@ -258,7 +256,6 @@ void main() {
           incomingEndpoint: 'wss://new.example',
           incomingToken: 'token',
           incomingChannelId: channelId,
-          e2eeKey: null,
         ),
         isTrue,
       );
@@ -274,7 +271,6 @@ void main() {
           incomingEndpoint: 'wss://old.example',
           incomingToken: 'token',
           incomingChannelId: channelId,
-          e2eeKey: null,
         ),
         isFalse,
       );
@@ -290,7 +286,6 @@ void main() {
           incomingEndpoint: 'wss://new.example',
           incomingToken: 'token',
           incomingChannelId: channelId,
-          e2eeKey: 'secret-key',
         ),
         isTrue,
       );
@@ -308,7 +303,6 @@ void main() {
           incomingEndpoint: 'wss://new.example',
           incomingToken: 'token',
           incomingChannelId: channelId,
-          e2eeKey: null,
         ),
         isFalse,
       );
@@ -324,7 +318,6 @@ void main() {
           incomingEndpoint: 'wss://new.example',
           incomingToken: 'token',
           incomingChannelId: channelId,
-          e2eeKey: 'secret-key',
         ),
         isFalse,
       );
@@ -340,7 +333,6 @@ void main() {
           incomingEndpoint: 'wss://old.example',
           incomingToken: 'token',
           incomingChannelId: channelId,
-          e2eeKey: null,
         ),
         isTrue,
       );
