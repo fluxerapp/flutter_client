@@ -136,9 +136,7 @@ void main() {
     container.read(appUiForegroundProvider.notifier).setResumed(true);
     final SessionVisibilityNotifier visibility = container.read(
       sessionVisibilityProvider.notifier,
-    );
-
-    visibility.show(SessionVisibility.warm);
+    )..show(SessionVisibility.warm);
     expect(connection.presenceUpdates.last.status, 'invisible');
     expect(connection.presenceUpdates.last.afk, isTrue);
 

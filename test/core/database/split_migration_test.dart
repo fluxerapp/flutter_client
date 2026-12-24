@@ -193,8 +193,7 @@ void main() {
 
   test('hands old plain tokens to secure storage first', () async {
     await createLegacy();
-    final Database raw = sqlite3.open(files.legacy.path);
-    raw
+    sqlite3.open(files.legacy.path)
       ..execute('ALTER TABLE auth_sessions ADD COLUMN token TEXT')
       ..execute(
         "UPDATE auth_sessions SET token = 'secret-b' "
