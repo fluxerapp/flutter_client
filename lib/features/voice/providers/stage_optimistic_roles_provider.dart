@@ -83,11 +83,6 @@ class StageOptimisticRoles extends _$StageOptimisticRoles {
     }
   }
 
-  void reset() {
-    _cancelTimers();
-    state = const <String, StageRoleMove>{};
-  }
-
   void _drop(String connectionId) {
     _timers.remove(connectionId)?.cancel();
     if (!state.containsKey(connectionId)) {

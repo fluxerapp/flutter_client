@@ -5941,10 +5941,6 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
       'Chế độ giảm chuyển động giới hạn nhãn dán chỉ hiển thị ảnh động khi có tương tác. Chọn luôn hiển thị ảnh động để ghi đè.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Mặc định là ảnh động khi tương tác trên di động để tiết kiệm pin.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Chuyển động';
 
   @override
@@ -6371,6 +6367,10 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'Trong trò chuyện thoại';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Kết nối thất bại';
@@ -20775,6 +20775,9 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

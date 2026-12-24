@@ -72,9 +72,9 @@ Future<List<ReadStateAckBulkRequestReadStates>> _guildAckEntries(
     guildId,
     includeThreads: true,
   );
-  final readStates = await db.readStateDao
-      .watchReadStatesForChannels(channels.map((c) => c.id).toList())
-      .first;
+  final readStates = await db.readStateDao.getReadStatesFor(
+    channels.map((c) => c.id).toList(),
+  );
   final readStateMap = {for (final rs in readStates) rs.channelId: rs};
   final ackEntries = <ReadStateAckBulkRequestReadStates>[];
   for (final channel in channels) {

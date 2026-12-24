@@ -49,16 +49,12 @@ class VoiceDesktopStage extends ConsumerWidget {
   const VoiceDesktopStage({
     required this.child,
     this.header,
-    this.banner,
-    this.bannerOnTop = false,
     this.cornerControls = const <Widget>[],
     super.key,
   });
 
   final Widget child;
   final Widget? header;
-  final Widget? banner;
-  final bool bannerOnTop;
   final List<Widget> cornerControls;
 
   @override
@@ -66,9 +62,7 @@ class VoiceDesktopStage extends ConsumerWidget {
     final VoiceCallOverlay overlay = ref.read(
       voiceCallOverlayProvider.notifier,
     );
-    final Widget? banner = this.banner;
-    final bool pinnedTop = banner != null && bannerOnTop;
-    final double headerHeight = header == null || pinnedTop
+    final double headerHeight = header == null
         ? 0
         : context.layout.headerHeight;
     return MouseRegion(
@@ -84,70 +78,50 @@ class VoiceDesktopStage extends ConsumerWidget {
             overlay.notePointerActivity(kind: event.kind),
         child: ColoredBox(
           color: kSurface,
-          child: _withBanner(
-            banner: banner,
-            pinnedTop: pinnedTop,
-            child: LayoutBuilder(
-              builder: (BuildContext context, BoxConstraints constraints) {
-                final ({double end, double bottom}) corner = _cornerInsets(
-                  stageWidth: constraints.maxWidth,
-                );
-                return Stack(
-                  fit: StackFit.expand,
-                  children: <Widget>[
-                    VoiceDesktopStageInsets(
-                      header: headerHeight,
-                      footer: _kFooterHeight,
-                      child: child,
-                    ),
-                    if (header != null && !pinnedTop)
-                      Positioned(
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        child: VoiceHudVisibility(child: header!),
-                      ),
-                    const Positioned(
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final ({double end, double bottom}) corner = _cornerInsets(
+                stageWidth: constraints.maxWidth,
+              );
+              return Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  VoiceDesktopStageInsets(
+                    header: headerHeight,
+                    footer: _kFooterHeight,
+                    child: child,
+                  ),
+                  if (header != null)
+                    Positioned(
+                      top: 0,
                       left: 0,
                       right: 0,
-                      bottom: 0,
-                      child: VoiceHudVisibility(child: _VoiceDesktopFooter()),
+                      child: VoiceHudVisibility(child: header!),
                     ),
-                    if (cornerControls.isNotEmpty)
-                      PositionedDirectional(
-                        end: corner.end,
-                        bottom: corner.bottom,
-                        child: VoiceHudVisibility(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            spacing: kCornerGap,
-                            children: cornerControls,
-                          ),
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: VoiceHudVisibility(child: _VoiceDesktopFooter()),
+                  ),
+                  if (cornerControls.isNotEmpty)
+                    PositionedDirectional(
+                      end: corner.end,
+                      bottom: corner.bottom,
+                      child: VoiceHudVisibility(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: kCornerGap,
+                          children: cornerControls,
                         ),
                       ),
-                  ],
-                );
-              },
-            ),
+                    ),
+                ],
+              );
+            },
           ),
         ),
       ),
-    );
-  }
-
-  Widget _withBanner({
-    required Widget? banner,
-    required bool pinnedTop,
-    required Widget child,
-  }) {
-    if (banner == null) {
-      return child;
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: pinnedTop
-          ? <Widget>[?header, banner, Expanded(child: child)]
-          : <Widget>[Expanded(child: child), banner],
     );
   }
 

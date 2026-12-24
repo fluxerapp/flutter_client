@@ -25,6 +25,7 @@ void main() {
           mode: TtsNotificationMode.never,
           enableTtsCommand: true,
           isExplicitTts: true,
+          isSelfDeafened: false,
           isSelf: false,
           isSystemMessage: false,
           messageChannelId: '1',
@@ -37,6 +38,7 @@ void main() {
           mode: TtsNotificationMode.never,
           enableTtsCommand: true,
           isExplicitTts: false,
+          isSelfDeafened: false,
           isSelf: false,
           isSystemMessage: false,
           messageChannelId: '1',
@@ -49,6 +51,7 @@ void main() {
           mode: TtsNotificationMode.never,
           enableTtsCommand: false,
           isExplicitTts: true,
+          isSelfDeafened: false,
           isSelf: false,
           isSystemMessage: false,
           messageChannelId: '1',
@@ -64,6 +67,7 @@ void main() {
           mode: TtsNotificationMode.forAllChannels,
           enableTtsCommand: false,
           isExplicitTts: false,
+          isSelfDeafened: false,
           isSelf: false,
           isSystemMessage: false,
           messageChannelId: '1',
@@ -73,12 +77,31 @@ void main() {
       );
     });
 
+    test('stays silent while self-deafened', () {
+      for (final TtsNotificationMode mode in TtsNotificationMode.values) {
+        expect(
+          shouldSpeakIncomingMessage(
+            mode: mode,
+            enableTtsCommand: true,
+            isExplicitTts: true,
+            isSelfDeafened: true,
+            isSelf: false,
+            isSystemMessage: false,
+            messageChannelId: '1',
+            activeChannelId: '1',
+          ),
+          isFalse,
+        );
+      }
+    });
+
     test('skips own non-system messages', () {
       expect(
         shouldSpeakIncomingMessage(
           mode: TtsNotificationMode.forAllChannels,
           enableTtsCommand: true,
           isExplicitTts: false,
+          isSelfDeafened: false,
           isSelf: true,
           isSystemMessage: false,
           messageChannelId: '1',
@@ -94,6 +117,7 @@ void main() {
           mode: TtsNotificationMode.forCurrentChannel,
           enableTtsCommand: true,
           isExplicitTts: false,
+          isSelfDeafened: false,
           isSelf: false,
           isSystemMessage: false,
           messageChannelId: '1',
@@ -106,6 +130,7 @@ void main() {
           mode: TtsNotificationMode.forCurrentChannel,
           enableTtsCommand: true,
           isExplicitTts: false,
+          isSelfDeafened: false,
           isSelf: false,
           isSystemMessage: false,
           messageChannelId: '1',

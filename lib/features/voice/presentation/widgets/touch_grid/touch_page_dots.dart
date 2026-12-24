@@ -58,7 +58,9 @@ class VoiceTouchPageDots extends StatelessWidget {
           children: <Widget>[
             for (int i = 0; i < pageCount; i++)
               AnimatedContainer(
-                duration: _kDuration,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : _kDuration,
                 width: i == activePage ? _kActiveSize : _kSize,
                 height: i == activePage ? _kActiveSize : _kSize,
                 decoration: BoxDecoration(

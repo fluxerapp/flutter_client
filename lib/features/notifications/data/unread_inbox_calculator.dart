@@ -76,8 +76,7 @@ class UnreadInboxCalculator {
         row.threadId: row,
     };
     final List<ReadState> readStatesList = await db.readStateDao
-        .watchReadStates()
-        .first;
+        .getReadStates();
     final Map<String, ReadState> readStateMap = <String, ReadState>{
       for (final ReadState r in readStatesList) r.channelId: r,
     };

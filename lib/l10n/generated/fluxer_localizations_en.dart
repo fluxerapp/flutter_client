@@ -5936,10 +5936,6 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
       'Reduced motion limits stickers to animate on interaction. Choose always animate to override.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Defaults to animate on interaction on mobile to preserve battery life.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Motion';
 
   @override
@@ -6363,6 +6359,10 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'In voice chat';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Connection failed';
@@ -20672,6 +20672,9 @@ class FluxerLocalizationsEn extends FluxerLocalizations {
   String get stageJoinAndWait => 'You can join now and wait.';
 
   @override
+  String get stageResizeChat => 'Resize chat';
+
+  @override
   String get stageChat => 'Chat';
 
   @override
@@ -29934,10 +29937,6 @@ class FluxerLocalizationsEnGb extends FluxerLocalizationsEn {
   @override
   String get accessibilityStickersReducedMotionHint =>
       'Reduced motion limits stickers to animate on interaction. Choose always animate to override.';
-
-  @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Defaults to animating on interaction on mobile to preserve battery life.';
 
   @override
   String get accessibilityMotionGroupTitle => 'Motion';
@@ -49884,10 +49883,6 @@ class FluxerLocalizationsEnUs extends FluxerLocalizationsEn {
   @override
   String get accessibilityStickersReducedMotionHint =>
       'Reduced motion limits stickers to animate on interaction. Choose always animate to override.';
-
-  @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Defaults to animate on interaction on mobile to preserve battery life.';
 
   @override
   String get accessibilityMotionGroupTitle => 'Motion';

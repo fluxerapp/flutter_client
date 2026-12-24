@@ -75,4 +75,10 @@ void main() {
     expect(state().mode, VoiceCallLayoutMode.focus);
     expect(state().pinnedTileId, isNull);
   });
+
+  test('reset collapses expanded users when nothing is pinned', () {
+    notifier().toggleExpandedUser('user-1');
+    notifier().reset();
+    expect(state().expandedUserIds, isEmpty);
+  });
 }

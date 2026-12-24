@@ -29,8 +29,6 @@ class StagePermissions {
   final bool canStream;
   final bool canEditRequestAccess;
 
-  bool get handlesRequests => canModerate || canManageSpeakers;
-
   @override
   bool operator ==(Object other) =>
       other is StagePermissions &&

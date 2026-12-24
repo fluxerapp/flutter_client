@@ -35,86 +35,6 @@ void main() {
     });
   });
 
-  group('shouldRefreshMicrophoneOnAudioRouteChange', () {
-    test('skips refresh on Android', () {
-      expect(
-        shouldRefreshMicrophoneOnAudioRouteChange(
-          isIos: false,
-          isAndroid: true,
-          isForeground: true,
-          configuredInputDeviceId: 'mic-1',
-          availableInputDeviceIds: <String>{'mic-2'},
-        ),
-        isFalse,
-      );
-    });
-
-    test('allows refresh on iOS when foreground', () {
-      expect(
-        shouldRefreshMicrophoneOnAudioRouteChange(
-          isIos: true,
-          isAndroid: false,
-          isForeground: true,
-          configuredInputDeviceId: kDefaultVoiceDeviceId,
-          availableInputDeviceIds: <String>{'mic-1'},
-        ),
-        isTrue,
-      );
-    });
-
-    test('skips refresh on iOS when backgrounded', () {
-      expect(
-        shouldRefreshMicrophoneOnAudioRouteChange(
-          isIos: true,
-          isAndroid: false,
-          isForeground: false,
-          configuredInputDeviceId: kDefaultVoiceDeviceId,
-          availableInputDeviceIds: <String>{'mic-1'},
-        ),
-        isFalse,
-      );
-    });
-
-    test('skips desktop refresh when input is default', () {
-      expect(
-        shouldRefreshMicrophoneOnAudioRouteChange(
-          isIos: false,
-          isAndroid: false,
-          isForeground: true,
-          configuredInputDeviceId: kDefaultVoiceDeviceId,
-          availableInputDeviceIds: <String>{'mic-1', 'mic-2'},
-        ),
-        isFalse,
-      );
-    });
-
-    test('skips desktop refresh when selected input is still available', () {
-      expect(
-        shouldRefreshMicrophoneOnAudioRouteChange(
-          isIos: false,
-          isAndroid: false,
-          isForeground: true,
-          configuredInputDeviceId: 'mic-1',
-          availableInputDeviceIds: <String>{'mic-1', 'mic-2'},
-        ),
-        isFalse,
-      );
-    });
-
-    test('refreshes desktop when selected input disappeared', () {
-      expect(
-        shouldRefreshMicrophoneOnAudioRouteChange(
-          isIos: false,
-          isAndroid: false,
-          isForeground: true,
-          configuredInputDeviceId: 'mic-1',
-          availableInputDeviceIds: <String>{'mic-2'},
-        ),
-        isTrue,
-      );
-    });
-  });
-
   group('shouldReapplyDesktopAudioOutputOnDeviceChange', () {
     test('reapplies when configured output is still present', () {
       expect(
@@ -141,34 +61,45 @@ void main() {
     });
   });
 
-  group('shouldClearMissingDesktopOutputDevice', () {
-    test('clears when configured output disappeared', () {
-      expect(
-        shouldClearMissingDesktopOutputDevice(
-          isDesktop: true,
-          outputChanged: true,
-          configuredOutputDeviceId: 'out-1',
-          availableOutputDeviceIds: <String>{'out-2'},
-        ),
-        isTrue,
-      );
+  group('shouldClearMissingDesktopDevice', () {
+    bool clears({
+      bool isDesktop = true,
+      bool devicesChanged = true,
+      String configured = 'device-1',
+      Set<String> available = const <String>{'device-2'},
+    }) => shouldClearMissingDesktopDevice(
+      isDesktop: isDesktop,
+      devicesChanged: devicesChanged,
+      configuredDeviceId: configured,
+      availableDeviceIds: available,
+    );
+
+    test('clears when the configured device disappeared', () {
+      expect(clears(), isTrue);
+    });
+
+    test('keeps a present or default device', () {
+      expect(clears(available: <String>{'device-1'}), isFalse);
+      expect(clears(configured: kDefaultVoiceDeviceId), isFalse);
+    });
+
+    test('ignores phones and unchanged devices', () {
+      expect(clears(isDesktop: false), isFalse);
+      expect(clears(devicesChanged: false), isFalse);
     });
   });
 
-  group('didAudioInputDeviceIdsChange', () {
+  group('didAudioDeviceIdsChange', () {
     test('returns false when previous snapshot is missing', () {
       expect(
-        didAudioInputDeviceIdsChange(
-          previous: null,
-          current: <String>{'mic-1'},
-        ),
+        didAudioDeviceIdsChange(previous: null, current: <String>{'mic-1'}),
         isFalse,
       );
     });
 
     test('returns false when input devices are unchanged', () {
       expect(
-        didAudioInputDeviceIdsChange(
+        didAudioDeviceIdsChange(
           previous: <String>{'mic-1'},
           current: <String>{'mic-1'},
         ),
@@ -178,41 +109,9 @@ void main() {
 
     test('returns true when input devices changed', () {
       expect(
-        didAudioInputDeviceIdsChange(
+        didAudioDeviceIdsChange(
           previous: <String>{'mic-1'},
           current: <String>{'mic-2'},
-        ),
-        isTrue,
-      );
-    });
-  });
-
-  group('didAudioOutputDeviceIdsChange', () {
-    test('returns false when previous snapshot is missing', () {
-      expect(
-        didAudioOutputDeviceIdsChange(
-          previous: null,
-          current: <String>{'out-1'},
-        ),
-        isFalse,
-      );
-    });
-
-    test('returns false when output devices are unchanged', () {
-      expect(
-        didAudioOutputDeviceIdsChange(
-          previous: <String>{'out-1'},
-          current: <String>{'out-1'},
-        ),
-        isFalse,
-      );
-    });
-
-    test('returns true when output devices changed', () {
-      expect(
-        didAudioOutputDeviceIdsChange(
-          previous: <String>{'out-1'},
-          current: <String>{'out-2'},
         ),
         isTrue,
       );

@@ -6018,10 +6018,6 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
       'Ograniczone animacje sprawiają, że naklejki animują się tylko po interakcji. Wybierz „zawsze animuj”, aby to zmienić.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Domyślnie animacje są włączone przy interakcji na urządzeniach mobilnych, aby oszczędzać baterię.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Ruch';
 
   @override
@@ -6450,6 +6446,10 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'W czacie głosowym';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Nie udało się połączyć';
@@ -20971,6 +20971,9 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

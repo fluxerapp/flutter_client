@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/database/bulk_upsert.dart';
 import 'package:fluxer_app/core/database/drift_stream_utils.dart';
 
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/keyed_row_watcher.dart';
 import 'package:fluxer_app/core/database/tables/channels.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 
@@ -13,6 +14,8 @@ part 'channel_dao.g.dart';
 
 const List<int> _threadTypes = <int>[10, 11, 12];
 const int _idLookupChunkSize = 500;
+
+const String kChannelCounterUpdates = 'channels.counters';
 
 @DriftAccessor(tables: [Channels])
 class ChannelDao extends DatabaseAccessor<FluxerDatabase>
@@ -83,10 +86,22 @@ class ChannelDao extends DatabaseAccessor<FluxerDatabase>
     return <String?>[parent?.permissionOverwritesJson];
   }
 
-  Stream<Channel?> watchChannelById(String id) =>
-      (select(channels)..where((c) => c.id.equals(id)))
-          .watchSingleOrNull()
-          .suppressDriftCancellation;
+  late final KeyedRowWatcher<String, Channel> _rowWatcher =
+      KeyedRowWatcher<String, Channel>(
+        updates: updatesWithCounters,
+        load: (List<String> ids) async => <String, Channel>{
+          for (final Channel row in await getChannelsByIds(ids)) row.id: row,
+        },
+      );
+
+  Stream<Channel?> watchChannelById(String id) => _rowWatcher.watch(id);
+
+  Stream<Set<TableUpdate>> updatesWithCounters() => tableUpdates(
+    TableUpdateQuery.allOf(<TableUpdateQuery>[
+      TableUpdateQuery.onTable(channels),
+      const TableUpdateQuery.onTableName(kChannelCounterUpdates),
+    ]),
+  );
 
   Future<void> upsertChannel(ChannelsCompanion channel) async {
     final channelId = channel.id.value;

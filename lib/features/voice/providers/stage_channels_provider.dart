@@ -15,7 +15,6 @@ import 'package:fluxer_app/features/voice/domain/stage_channels_state.dart';
 import 'package:fluxer_app/features/voice/domain/stage_counts.dart';
 import 'package:fluxer_app/features/voice/domain/stage_instance.dart';
 import 'package:fluxer_app/features/voice/domain/stage_limits.dart';
-import 'package:fluxer_app/features/voice/domain/stage_listener_action.dart';
 import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
@@ -277,13 +276,6 @@ class StageChannels extends _$StageChannels {
     }
   }
 
-  void reset() {
-    _cancelEndedTimers();
-    _cancelClosingTimers();
-    _guildChannels.clear();
-    state = const StageChannelsState();
-  }
-
   void _ingestGuild(
     GuildCreateData guild,
     Map<String, StageInstance> instances,
@@ -467,41 +459,6 @@ StageSessionChannel? stageSessionChannel(Ref ref) {
     return null;
   }
   return (guildId: guildId, channelId: channelId);
-}
-
-@riverpod
-StageListenerAction? stageSessionListenerAction(Ref ref) {
-  final StageSessionChannel? stage = ref.watch(stageSessionChannelProvider);
-  if (stage == null) {
-    return null;
-  }
-  final StageRole role = ref.watch(
-    stageSelfRoleProvider(stage.guildId, stage.channelId),
-  );
-  return switch (role) {
-    StageRole.speaker => null,
-    StageRole.invited => StageListenerAction.declineInvite,
-    StageRole.requesting => StageListenerAction.lowerHand,
-    StageRole.audience when !ref.watch(stageLiveProvider(stage.channelId)) =>
-      StageListenerAction.none,
-    StageRole.audience
-        when ref
-            .watch(stagePermissionsProvider(stage.channelId))
-            .canRequestToSpeak =>
-      StageListenerAction.raiseHand,
-    StageRole.audience => StageListenerAction.raiseHandDisabled,
-  };
-}
-
-@riverpod
-bool stageSessionCanSpeakOnStage(Ref ref) {
-  final StageSessionChannel? stage = ref.watch(stageSessionChannelProvider);
-  if (stage == null) {
-    return false;
-  }
-  return ref.watch(stageSelfRoleProvider(stage.guildId, stage.channelId)) !=
-          StageRole.speaker &&
-      ref.watch(stagePermissionsProvider(stage.channelId)).canManageSpeakers;
 }
 
 @riverpod

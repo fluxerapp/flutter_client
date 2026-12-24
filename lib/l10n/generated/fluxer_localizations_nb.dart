@@ -5962,10 +5962,6 @@ class FluxerLocalizationsNb extends FluxerLocalizations {
       'Redusert bevegelse begrenser klistremerker til å animere ved interaksjon. Velg «Animer alltid» for å overstyre.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Animeres som standard ved interaksjon på mobil for å spare batteri.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Bevegelse';
 
   @override
@@ -6389,6 +6385,10 @@ class FluxerLocalizationsNb extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'I talechat';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Tilkobling mislyktes';
@@ -20804,6 +20804,9 @@ class FluxerLocalizationsNb extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

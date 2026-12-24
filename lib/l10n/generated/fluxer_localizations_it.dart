@@ -5993,10 +5993,6 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
       'La riduzione del movimento limita l\'animazione degli adesivi all\'interazione. Scegli \"Anima sempre\" per ignorare l\'impostazione.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Per impostazione predefinita, le animazioni si attivano con l\'interazione su mobile per preservare la durata della batteria.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Movimento';
 
   @override
@@ -6422,6 +6418,10 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'In chat vocale';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Connessione non riuscita';
@@ -20925,6 +20925,9 @@ class FluxerLocalizationsIt extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

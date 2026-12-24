@@ -60,7 +60,7 @@ class ScreenShare {
     if (!s.isInVoice || s.channelId == null || !s.isConnected) {
       return;
     }
-    if (togglingScreenShare) {
+    if (togglingScreenShare || refreshingScreenShare) {
       return;
     }
     final bool isSupported = ref
@@ -127,6 +127,13 @@ class ScreenShare {
           return;
         }
         talker.debug('[Voice] Screen-share background service is running.');
+        if (!ref.mounted ||
+            !state.isConnected ||
+            !identical(state.mesh, mesh) ||
+            !identical(state.liveKitRoom, room)) {
+          await disableAndroidScreenShareBackground();
+          return;
+        }
       }
       var awaitingBroadcast = false;
       try {
@@ -215,6 +222,12 @@ class ScreenShare {
     }
   }
 
+  void resetForReplacedTransport() {
+    lastReportedSelfStream = null;
+    ref.read(activeScreenShareSourceProvider.notifier).set(null);
+    unawaited(disableAndroidScreenShareBackground());
+  }
+
   Future<void> changeSelfStreamSource({
     required String screenShareNotificationText,
     required ScreenShareSource source,
@@ -227,7 +240,7 @@ class ScreenShare {
       return;
     }
     final VoiceSessionState s = state;
-    if (!s.isConnected || togglingScreenShare) {
+    if (!s.isConnected || togglingScreenShare || refreshingScreenShare) {
       return;
     }
     final VoiceMeshTransport? mesh = s.mesh;

@@ -2,38 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_voice/fluxer_voice.dart';
 
 void main() {
-  group('resolveVoiceOutputRoute', () {
-    test('keeps the saved route when it is available', () {
-      expect(
-        resolveVoiceOutputRoute(
-          preference: VoiceOutputRoute.headset,
-          available: VoiceOutputRoute.values.toSet(),
-        ),
-        VoiceOutputRoute.headset,
-      );
-    });
-
-    test('keeps speaker while a headset is connected', () {
-      expect(
-        resolveVoiceOutputRoute(
-          preference: VoiceOutputRoute.speaker,
-          available: VoiceOutputRoute.values.toSet(),
-        ),
-        VoiceOutputRoute.speaker,
-      );
-    });
-
-    test('falls back to speaker when the saved headset is gone', () {
-      expect(
-        resolveVoiceOutputRoute(
-          preference: VoiceOutputRoute.headset,
-          available: kPhoneVoiceOutputRoutes,
-        ),
-        VoiceOutputRoute.speaker,
-      );
-    });
-  });
-
   group('resolveVoiceCallOutputRoute', () {
     const Set<VoiceOutputRoute> withBluetooth = <VoiceOutputRoute>{
       ...kPhoneVoiceOutputRoutes,

@@ -6001,10 +6001,6 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
       'Mișcarea redusă limitează animarea autocolantelor la interacțiune. Alegeți „Animați întotdeauna” pentru a anula.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Implicit, se animă la interacțiune pe mobil pentru a conserva bateria.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Mișcare';
 
   @override
@@ -6430,6 +6426,10 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'În chatul vocal';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Conexiune eșuată';
@@ -20952,6 +20952,9 @@ class FluxerLocalizationsRo extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

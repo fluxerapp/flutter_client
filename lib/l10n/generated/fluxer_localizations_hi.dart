@@ -5940,10 +5940,6 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
       'कम की गई गति स्टिकर को इंटरैक्शन पर एनिमेट करने तक सीमित करती है। ओवरराइड करने के लिए हमेशा एनिमेट चुनें।';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'बैटरी बचाने के लिए मोबाइल पर इंटरैक्शन पर डिफ़ॉल्ट रूप से ऐनिमेट होता है।';
-
-  @override
   String get accessibilityMotionGroupTitle => 'मोशन';
 
   @override
@@ -6367,6 +6363,10 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'वॉइस चैट में';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'कनेक्शन विफल';
@@ -20740,6 +20740,9 @@ class FluxerLocalizationsHi extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

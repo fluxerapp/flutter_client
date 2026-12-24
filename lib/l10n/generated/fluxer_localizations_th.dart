@@ -5905,10 +5905,6 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
       'การเคลื่อนไหวแบบลดจะจำกัดสติกเกอร์ให้เคลื่อนไหวเมื่อมีการโต้ตอบเท่านั้น หากต้องการให้เคลื่อนไหวตลอดเวลา ให้เลือก \'เคลื่อนไหวตลอดเวลา\'';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'ค่าเริ่มต้นคือเล่นภาพเคลื่อนไหวเมื่อมีการโต้ตอบบนมือถือเพื่อประหยัดแบตเตอรี่';
-
-  @override
   String get accessibilityMotionGroupTitle => 'การเคลื่อนไหว';
 
   @override
@@ -6333,6 +6329,10 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'อยู่ในแชทเสียง';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'การเชื่อมต่อล้มเหลว';
@@ -20609,6 +20609,9 @@ class FluxerLocalizationsTh extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

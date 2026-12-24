@@ -5,6 +5,8 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
+String _normalize(String value) => value.replaceAll('\u202f', ' ');
+
 Future<FluxerLocalizations> _loadL10n() {
   WidgetsFlutterBinding.ensureInitialized();
   return FluxerLocalizations.delegate.load(const Locale('en'));
@@ -33,7 +35,9 @@ void main() {
       );
       expect(
         result,
-        l10n.chatMessageTimestampToday(DateFormat.jm(locale).format(timestamp)),
+        l10n.chatMessageTimestampToday(
+          _normalize(DateFormat.jm(locale).format(timestamp)),
+        ),
       );
     });
 
@@ -49,7 +53,7 @@ void main() {
       expect(
         result,
         l10n.chatMessageTimestampYesterday(
-          DateFormat.jm(locale).format(timestamp),
+          _normalize(DateFormat.jm(locale).format(timestamp)),
         ),
       );
     });
@@ -66,7 +70,7 @@ void main() {
       expect(
         result,
         l10n.chatMessageTimestampYesterday(
-          DateFormat.jm(locale).format(timestamp),
+          _normalize(DateFormat.jm(locale).format(timestamp)),
         ),
       );
     });
@@ -80,7 +84,9 @@ void main() {
         use12Hour: true,
         now: now,
       );
-      final String expected = DateFormat.yMd(locale).add_jm().format(timestamp);
+      final String expected = _normalize(
+        DateFormat.yMd(locale).add_jm().format(timestamp),
+      );
       expect(result, expected);
     });
 
@@ -97,7 +103,7 @@ void main() {
       expect(
         result,
         l10n.chatMessageTimestampYesterday(
-          DateFormat.jm(locale).format(timestamp),
+          _normalize(DateFormat.jm(locale).format(timestamp)),
         ),
       );
     });

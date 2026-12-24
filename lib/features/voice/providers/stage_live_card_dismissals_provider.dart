@@ -107,13 +107,6 @@ class StageLiveCardDismissals extends _$StageLiveCardDismissals {
 }
 
 @riverpod
-bool stageLiveCardDismissed(Ref ref, String key) => ref.watch(
-  stageLiveCardDismissalsProvider.select(
-    (StageLiveCardDismissalState s) => s.isDismissed(key),
-  ),
-);
-
-@riverpod
 bool stageOnLiveCard(Ref ref, String channelId) => ref.watch(
   stageLiveCardDismissalsProvider.select(
     (StageLiveCardDismissalState s) => s.isOnCard(channelId),

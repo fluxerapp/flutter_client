@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_activatable.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/ui/voice/speaking_ring.dart';
 import 'package:fluxer_app/features/ui/voice/voice_tile_metrics.dart';
@@ -8,6 +10,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desk
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_watch_overlay.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_control_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_visibility.dart';
+import 'package:fluxer_app/features/voice/utils/menu_anchor.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -80,10 +83,22 @@ class _VoiceDesktopTileState extends State<VoiceDesktopTile> {
           setState(() => _focused = value);
         }
       },
+      shortcuts: const <ShortcutActivator, Intent>{
+        SingleActivator(LogicalKeyboardKey.f10, shift: true):
+            FluxerContextMenuIntent(),
+        SingleActivator(LogicalKeyboardKey.contextMenu):
+            FluxerContextMenuIntent(),
+      },
       actions: <Type, Action<Intent>>{
         ActivateIntent: CallbackAction<ActivateIntent>(
           onInvoke: (ActivateIntent intent) {
             widget.onTap();
+            return null;
+          },
+        ),
+        FluxerContextMenuIntent: CallbackAction<FluxerContextMenuIntent>(
+          onInvoke: (FluxerContextMenuIntent intent) {
+            widget.onContextMenu(voiceMenuAnchor(context));
             return null;
           },
         ),

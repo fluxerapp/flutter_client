@@ -1931,6 +1931,17 @@ class FluxerDatabase extends _$FluxerDatabase {
     );
   }
 
+  Future<void> releaseMemory() async {
+    if (!_opened) {
+      return;
+    }
+    await Future.wait<void>(<Future<void>>[
+      customStatement('PRAGMA shrink_memory'),
+      for (int i = 0; i < kSqliteReadPoolSize; i++)
+        customSelect('PRAGMA shrink_memory').get(),
+    ]);
+  }
+
   Future<void> settleForExit() async {
     if (!_opened) {
       return;

@@ -46,6 +46,9 @@ class VoiceCallMobilePageLayout extends ConsumerWidget {
   final Widget? topBanner;
   final bool persistentControls;
 
+  static const Duration _kOverlayFade = Duration(milliseconds: 240);
+  static const Duration _kControlsSlide = Duration(milliseconds: 320);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final (
@@ -76,6 +79,9 @@ class VoiceCallMobilePageLayout extends ConsumerWidget {
           ),
         );
     final MediaQueryData mediaQuery = MediaQuery.of(context);
+    final Duration overlayFade = mediaQuery.disableAnimations
+        ? Duration.zero
+        : _kOverlayFade;
     final bool landscape = mediaQuery.orientation == Orientation.landscape;
     final Set<String> watchedScreenShares = ref.watch(
       voiceScreenShareWatchTileProvider,
@@ -118,7 +124,7 @@ class VoiceCallMobilePageLayout extends ConsumerWidget {
                     height: 88,
                     child: IgnorePointer(
                       child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 240),
+                        duration: overlayFade,
                         opacity: showsOverlay ? 1 : 0,
                         child: const DecoratedBox(
                           decoration: BoxDecoration(
@@ -143,7 +149,7 @@ class VoiceCallMobilePageLayout extends ConsumerWidget {
                     height: 140,
                     child: IgnorePointer(
                       child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 240),
+                        duration: overlayFade,
                         opacity: showsOverlay ? 1 : 0,
                         child: const DecoratedBox(
                           decoration: BoxDecoration(
@@ -172,11 +178,13 @@ class VoiceCallMobilePageLayout extends ConsumerWidget {
                   right: 0,
                   bottom: 0,
                   child: AnimatedSlide(
-                    duration: const Duration(milliseconds: 320),
+                    duration: mediaQuery.disableAnimations
+                        ? Duration.zero
+                        : _kControlsSlide,
                     curve: Curves.easeOutCubic,
                     offset: showsOverlay ? Offset.zero : const Offset(0, 1.2),
                     child: AnimatedOpacity(
-                      duration: const Duration(milliseconds: 240),
+                      duration: overlayFade,
                       opacity: showsOverlay ? 1 : 0,
                       child: IgnorePointer(
                         ignoring: !showsOverlay,

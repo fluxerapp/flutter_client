@@ -95,7 +95,9 @@ class VoiceCallLayout extends _$VoiceCallLayout {
   }
 
   void reset() {
-    if (state.pinnedTileId == null && state.mode == VoiceCallLayoutMode.grid) {
+    if (state.pinnedTileId == null &&
+        state.mode == VoiceCallLayoutMode.grid &&
+        state.expandedUserIds.isEmpty) {
       return;
     }
     state = const VoiceCallLayoutState();

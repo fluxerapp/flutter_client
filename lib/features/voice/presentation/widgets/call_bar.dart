@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_activatable.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/voice/providers/pip_providers.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
@@ -212,44 +213,50 @@ class VoiceCallBar extends ConsumerWidget {
                           child: Semantics(
                             button: true,
                             hint: l10n.voiceCallBarOpenCallHint,
+                            focusable: true,
                             onTap: () {
                               _onBarNavigate(context, voice: voice);
                             },
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: <Widget>[
-                                Text(
-                                  primaryLine,
-                                  style: context.textStyles.channelName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                if (subtitle.isNotEmpty) ...<Widget>[
-                                  const SizedBox(height: 2),
+                            child: FluxerActivatable(
+                              onActivate: () {
+                                _onBarNavigate(context, voice: voice);
+                              },
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
                                   Text(
-                                    subtitle,
-                                    style: context.textStyles.categoryName,
+                                    primaryLine,
+                                    style: context.textStyles.channelName,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                ],
-                                if (voice.errorMessage != null) ...[
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    resolveVoiceSessionErrorMessage(
-                                      voice.errorMessage!,
-                                      l10n,
+                                  if (subtitle.isNotEmpty) ...<Widget>[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      subtitle,
+                                      style: context.textStyles.categoryName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                    style: context.textStyles.categoryName
-                                        .copyWith(
-                                          color: context.colors.statusDanger,
-                                        ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
+                                  ],
+                                  if (voice.errorMessage != null) ...[
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      resolveVoiceSessionErrorMessage(
+                                        voice.errorMessage!,
+                                        l10n,
+                                      ),
+                                      style: context.textStyles.categoryName
+                                          .copyWith(
+                                            color: context.colors.statusDanger,
+                                          ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
                           ),
                         ),

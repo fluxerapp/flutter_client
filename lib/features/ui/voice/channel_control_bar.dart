@@ -574,6 +574,7 @@ class _VoiceControlCircle extends StatefulWidget {
 
 class _VoiceControlCircleState extends State<_VoiceControlCircle> {
   static const double _kBadgeSize = 11;
+  static const Duration _kPressDuration = Duration(milliseconds: 110);
 
   bool _pressed = false;
   bool _focused = false;
@@ -591,7 +592,9 @@ class _VoiceControlCircleState extends State<_VoiceControlCircle> {
     final bool semanticEnabled = widget.semanticEnabled ?? enabled;
     final Widget circle = AnimatedScale(
       scale: _pressed ? 0.9 : 1,
-      duration: const Duration(milliseconds: 110),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : _kPressDuration,
       curve: Curves.easeOut,
       child: AnimatedContainer(
         duration: context.motion.normal,

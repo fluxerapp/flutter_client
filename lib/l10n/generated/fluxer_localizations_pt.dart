@@ -5990,10 +5990,6 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
       'O movimento reduzido limita os stickers a animar ao interagir. Escolha sempre animar para substituir.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'No celular, o padrão é animar ao interagir para economizar bateria.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Movimento';
 
   @override
@@ -6419,6 +6415,10 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'No chat de voz';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Ligação falhada';
@@ -20906,6 +20906,9 @@ class FluxerLocalizationsPt extends FluxerLocalizations {
   String get stageJoinAndWait => 'You can join now and wait.';
 
   @override
+  String get stageResizeChat => 'Resize chat';
+
+  @override
   String get stageChat => 'Chat';
 
   @override
@@ -29956,10 +29959,6 @@ class FluxerLocalizationsPtBr extends FluxerLocalizationsPt {
   @override
   String get accessibilityStickersReducedMotionHint =>
       'O movimento reduzido limita os figurinhas a animar na interação. Escolha \"sempre animar\" para substituir.';
-
-  @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Por padrão, as animações são ativadas ao interagir no celular para economizar bateria.';
 
   @override
   String get accessibilityMotionGroupTitle => 'Movimento';

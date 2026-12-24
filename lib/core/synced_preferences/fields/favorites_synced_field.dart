@@ -128,7 +128,7 @@ class FavoritesStateHelpers {
   static Future<FavoritesLocalState> readFromDatabase(
     FavoriteChannelsDao dao,
   ) async {
-    final channels = await dao.watchChannels().first;
+    final channels = await dao.getChannels();
     final categories = await dao.getCategories();
     final settings = await dao.getSettings();
     return normalizeForSync(

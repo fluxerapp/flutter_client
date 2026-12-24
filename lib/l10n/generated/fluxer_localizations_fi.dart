@@ -5973,10 +5973,6 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
       'Vähennetty liike rajoittaa tarrat animoitumaan vain vuorovaikutuksessa. Valitse ”animoi aina” ohittaaksesi tämän.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Oletuksena animaatiot näkyvät mobiililaitteilla vain vuorovaikutuksen yhteydessä akun säästämiseksi.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Liike';
 
   @override
@@ -6400,6 +6396,10 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'Äänichatissa';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Yhteyttä ei voitu muodostaa';
@@ -20823,6 +20823,9 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

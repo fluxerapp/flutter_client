@@ -6028,10 +6028,6 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       'Η μειωμένη κίνηση περιορίζει τα αυτοκόλλητα να κινούνται μόνο κατά την αλληλεπίδραση. Επιλέξτε «Πάντα κινούμενα» για παράκαμψη.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Εκ προεπιλογής, οι κινούμενες εικόνες ενεργοποιούνται με την αλληλεπίδραση στο κινητό, για εξοικονόμηση μπαταρίας.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Κίνηση';
 
   @override
@@ -6458,6 +6454,10 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'Σε φωνητική συνομιλία';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Η σύνδεση απέτυχε';
@@ -21048,6 +21048,9 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

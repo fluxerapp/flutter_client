@@ -192,7 +192,6 @@ class SessionTeardown {
     ref.read(voiceCallDisplayPreferencesProvider.notifier).reset();
     ref.read(voiceLocalVideoDisabledProvider.notifier).clear();
     ref.read(voicePrioritySpeakerProvider.notifier).resetPrioritySpeakerState();
-    _ctx.channelPermissions = null;
     _ctx.localAudio.lastSelfAudioKey = null;
     _ctx.localAudio.lastCanPublishAudio = null;
     _ctx.recovery.clearE2eeSyncCache();
@@ -222,7 +221,6 @@ class SessionTeardown {
       connectionId: connectionId,
       skipGatewayDisconnect: true,
     );
-    _ctx.screenShare.lastReportedSelfStream = null;
     _ctx.screenShare.selfStreamReconcileDirty = false;
     _ctx.handledRoomConnectedAttempt = null;
     state = const VoiceSessionState();
@@ -236,15 +234,8 @@ class SessionTeardown {
       _ctx.hotSwap.regionHotSwapPendingRoom = null;
       unawaited(disconnectAndDisposeRoom(pending, reason: 'leave_abort'));
     }
-    final Room? connecting = _ctx.managedLiveKitRoom ?? state.liveKitRoom;
-    if (_ctx.connectLiveKitInFlight != null &&
-        connecting != null &&
-        connecting.connectionState != ConnectionState.connected) {
-      _ctx.connection.runVoiceAsync(
-        connecting.disconnect,
-        label: 'abort in-flight LiveKit connect',
-      );
-    }
+    _ctx.connectAbort.complete();
+    _ctx.connectAbort = Completer<void>();
   }
 
   void teardownOnDispose() {
@@ -345,8 +336,8 @@ class SessionTeardown {
     logVoiceLifecycle(
       'livekit_room_teardown',
       connectGeneration: _ctx.connectGeneration,
-      channelId: state.channelId,
-      connectionId: state.activeConnectionId,
+      channelId: ref.mounted ? state.channelId : null,
+      connectionId: ref.mounted ? state.activeConnectionId : null,
       reason: reason,
       connectionState: room.connectionState.name,
     );
@@ -420,6 +411,7 @@ class SessionTeardown {
       }
       return;
     }
+    _ctx.screenShare.resetForReplacedTransport();
     if (roomToDisconnect != null && !_ctx.intentionalLiveKitTeardown) {
       final LocalParticipant? localParticipant =
           roomToDisconnect.localParticipant;
@@ -433,7 +425,7 @@ class SessionTeardown {
     }
     if (!skipGatewayDisconnect) {
       sendVoiceDisconnectState(
-        guildId: guildId ?? sessionState.guildId,
+        guildId: guildId ?? _ctx.activeConnectionGuildId,
         connectionId: connectionId ?? sessionState.activeConnectionId,
       );
     }
@@ -522,20 +514,23 @@ class SessionTeardown {
     if (state.errorMessage == null && !state.connectFailed) {
       return;
     }
-    if (!state.isConnected) {
-      _ctx.connectGeneration++;
-      _ctx.expectedGuildId = null;
-      _ctx.expectedChannelId = null;
-      _ctx.pendingRingAfterConnect = false;
-      _ctx.pendingRingSilently = false;
-      _ctx.outboundRingRecipients = null;
-      _ctx.connection.resetPendingSelfAudioFlags();
-      final String? ch = state.channelId;
-      if (ch != null) {
-        _ctx.livekit.clearOutgoingCallInitiator(ch);
-      }
-      _ctx.watchdogs.cancelConnectWatchdog();
+    if (state.isInVoice) {
+      state = state.copyWith(
+        clearError: true,
+        clearConnectFailed: true,
+        clearConnectFailedTarget: true,
+      );
+      return;
     }
+    _ctx.connectGeneration++;
+    _ctx.expectedGuildId = null;
+    _ctx.expectedChannelId = null;
+    _ctx.pendingRingAfterConnect = false;
+    _ctx.pendingRingSilently = false;
+    _ctx.outboundRingRecipients = null;
+    _ctx.connection.resetPendingSelfAudioFlags();
+    _ctx.livekit.clearOutgoingCallInitiator(state.channelId);
+    _ctx.watchdogs.cancelConnectWatchdog();
     state = state.copyWith(
       clearError: true,
       isConnecting: false,

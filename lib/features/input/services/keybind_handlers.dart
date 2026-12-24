@@ -51,6 +51,8 @@ import 'package:fluxer_app/features/settings/providers/preferences/appearance_pr
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/shell_strip.dart';
 import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.dart';
+import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_announcer_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_calls_provider.dart';
 import 'package:fluxer_app/features/voice/providers/priority_speaker_provider.dart';
@@ -593,14 +595,31 @@ void registerKeybindHandlers({
     })
     ..register(KeybindAction.messageSpeak, () {
       return withFocusedMessage((Message message) async {
+        if (!context.mounted) {
+          return false;
+        }
+        final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+        final FluxerTtsService tts = ref.read(
+          fluxerTtsServiceProvider.notifier,
+        );
+        if (!ref.read(fluxerTtsServiceProvider).isSpeakingMessage(message.id) &&
+            !await tts.isSupported()) {
+          ref
+              .read(toastProvider.notifier)
+              .show(
+                FluxerToast(
+                  message: l10n.accessibilityTtsUnsupportedDescription,
+                  variant: FluxerToastVariant.warning,
+                ),
+              );
+          return true;
+        }
         final appearance = ref.read(appearancePreferencesProvider);
-        await ref
-            .read(fluxerTtsServiceProvider.notifier)
-            .speakMessage(
-              message: message,
-              rate: appearance.ttsRate,
-              locale: formatTtsLocaleTag(ref.read(effectiveAppLocaleProvider)),
-            );
+        await tts.speakMessage(
+          message: message,
+          rate: appearance.ttsRate,
+          locale: formatTtsLocaleTag(ref.read(effectiveAppLocaleProvider)),
+        );
         return true;
       });
     })

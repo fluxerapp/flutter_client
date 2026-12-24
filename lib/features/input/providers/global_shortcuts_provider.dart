@@ -152,13 +152,17 @@ class GlobalShortcuts extends _$GlobalShortcuts {
               binding.trigger is ModifierShortcutTrigger,
         ),
       );
-      if (!ref.mounted || state.running) {
+      if (!ref.mounted || state.running || !identical(_hook, hook)) {
         return;
       }
       final MacInputHookStartResult result = await hook.start(
         onEvent: _handleEvent,
         onReleaseAll: _handleReleaseAll,
       );
+      if (!identical(_hook, hook)) {
+        await hook.stop();
+        return;
+      }
       if (result != MacInputHookStartResult.ok) {
         talker.warning('[GlobalShortcuts] Hook did not start: ${result.name}');
       }

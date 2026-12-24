@@ -6086,10 +6086,6 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
       'Пры памяншэнні руху стыкеры анімуюцца толькі пры ўзаемадзеянні. Каб змяніць гэта, выберыце «Заўсёды аніміраваць».';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Прадвызначана на мабільных прыладах анімацыя ўключаецца пры ўзаемадзеянні, каб берагчы зарад батарэі.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Рух';
 
   @override
@@ -6524,6 +6520,10 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'У галасавым чаце';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Не ўдалося падключыцца';
@@ -21081,6 +21081,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

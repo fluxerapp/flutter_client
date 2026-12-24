@@ -9524,12 +9524,6 @@ abstract class FluxerLocalizations {
   /// **'Reduced motion limits stickers to animate on interaction. Choose always animate to override.'**
   String get accessibilityStickersReducedMotionHint;
 
-  /// Helper text for sticker animation default on mobile.
-  ///
-  /// In en, this message translates to:
-  /// **'Defaults to animate on interaction on mobile to preserve battery life.'**
-  String get accessibilityStickersDefaultsOnMobile;
-
   /// Section title for motion accessibility settings.
   ///
   /// In en, this message translates to:
@@ -10163,6 +10157,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'In voice chat'**
   String get voiceInChat;
+
+  /// Error shown when joining a voice call fails because the connection to the server was lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer is reconnecting. Wait until you\'re back online, then try again.'**
+  String get voiceErrorGatewayReconnecting;
 
   /// Voice connection status when the most recent attempt to join the channel failed.
   ///
@@ -33619,6 +33619,12 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'You can join now and wait.'**
   String get stageJoinAndWait;
+
+  /// Accessible label for the draggable handle that resizes the chat beside a stage. The arrow keys move it.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize chat'**
+  String get stageResizeChat;
 
   /// Opens the text chat of a stage.
   ///

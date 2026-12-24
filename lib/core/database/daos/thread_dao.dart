@@ -1,7 +1,10 @@
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/database/bulk_upsert.dart';
+import 'package:fluxer_app/core/database/daos/channel_dao.dart';
 import 'package:fluxer_app/core/database/drift_stream_utils.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/keyed_row_watcher.dart';
 import 'package:fluxer_app/core/database/tables/channels.dart';
 import 'package:fluxer_app/core/database/tables/thread_members.dart';
 
@@ -29,14 +32,33 @@ class ThreadDao extends DatabaseAccessor<FluxerDatabase> with _$ThreadDaoMixin {
           ))
           .get();
 
-  Stream<List<Channel>> watchThreadsForParent(String parentId) =>
-      (select(channels)
-            ..where(
-              (c) => c.parentId.equals(parentId) & c.type.isIn(_threadTypes),
-            )
-            ..orderBy([(c) => OrderingTerm.desc(c.lastMessageId)]))
-          .watch()
-          .suppressDriftCancellation;
+  late final KeyedRowWatcher<String, List<Channel>> _parentWatcher =
+      KeyedRowWatcher<String, List<Channel>>(
+        updates: attachedDatabase.channelDao.updatesWithCounters,
+        load: _threadsByParent,
+      );
+
+  Stream<List<Channel>> watchThreadsForParent(String parentId) => _parentWatcher
+      .watch(parentId)
+      .map((List<Channel>? rows) => rows ?? const <Channel>[])
+      .distinct(listEquals);
+
+  Future<Map<String, List<Channel>>> _threadsByParent(
+    List<String> parentIds,
+  ) async {
+    final List<Channel> rows =
+        await (select(channels)
+              ..where(
+                (c) => c.parentId.isIn(parentIds) & c.type.isIn(_threadTypes),
+              )
+              ..orderBy([(c) => OrderingTerm.desc(c.lastMessageId)]))
+            .get();
+    final Map<String, List<Channel>> byParent = <String, List<Channel>>{};
+    for (final Channel row in rows) {
+      (byParent[row.parentId!] ??= <Channel>[]).add(row);
+    }
+    return byParent;
+  }
 
   Stream<List<Channel>> watchActiveThreadsForGuild(String guildId) =>
       (select(channels)..where(
@@ -197,22 +219,32 @@ class ThreadDao extends DatabaseAccessor<FluxerDatabase> with _$ThreadDaoMixin {
   });
 
   Future<void> bumpMessageCounters(String threadId, {required int delta}) =>
-      customUpdate(
+      _updateCounters(
         'UPDATE channels SET '
         'message_count = MAX(COALESCE(message_count, 0) + ?1, 0), '
         'total_message_sent = COALESCE(total_message_sent, 0) + MAX(?1, 0) '
         'WHERE id = ?2',
-        variables: <Variable<Object>>[
-          Variable<int>(delta),
-          Variable<String>(threadId),
-        ],
-        updates: <TableInfo<Table, dynamic>>{channels},
+        <Variable<Object>>[Variable<int>(delta), Variable<String>(threadId)],
       );
 
   Future<void> setMemberCount(String threadId, int memberCount) =>
-      (update(channels)..where((c) => c.id.equals(threadId))).write(
-        ChannelsCompanion(memberCount: Value(memberCount)),
+      _updateCounters(
+        'UPDATE channels SET member_count = ?1 WHERE id = ?2',
+        <Variable<Object>>[
+          Variable<int>(memberCount),
+          Variable<String>(threadId),
+        ],
       );
+
+  Future<void> _updateCounters(
+    String statement,
+    List<Variable<Object>> variables,
+  ) async {
+    final int changed = await customUpdate(statement, variables: variables);
+    if (changed > 0) {
+      notifyUpdates(<TableUpdate>{const TableUpdate(kChannelCounterUpdates)});
+    }
+  }
 
   Future<List<String>> deleteThreadsForParent(String parentId) =>
       transaction(() async {

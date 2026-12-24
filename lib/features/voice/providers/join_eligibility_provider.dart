@@ -242,12 +242,16 @@ VoiceJoinEligibility readCachedVoiceJoinEligibility(
   final int? connectPermissionBits = ref
       .read(channelPermissionCacheProvider(readAccountUserId(ref)).notifier)
       .getChannelBits(channelId);
+  final String currentUserId = readAccountUserId(ref);
   final Map<String, VoiceState> voiceStatesMap = ref.read(
-    voiceStatesMapProvider(readAccountUserId(ref)),
+    voiceStatesMapProvider(currentUserId),
   );
   final List<VoiceState> voiceStates = <VoiceState>[
     for (final VoiceState vs in voiceStatesMap.values)
-      if (vs.channelId == channelId && vs.guildId == guildId) vs,
+      if (vs.channelId == channelId &&
+          vs.guildId == guildId &&
+          vs.userId != currentUserId)
+        vs,
   ];
   return resolveVoiceJoinEligibility(
     channelExists: true,
@@ -355,12 +359,14 @@ Future<VoiceJoinEligibility> readVoiceJoinEligibility(
       return const VoiceJoinEligibility(canJoin: true);
     }
   }
+  final String currentUserId = readAccountUserId(ref);
   final Map<String, VoiceState> voiceStatesMap = ref.read(
-    voiceStatesMapProvider(readAccountUserId(ref)),
+    voiceStatesMapProvider(currentUserId),
   );
   final List<VoiceState> voiceStates = <VoiceState>[
     for (final VoiceState vs in voiceStatesMap.values)
       if (vs.channelId == channelId &&
+          vs.userId != currentUserId &&
           (guildId.isEmpty
               ? vs.guildId == null || vs.guildId!.isEmpty
               : vs.guildId == guildId))

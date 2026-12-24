@@ -5973,10 +5973,6 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
       'Begränsad rörelse gör att dekaler bara animeras vid interaktion. Välj ”animera alltid” för att åsidosätta detta.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Standardinställningen är att animera vid interaktion på mobilen för att spara batteri.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Rörelse';
 
   @override
@@ -6400,6 +6396,10 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'I röstchatt';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Anslutningen misslyckades';
@@ -20832,6 +20832,9 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

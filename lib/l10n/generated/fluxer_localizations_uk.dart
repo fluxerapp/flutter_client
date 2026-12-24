@@ -6006,10 +6006,6 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
       'Зменшення руху обмежує анімацію стікерів лише під час взаємодії. Виберіть «Завжди анімувати», щоб скасувати це обмеження.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'За замовчуванням анімація на мобільних пристроях вмикається під час взаємодії для збереження заряду батареї.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Рух';
 
   @override
@@ -6436,6 +6432,10 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'У голосовому чаті';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Не вдалося підключитися';
@@ -20950,6 +20950,9 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

@@ -5959,10 +5959,6 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
       'Azaltılmış hareket, çıkartmaların yalnızca etkileşim üzerine canlanmasını sağlar. Geçersiz kılmak için her zaman canlandır seçeneğini belirle.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Pil ömrünü korumak için mobil cihazlarda etkileşimde animasyon varsayılan olarak açıktır.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Hareket';
 
   @override
@@ -6388,6 +6384,10 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'Sesli sohbette';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Bağlantı başarısız oldu';
@@ -20762,6 +20762,9 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'Şimdi katılıp bekleyebilirsin.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Sohbet';

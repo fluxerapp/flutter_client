@@ -5996,10 +5996,6 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       'A csökkentett mozgás korlátozza a matricák animálását interakcióra. Az „mindig animálja” választásával felülbírálhatja.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Alapértelmezés szerint mobilon interakcióra animál, az akkumulátor kímélése érdekében.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Mozgás';
 
   @override
@@ -6423,6 +6419,10 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'Hangcsevegésben';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Kapcsolat nem sikerült';
@@ -20940,6 +20940,9 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

@@ -7532,10 +7532,6 @@
   "@accessibilityStickersReducedMotionHint": {
     "description": "Description for stickers while reduced motion is active."
   },
-  "accessibilityStickersDefaultsOnMobile": "Defaults to animate on interaction on mobile to preserve battery life.",
-  "@accessibilityStickersDefaultsOnMobile": {
-    "description": "Helper text for sticker animation default on mobile."
-  },
   "accessibilityMotionGroupTitle": "Motion",
   "@accessibilityMotionGroupTitle": {
     "description": "Section title for motion accessibility settings."
@@ -8140,6 +8136,10 @@
   "voiceInChat": "In voice chat",
   "@voiceInChat": {
     "description": "Short status label shown when the user is currently connected to voice chat."
+  },
+  "voiceErrorGatewayReconnecting": "Fluxer is reconnecting. Wait until you're back online, then try again.",
+  "@voiceErrorGatewayReconnecting": {
+    "description": "Error shown when joining a voice call fails because the connection to the server was lost."
   },
   "voiceConnectionFailed": "Connection failed",
   "@voiceConnectionFailed": {
@@ -25377,6 +25377,10 @@
   "stageJoinAndWait": "You can join now and wait.",
   "@stageJoinAndWait": {
     "description": "Shown to listeners on a stage that has not started."
+  },
+  "stageResizeChat": "Resize chat",
+  "@stageResizeChat": {
+    "description": "Accessible label for the draggable handle that resizes the chat beside a stage. The arrow keys move it."
   },
   "stageChat": "Chat",
   "@stageChat": {

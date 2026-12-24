@@ -184,7 +184,7 @@ class VoiceConnectionStatsNotifier extends _$VoiceConnectionStatsNotifier {
     if (!ref.mounted || !identical(ref.read(voiceSessionProvider).mesh, mesh)) {
       return;
     }
-    _applySample(rtt: rtt, participantCount: mesh.peers.length + 1);
+    _applySample(rtt: rtt, participantCount: mesh.participantCount);
   }
 
   void _refreshFromRoom(Room room) {
@@ -204,17 +204,9 @@ class VoiceConnectionStatsNotifier extends _$VoiceConnectionStatsNotifier {
       return;
     }
     final int? latency = rtt ?? state.currentLatencyMs;
-    final VoiceLatencySignalTone tone = voiceLatencySignalTone(
-      latencyMs: latency,
-    );
-    final VoiceLatencySignalTone previousTone = voiceLatencySignalTone(
-      latencyMs: state.currentLatencyMs,
-      history: state.latencyHistory,
-    );
     final bool signalChanged =
         latency != state.currentLatencyMs ||
-        participantCount != state.participantCount ||
-        tone != previousTone;
+        participantCount != state.participantCount;
     if (!signalChanged) {
       return;
     }
@@ -245,10 +237,7 @@ class VoiceConnectionStatsNotifier extends _$VoiceConnectionStatsNotifier {
 
 enum VoiceLatencySignalTone { green, yellow, orange, red, loading }
 
-VoiceLatencySignalTone voiceLatencySignalTone({
-  required int? latencyMs,
-  List<int> history = const <int>[],
-}) {
+VoiceLatencySignalTone voiceLatencySignalTone({required int? latencyMs}) {
   if (latencyMs == null) {
     return VoiceLatencySignalTone.loading;
   }

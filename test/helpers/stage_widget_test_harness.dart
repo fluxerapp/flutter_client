@@ -5,7 +5,6 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/voice/domain/stage_audience.dart';
 import 'package:fluxer_app/features/voice/domain/stage_counts.dart';
 import 'package:fluxer_app/features/voice/domain/stage_instance.dart';
-import 'package:fluxer_app/features/voice/domain/stage_listener_action.dart';
 import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
 import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/stage_speaker.dart';
@@ -110,12 +109,6 @@ List<Override> stageTestOverrides({
       guildId: 'g1',
       channelId: 'c1',
     )),
-    stageSessionListenerActionProvider.overrideWithValue(
-      role == StageRole.speaker ? null : StageListenerAction.raiseHand,
-    ),
-    stageSessionCanSpeakOnStageProvider.overrideWithValue(
-      role != StageRole.speaker,
-    ),
     selfCanStreamProvider.overrideWithValue(role == StageRole.speaker),
   ];
 }

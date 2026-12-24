@@ -16,7 +16,6 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_tile_actions.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_card.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/speaking_ordered_tiles.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/viewer_stream_sync.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_layout.dart';
 import 'package:fluxer_app/features/voice/providers/call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
@@ -54,7 +53,6 @@ class VoiceParticipantGrid extends ConsumerStatefulWidget {
 }
 
 class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
-  late final VoiceViewerStreamSync _viewerStreams = VoiceViewerStreamSync(ref);
   String? _featuredTileId;
   bool _stalePinScheduled = false;
 
@@ -255,7 +253,6 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
       call: call,
       builder: (BuildContext _, List<VoiceGridTile> tiles) {
         _clearStalePin(layout.pinnedTileId, tiles);
-        _viewerStreams.sync(tiles: tiles, watchedTileIds: call.watchedTileIds);
         return Listener(
           onPointerHover: _onPointerHover,
           child: LayoutBuilder(

@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show BooleanExpressionOperators;
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:fluxer_app/core/database/drift_stream_utils.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as database;
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -63,13 +66,18 @@ class _ParticipantCache {
 final Expando<_ParticipantCache> _participantCaches =
     Expando<_ParticipantCache>();
 
+_ParticipantCache _participantCacheFor(database.FluxerDatabase db) =>
+    _participantCaches[db] ??= _ParticipantCache();
+
 _ParticipantCache _participantCacheOf(Ref ref) =>
-    _participantCaches[ref.read(fluxerDatabaseProvider)] ??=
-        _ParticipantCache();
+    _participantCacheFor(ref.read(fluxerDatabaseProvider));
 
 void clearVoiceParticipantUsersCache(Ref ref) {
   _participantCaches[ref.read(fluxerDatabaseProvider)] = null;
-  ref.invalidate(friendNicknamesLoaderProvider);
+  ref
+    ..invalidate(friendNicknamesLoaderProvider)
+    ..invalidate(voiceParticipantUsersLoaderProvider)
+    ..invalidate(voiceGuildMembersLoaderProvider);
 }
 
 Future<Map<String, database.User>> prefetchVoiceParticipantUsers(
@@ -304,17 +312,16 @@ Stream<int> voiceParticipantUsersLoader(Ref ref, String userIdsKey) {
     return Stream<int>.value(0);
   }
   int revision = 0;
-  final Map<String, database.User> cached = _participantCacheOf(ref).users;
-  return ref
-      .read(fluxerDatabaseProvider)
-      .userDao
-      .watchUsersByIds(userIdsKey.split(','))
-      .map((List<database.User> rows) {
-        for (final database.User user in rows) {
-          cached[user.id] = user;
-        }
-        return ++revision;
-      });
+  final database.FluxerDatabase db = ref.read(fluxerDatabaseProvider);
+  return db.userDao.watchUsersByIds(userIdsKey.split(',')).map((
+    List<database.User> rows,
+  ) {
+    final Map<String, database.User> cached = _participantCacheFor(db).users;
+    for (final database.User user in rows) {
+      cached[user.id] = user;
+    }
+    return ++revision;
+  });
 }
 
 @riverpod
@@ -330,9 +337,20 @@ Future<void> voiceGuildMembersLoader(Ref ref, String guildMembersKey) async {
   }
   final List<String> userIds = userIdsKey.split(',');
   final database.FluxerDatabase db = ref.read(fluxerDatabaseProvider);
+  final StreamSubscription<List<database.Member>> changes =
+      (db.select(db.members)..where(
+            (database.$MembersTable m) =>
+                m.guildId.equals(guildId) & m.userId.isIn(userIds),
+          ))
+          .watch()
+          .distinct(listEquals)
+          .suppressDriftCancellation
+          .skip(1)
+          .listen((_) => ref.invalidateSelf());
+  ref.onDispose(changes.cancel);
   final List<database.Member> memberRows = await db.memberDao
       .getMembersByUserIds(guildId, userIds);
-  final _ParticipantCache cache = _participantCacheOf(ref);
+  final _ParticipantCache cache = _participantCacheFor(db);
   for (final database.Member member in memberRows) {
     cache.members[(guildId, member.userId)] = member;
   }

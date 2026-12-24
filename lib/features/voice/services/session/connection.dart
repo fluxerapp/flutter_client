@@ -164,7 +164,7 @@ class VoiceConnection {
     }
     _ctx.watchdogs.cancelLiveKitConnectWatchdog();
     _ctx.watchdogs.cancelConnectWatchdog();
-    _ctx.connectGeneration++;
+    final int failure = ++_ctx.connectGeneration;
     _ctx.expectedGuildId = null;
     _ctx.expectedChannelId = null;
     _ctx.pendingRingAfterConnect = false;
@@ -192,7 +192,10 @@ class VoiceConnection {
         roomToDisconnect,
         reason: reason,
       );
-      await _ctx.teardown.releaseAndroidRouteIfCurrent(generation + 1);
+      await _ctx.teardown.releaseAndroidRouteIfCurrent(failure);
+      if (!ref.mounted || failure != _ctx.connectGeneration) {
+        return;
+      }
     }
     state = state.copyWith(
       isConnecting: false,
@@ -281,7 +284,7 @@ class VoiceConnection {
     }
     state = state.copyWith(
       clearError: true,
-      clearChannel: true,
+      clearChannel: !state.isInVoice,
       clearConnectFailed: true,
       clearConnectFailedTarget: true,
     );
@@ -409,9 +412,7 @@ class VoiceConnection {
         '`VOICE_SERVER_UPDATE` will follow.',
       );
       state = state.copyWith(
-        errorMessage:
-            'Chat is reconnecting. Please wait until you are online, then try '
-            'again.',
+        errorMessage: kVoiceSessionErrorGatewayReconnecting,
       );
       return false;
     }
@@ -441,6 +442,13 @@ class VoiceConnection {
       _ctx.preJoinPermissionsInFlight = false;
     }
     if (!ref.mounted) {
+      return false;
+    }
+    if (gateway.state != GatewayState.connected) {
+      talker.warning('[Voice] Join aborted: gateway dropped before the join.');
+      state = state.copyWith(
+        errorMessage: kVoiceSessionErrorGatewayReconnecting,
+      );
       return false;
     }
     _ctx.lastConnectRequestAt = now;
@@ -476,6 +484,7 @@ class VoiceConnection {
     }
     _ctx.pendingSelfMute = resolvedSelfMute;
     _ctx.pendingSelfDeaf = resolvedSelfDeaf;
+    _ctx.mutedBeforeDeafen = false;
     _ctx.connectGeneration++;
     logVoiceLifecycle(
       'connect_requested',
@@ -515,6 +524,8 @@ class VoiceConnection {
       isConnecting: true,
       isConnected: false,
       clearError: true,
+      clearConnectFailed: true,
+      clearConnectFailedTarget: true,
       guildId: _ctx.expectedGuildId,
       channelId: channelId,
     );
@@ -555,9 +566,7 @@ class VoiceConnection {
       state = state.copyWith(
         isConnecting: false,
         isConnected: false,
-        errorMessage:
-            'Lost connection before joining voice. Please try again in a '
-            'moment.',
+        errorMessage: kVoiceSessionErrorGatewayReconnecting,
         clearChannel: true,
         clearActiveConnectionId: true,
         clearRoom: true,
@@ -685,7 +694,7 @@ class VoiceConnection {
       runVoiceAsync(
         () => handleLiveKitConnectFailure(
           generation: _ctx.connectGeneration,
-          errorMessage: 'Voice server did not return connection details.',
+          errorMessage: kVoiceSessionErrorTransportFailed,
           reason: 'missing_server_details',
           failedChannelId: resolvedChannelId,
         ),
@@ -713,7 +722,6 @@ class VoiceConnection {
         _ctx.screenShare.reconcileSelfStreamState(reason: 'p2p_conversion'),
       );
     }
-    final Room? existingRoom = state.liveKitRoom;
     if (isVoiceServerRegionChange(
       state: state,
       resolvedChannelId: resolvedChannelId,
@@ -722,11 +730,10 @@ class VoiceConnection {
       incomingEndpoint: event.endpoint,
       incomingToken: event.token,
       incomingChannelId: event.channelId,
-      e2eeKey: event.e2eeKey,
       currentRoom: _ctx.voiceServerRoom,
       incomingRoom: event.room,
     )) {
-      if (existingRoom == null) {
+      if (state.liveKitRoom == null) {
         talker.warning(
           '[Voice] Region change requested but no LiveKit room is active.',
         );
@@ -743,7 +750,6 @@ class VoiceConnection {
         _ctx.hotSwap.regionHotSwapLiveKit(
           event: event,
           resolvedChannelId: resolvedChannelId,
-          existingRoom: existingRoom,
           attempt: attempt,
         ),
       );
@@ -773,7 +779,6 @@ class VoiceConnection {
       incomingEndpoint: event.endpoint,
       incomingToken: event.token,
       incomingChannelId: event.channelId,
-      e2eeKey: event.e2eeKey,
       currentRoom: _ctx.voiceServerRoom,
       incomingRoom: event.room,
     )) {

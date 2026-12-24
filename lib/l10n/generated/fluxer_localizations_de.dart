@@ -6016,10 +6016,6 @@ class FluxerLocalizationsDe extends FluxerLocalizations {
       'Bei reduzierter Bewegung werden Sticker nur bei Interaktion animiert. Wähle „Immer animieren“, um dies zu überschreiben.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Standardmäßig werden Animationen auf Mobilgeräten bei Interaktion abgespielt, um Akkulaufzeit zu sparen.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Bewegung';
 
   @override
@@ -6445,6 +6441,10 @@ class FluxerLocalizationsDe extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'Im Sprachchat';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Verbindung fehlgeschlagen';
@@ -20983,6 +20983,9 @@ class FluxerLocalizationsDe extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

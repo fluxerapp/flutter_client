@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' hide Message;
 import 'package:fluxer_app/features/chat/domain/message.dart';
@@ -151,6 +152,50 @@ void main() {
 
     expect(await db.messageDao.getMessage('ch', '99'), isNotNull);
     expect(await db.messageDao.getMessage('ch', '100'), isNull);
+  });
+
+  test('last messages skip channels without cached rows', () async {
+    final db = await seed(<String>[idC, idA, idB]);
+
+    final last = await db.messageDao.getLastMessageForChannels(<String>[
+      'ch',
+      'empty',
+    ]);
+
+    expect(last.keys, <String>['ch']);
+    expect(last['ch']?.id, idC);
+  });
+
+  test('pruning drops only rows of unknown channels', () async {
+    final db = await seed(<String>[idA]);
+    await db.messageDao.upsertMessages(<MessagesCompanion>[
+      _msg(idA).toCompanion().copyWith(channelId: const Value('dm')),
+      _msg(idA).toCompanion().copyWith(channelId: const Value('gone')),
+    ]);
+    await db.channelDao.upsertChannel(
+      ChannelsCompanion.insert(id: 'ch', guildId: 'g', name: 'general'),
+    );
+    await db.dmChannelDao.upsertDmChannels(<DmChannelsCompanion>[
+      DmChannelsCompanion.insert(id: 'dm', recipientId: 'friend'),
+    ]);
+
+    await db.messageDao.deleteMessagesOutsideKnownChannels();
+
+    expect(await db.messageDao.getMessage('ch', idA), isNotNull);
+    expect(await db.messageDao.getMessage('dm', idA), isNotNull);
+    expect(await db.messageDao.getMessage('gone', idA), isNull);
+  });
+
+  test('a rewrite without a nonce keeps the stored one', () async {
+    final db = openTestDatabase();
+    await db.messageDao.upsertMessage(
+      _msg(idA).toCompanion().copyWith(clientNonce: const Value('nonce')),
+    );
+    await db.messageDao.upsertMessage(
+      _msg(idA).toCompanion().copyWith(clientNonce: const Value(null)),
+    );
+
+    expect((await db.messageDao.getMessage('ch', idA))?.clientNonce, 'nonce');
   });
 
   test('newestServerMessageId ignores unsent rows', () async {
@@ -361,7 +406,7 @@ void main() {
     test('per channel trimming keeps both rows', () async {
       final db = await seedBoth();
 
-      await db.messageDao.keepNewestMessagesPerChannel(1);
+      await db.messageDao.trimOversizedChannels(1);
 
       expect(await db.messageDao.getMessage('ch', sourceId), isNotNull);
       expect(await db.messageDao.getMessage(sourceId, sourceId), isNotNull);

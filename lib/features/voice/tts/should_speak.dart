@@ -4,11 +4,15 @@ bool shouldSpeakIncomingMessage({
   required TtsNotificationMode mode,
   required bool enableTtsCommand,
   required bool isExplicitTts,
+  required bool isSelfDeafened,
   required bool isSelf,
   required bool isSystemMessage,
   required String messageChannelId,
   required String? activeChannelId,
 }) {
+  if (isSelfDeafened) {
+    return false;
+  }
   if (isSelf && !isSystemMessage) {
     return false;
   }

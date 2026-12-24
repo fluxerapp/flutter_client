@@ -243,6 +243,26 @@ Map<String, dynamic> _structuredRecent() => SearchHistoryEntry.fromQuery(
 ).toJson();
 
 void main() {
+  const MethodChannel pathProvider = MethodChannel(
+    'plugins.flutter.io/path_provider',
+  );
+  late Directory tempDir;
+
+  setUpAll(() {
+    tempDir = Directory.systemTemp.createTempSync('search');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          pathProvider,
+          (MethodCall call) async => tempDir.path,
+        );
+  });
+
+  tearDownAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathProvider, null);
+    tempDir.deleteSync(recursive: true);
+  });
+
   testWidgets('an empty focused query shows recents and filter suggestions', (
     tester,
   ) async {
@@ -270,20 +290,6 @@ void main() {
   testWidgets('from: lists members and a pick becomes a name chip', (
     tester,
   ) async {
-    const MethodChannel pathProvider = MethodChannel(
-      'plugins.flutter.io/path_provider',
-    );
-    final Directory tempDir = Directory.systemTemp.createTempSync('search');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(
-          pathProvider,
-          (MethodCall call) async => tempDir.path,
-        );
-    addTearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(pathProvider, null);
-      tempDir.deleteSync(recursive: true);
-    });
     final ProviderContainer container = await _container(tester);
     addTearDown(container.dispose);
 

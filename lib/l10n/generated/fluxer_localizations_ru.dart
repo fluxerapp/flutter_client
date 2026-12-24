@@ -6014,10 +6014,6 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
       'При включенном режиме уменьшения движения стикеры анимируются только при взаимодействии. Выберите «Всегда анимировать», чтобы отменить это.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'По умолчанию анимация на мобильных устройствах включается при взаимодействии для экономии заряда батареи.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Движение';
 
   @override
@@ -6443,6 +6439,10 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'В голосовом чате';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Не удалось подключиться';
@@ -20960,6 +20960,9 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

@@ -38,17 +38,6 @@ class FluxerVoiceScreenShareService {
     }
   }
 
-  Future<bool> isRunning() async {
-    if (!_isRequired) {
-      return true;
-    }
-    try {
-      return await _api.isRunning();
-    } on Object {
-      return false;
-    }
-  }
-
   @visibleForTesting
   void debugOverridePlatform({VoiceScreenShareServiceHostApi? api}) {
     _api = api ?? VoiceScreenShareServiceHostApi();

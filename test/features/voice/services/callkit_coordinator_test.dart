@@ -1,7 +1,9 @@
+import 'dart:io' show Platform;
+
+import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/account_sessions/controller.dart';
@@ -10,19 +12,36 @@ import 'package:fluxer_app/core/account_sessions/session_hooks.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
+import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
+import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme.dart';
+import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/voice/providers/callkit_engine_gate_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pending_foreign_call_join_provider.dart';
+import 'package:fluxer_app/features/voice/providers/pending_incoming_calls_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/callkit_coordinator.dart';
 import 'package:fluxer_app/features/voice/utils/callkit/call_in_progress_marker.dart';
+import 'package:fluxer_app/features/voice/utils/callkit/call_ring.dart';
+import 'package:fluxer_app/features/voice/utils/callkit/callkit_policy.dart';
+import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/gateway.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/core_test_provider_overrides.dart';
 import '../../../helpers/open_test_device_database.dart';
+import '../../../helpers/test_account_user_id.dart';
+import '../../../helpers/test_l10n.dart';
 
 const MethodChannel _ios = MethodChannel('fluxer_app/voip_callkit');
 const MethodChannel _android = MethodChannel('flutter_callkit_incoming');
@@ -73,6 +92,26 @@ class _Hooks implements SessionHooks {
   Future<void> trim(AccountSession session) async {}
 }
 
+class _Gateway extends GatewayConnection {
+  _Gateway() : super(token: 'test', dio: Dio());
+
+  GatewayState current = GatewayState.connected;
+
+  @override
+  GatewayState get state => current;
+
+  @override
+  bool get isLikelyStale => false;
+
+  @override
+  Future<bool> verifyLiveness({
+    Duration timeout = kGatewayLivenessTimeout,
+  }) async => true;
+
+  @override
+  Future<void> reconnectNow() async {}
+}
+
 final Provider<void> _coordinator = Provider<void>((Ref ref) {
   final VoiceCallKitCoordinatorLogic logic = VoiceCallKitCoordinatorLogic(ref)
     ..init();
@@ -84,19 +123,28 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized();
 
   late List<Map<String, Object?>> running;
+  late List<MethodCall> audioCalls;
 
   setUp(() {
+    audioCalls = <MethodCall>[];
     SharedPreferences.setMockInitialValues(<String, Object>{});
     running = <Map<String, Object?>>[];
     binding
       ..handleAppLifecycleStateChanged(AppLifecycleState.resumed)
       ..defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('livekit_client'),
-        (_) async => true,
+        (MethodCall call) async {
+          audioCalls.add(call);
+          return true;
+        },
       )
       ..defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('dev.fluttercommunity.plus/connectivity'),
         (_) async => <String>['none'],
+      )
+      ..defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.it_nomads.com/flutter_secure_storage'),
+        (_) async => null,
       )
       ..defaultBinaryMessenger.setMockStreamHandler(
         _events,
@@ -138,6 +186,7 @@ void main() {
         final Object? arguments = call.arguments;
         switch (call.method) {
           case 'startCall':
+          case 'showCallkitIncoming':
             running.add(
               Map<String, Object?>.from(arguments! as Map<Object?, Object?>),
             );
@@ -363,5 +412,333 @@ void main() {
       caller.container.read(voiceCallKitEngineSuppressedProvider),
       isFalse,
     );
+  });
+
+  test('an audio session closed after the call keeps the engine on', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final AccountSessionsController controller = await openAccounts();
+    final AccountSession caller = controller.active;
+    setCall(caller, call);
+    await settle();
+    setCall(caller, const VoiceSessionState());
+    await settle();
+    audioCalls.clear();
+
+    await emitAudioSession(isActive: false);
+    await settle();
+
+    expect(
+      caller.container.read(voiceCallKitEngineSuppressedProvider),
+      isFalse,
+    );
+    final List<MethodCall> engineCalls = audioCalls
+        .where((MethodCall c) => c.method == 'setEngineAvailability')
+        .toList();
+    expect(engineCalls, Platform.isMacOS ? isNotEmpty : isEmpty);
+    for (final MethodCall engineCall in engineCalls) {
+      expect(
+        (engineCall.arguments as Map<Object?, Object?>).values,
+        everyElement(isNot(false)),
+      );
+    }
+  });
+
+  group('native rings', () {
+    const String messageId = '900';
+    final String ringId = callKitIdForMessageId(messageId);
+    late _Gateway gateway;
+    late ProviderContainer container;
+
+    Map<String, Object?> ring({
+      String targetUserId = kTestAccountUserId,
+      bool isAccepted = false,
+    }) => <String, Object?>{
+      'id': ringId,
+      'nameCaller': 'Caller',
+      'isAccepted': isAccepted,
+      'extra': <String, Object?>{
+        'channelId': '10',
+        'messageId': messageId,
+        'targetUserId': targetUserId,
+      },
+    };
+
+    ActiveCalls calls() =>
+        container.read(activeCallsProvider(kTestAccountUserId).notifier);
+
+    void gatewayRing() => calls().createCall(
+      '10',
+      messageId: messageId,
+      ringing: <String>[kTestAccountUserId],
+    );
+
+    Future<void> flush(WidgetTester tester) async {
+      for (int i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.runAsync(pumpEventQueue);
+      }
+    }
+
+    Future<void> nativeRing(WidgetTester tester) async {
+      running.add(ring());
+      await emitCallEvent('ACTION_CALL_INCOMING', ring());
+      await flush(tester);
+    }
+
+    Future<void> start(WidgetTester tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      gateway = _Gateway();
+      container =
+          ProviderContainer(
+              overrides: coreTestProviderOverrides(
+                extra: [gatewayConnectionProvider.overrideWithValue(gateway)],
+              ),
+            )
+            ..listen(pendingIncomingVoiceChannelIdsProvider, (_, _) {})
+            ..read(gatewayReadyProvider.notifier).setReady()
+            ..listen(_coordinator, (_, _) {});
+      final colorTheme = buildDarkColorTheme();
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            navigatorKey: rootNavigatorKey,
+            locale: kTestLocale,
+            localizationsDelegates: fluxerLocalizationsDelegates,
+            supportedLocales: FluxerLocalizations.supportedLocales,
+            theme: buildFluxerTheme(
+              colorTheme: colorTheme,
+              textTheme: FluxerTextTheme.fromColors(colorTheme),
+              layoutTheme: FluxerLayoutTheme.scaled(),
+            ),
+            home: const Scaffold(body: SizedBox.expand()),
+          ),
+        ),
+      );
+      await flush(tester);
+    }
+
+    Future<void> finish(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      container.dispose();
+      await tester.pump(const Duration(minutes: 1));
+      debugDefaultTargetPlatformOverride = null;
+    }
+
+    void nativeTest(String name, Future<void> Function(WidgetTester) body) {
+      testWidgets(name, (WidgetTester tester) async {
+        await start(tester);
+        try {
+          await body(tester);
+        } finally {
+          await finish(tester);
+        }
+      });
+    }
+
+    nativeTest('a ring adopted after the gateway one ends with it', (
+      WidgetTester tester,
+    ) async {
+      gatewayRing();
+      await flush(tester);
+      await nativeRing(tester);
+      expect(running, hasLength(1));
+
+      calls().removeUserFromPendingRing(
+        channelId: '10',
+        userId: kTestAccountUserId,
+      );
+      await flush(tester);
+
+      expect(running, isEmpty);
+    });
+
+    nativeTest('a ring shown in the background ends with the call', (
+      WidgetTester tester,
+    ) async {
+      container.read(appUiForegroundProvider.notifier).setResumed(false);
+      await flush(tester);
+      gatewayRing();
+      await flush(tester);
+      expect(running, hasLength(1));
+
+      calls().deleteCall('10');
+      await flush(tester);
+
+      expect(running, isEmpty);
+    });
+
+    nativeTest('a push ahead of the gateway keeps ringing', (
+      WidgetTester tester,
+    ) async {
+      await nativeRing(tester);
+      await tester.pump(
+        kVoiceCallKitGatewayRingSyncDelay - const Duration(seconds: 3),
+      );
+      await flush(tester);
+      expect(running, hasLength(1));
+
+      gatewayRing();
+      await tester.pump(kVoiceCallKitGatewayRingSyncDelay);
+      await flush(tester);
+
+      expect(running, hasLength(1));
+    });
+
+    nativeTest('a ring answered on another device stops', (
+      WidgetTester tester,
+    ) async {
+      calls().createCall('10', messageId: messageId, ringing: <String>[]);
+      await nativeRing(tester);
+      expect(running, hasLength(1));
+
+      await tester.pump(kVoiceCallKitGatewayRingSyncDelay);
+      await flush(tester);
+
+      expect(running, isEmpty);
+    });
+
+    nativeTest('a ring waits for a gateway that is reconnecting', (
+      WidgetTester tester,
+    ) async {
+      gateway.current = GatewayState.connecting;
+      await nativeRing(tester);
+      await tester.pump(kVoiceCallKitGatewayRingSyncDelay);
+      await flush(tester);
+      expect(running, hasLength(1));
+
+      gateway.current = GatewayState.connected;
+      await tester.pump(kVoiceCallKitGatewayRingSyncDelay);
+      await flush(tester);
+
+      expect(running, isEmpty);
+    });
+
+    nativeTest('a late ring for the joined channel is ended', (
+      WidgetTester tester,
+    ) async {
+      container.read(voiceSessionProvider.notifier).state = call;
+      await flush(tester);
+      final Object? activeId = running.single['id'];
+
+      await nativeRing(tester);
+
+      expect(running.map((Map<String, Object?> c) => c['id']), <Object?>[
+        activeId,
+      ]);
+    });
+
+    nativeTest('the same call can be declined each time it rings', (
+      WidgetTester tester,
+    ) async {
+      for (int i = 0; i < 2; i++) {
+        gatewayRing();
+        await flush(tester);
+        await nativeRing(tester);
+        running.clear();
+        await emitCallEvent('ACTION_CALL_DECLINE', ring());
+        await flush(tester);
+
+        expect(
+          container.read(pendingIncomingVoiceChannelIdsProvider),
+          isEmpty,
+          reason: 'ring $i',
+        );
+      }
+    });
+
+    nativeTest('a decline counts after the app ended the last ring', (
+      WidgetTester tester,
+    ) async {
+      gatewayRing();
+      await flush(tester);
+      await nativeRing(tester);
+      calls().deleteCall('10');
+      await flush(tester);
+      expect(running, isEmpty);
+
+      gatewayRing();
+      await flush(tester);
+      await nativeRing(tester);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 2100)),
+      );
+      running.clear();
+      await emitCallEvent('ACTION_CALL_DECLINE', ring());
+      await flush(tester);
+
+      expect(container.read(pendingIncomingVoiceChannelIdsProvider), isEmpty);
+    });
+
+    nativeTest('a ring survives a new gateway session', (
+      WidgetTester tester,
+    ) async {
+      gatewayRing();
+      await flush(tester);
+      await nativeRing(tester);
+      container.read(gatewayFullRecoveryProvider.notifier).bump();
+      calls().clear();
+      await flush(tester);
+      expect(running, hasLength(1));
+
+      gatewayRing();
+      await flush(tester);
+      await tester.pump(kVoiceCallKitGatewayRingSyncDelay);
+      await flush(tester);
+      expect(running, hasLength(1));
+    });
+
+    nativeTest('a ring missing from a new gateway session ends', (
+      WidgetTester tester,
+    ) async {
+      gatewayRing();
+      await flush(tester);
+      await nativeRing(tester);
+      container.read(gatewayFullRecoveryProvider.notifier).bump();
+      calls().clear();
+      await flush(tester);
+      await tester.pump(kVoiceCallKitGatewayRingSyncDelay);
+      await flush(tester);
+
+      expect(running, isEmpty);
+    });
+
+    nativeTest('a repeated decline is handled once', (
+      WidgetTester tester,
+    ) async {
+      gatewayRing();
+      await flush(tester);
+      await nativeRing(tester);
+      running.clear();
+      await emitCallEvent('ACTION_CALL_DECLINE', ring());
+      await flush(tester);
+      gatewayRing();
+      await flush(tester);
+
+      await emitCallEvent('ACTION_CALL_DECLINE', ring());
+      await flush(tester);
+
+      expect(container.read(pendingIncomingVoiceChannelIdsProvider), <String>[
+        '10',
+      ]);
+    });
+
+    nativeTest('the sheet for another account closes when its ring ends', (
+      WidgetTester tester,
+    ) async {
+      final Map<String, Object?> foreign = ring(targetUserId: 'other');
+      running.add(foreign);
+      await emitCallEvent('ACTION_CALL_INCOMING', foreign);
+      await flush(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(testL10n.incomingVoiceCallAccept), findsOneWidget);
+
+      await emitCallEvent('ACTION_CALL_TIMEOUT', foreign);
+      await flush(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.text(testL10n.incomingVoiceCallAccept), findsNothing);
+      expect(running, isEmpty);
+    });
   });
 }

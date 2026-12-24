@@ -5980,10 +5980,6 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
       'Smanjeno kretanje ograničava animaciju naljepnica na interakciju. Odaberite „uvijek animiraj” za nadjačavanje.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Zadano je animiranje pri interakciji na mobilnom uređaju radi očuvanja trajanja baterije.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Kretanje';
 
   @override
@@ -6407,6 +6403,10 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'U glasovnom razgovoru';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Veza nije uspjela';
@@ -20861,6 +20861,9 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

@@ -356,7 +356,7 @@ class ReadyHandler {
 
       if (trimCachedMessages) {
         await _gateway.database.messageDao.deleteMessagesOutsideKnownChannels();
-        await _gateway.database.messageDao.keepNewestMessagesPerChannel(
+        await _gateway.database.messageDao.trimOversizedChannels(
           _cachedMessagesKeptPerChannel,
         );
       }

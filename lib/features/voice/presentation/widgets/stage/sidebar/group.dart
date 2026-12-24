@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/channels/presentation/widgets/guild_sidebar/
 import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/action_menu/fluxer_action_menu.dart';
+import 'package:fluxer_app/features/ui/tappable/fluxer_activatable.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/features/voice/domain/participant_menu_surface.dart';
@@ -252,78 +253,84 @@ class _VoiceStageSidebarGroupState
         if (menuSpeakers.isNotEmpty)
           CustomSemanticsAction(label: l10n.a11yMoreOptions): showSpeakers,
       },
+      focusable: true,
       excludeSemantics: true,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
-        child: FluxerGestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTap: open,
-          onLongPress: menuSpeakers.isEmpty ? null : showSpeakers,
-          child: Container(
-            constraints: touch
-                ? BoxConstraints(minHeight: context.layout.touchTargetMin)
-                : null,
-            padding: EdgeInsets.symmetric(
-              horizontal: context.layout.s2,
-              vertical: VoiceStageSidebarGroup._kRowVertical,
-            ),
-            decoration: BoxDecoration(
-              color: _hovered ? context.colors.backgroundModifierHover : null,
-              borderRadius: context.layout.radiusMd,
-            ),
-            child: Row(
-              spacing: context.layout.s1_5,
-              children: <Widget>[
-                Visibility.maintain(
-                  visible: !onCard,
-                  child: VoiceStageSpeakerSlot(
-                    speakers: speakingFirst,
-                    iconColor: color,
-                    speakingUserIds: speakingUserIds,
-                    ringSpeaking: true,
-                  ),
-                ),
-                Expanded(
-                  child: Visibility.maintain(
+        child: FluxerActivatable(
+          onActivate: open,
+          onContextMenu: menuSpeakers.isEmpty ? null : showSpeakers,
+          focusRingRadius: context.layout.radiusMd,
+          child: FluxerGestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: open,
+            onLongPress: menuSpeakers.isEmpty ? null : showSpeakers,
+            child: Container(
+              constraints: touch
+                  ? BoxConstraints(minHeight: context.layout.touchTargetMin)
+                  : null,
+              padding: EdgeInsets.symmetric(
+                horizontal: context.layout.s2,
+                vertical: VoiceStageSidebarGroup._kRowVertical,
+              ),
+              decoration: BoxDecoration(
+                color: _hovered ? context.colors.backgroundModifierHover : null,
+                borderRadius: context.layout.radiusMd,
+              ),
+              child: Row(
+                spacing: context.layout.s1_5,
+                children: <Widget>[
+                  Visibility.maintain(
                     visible: !onCard,
-                    child: Text(
-                      line,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: style,
+                    child: VoiceStageSpeakerSlot(
+                      speakers: speakingFirst,
+                      iconColor: color,
+                      speakingUserIds: speakingUserIds,
+                      ringSpeaking: true,
                     ),
                   ),
-                ),
-                if (listening > 0)
-                  Visibility.maintain(
-                    visible: !ended,
-                    child: FluxerTooltip(
-                      message: audienceLabel,
-                      excludeFromSemantics: true,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: VoiceStageSidebarGroup._kAudienceGap,
-                        children: <Widget>[
-                          Icon(
-                            PhosphorIconsFill.headphones,
-                            size: VoiceStageSidebarGroup._kIconSize,
-                            color: color,
-                          ),
-                          Text(
-                            NumberFormat.decimalPattern(
-                              l10n.localeName,
-                            ).format(listening),
-                            style: style,
-                          ),
-                        ],
+                  Expanded(
+                    child: Visibility.maintain(
+                      visible: !onCard,
+                      child: Text(
+                        line,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: style,
                       ),
                     ),
                   ),
-              ],
+                  if (listening > 0)
+                    Visibility.maintain(
+                      visible: !ended,
+                      child: FluxerTooltip(
+                        message: audienceLabel,
+                        excludeFromSemantics: true,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: VoiceStageSidebarGroup._kAudienceGap,
+                          children: <Widget>[
+                            Icon(
+                              PhosphorIconsFill.headphones,
+                              size: VoiceStageSidebarGroup._kIconSize,
+                              color: color,
+                            ),
+                            Text(
+                              NumberFormat.decimalPattern(
+                                l10n.localeName,
+                              ).format(listening),
+                              style: style,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

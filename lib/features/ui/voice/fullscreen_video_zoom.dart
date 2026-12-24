@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -7,7 +8,6 @@ const double voiceVideoZoomMinScale = 1;
 const double voiceVideoZoomMaxScale = 8;
 
 const double _voiceVideoZoomPanThreshold = 1.01;
-const Duration _voiceVideoZoomLabelFadeDuration = Duration(milliseconds: 200);
 const Duration _voiceVideoZoomLabelHideDelay = Duration(milliseconds: 600);
 
 String voiceVideoZoomScaleLabel(double scale) {
@@ -139,7 +139,7 @@ class _VoiceFullscreenVideoZoomBodyState
             return IgnorePointer(
               child: AnimatedOpacity(
                 opacity: _showLabel.value ? 1 : 0,
-                duration: _voiceVideoZoomLabelFadeDuration,
+                duration: context.motion.panel,
                 child: Center(
                   child: Semantics(
                     label: l10n.voiceVideoZoomLevel(_label.value),

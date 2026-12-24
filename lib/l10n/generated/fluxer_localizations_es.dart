@@ -6027,10 +6027,6 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
       'El movimiento reducido limita las pegatinas a animarse con la interacción. Elige «animar siempre» para anularlo.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Por defecto, las animaciones se activan al interactuar en el móvil para ahorrar batería.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Movimiento';
 
   @override
@@ -6457,6 +6453,10 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'En el chat de voz';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'La conexión ha fallado';
@@ -21004,6 +21004,9 @@ class FluxerLocalizationsEs extends FluxerLocalizations {
   String get stageJoinAndWait => 'You can join now and wait.';
 
   @override
+  String get stageResizeChat => 'Resize chat';
+
+  @override
   String get stageChat => 'Chat';
 
   @override
@@ -30087,10 +30090,6 @@ class FluxerLocalizationsEs419 extends FluxerLocalizationsEs {
   @override
   String get accessibilityStickersReducedMotionHint =>
       'La opción de movimiento reducido limita las animaciones de los stickers a la interacción. Elige \"animar siempre\" para anular esta opción.';
-
-  @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Por defecto, las animaciones se activan al interactuar en dispositivos móviles para preservar la batería.';
 
   @override
   String get accessibilityMotionGroupTitle => 'Movimiento';

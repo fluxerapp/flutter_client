@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/voice/domain/stage_instance.dart';
 import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
 import 'package:fluxer_app/features/voice/domain/stage_speaker.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/channel_joining.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/waiting.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/live_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/prejoin/preview_tiles.dart';
@@ -19,12 +20,11 @@ import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
-import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
 import 'package:fluxer_app/features/voice/utils/stage/speaker_line.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
-class VoiceStagePrejoin extends ConsumerWidget {
+class VoiceStagePrejoin extends ConsumerStatefulWidget {
   const VoiceStagePrejoin({
     required this.guildId,
     required this.channel,
@@ -47,17 +47,17 @@ class VoiceStagePrejoin extends ConsumerWidget {
   static const double _kJoinMinWidth = 128;
   static const double _kJoinFontSize = 15;
 
-  Future<VoiceJoinResult> _join(BuildContext context, WidgetRef ref) =>
-      joinVoiceChannelWithConfirmation(
-        ref: ref,
-        context: context,
-        guildId: guildId,
-        channelId: channel.id,
-        channel: channel,
-      );
-
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<VoiceStagePrejoin> createState() => _VoiceStagePrejoinState();
+}
+
+class _VoiceStagePrejoinState extends ConsumerState<VoiceStagePrejoin>
+    with VoiceChannelJoining {
+  @override
+  Widget build(BuildContext context) {
+    final String guildId = widget.guildId;
+    final Channel channel = widget.channel;
+    final bool mobile = widget.mobile;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool hidesStage = ref.watch(stageHidesStageProvider(channel.id));
     final StageInstance? instance = hidesStage
@@ -86,21 +86,34 @@ class VoiceStagePrejoin extends ConsumerWidget {
     final bool eligible =
         ref.watch(voiceJoinEligibilityProvider(channel.id)).value?.canJoin ??
         true;
-    final bool submitting = ref.watch(
+    final bool connecting = ref.watch(
       voiceSessionProvider.select(
         (VoiceSessionState s) => s.isConnecting && s.channelId == channel.id,
       ),
     );
+    final bool submitting = connecting || isJoining(channel.id);
     final bool locked = !eligible || !permissions.canConnect;
     final VoidCallback? join = locked || submitting
         ? null
-        : () => unawaited(_join(context, ref));
+        : () => unawaited(
+            joinChannel(
+              guildId: guildId,
+              channelId: channel.id,
+              channel: channel,
+            ),
+          );
     if (instance == null) {
       return VoiceStageWaiting(
         guildId: guildId,
         channel: channel,
         prejoin: (
-          onJoin: () => unawaited(_join(context, ref)),
+          onJoin: () => unawaited(
+            joinChannel(
+              guildId: guildId,
+              channelId: channel.id,
+              channel: channel,
+            ),
+          ),
           locked: locked,
           submitting: submitting,
         ),
@@ -114,7 +127,9 @@ class VoiceStagePrejoin extends ConsumerWidget {
         (VoiceActiveSpeakersState s) => s.speakingKeys,
       ),
     );
-    final double headingSize = mobile ? _kMobileHeadingSize : _kHeadingSize;
+    final double headingSize = mobile
+        ? VoiceStagePrejoin._kMobileHeadingSize
+        : VoiceStagePrejoin._kHeadingSize;
     final List<Widget> content = <Widget>[
       VoiceStagePreviewTiles(
         channel: channel,
@@ -150,8 +165,8 @@ class VoiceStagePrejoin extends ConsumerWidget {
         textAlign: TextAlign.center,
         style: context.textStyles.bodyMedium.copyWith(
           color: context.colors.textSecondary,
-          fontSize: _kSummarySize,
-          height: 18 / _kSummarySize,
+          fontSize: VoiceStagePrejoin._kSummarySize,
+          height: 18 / VoiceStagePrejoin._kSummarySize,
         ),
       ),
       SizedBox(height: context.layout.s6),
@@ -167,11 +182,11 @@ class VoiceStagePrejoin extends ConsumerWidget {
             VoiceStageLiveButton(
               label: l10n.stageJoin,
               onPressed: join,
-              height: _kJoinHeight,
-              minWidth: _kJoinMinWidth,
+              height: VoiceStagePrejoin._kJoinHeight,
+              minWidth: VoiceStagePrejoin._kJoinMinWidth,
               horizontalPadding: context.layout.s6,
               radius: context.layout.radiusMd.topLeft.x,
-              fontSize: _kJoinFontSize,
+              fontSize: VoiceStagePrejoin._kJoinFontSize,
             ),
           ],
         ),
@@ -181,14 +196,17 @@ class VoiceStagePrejoin extends ConsumerWidget {
       color: VoiceStageSurface.kCanvas,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-          final double boxHeight = mobile ? _kMobileBoxHeight : _kBoxHeight;
+          final double boxHeight = mobile
+              ? VoiceStagePrejoin._kMobileBoxHeight
+              : VoiceStagePrejoin._kBoxHeight;
           final double width = (constraints.maxWidth - context.layout.s8).clamp(
             0,
-            _kBoxWidth,
+            VoiceStagePrejoin._kBoxWidth,
           );
           final double top = math.max(
             0,
-            constraints.maxHeight * _kBoxCenter - boxHeight / 2,
+            constraints.maxHeight * VoiceStagePrejoin._kBoxCenter -
+                boxHeight / 2,
           );
           return Stack(
             children: <Widget>[

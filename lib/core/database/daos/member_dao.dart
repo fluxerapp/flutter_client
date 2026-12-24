@@ -5,10 +5,13 @@ import 'package:fluxer_app/core/database/bulk_upsert.dart';
 import 'package:fluxer_app/core/database/drift_stream_utils.dart';
 
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/keyed_row_watcher.dart';
 import 'package:fluxer_app/core/database/tables/member_cache_access.dart';
 import 'package:fluxer_app/core/database/tables/members.dart';
 
 part 'member_dao.g.dart';
+
+typedef MemberKey = ({String userId, String guildId});
 
 @DriftAccessor(tables: [Members, MemberCacheAccess])
 class MemberDao extends DatabaseAccessor<FluxerDatabase> with _$MemberDaoMixin {
@@ -19,11 +22,34 @@ class MemberDao extends DatabaseAccessor<FluxerDatabase> with _$MemberDaoMixin {
             ..where((m) => m.userId.equals(userId) & m.guildId.equals(guildId)))
           .getSingleOrNull();
 
+  late final KeyedRowWatcher<MemberKey, Member> _rowWatcher =
+      KeyedRowWatcher<MemberKey, Member>(
+        updates: () => tableUpdates(TableUpdateQuery.onTable(members)),
+        load: (List<MemberKey> keys) async => <MemberKey, Member>{
+          for (final Member row in await getMembersByKeys(keys))
+            (userId: row.userId, guildId: row.guildId): row,
+        },
+      );
+
   Stream<Member?> watchMemberByUserId(String userId, String guildId) =>
-      (select(members)
-            ..where((m) => m.userId.equals(userId) & m.guildId.equals(guildId)))
-          .watchSingleOrNull()
-          .suppressDriftCancellation;
+      _rowWatcher.watch((userId: userId, guildId: guildId));
+
+  Future<List<Member>> getMembersByKeys(List<MemberKey> keys) async {
+    if (keys.isEmpty) {
+      return const <Member>[];
+    }
+    final String values = List<String>.filled(keys.length, '(?, ?)').join(', ');
+    return await customSelect(
+      'SELECT * FROM members WHERE (user_id, guild_id) IN (VALUES $values)',
+      variables: <Variable<Object>>[
+        for (final MemberKey key in keys) ...<Variable<Object>>[
+          Variable<String>(key.userId),
+          Variable<String>(key.guildId),
+        ],
+      ],
+      readsFrom: <TableInfo<Table, Object?>>{members},
+    ).asyncMap(members.mapFromRow).get();
+  }
 
   Future<List<Member>> getMembersForUserInGuilds(
     String userId,
@@ -75,37 +101,31 @@ class MemberDao extends DatabaseAccessor<FluxerDatabase> with _$MemberDaoMixin {
         .suppressDriftCancellation;
   }
 
-  Future<void> upsertMember(MembersCompanion member) async {
-    await into(members).insertOnConflictUpdate(member);
-    final String? guildId = member.guildId.present
-        ? member.guildId.value
-        : null;
-    final String? userId = member.userId.present ? member.userId.value : null;
-    if (guildId != null && userId != null) {
-      await into(memberCacheAccess).insertOnConflictUpdate(
-        MemberCacheAccessCompanion.insert(
-          userId: userId,
-          guildId: guildId,
-          lastAccessedAt: DateTime.now().toUtc(),
-        ),
-      );
-    }
-  }
+  Future<void> upsertMember(MembersCompanion member) =>
+      upsertMembers(<MembersCompanion>[member]);
 
   Future<void> upsertMembers(List<MembersCompanion> memberList) async {
     if (memberList.isEmpty) {
       return;
     }
-    await batch(
-      (Batch b) => batchUpsert(b, attachedDatabase, members, memberList),
-    );
-    final List<({String guildId, String userId})> accessPairs =
-        <({String guildId, String userId})>[
+    final DateTime now = DateTime.now().toUtc();
+    await batch((Batch b) {
+      batchUpsert(b, attachedDatabase, members, memberList);
+      batchUpsert(
+        b,
+        attachedDatabase,
+        memberCacheAccess,
+        <MemberCacheAccessCompanion>[
           for (final MembersCompanion member in memberList)
             if (member.guildId.present && member.userId.present)
-              (guildId: member.guildId.value, userId: member.userId.value),
-        ];
-    await touchMemberAccessPairs(accessPairs);
+              MemberCacheAccessCompanion.insert(
+                userId: member.userId.value,
+                guildId: member.guildId.value,
+                lastAccessedAt: now,
+              ),
+        ],
+      );
+    });
   }
 
   Future<void> upsertGuildMembersIfChanged(

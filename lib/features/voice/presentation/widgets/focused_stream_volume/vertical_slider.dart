@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 const double _kTrackHeight = 80;
@@ -50,6 +51,7 @@ class VoiceVerticalVolumeSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final colors = context.colors;
     final double fraction = maxValue <= 0
         ? 0
@@ -60,9 +62,9 @@ class VoiceVerticalVolumeSlider extends StatelessWidget {
     return Semantics(
       slider: true,
       label: semanticLabel,
-      value: '${value.round()}%',
-      increasedValue: '${increased.round()}%',
-      decreasedValue: '${decreased.round()}%',
+      value: l10n.settingsA11yPercent(value.round()),
+      increasedValue: l10n.settingsA11yPercent(increased.round()),
+      decreasedValue: l10n.settingsA11yPercent(decreased.round()),
       onIncrease: value < maxValue ? () => onChanged(increased) : null,
       onDecrease: value > 0 ? () => onChanged(decreased) : null,
       child: Focus(

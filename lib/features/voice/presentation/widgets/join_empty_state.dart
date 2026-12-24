@@ -123,9 +123,8 @@ class VoiceJoinEmptyState extends StatelessWidget {
                 ? 12
                 : (layout.containerHeight * 0.05).clamp(20.0, 32.0);
 
-            return SizedBox(
-              width: constraints.maxWidth,
-              height: constraints.maxHeight,
+            return _buildScrollable(
+              constraints,
               child: Center(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
@@ -161,9 +160,8 @@ class VoiceJoinEmptyState extends StatelessWidget {
     final double padding = layout.isCompact
         ? 12
         : (layout.containerHeight * 0.05).clamp(20.0, 32.0);
-    return SizedBox(
-      width: constraints.maxWidth,
-      height: constraints.maxHeight,
+    return _buildScrollable(
+      constraints,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 448),
@@ -176,6 +174,18 @@ class VoiceJoinEmptyState extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildScrollable(BoxConstraints constraints, {required Widget child}) {
+    return SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: constraints.maxWidth,
+          minHeight: constraints.maxHeight,
+        ),
+        child: child,
       ),
     );
   }

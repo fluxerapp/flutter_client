@@ -112,6 +112,9 @@ class TransportRecovery {
     final Room? room = _ctx.managedLiveKitRoom ?? state.liveKitRoom;
     _ctx.managedLiveKitRoom = null;
     clearE2eeSyncCache();
+    if (room != null) {
+      _ctx.screenShare.resetForReplacedTransport();
+    }
     state = state.copyWith(
       isConnecting: true,
       isConnected: false,

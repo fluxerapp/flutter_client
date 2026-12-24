@@ -6,9 +6,12 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/services/mesh/capture_queue.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_peer.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_signal.dart';
+import 'package:fluxer_app/features/voice/utils/audio/device_selection.dart';
 import 'package:fluxer_app/features/voice/utils/audio/publish_options.dart';
+import 'package:fluxer_app/features/voice/utils/audio/visualizer_level.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_platform.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_resolution_presets.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
@@ -25,6 +28,7 @@ const int _kPhoneCameraMaxShortSide = 720;
 const double _kSpeakingLevel = 0.2;
 const Duration _kSpeakingRelease = Duration(milliseconds: 300);
 const int _kOutboxLimitPerPeer = 64;
+const Duration _kCameraSwitchTimeout = Duration(seconds: 5);
 
 typedef VoiceMeshSignalSink =
     bool Function({
@@ -57,14 +61,36 @@ Map<String, VoiceState>? voiceMeshRosterTargets({
   };
 }
 
-double voiceMeshVisualizerLevel(AudioVisualizerEvent event) {
-  double level = 0;
-  for (final Object? entry in event.event) {
-    if (entry is num && entry > level) {
-      level = entry.toDouble();
+int? candidatePairRoundTripMs(Iterable<StatsReport> reports) {
+  final Set<Object?> selectedIds = <Object?>{
+    for (final StatsReport report in reports)
+      if (report.type == 'transport') ?report.values['selectedCandidatePairId'],
+  };
+  final List<StatsReport> succeeded = <StatsReport>[
+    for (final StatsReport report in reports)
+      if (report.type == 'candidate-pair' &&
+          report.values['state'] == 'succeeded')
+        report,
+  ];
+  List<StatsReport> active = <StatsReport>[
+    for (final StatsReport pair in succeeded)
+      if (selectedIds.contains(pair.id)) pair,
+  ];
+  if (active.isEmpty) {
+    active = <StatsReport>[
+      for (final StatsReport pair in succeeded)
+        if (pair.values['nominated'] == true) pair,
+    ];
+  }
+  int? worst;
+  for (final StatsReport pair in active.isEmpty ? succeeded : active) {
+    final Object? rtt = pair.values['currentRoundTripTime'];
+    if (rtt is num) {
+      final int ms = (rtt * 1000).round();
+      worst = worst == null ? ms : math.max(worst, ms);
     }
   }
-  return level.clamp(0, 1);
+  return worst;
 }
 
 List<RTCRtpCodecCapability> _codecsByMime(
@@ -174,6 +200,9 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
       <String, List<VoiceMeshSignal>>{};
   final Map<VoiceMeshSource, LocalTrack> _localTracks =
       <VoiceMeshSource, LocalTrack>{};
+  final CaptureQueue _microphoneQueue = CaptureQueue();
+  final CaptureQueue _cameraQueue = CaptureQueue();
+  final CaptureQueue _screenShareQueue = CaptureQueue();
   CameraCaptureOptions? _cameraOptions;
   ScreenShareCaptureOptions? _screenShareOptions;
   ScreenShareTargetResolver? _screenShareTarget;
@@ -181,6 +210,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
   String? _screenShareSourceReadTrackId;
   int? _micMaxBitrate;
   bool _micMuted = true;
+  bool _micWanted = false;
   bool _deafened = false;
   int _version = DateTime.now().millisecondsSinceEpoch;
   bool _closed = false;
@@ -194,6 +224,8 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
   Iterable<VoiceMeshPeer> get peers => _peers.values;
 
   int get participantCount => _peers.length + 1;
+
+  bool get isCameraOn => _cameraOptions != null;
 
   Set<String> get speakingKeys => Set<String>.unmodifiable(_speaking);
 
@@ -231,14 +263,21 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     if (_closed) {
       return (added: 0, removed: 0);
     }
-    final Map<String, VoiceState>? next = voiceMeshRosterTargets(
+    final Map<String, VoiceState>? targets = voiceMeshRosterTargets(
       states: states,
       channelId: channelId,
       connectionId: connectionId,
     );
-    if (next == null) {
+    if (targets == null) {
       return (added: 0, removed: 0);
     }
+    final Map<String, VoiceState> next = <String, VoiceState>{
+      ...targets,
+      for (final VoiceState state in states)
+        if (state.channelId == channelId &&
+            _peers.containsKey(state.connectionId))
+          state.connectionId!: state,
+    };
     int removed = 0;
     for (final String id in _peers.keys.toList()) {
       if (next.containsKey(id)) {
@@ -252,9 +291,10 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     }
     int added = 0;
     for (final MapEntry<String, VoiceState> entry in next.entries) {
+      final bool serverMuted = entry.value.mute || entry.value.suppress;
       final VoiceMeshPeer? existing = _peers[entry.key];
       if (existing != null) {
-        existing.setServerMuted(muted: entry.value.mute);
+        existing.setServerMuted(muted: serverMuted);
         continue;
       }
       final VoiceMeshPeer peer = VoiceMeshPeer(
@@ -262,7 +302,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
         connectionId: entry.key,
         remoteUserId: entry.value.userId,
         deafened: _deafened,
-        serverMuted: entry.value.mute,
+        serverMuted: serverMuted,
       );
       _peers[entry.key] = peer;
       peer.start(inbox: _inbox.remove(entry.key) ?? const <VoiceMeshSignal>[]);
@@ -565,10 +605,14 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
 
   void setMicrophoneGate({required bool open}) {
     _micGateOpen = open;
-    final LocalTrack? track = _localTracks[VoiceMeshSource.microphone];
-    if (track != null && !_micMuted) {
-      track.mediaStreamTrack.enabled = open;
+    if (_micWanted) {
+      _applyMicrophoneEnabled();
     }
+  }
+
+  void _applyMicrophoneEnabled() {
+    _localTracks[VoiceMeshSource.microphone]?.mediaStreamTrack.enabled =
+        _micWanted && _micGateOpen;
   }
 
   Future<void> setMicrophoneEnabled({
@@ -578,37 +622,38 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     required int? maxBitrate,
   }) async {
     _micMaxBitrate = maxBitrate;
-    final LocalTrack? existing = _localTracks[VoiceMeshSource.microphone];
+    _micWanted = enabled;
+    _applyMicrophoneEnabled();
     if (!enabled) {
-      if (existing != null) {
-        existing.mediaStreamTrack.enabled = false;
-      }
       if (!_micMuted) {
         _micMuted = true;
         _publishLocalChange();
       }
       return;
     }
-    if (existing == null) {
-      await _openMicrophone(options: options, inputGain: inputGain);
-    } else {
-      existing.mediaStreamTrack.enabled = _micGateOpen;
+    if (!_localTracks.containsKey(VoiceMeshSource.microphone)) {
+      await _microphoneQueue.run((_) async {
+        if (_micWanted &&
+            !_localTracks.containsKey(VoiceMeshSource.microphone)) {
+          await _openMicrophone(options: options, inputGain: inputGain);
+        }
+      });
     }
-    _micMuted = false;
+    _micMuted = !_micWanted;
     _publishLocalChange();
   }
 
   Future<void> refreshMicrophone({
     required AudioCaptureOptions options,
     required double inputGain,
-  }) async {
-    if (!_localTracks.containsKey(VoiceMeshSource.microphone)) {
-      return;
-    }
-    await _openMicrophone(options: options, inputGain: inputGain);
-    _localTracks[VoiceMeshSource.microphone]?.mediaStreamTrack.enabled =
-        !_micMuted && _micGateOpen;
-    _publishLocalChange();
+  }) {
+    return _microphoneQueue.run((_) async {
+      if (!_localTracks.containsKey(VoiceMeshSource.microphone)) {
+        return;
+      }
+      await _openMicrophone(options: options, inputGain: inputGain);
+      _publishLocalChange();
+    });
   }
 
   Future<void> applyInputGain(double inputGain) async {
@@ -623,15 +668,15 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     required AudioCaptureOptions options,
     required double inputGain,
   }) async {
-    final LocalAudioTrack track = await LocalAudioTrack.create(options);
+    final LocalAudioTrack track = await createVoiceMicrophoneTrack(options);
     if (_closed) {
       await track.dispose();
       return;
     }
     await track.start();
     await Helper.setVolume(inputGain, track.mediaStreamTrack);
-    track.mediaStreamTrack.enabled = _micGateOpen;
     await _stopMicVisualizer();
+    track.mediaStreamTrack.enabled = _micWanted && _micGateOpen;
     await _replaceLocalTrack(VoiceMeshSource.microphone, track);
     if (_closed) {
       return;
@@ -643,7 +688,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     _micVisualizer = visualizer;
     _micVisualizerListener = visualizer.createListener()
       ..on<AudioVisualizerEvent>((AudioVisualizerEvent event) {
-        reportLevel(connectionId, voiceMeshVisualizerLevel(event));
+        reportLevel(connectionId, audioVisualizerPeak(event));
       });
     try {
       await visualizer.start();
@@ -669,18 +714,31 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
   Future<void> setCamera(CameraCaptureOptions? options) async {
     if (options == null) {
       _cameraOptions = null;
-      await _replaceLocalTrack(VoiceMeshSource.camera, null);
+      await _cameraQueue.stop(
+        () => _replaceLocalTrack(VoiceMeshSource.camera, null),
+      );
       _publishLocalChange();
       return;
     }
-    if (_localTracks.containsKey(VoiceMeshSource.camera)) {
-      await applyCameraOptions(options);
-      return;
-    }
-    await _openCamera(options);
+    await _cameraQueue.run((bool Function() isWanted) async {
+      if (_localTracks.containsKey(VoiceMeshSource.camera)) {
+        await _applyCameraOptions(options, isWanted);
+      } else {
+        await _openCamera(options, isWanted);
+      }
+    });
   }
 
-  Future<void> applyCameraOptions(CameraCaptureOptions options) async {
+  Future<void> applyCameraOptions(CameraCaptureOptions options) {
+    return _cameraQueue.run(
+      (bool Function() isWanted) => _applyCameraOptions(options, isWanted),
+    );
+  }
+
+  Future<void> _applyCameraOptions(
+    CameraCaptureOptions options,
+    bool Function() isWanted,
+  ) async {
     final LocalTrack? track = _localTracks[VoiceMeshSource.camera];
     if (track is! LocalVideoTrack) {
       return;
@@ -692,33 +750,53 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
       }
       if (isNativeMobileVoiceCameraPlatform() &&
           isCameraFacingOnlyChange(current: current, next: options)) {
-        await Helper.switchCamera(track.mediaStreamTrack);
+        await Helper.switchCamera(
+          track.mediaStreamTrack,
+        ).timeout(_kCameraSwitchTimeout);
         track.currentOptions = current.copyWith(
           cameraPosition: options.cameraPosition,
         );
-        _cameraOptions = options;
+        if (isWanted()) {
+          _cameraOptions = options;
+        }
         return;
       }
     }
-    await _openCamera(options);
+    await _openCamera(options, isWanted);
   }
 
-  Future<void> restartCamera(CameraCaptureOptions options) async {
-    if (!_localTracks.containsKey(VoiceMeshSource.camera)) {
+  Future<void> restartCamera(CameraCaptureOptions options) {
+    return _cameraQueue.run((bool Function() isWanted) async {
+      if (_localTracks.containsKey(VoiceMeshSource.camera)) {
+        await _openCamera(options, isWanted);
+      }
+    });
+  }
+
+  Future<void> _openCamera(
+    CameraCaptureOptions options,
+    bool Function() isWanted,
+  ) async {
+    await _replaceLocalTrack(VoiceMeshSource.camera, null);
+    if (!isWanted()) {
       return;
     }
-    await _openCamera(options);
-  }
-
-  Future<void> _openCamera(CameraCaptureOptions options) async {
-    final LocalVideoTrack track = await LocalVideoTrack.createCameraTrack(
-      options,
-    );
-    if (_closed) {
+    LocalVideoTrack? track;
+    try {
+      track = await LocalVideoTrack.createCameraTrack(options);
+      await track.start();
+    } on Object {
+      await track?.dispose();
+      if (isWanted()) {
+        _cameraOptions = null;
+        _publishLocalChange();
+      }
+      rethrow;
+    }
+    if (!isWanted()) {
       await track.dispose();
       return;
     }
-    await track.start();
     _cameraOptions = options;
     await _replaceLocalTrack(VoiceMeshSource.camera, track);
     _publishLocalChange();
@@ -732,34 +810,60 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
       _screenShareOptions = null;
       _screenShareTarget = null;
       _screenShareSource = null;
-      await _replaceLocalTrack(VoiceMeshSource.screenShare, null);
-      await _replaceLocalTrack(VoiceMeshSource.screenShareAudio, null);
+      await _screenShareQueue.stop(() => _replaceScreenShareTracks(null, null));
       _publishLocalChange();
       return;
     }
-    final List<LocalTrack> tracks =
-        await LocalVideoTrack.createScreenShareTracksWithAudio(options);
-    if (_closed) {
+    await _screenShareQueue.run(
+      (bool Function() isWanted) => _openScreenShare(options, target, isWanted),
+    );
+  }
+
+  Future<void> _replaceScreenShareTracks(
+    LocalVideoTrack? video,
+    LocalAudioTrack? audio,
+  ) {
+    return Future.wait<void>(<Future<void>>[
+      _replaceLocalTrack(VoiceMeshSource.screenShare, video),
+      _replaceLocalTrack(VoiceMeshSource.screenShareAudio, audio),
+    ]);
+  }
+
+  Future<void> _openScreenShare(
+    ScreenShareCaptureOptions options,
+    ScreenShareTargetResolver? target,
+    bool Function() isWanted,
+  ) async {
+    List<LocalTrack> tracks = const <LocalTrack>[];
+    LocalVideoTrack? video;
+    LocalAudioTrack? audio;
+    try {
+      tracks = options.captureScreenAudio
+          ? await LocalVideoTrack.createScreenShareTracksWithAudio(options)
+          : <LocalTrack>[await LocalVideoTrack.createScreenShareTrack(options)];
+      for (final LocalTrack track in tracks) {
+        await track.start();
+        if (track is LocalVideoTrack) {
+          video = track;
+        } else if (track is LocalAudioTrack) {
+          audio = track;
+        }
+      }
+    } on Object {
+      for (final LocalTrack track in tracks) {
+        await track.dispose();
+      }
+      rethrow;
+    }
+    if (!isWanted()) {
       for (final LocalTrack track in tracks) {
         await track.dispose();
       }
       return;
     }
-    LocalVideoTrack? video;
-    LocalAudioTrack? audio;
-    for (final LocalTrack track in tracks) {
-      await track.start();
-      if (track is LocalVideoTrack) {
-        video = track;
-      } else if (track is LocalAudioTrack) {
-        audio = track;
-      }
-    }
     _screenShareOptions = options;
     _screenShareTarget = target;
     _screenShareSource = nativeMobileScreenCaptureDimensions();
-    await _replaceLocalTrack(VoiceMeshSource.screenShare, video);
-    await _replaceLocalTrack(VoiceMeshSource.screenShareAudio, audio);
     if (video != null) {
       final LocalVideoTrack shared = video;
       shared.mediaStreamTrack.onEnded = () {
@@ -768,27 +872,30 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
         }
       };
     }
+    await _replaceScreenShareTracks(video, audio);
     _publishLocalChange();
   }
 
   Future<void> applyScreenShareTarget({
     required ScreenShareCaptureOptions options,
     required ScreenShareTargetResolver target,
-  }) async {
-    if (!_localTracks.containsKey(VoiceMeshSource.screenShare)) {
-      return;
-    }
-    final ScreenShareCaptureOptions next = options.copyWith(
-      sourceId: _screenShareOptions?.deviceId,
-    );
-    if (canRestartScreenCaptureSilently &&
-        _screenShareOptions?.maxFrameRate != next.maxFrameRate) {
-      await setScreenShare(next, target: target);
-      return;
-    }
-    _screenShareOptions = next;
-    _screenShareTarget = target;
-    _syncAllSenders();
+  }) {
+    return _screenShareQueue.run((bool Function() isWanted) async {
+      if (!_localTracks.containsKey(VoiceMeshSource.screenShare)) {
+        return;
+      }
+      final ScreenShareCaptureOptions next = options.copyWith(
+        sourceId: _screenShareOptions?.deviceId,
+      );
+      if (canRestartScreenCaptureSilently &&
+          _screenShareOptions?.maxFrameRate != next.maxFrameRate) {
+        await _openScreenShare(next, target, isWanted);
+        return;
+      }
+      _screenShareOptions = next;
+      _screenShareTarget = target;
+      _syncAllSenders();
+    });
   }
 
   Future<void> _readScreenShareSource(LocalVideoTrack video) async {
@@ -836,16 +943,13 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
   Future<int?> roundTripMs() async {
     int? worst;
     for (final VoiceMeshPeer peer in _peers.values.toList()) {
-      for (final StatsReport report in await peer.getStats()) {
-        if (report.type != 'candidate-pair' ||
-            report.values['state'] != 'succeeded') {
-          continue;
-        }
-        final Object? rtt = report.values['currentRoundTripTime'];
-        if (rtt is num) {
-          final int ms = (rtt * 1000).round();
+      try {
+        final int? ms = candidatePairRoundTripMs(await peer.getStats());
+        if (ms != null) {
           worst = worst == null ? ms : math.max(worst, ms);
         }
+      } on Object catch (error) {
+        talker.debug('[Voice][Mesh] Peer stats failed: $error');
       }
     }
     return worst;
@@ -856,6 +960,9 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
       return;
     }
     _closed = true;
+    _microphoneQueue.close();
+    _cameraQueue.close();
+    _screenShareQueue.close();
     for (final Timer timer in _speakingRelease.values) {
       timer.cancel();
     }

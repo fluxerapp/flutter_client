@@ -4,19 +4,28 @@ import 'package:audio_service/audio_service.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/app_media_audio_session.dart';
 import 'package:fluxer_app/core/audio/chat_attachment/audio_session.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/audio/fluxer_sfx.dart';
+import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
+import 'package:fluxer_app/features/voice/providers/pending_incoming_calls_provider.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
+import '../../helpers/core_test_provider_overrides.dart';
 import 'fluxer_sfx_test.mocks.dart';
 
 const MethodChannel _androidNotificationsChannel = MethodChannel(
   'fluxer_app/android_notifications',
 );
+
+class _Pending extends Notifier<List<String>> {
+  @override
+  List<String> build() => const <String>['10'];
+}
 
 @GenerateMocks(<Type>[AudioPlayer])
 void main() {
@@ -388,6 +397,93 @@ void main() {
         mockOneShotPlayer.setAudioContext(kAppMediaAudioContext),
       ).called(1);
       verify(mockLoopPlayer.setAudioContext(kAppMediaAudioContext)).called(1);
+    });
+  });
+
+  group('stopLoop during startLoop', () {
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      stubPlayer(mockLoopPlayer);
+      stubPlayer(mockOneShotPlayer);
+    });
+
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('a stop before playback keeps the loop silent', () async {
+      final Completer<void> release = Completer<void>();
+      when(
+        mockLoopPlayer.setReleaseMode(any),
+      ).thenAnswer((_) => release.future);
+
+      final Future<bool> started = sfx.startLoop(FluxerSfxClip.incomingRing);
+      await pumpEventQueue();
+      await sfx.stopLoop();
+      release.complete();
+
+      expect(await started, isFalse);
+      verifyNever(mockLoopPlayer.play(any));
+    });
+
+    test('a stop while playback begins stops the player again', () async {
+      final Completer<void> playing = Completer<void>();
+      when(mockLoopPlayer.play(any)).thenAnswer((_) => playing.future);
+
+      final Future<bool> started = sfx.startLoop(FluxerSfxClip.incomingRing);
+      await pumpEventQueue();
+      await sfx.stopLoop();
+      clearInteractions(mockLoopPlayer);
+      playing.complete();
+
+      expect(await started, isFalse);
+      verify(mockLoopPlayer.stop()).called(1);
+    });
+
+    test('a new start after the stop still plays', () async {
+      final Completer<void> release = Completer<void>();
+      when(
+        mockLoopPlayer.setReleaseMode(any),
+      ).thenAnswer((_) => release.future);
+
+      final Future<bool> first = sfx.startLoop(FluxerSfxClip.incomingRing);
+      await pumpEventQueue();
+      await sfx.stopLoop();
+      final Future<bool> second = sfx.startLoop(FluxerSfxClip.incomingRing);
+      release.complete();
+
+      expect(await first, isFalse);
+      expect(await second, isTrue);
+      verify(mockLoopPlayer.play(any)).called(1);
+    });
+
+    test('a ring cancelled while it starts is stopped', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      final Completer<void> playing = Completer<void>();
+      when(mockLoopPlayer.play(any)).thenAnswer((_) => playing.future);
+      final NotifierProvider<_Pending, List<String>> pending =
+          NotifierProvider<_Pending, List<String>>(_Pending.new);
+      final ProviderContainer container = ProviderContainer(
+        overrides: coreTestProviderOverrides(
+          extra: [
+            fluxerSfxProvider.overrideWithValue(sfx),
+            pendingIncomingVoiceChannelIdsProvider.overrideWith(
+              (Ref ref) => ref.watch(pending),
+            ),
+          ],
+        ),
+      );
+      addTearDown(container.dispose);
+      container.listen(fluxerSfxIncomingRingBindingProvider, (_, _) {});
+      await pumpEventQueue();
+      verify(mockLoopPlayer.play(any)).called(1);
+      clearInteractions(mockLoopPlayer);
+
+      container.read(pending.notifier).state = const <String>[];
+      await pumpEventQueue();
+      playing.complete();
+      await pumpEventQueue();
+
+      verify(mockLoopPlayer.stop()).called(2);
+      verifyNever(mockLoopPlayer.play(any));
     });
   });
 

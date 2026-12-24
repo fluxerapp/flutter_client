@@ -16,6 +16,7 @@ void main() {
   final List<Map<String, String>> flushBatches = <Map<String, String>>[];
 
   setUp(() {
+    flushBatches.clear();
     db = openTestDatabase();
     index = ChannelLastMessageIndex();
     batcher = MessageWriteBatcher(

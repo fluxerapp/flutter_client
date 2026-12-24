@@ -299,6 +299,7 @@ void fluxerMessageSfxBinding(Ref ref) {
 void fluxerSfxIncomingRingBinding(Ref ref) {
   final FluxerSFX sfx = ref.read(fluxerSfxProvider);
   bool isIncomingRingPlaying = false;
+  int incomingRingStarts = 0;
   final bool isNativeVoiceCallKitPlatform = isFluxerNativeMobileOs;
   void syncIncomingRingLoop() {
     final List<String> pending = ref.read(
@@ -320,18 +321,20 @@ void fluxerSfxIncomingRingBinding(Ref ref) {
         prefs: soundPrefs,
         soundType: kSoundTypeIncomingRing,
       );
+      incomingRingStarts++;
       unawaited(() async {
         final bool started = await sfx.startLoop(
           FluxerSfxClip.incomingRing,
           volume: volume,
         );
+        incomingRingStarts--;
         if (started) {
           isIncomingRingPlaying = true;
         }
       }());
       return;
     }
-    if (!isIncomingRingPlaying) {
+    if (!isIncomingRingPlaying && incomingRingStarts == 0) {
       return;
     }
     isIncomingRingPlaying = false;

@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/sound_prefere
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/settings/utils/sound/sfx_playback.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/providers/system_pip_providers.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -115,6 +116,16 @@ class RoomEvents {
           label: 'subscribe remote track',
         );
       })
+      ..on<TrackSubscribedEvent>((TrackSubscribedEvent evt) {
+        if (!_ctx.media.isLatestRoomAttempt(attempt) ||
+            _ctx.connection.isIntentionalTeardown(room)) {
+          return;
+        }
+        _ctx.connection.runVoiceAsync(
+          () => _ctx.remoteAudio.handleRemoteTrackSubscribed(evt.publication),
+          label: 'apply volume to remote track',
+        );
+      })
       ..on<ParticipantConnectedEvent>((ParticipantConnectedEvent evt) {
         if (_ctx.connection.isIntentionalTeardown(room)) {
           return;
@@ -200,7 +211,10 @@ class RoomEvents {
   Future<void> refreshLocalCameraAfterOrientationChange() async {
     final Room? room = state.liveKitRoom;
     final VoiceMeshTransport? mesh = state.mesh;
-    if ((room == null && mesh == null) || !state.isConnected) {
+    if ((room == null && mesh == null) ||
+        !state.isConnected ||
+        _ctx.togglingVideo ||
+        ref.read(voiceSystemPipActiveProvider)) {
       return;
     }
     final DateTime now = DateTime.now();
@@ -211,6 +225,18 @@ class RoomEvents {
       }
     }
     _ctx.lastCameraOrientationRefresh = now;
+    _ctx.togglingVideo = true;
+    try {
+      await _restartLocalCamera(room: room, mesh: mesh);
+    } finally {
+      _ctx.togglingVideo = false;
+    }
+  }
+
+  Future<void> _restartLocalCamera({
+    required Room? room,
+    required VoiceMeshTransport? mesh,
+  }) async {
     final CameraCaptureOptions opts = _ctx.media.cameraCaptureOptions();
     if (mesh != null) {
       try {
@@ -218,6 +244,7 @@ class RoomEvents {
       } on Object catch (e) {
         talker.warning('[Voice] restartTrack after orientation: $e');
       }
+      await _ctx.media.reportLostMeshCamera();
       return;
     }
     final LocalParticipant? lp = room?.localParticipant;

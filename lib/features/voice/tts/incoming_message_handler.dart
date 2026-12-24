@@ -38,6 +38,7 @@ class TtsIncomingMessageContext {
   const TtsIncomingMessageContext({
     required this.message,
     required this.currentUserId,
+    required this.isSelfDeafened,
     required this.blockedUserIds,
     required this.activeChannelId,
     required this.enableTtsCommand,
@@ -50,6 +51,7 @@ class TtsIncomingMessageContext {
 
   final Message message;
   final String currentUserId;
+  final bool isSelfDeafened;
   final Set<String> blockedUserIds;
   final String? activeChannelId;
   final bool enableTtsCommand;
@@ -66,6 +68,7 @@ bool passesIncomingTtsCheapGate(TtsIncomingMessageContext context) {
     mode: context.ttsNotificationMode,
     enableTtsCommand: context.enableTtsCommand,
     isExplicitTts: message.tts,
+    isSelfDeafened: context.isSelfDeafened,
     isSelf: message.authorId == context.currentUserId,
     isSystemMessage: message.isSystemMessage,
     messageChannelId: message.channelId,

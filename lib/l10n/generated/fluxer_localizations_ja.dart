@@ -5731,10 +5731,6 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
       '動作軽減モードでは、スタンプは操作時にアニメーション表示されます。常にアニメーション表示するには、「常にアニメーション表示」を選択してください。';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'バッテリーを節約するため、モバイルでは操作時にアニメーションを再生します。';
-
-  @override
   String get accessibilityMotionGroupTitle => 'モーション';
 
   @override
@@ -6150,6 +6146,10 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'ボイスチャットに参加中';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => '接続に失敗しました';
@@ -20059,6 +20059,9 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

@@ -56,9 +56,6 @@ class RemoteAudio {
   Future<void> _applyParticipantVolumeForPublication(
     RemoteTrackPublication publication,
   ) async {
-    if (publication.source != TrackSource.microphone) {
-      return;
-    }
     final Participant participant = publication.participant;
     final String? userId = parseUserIdFromParticipantIdentity(
       participant.identity,
@@ -101,10 +98,22 @@ class RemoteAudio {
     try {
       await publication.subscribe();
       _ctx.joinTiming?.markOnce('first_remote_audio');
-      await _applyParticipantVolumeForPublication(publication);
     } on Object catch (e) {
       talker.warning('[Voice] Failed to subscribe remote track: $e');
     }
+  }
+
+  Future<void> handleRemoteTrackSubscribed(
+    RemoteTrackPublication publication,
+  ) async {
+    if (publication.source != TrackSource.microphone) {
+      return;
+    }
+    if (_ctx.connection.effectiveAudioStateForSelfConnection().effectiveDeaf) {
+      await publication.unsubscribe();
+      return;
+    }
+    await _applyParticipantVolumeForPublication(publication);
   }
 
   Future<void> reconcileRemoteAudioSubscriptions({

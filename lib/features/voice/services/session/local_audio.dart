@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -20,6 +19,7 @@ import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
+import 'package:fluxer_app/features/voice/utils/audio/device_selection.dart';
 import 'package:fluxer_app/features/voice/utils/audio/effective_audio_state.dart';
 import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/features/voice/utils/audio/publish_options.dart';
@@ -143,6 +143,43 @@ class LocalAudio {
     track.mediaStreamTrack.enabled = open;
   }
 
+  Future<void> refreshMicrophone() async {
+    final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+    final VoiceSettingsApplicator applicator = _ctx.hotSwap
+        .voiceSettingsApplicator();
+    final VoiceMeshTransport? mesh = state.mesh;
+    if (mesh != null) {
+      await mesh.refreshMicrophone(
+        options: applicator.buildAudioCaptureOptions(settings),
+        inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
+      );
+      return;
+    }
+    final Room? room = state.liveKitRoom;
+    if (room == null) {
+      return;
+    }
+    try {
+      await applicator.refreshMicrophone(
+        room: room,
+        settings: settings,
+        channelBitrate: await currentChannelBitrate(),
+      );
+    } on Object catch (error) {
+      talker.warning('[Voice] Microphone restart failed: $error');
+      if (ref.mounted) {
+        await reconcileLocalAudioPublish(
+          reason: 'microphone_restart_failed',
+          attempt: _ctx.connectGeneration,
+        );
+      }
+      return;
+    }
+    if (ref.mounted) {
+      applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+    }
+  }
+
   Future<void> applyVoiceOutputRouting(VoiceSettingsState settings) async {
     final VoiceSettingsApplicator applicator = _ctx.hotSwap
         .voiceSettingsApplicator();
@@ -150,18 +187,8 @@ class LocalAudio {
     await applyAudioOutputDevice(settings.outputDeviceId);
   }
 
-  Future<void> applyAudioOutputDevice(String outputDeviceId) async {
-    if (Platform.isAndroid ||
-        outputDeviceId == kDefaultVoiceDeviceId ||
-        outputDeviceId.isEmpty) {
-      return;
-    }
-    try {
-      await Helper.selectAudioOutput(outputDeviceId);
-    } on Object {
-      return;
-    }
-  }
+  Future<void> applyAudioOutputDevice(String outputDeviceId) =>
+      voiceDeviceSelection.applyOutput(outputDeviceId);
 
   Future<void> onVoiceSettingsChanged(
     VoiceSettingsState? previous,
@@ -233,15 +260,9 @@ class LocalAudio {
       );
     } else if (room != null) {
       if (audioChanged) {
-        final VoiceState? vs = _ctx.teardown.selfConnectionVoiceState();
-        final bool micEnabled =
-            !(vs?.selfMute ?? false) && !(vs?.selfDeaf ?? false);
-        await applicator.refreshMicrophone(
-          room: room,
-          settings: next,
-          microphoneEnabled: micEnabled,
-          channelBitrate: await currentChannelBitrate(),
-        );
+        if (shouldPublishMicrophone()) {
+          await refreshMicrophone();
+        }
       } else if (inputVolumeChanged) {
         final LocalParticipant? participant = room.localParticipant;
         if (participant != null) {
@@ -268,7 +289,7 @@ class LocalAudio {
       final bool sharing = _ctx.screenShare.hasPublishedLocalScreenShareVideo(
         requireTrack: false,
       );
-      if (screenShareCodecChanged && sharing) {
+      if (screenShareCodecChanged && sharing && !Platform.isAndroid) {
         _ctx.screenShare.refreshingScreenShare = true;
         try {
           await applicator.refreshScreenShare(room: room, settings: next);

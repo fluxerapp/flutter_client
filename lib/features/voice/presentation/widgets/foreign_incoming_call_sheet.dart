@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/incoming_call_sheet.dart';
@@ -8,6 +10,7 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 Future<String?> showForeignIncomingVoiceCallSheet(
   BuildContext context, {
   required String callerName,
+  required Future<void> remoteDismiss,
   String? avatarUrl,
 }) {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
@@ -21,44 +24,67 @@ Future<String?> showForeignIncomingVoiceCallSheet(
     isDismissible: false,
     initialChildSize: FluxerBottomSheet.scrollableSheetHalfSize,
     minChildSize: 0.28,
-    builder: (BuildContext sheetContext, ScrollController scrollController, _) {
+    builder: (_, ScrollController scrollController, _) {
       return _ForeignIncomingCallSheet(
         scrollController: scrollController,
         callerName: title,
         avatarUrl: avatarUrl,
-        onResult: (String result) {
-          final NavigatorState navigator = Navigator.of(
-            sheetContext,
-            rootNavigator: true,
-          );
-          if (navigator.canPop()) {
-            navigator.pop<String>(result);
-          }
-        },
+        remoteDismiss: remoteDismiss,
       );
     },
   );
 }
 
-class _ForeignIncomingCallSheet extends StatelessWidget {
+class _ForeignIncomingCallSheet extends StatefulWidget {
   const _ForeignIncomingCallSheet({
     required this.scrollController,
     required this.callerName,
-    required this.onResult,
+    required this.remoteDismiss,
     this.avatarUrl,
   });
 
   final ScrollController scrollController;
   final String callerName;
   final String? avatarUrl;
-  final ValueChanged<String> onResult;
+  final Future<void> remoteDismiss;
+
+  @override
+  State<_ForeignIncomingCallSheet> createState() =>
+      _ForeignIncomingCallSheetState();
+}
+
+class _ForeignIncomingCallSheetState extends State<_ForeignIncomingCallSheet> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      widget.remoteDismiss.then((_) {
+        if (mounted) {
+          _close(kIncomingVoiceResultRemoteDismiss);
+        }
+      }),
+    );
+  }
+
+  void _close(String result) {
+    final ModalRoute<Object?>? route = ModalRoute.of(context);
+    if (route == null || !route.isActive) {
+      return;
+    }
+    final NavigatorState navigator = Navigator.of(context, rootNavigator: true);
+    if (route.isCurrent) {
+      navigator.pop<String>(result);
+      return;
+    }
+    navigator.removeRoute(route, result);
+  }
 
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final layout = context.layout;
     return SingleChildScrollView(
-      controller: scrollController,
+      controller: widget.scrollController,
       padding: FluxerBottomSheet.scrollViewPadding(
         context,
         padding: EdgeInsets.symmetric(horizontal: layout.s4),
@@ -85,10 +111,10 @@ class _ForeignIncomingCallSheet extends StatelessWidget {
             ],
           ),
           SizedBox(height: layout.s4),
-          Center(child: _CallerAvatar(avatarUrl: avatarUrl)),
+          Center(child: _CallerAvatar(avatarUrl: widget.avatarUrl)),
           SizedBox(height: layout.s3),
           Text(
-            callerName,
+            widget.callerName,
             textAlign: TextAlign.center,
             style: context.textStyles.channelName,
             maxLines: 2,
@@ -96,7 +122,7 @@ class _ForeignIncomingCallSheet extends StatelessWidget {
           ),
           SizedBox(height: layout.s4),
           FilledButton.icon(
-            onPressed: () => onResult(kIncomingVoiceResultAccept),
+            onPressed: () => _close(kIncomingVoiceResultAccept),
             icon: PhosphorIcon(
               PhosphorIconsFill.phone,
               size: 18,
@@ -109,7 +135,7 @@ class _ForeignIncomingCallSheet extends StatelessWidget {
           ),
           SizedBox(height: layout.s3),
           FilledButton.icon(
-            onPressed: () => onResult(kIncomingVoiceResultReject),
+            onPressed: () => _close(kIncomingVoiceResultReject),
             icon: PhosphorIcon(
               PhosphorIconsBold.x,
               size: 18,
@@ -124,7 +150,7 @@ class _ForeignIncomingCallSheet extends StatelessWidget {
           ),
           SizedBox(height: layout.s3),
           OutlinedButton(
-            onPressed: () => onResult(kIncomingVoiceResultIgnore),
+            onPressed: () => _close(kIncomingVoiceResultIgnore),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(double.infinity, 48),
             ),

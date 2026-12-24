@@ -102,6 +102,5 @@ export 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 export 'package:fluxer_app/features/ui/voice/audio_output_button.dart';
 export 'package:fluxer_app/features/ui/voice/channel_control_bar.dart';
 export 'package:fluxer_app/features/ui/voice/channel_join_button.dart';
-export 'package:fluxer_app/features/ui/voice/channel_leave_button.dart';
 export 'package:fluxer_app/features/ui/voice/flip_camera_button.dart';
 export 'package:fluxer_app/features/ui/voice/participant_media_tile.dart';

@@ -132,10 +132,8 @@ bool selectBaseGifAutoPlay(MotionPreferencesInput input) {
 StickerAnimationOptions selectBaseAnimateStickers(
   MotionPreferencesInput input,
 ) {
-  if (input.isMobile) {
-    return input.mobileStickerAnimationOverridden
-        ? input.mobileStickerAnimationValue
-        : kDefaultMobileStickerAnimation;
+  if (input.isMobile && input.mobileStickerAnimationOverridden) {
+    return input.mobileStickerAnimationValue;
   }
   return input.animateStickers;
 }

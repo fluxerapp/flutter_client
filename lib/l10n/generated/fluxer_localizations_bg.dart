@@ -6000,10 +6000,6 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
       'Намаленото движение ограничава стикерите да анимират при взаимодействие. Изберете „винаги анимиране“, за да отмените.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'По подразбиране анимациите се възпроизвеждат при взаимодействие на мобилни устройства, за да се пести батерия.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Движение';
 
   @override
@@ -6431,6 +6427,10 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'В гласов чат';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Връзката е прекъсната';
@@ -20985,6 +20985,9 @@ class FluxerLocalizationsBg extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

@@ -59,7 +59,7 @@ Future<void> confirmSwitchToStandardVoiceCall(
     description: l10n.voiceP2pSwitchToStandardDescription,
     confirmLabel: l10n.voiceP2pSwitchToStandard,
   );
-  if (confirmed != true) {
+  if (confirmed != true || !context.mounted) {
     return;
   }
   ref.read(voiceSessionProvider.notifier).switchToStandardCall();

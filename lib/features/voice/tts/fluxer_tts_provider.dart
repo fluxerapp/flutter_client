@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.
 import 'package:fluxer_app/features/settings/domain/tts_notification_mode.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/notification_preferences_provider.dart';
+import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts.dart';
 import 'package:fluxer_app/features/voice/tts/incoming_message_handler.dart';
 import 'package:fluxer_app/features/voice/tts/locale_utils.dart';
@@ -155,6 +156,7 @@ Future<void> _handleMessageCreated({
     final TtsIncomingMessageContext context = TtsIncomingMessageContext(
       message: message,
       currentUserId: currentUserId,
+      isSelfDeafened: ref.read(localVoiceStateProvider).selfDeaf,
       blockedUserIds: ref.read(blockedUserIdsProvider),
       activeChannelId: ref
           .read(chatPanesProvider.notifier)

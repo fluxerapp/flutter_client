@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/spea
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/speaker_backdrop.dart';
 import 'package:fluxer_app/features/voice/providers/active_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaking_match.dart';
+import 'package:fluxer_app/features/voice/utils/menu_anchor.dart';
 import 'package:fluxer_app/features/voice/utils/stage/semantics.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -108,6 +109,7 @@ class VoiceStageSpeakerTile extends ConsumerWidget {
       ),
       onSecondaryTapUp: (TapUpDetails details) =>
           unawaited(menu(details.globalPosition)),
+      onLongPress: () => unawaited(menu(voiceMenuAnchor(context))),
       builder: (BuildContext context, Set<WidgetState> states) => ClipRRect(
         borderRadius: context.layout.radiusXl,
         child: Stack(

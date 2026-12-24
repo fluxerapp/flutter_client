@@ -270,7 +270,7 @@ class DmRepository {
         : const <String, db.Message>{};
     final readStates = channelIds.isEmpty
         ? <db.ReadState>[]
-        : await _db.readStateDao.watchReadStatesForChannels(channelIds).first;
+        : await _db.readStateDao.getReadStatesFor(channelIds);
     final readStateMap = {for (final rs in readStates) rs.channelId: rs};
 
     final allRecipientIds = <String>{};

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -10,7 +11,9 @@ import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
+import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/features/voice/utils/audio/effective_audio_state.dart';
+import 'package:fluxer_app/features/voice/utils/connection/abortable_connect.dart';
 import 'package:fluxer_app/features/voice/utils/e2ee/e2ee_status.dart';
 import 'package:fluxer_app/features/voice/utils/e2ee/p2p_mode.dart';
 import 'package:fluxer_app/features/voice/utils/lifecycle/lifecycle_log.dart';
@@ -55,10 +58,17 @@ class RegionHotSwap {
     );
   }
 
+  void _releasePendingRoom(Room room) {
+    if (!identical(regionHotSwapPendingRoom, room)) {
+      return;
+    }
+    cancelRegionHotSwapTimeout();
+    regionHotSwapPendingRoom = null;
+  }
+
   Future<void> regionHotSwapLiveKit({
     required VoiceServerUpdateEvent event,
     required String resolvedChannelId,
-    required Room existingRoom,
     required int attempt,
   }) async {
     while (regionHotSwapInFlight != null) {
@@ -73,7 +83,6 @@ class RegionHotSwap {
       await _regionHotSwapLiveKitImpl(
         event: event,
         resolvedChannelId: resolvedChannelId,
-        existingRoom: existingRoom,
         attempt: attempt,
       );
     } finally {
@@ -87,12 +96,18 @@ class RegionHotSwap {
   Future<void> _regionHotSwapLiveKitImpl({
     required VoiceServerUpdateEvent event,
     required String resolvedChannelId,
-    required Room existingRoom,
     required int attempt,
   }) async {
-    if (attempt != _ctx.connectGeneration) {
+    final Room? existingRoom = state.liveKitRoom;
+    if (attempt != _ctx.connectGeneration || existingRoom == null) {
       return;
     }
+    if (state.voiceServerEndpoint == event.endpoint &&
+        _ctx.voiceServerRoom == event.room &&
+        existingRoom.connectionState == ConnectionState.connected) {
+      return;
+    }
+    final Future<void> aborted = _ctx.connectAbort.future;
     logVoiceLifecycle(
       'region_hotswap_start',
       connectGeneration: attempt,
@@ -132,18 +147,23 @@ class RegionHotSwap {
     });
     bool committed = false;
     try {
-      await newRoom.connect(
-        event.endpoint,
-        event.token,
-        connectOptions: ConnectOptions(
-          autoSubscribe: false,
-          timeouts: e2eeKey != null
-              ? kE2eeConnectTimeouts
-              : Timeouts.defaultTimeouts,
+      await connectUnlessAborted(
+        connect: () => newRoom.connect(
+          event.endpoint,
+          event.token,
+          connectOptions: ConnectOptions(
+            autoSubscribe: false,
+            timeouts: e2eeKey != null
+                ? kE2eeConnectTimeouts
+                : Timeouts.defaultTimeouts,
+          ),
         ),
+        aborted: aborted,
+        onLateConnect: newRoom.disconnect,
       );
       if (attempt != _ctx.connectGeneration ||
           !identical(regionHotSwapPendingRoom, newRoom)) {
+        _releasePendingRoom(newRoom);
         await _ctx.teardown.disconnectAndDisposeRoom(
           newRoom,
           reason: 'region_hotswap_superseded',
@@ -162,6 +182,7 @@ class RegionHotSwap {
       }
       if (attempt != _ctx.connectGeneration ||
           !identical(regionHotSwapPendingRoom, newRoom)) {
+        _releasePendingRoom(newRoom);
         await _ctx.teardown.disconnectAndDisposeRoom(
           newRoom,
           reason: 'region_hotswap_cancelled',
@@ -176,6 +197,7 @@ class RegionHotSwap {
       final String? resolvedGuildId =
           normalizeVoiceGuildId(event.guildId) ?? state.guildId;
       _ctx.voiceServerRoom = event.room;
+      _ctx.activeConnectionGuildId = resolvedGuildId;
       state = state.copyWith(
         voiceServerEndpoint: event.endpoint,
         activeConnectionId: event.connectionId,
@@ -234,6 +256,8 @@ class RegionHotSwap {
       talker.info(
         '[Voice] LiveKit region change complete (endpoint=${event.endpoint}).',
       );
+    } on VoiceConnectAborted {
+      await abortRegionHotSwap(pendingRoom: newRoom);
     } on Object catch (e, st) {
       talker.error('[Voice] LiveKit region change failed: $e', e, st);
       if (committed) {
@@ -294,20 +318,23 @@ class RegionHotSwap {
     }
     final VoiceState? voiceState = _ctx.teardown.selfConnectionVoiceState();
     if (voiceState?.selfVideo ?? false) {
-      await participant.setCameraEnabled(
-        true,
-        cameraCaptureOptions: _ctx.media.cameraCaptureOptions(),
+      await applicator.enableCamera(
+        participant: participant,
+        options: _ctx.media.cameraCaptureOptions(),
       );
     }
     var shareDropped = false;
     if (voiceState?.selfStream ?? false) {
-      final bool hasBackground = await isAndroidScreenShareBackgroundRunning();
-      if (!hasBackground) {
+      if (Platform.isAndroid) {
         shareDropped = true;
         talker.warning(
-          '[Voice] Screen-share background service stopped during region '
-          'change; dropping the share instead of restarting it without '
-          'capture consent.',
+          '[Voice] Dropping the screen share after a region change: Android '
+          'needs new capture consent.',
+        );
+        await disableAndroidScreenShareBackground();
+        ref.read(activeScreenShareSourceProvider.notifier).set(null);
+        state = state.copyWith(
+          errorMessage: kVoiceSessionErrorScreenShareToggle,
         );
       } else {
         await applicator.setScreenShareEnabled(

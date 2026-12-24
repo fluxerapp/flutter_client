@@ -28,38 +28,16 @@ bool shouldReapplyDesktopAudioOutputOnDeviceChange({
   return availableOutputDeviceIds.contains(configuredOutputDeviceId);
 }
 
-bool shouldClearMissingDesktopOutputDevice({
+bool shouldClearMissingDesktopDevice({
   required bool isDesktop,
-  required bool outputChanged,
-  required String configuredOutputDeviceId,
-  required Set<String> availableOutputDeviceIds,
+  required bool devicesChanged,
+  required String configuredDeviceId,
+  required Set<String> availableDeviceIds,
 }) {
-  if (!isDesktop || !outputChanged) {
-    return false;
-  }
-  if (!isExplicitVoiceDeviceId(configuredOutputDeviceId)) {
-    return false;
-  }
-  return !availableOutputDeviceIds.contains(configuredOutputDeviceId);
-}
-
-bool shouldRefreshMicrophoneOnAudioRouteChange({
-  required bool isIos,
-  required bool isAndroid,
-  required bool isForeground,
-  required String configuredInputDeviceId,
-  required Set<String> availableInputDeviceIds,
-}) {
-  if (isAndroid) {
-    return false;
-  }
-  if (isIos) {
-    return isForeground;
-  }
-  if (!isExplicitVoiceDeviceId(configuredInputDeviceId)) {
-    return false;
-  }
-  return !availableInputDeviceIds.contains(configuredInputDeviceId);
+  return isDesktop &&
+      devicesChanged &&
+      isExplicitVoiceDeviceId(configuredDeviceId) &&
+      !availableDeviceIds.contains(configuredDeviceId);
 }
 
 bool didAudioDeviceIdsChange({
@@ -74,16 +52,6 @@ bool didAudioDeviceIdsChange({
   }
   return previous.any((String deviceId) => !current.contains(deviceId));
 }
-
-bool didAudioInputDeviceIdsChange({
-  required Set<String>? previous,
-  required Set<String> current,
-}) => didAudioDeviceIdsChange(previous: previous, current: current);
-
-bool didAudioOutputDeviceIdsChange({
-  required Set<String>? previous,
-  required Set<String> current,
-}) => didAudioDeviceIdsChange(previous: previous, current: current);
 
 const Duration kAndroidMicrophoneRestartWindow = Duration(minutes: 1);
 

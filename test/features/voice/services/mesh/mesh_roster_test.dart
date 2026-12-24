@@ -4,6 +4,8 @@ import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   const String channelId = 'c1';
   const String self = 'conn-self';
 
@@ -62,6 +64,64 @@ void main() {
         connectionId: self,
       );
       expect(targets?.keys, <String>['conn-a']);
+    });
+  });
+
+  group('syncRoster', () {
+    late VoiceMeshTransport mesh;
+
+    setUp(() {
+      mesh = VoiceMeshTransport(
+        connectionId: self,
+        userId: 'u-self',
+        guildId: null,
+        channelId: channelId,
+        iceServers: const <VoiceIceServer>[],
+        sendSignal:
+            ({
+              required String? guildId,
+              required String channelId,
+              required String to,
+              required Map<String, Object?> data,
+            }) => true,
+        onRemoteAudioTrack: (_) {},
+      );
+    });
+
+    tearDown(() => mesh.close());
+
+    test('keeps peers while the call converts to a standard call', () {
+      expect(mesh.syncRoster(<VoiceState>[voice(self), voice('conn-a')]), (
+        added: 1,
+        removed: 0,
+      ));
+      final VoiceMeshPeer peer = mesh.peers.single;
+      expect(
+        mesh.syncRoster(<VoiceState>[voice(self), voice('conn-a', p2p: false)]),
+        (added: 0, removed: 0),
+      );
+      expect(
+        mesh.syncRoster(<VoiceState>[
+          voice(self, p2p: false),
+          voice('conn-a', p2p: false),
+          voice('conn-b'),
+        ]),
+        (added: 0, removed: 0),
+      );
+      expect(mesh.peers.single, same(peer));
+      expect(mesh.participantCount, 2);
+    });
+
+    test('drops a peer that leaves the channel', () {
+      mesh.syncRoster(<VoiceState>[voice(self), voice('conn-a')]);
+      expect(
+        mesh.syncRoster(<VoiceState>[
+          voice(self),
+          voice('conn-a', channel: 'other'),
+        ]),
+        (added: 0, removed: 1),
+      );
+      expect(mesh.peers, isEmpty);
     });
   });
 

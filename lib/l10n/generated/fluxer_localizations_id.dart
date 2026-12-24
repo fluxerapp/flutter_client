@@ -5942,10 +5942,6 @@ class FluxerLocalizationsId extends FluxerLocalizations {
       'Gerakan yang dikurangi membatasi stiker untuk menganimasikan interaksi. Pilih selalu menganimasikan untuk menimpa.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'Defaultnya adalah animasi saat interaksi di perangkat seluler untuk menghemat baterai.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'Gerakan';
 
   @override
@@ -6370,6 +6366,10 @@ class FluxerLocalizationsId extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'Dalam obrolan suara';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'Koneksi gagal';
@@ -20781,6 +20781,9 @@ class FluxerLocalizationsId extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';

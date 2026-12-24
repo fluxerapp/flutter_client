@@ -176,7 +176,7 @@ class AppSessionHooks implements SessionHooks {
 
   Future<void> _shrink(AccountSession session) async {
     try {
-      await session.database.customStatement('PRAGMA shrink_memory');
+      await session.database.releaseMemory();
     } on Object catch (error) {
       talker.debug('[Accounts] Could not shrink a database: $error');
     }

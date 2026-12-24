@@ -107,7 +107,7 @@ void main() {
         reason:
             'Flatpak allows talking to the watcher, so its property decides',
       );
-    });
+    }, skip: !Platform.isLinux);
 
     test(
       'reports a host once a watcher appears after starting without one',
@@ -139,6 +139,7 @@ void main() {
               'up, so its NameOwnerChanged signal is watched',
         );
       },
+      skip: !Platform.isLinux,
     );
 
     test('reports no host without a session bus', () async {

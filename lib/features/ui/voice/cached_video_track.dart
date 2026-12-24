@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
+import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/voice/providers/track_handoff_provider.dart';
 import 'package:fluxer_app/features/voice/utils/media/track_renderer_cache.dart';
 import 'package:fluxer_app/features/voice/utils/pip/video_surface_registry.dart';
@@ -39,9 +40,10 @@ class VoiceCachedVideoTrack extends ConsumerStatefulWidget {
 }
 
 class _RendererHold {
-  _RendererHold(this.key);
+  _RendererHold(this.key, this.track);
 
   final String key;
+  final VideoTrack track;
   var released = false;
 }
 
@@ -133,7 +135,7 @@ class _VoiceCachedVideoTrackState extends ConsumerState<VoiceCachedVideoTrack>
 
   void _bind(String key) {
     _releaseHold();
-    final _RendererHold hold = _RendererHold(key);
+    final _RendererHold hold = _RendererHold(key, widget.track);
     _hold = hold;
     _registerSurface(key);
     final RTCVideoRenderer? ready = _cache.retainIfPresent(key);
@@ -168,6 +170,7 @@ class _VoiceCachedVideoTrackState extends ConsumerState<VoiceCachedVideoTrack>
 
   void _releaseHold() {
     final _RendererHold? hold = _hold;
+    final RTCVideoRenderer? renderer = _renderer;
     _hold = null;
     _setRenderer(null);
     _built = null;
@@ -176,6 +179,22 @@ class _VoiceCachedVideoTrackState extends ConsumerState<VoiceCachedVideoTrack>
     }
     hold.released = true;
     _cache.release(hold.key);
+    if (renderer != null) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _reattachShared(renderer, hold),
+      );
+    }
+  }
+
+  void _reattachShared(RTCVideoRenderer renderer, _RendererHold hold) {
+    if (!_cache.isHeld(hold.key) || renderer.srcObject != null) {
+      return;
+    }
+    try {
+      renderer.srcObject = hold.track.mediaStream;
+    } on Object catch (error) {
+      talker.debug('[Voice] Reattaching a shared renderer failed: $error');
+    }
   }
 
   @override

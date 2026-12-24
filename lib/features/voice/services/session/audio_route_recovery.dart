@@ -3,18 +3,16 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
-import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
-import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:fluxer_app/features/voice/utils/audio/route_recovery.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
-import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
 import 'package:fluxer_voice/fluxer_voice.dart' show VoiceAudioSessionEvent;
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -70,6 +68,23 @@ class AudioRouteRecovery {
     }
     _mediaDeviceChangeSubscription = Hardware.instance.onDeviceChange.stream
         .listen(_scheduleAudioRouteRecovery);
+    if (isFluxerDesktopOs) {
+      unawaited(
+        _runAudioRouteRecoveryStep('seedKnownDevices', _seedKnownDevices),
+      );
+    }
+  }
+
+  Future<void> _seedKnownDevices() async {
+    final StreamSubscription<Object?>? subscription =
+        _mediaDeviceChangeSubscription;
+    final List<MediaDevice> devices = await Hardware.instance
+        .enumerateDevices();
+    if (!identical(subscription, _mediaDeviceChangeSubscription)) {
+      return;
+    }
+    _lastKnownInputDeviceIds ??= _audioInputDeviceIds(devices);
+    _lastKnownOutputDeviceIds ??= _audioOutputDeviceIds(devices);
   }
 
   void _onNativeVoiceAudioSessionEvent(VoiceAudioSessionEvent event) {
@@ -122,8 +137,6 @@ class AudioRouteRecovery {
       _scheduleAndroidMicrophoneRestart(reason);
       return;
     }
-    final Room? room = state.liveKitRoom;
-    final VoiceMeshTransport? mesh = state.mesh;
     if (!shouldRecoverVoiceAudioOnDeviceChange(
           isConnected: state.isConnected,
           hasLiveKitRoom: _ctx.connection.hasTransport(),
@@ -145,25 +158,12 @@ class AudioRouteRecovery {
       )
       ..add(now);
     talker.info('[VoiceRoute] restarting microphone: $reason');
-    final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
-    final VoiceSettingsApplicator applicator = _ctx.hotSwap
-        .voiceSettingsApplicator();
     _isRecoveringAudioRoute = true;
     try {
-      await _runAudioRouteRecoveryStep('restartAndroidMicrophone', () async {
-        if (mesh != null) {
-          await mesh.refreshMicrophone(
-            options: applicator.buildAudioCaptureOptions(settings),
-            inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
-          );
-        } else if (room != null) {
-          await applicator.refreshMicrophoneAfterRouteChange(
-            room: room,
-            settings: settings,
-            channelBitrate: await _ctx.localAudio.currentChannelBitrate(),
-          );
-        }
-      });
+      await _runAudioRouteRecoveryStep(
+        'restartAndroidMicrophone',
+        _ctx.localAudio.refreshMicrophone,
+      );
     } finally {
       _isRecoveringAudioRoute = false;
     }
@@ -246,8 +246,6 @@ class AudioRouteRecovery {
       });
       return;
     }
-    final Room? room = state.liveKitRoom;
-    final VoiceMeshTransport? mesh = state.mesh;
     if (!shouldRecoverVoiceAudioOnDeviceChange(
       isConnected: state.isConnected,
       hasLiveKitRoom: _ctx.connection.hasTransport(),
@@ -255,11 +253,11 @@ class AudioRouteRecovery {
       return;
     }
 
-    final bool inputChanged = didAudioInputDeviceIdsChange(
+    final bool inputChanged = didAudioDeviceIdsChange(
       previous: _lastKnownInputDeviceIds,
       current: inputIds,
     );
-    final bool outputChanged = didAudioOutputDeviceIdsChange(
+    final bool outputChanged = didAudioDeviceIdsChange(
       previous: _lastKnownOutputDeviceIds,
       current: outputIds,
     );
@@ -312,12 +310,8 @@ class AudioRouteRecovery {
     }
 
     final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
-    final VoiceSettingsApplicator applicator = _ctx.hotSwap
-        .voiceSettingsApplicator();
-    final bool isAndroid = Platform.isAndroid;
     final bool isIos = Platform.isIOS;
-    final bool isMobile = isAndroid || isIos;
-    final bool isDesktop = !isMobile;
+    final bool isDesktop = !isIos && !Platform.isAndroid;
 
     _isRecoveringAudioRoute = true;
     try {
@@ -331,11 +325,11 @@ class AudioRouteRecovery {
           'applyDesktopAudioOutput',
           () => _ctx.localAudio.applyAudioOutputDevice(settings.outputDeviceId),
         );
-      } else if (shouldClearMissingDesktopOutputDevice(
+      } else if (shouldClearMissingDesktopDevice(
         isDesktop: isDesktop,
-        outputChanged: outputChanged,
-        configuredOutputDeviceId: settings.outputDeviceId,
-        availableOutputDeviceIds: outputIds,
+        devicesChanged: outputChanged,
+        configuredDeviceId: settings.outputDeviceId,
+        availableDeviceIds: outputIds,
       )) {
         await _runAudioRouteRecoveryStep('clearDesktopAudioOutput', () async {
           await ref
@@ -343,32 +337,27 @@ class AudioRouteRecovery {
               .setOutputDeviceId(kDefaultVoiceDeviceId);
         });
       }
-      if (inputChanged &&
-          shouldRefreshMicrophoneOnAudioRouteChange(
-            isIos: isIos,
-            isAndroid: isAndroid,
-            isForeground:
-                ref.read(appUiForegroundProvider) ||
-                WidgetsBinding.instance.lifecycleState ==
-                    AppLifecycleState.resumed,
-            configuredInputDeviceId: settings.inputDeviceId,
-            availableInputDeviceIds: inputIds,
-          ) &&
-          _ctx.localAudio.shouldPublishMicrophone()) {
-        await _runAudioRouteRecoveryStep('refreshMicrophone', () async {
-          if (mesh != null) {
-            await mesh.refreshMicrophone(
-              options: applicator.buildAudioCaptureOptions(settings),
-              inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
-            );
-          } else if (room != null) {
-            await applicator.refreshMicrophoneAfterRouteChange(
-              room: room,
-              settings: settings,
-              channelBitrate: await _ctx.localAudio.currentChannelBitrate(),
-            );
-          }
+      if (shouldClearMissingDesktopDevice(
+        isDesktop: isDesktop,
+        devicesChanged: inputChanged,
+        configuredDeviceId: settings.inputDeviceId,
+        availableDeviceIds: inputIds,
+      )) {
+        await _runAudioRouteRecoveryStep('clearDesktopAudioInput', () async {
+          await ref
+              .read(voiceSettingsProvider.notifier)
+              .setInputDeviceId(kDefaultVoiceDeviceId);
         });
+      } else if (isIos &&
+          inputChanged &&
+          (ref.read(appUiForegroundProvider) ||
+              WidgetsBinding.instance.lifecycleState ==
+                  AppLifecycleState.resumed) &&
+          _ctx.localAudio.shouldPublishMicrophone()) {
+        await _runAudioRouteRecoveryStep(
+          'refreshMicrophone',
+          _ctx.localAudio.refreshMicrophone,
+        );
       }
     } finally {
       _isRecoveringAudioRoute = false;

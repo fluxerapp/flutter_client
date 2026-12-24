@@ -37,6 +37,8 @@ class DmVoiceCallFullscreenPage extends ConsumerStatefulWidget {
 
 class _DmVoiceCallFullscreenPageState
     extends ConsumerState<DmVoiceCallFullscreenPage> {
+  static const Duration _kOverlayFade = Duration(milliseconds: 240);
+
   @override
   void initState() {
     super.initState();
@@ -69,20 +71,23 @@ class _DmVoiceCallFullscreenPageState
     }
   }
 
-  String _resolveAppBarTitle(FluxerLocalizations l10n) {
-    final conversations = ref.read(
-      dmViewModelProvider.select((s) => s.conversations),
+  String _watchAppBarTitle(FluxerLocalizations l10n) {
+    final String resolved = ref.watch(
+      dmViewModelProvider.select((s) {
+        final DmConversation? dm = findDmById(
+          s.conversations,
+          widget.channelId,
+        );
+        return dm == null ? '' : dmConversationDisplayName(l10n, dm);
+      }),
     );
-    final dm = findDmById(conversations, widget.channelId);
-    final String resolved = dm == null
-        ? ''
-        : dmConversationDisplayName(l10n, dm);
     return resolved.isNotEmpty ? resolved : l10n.dmVoiceFullscreenTitle;
   }
 
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    final String title = _watchAppBarTitle(l10n);
     final bool usePhoneVoiceOverlay = isHandheldVoiceOverlay(context);
     final bool inThisChannel = ref.watch(
       voiceSessionProvider.select(
@@ -110,7 +115,9 @@ class _DmVoiceCallFullscreenPageState
             child: IgnorePointer(
               ignoring: usePhoneVoiceOverlay && !showsOverlay,
               child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 240),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : _kOverlayFade,
                 opacity: showsOverlay ? 1 : 0,
                 child: AppBar(
                   backgroundColor: usePhoneVoiceOverlay
@@ -123,7 +130,7 @@ class _DmVoiceCallFullscreenPageState
                       : null,
                   automaticallyImplyLeading: false,
                   title: Text(
-                    _resolveAppBarTitle(l10n),
+                    title,
                     style: context.textStyles.channelName,
                     overflow: TextOverflow.ellipsis,
                   ),

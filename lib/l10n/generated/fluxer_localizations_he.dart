@@ -5894,10 +5894,6 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
       'הפחתת תנועה מגבילה מדבקות להנפשה בעת אינטראקציה. בחר באפשרות \"הנפש תמיד\" כדי לעקוף.';
 
   @override
-  String get accessibilityStickersDefaultsOnMobile =>
-      'ברירת המחדל היא אנימציה בעת אינטראקציה בנייד כדי לשמר את חיי הסוללה.';
-
-  @override
   String get accessibilityMotionGroupTitle => 'תנועה';
 
   @override
@@ -6320,6 +6316,10 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
 
   @override
   String get voiceInChat => 'בצ\'אט קולי';
+
+  @override
+  String get voiceErrorGatewayReconnecting =>
+      'Fluxer is reconnecting. Wait until you\'re back online, then try again.';
 
   @override
   String get voiceConnectionFailed => 'החיבור נכשל';
@@ -20533,6 +20533,9 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
 
   @override
   String get stageJoinAndWait => 'You can join now and wait.';
+
+  @override
+  String get stageResizeChat => 'Resize chat';
 
   @override
   String get stageChat => 'Chat';
