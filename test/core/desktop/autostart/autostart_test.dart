@@ -1,3 +1,4 @@
+import 'package:dbus/dbus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/desktop/autostart/autostart.dart';
 
@@ -95,5 +96,72 @@ void main() {
       'StartupNotify=false\n',
       reason: 'StartupWMClass is the Wayland app id the runner sets',
     );
+  });
+
+  group('Flatpak Background portal helpers', () {
+    test('builds RequestBackground options with commandline only when enabled', () {
+      final Map<String, DBusValue> enableOpts = flatpakBackgroundRequestOptions(
+        enabled: true,
+        handleToken: 'tok_1',
+        reason: 'Start automatically',
+      );
+      expect((enableOpts['autostart']! as DBusBoolean).value, isTrue);
+      expect((enableOpts['background']! as DBusBoolean).value, isTrue);
+      expect(
+        enableOpts['commandline']!.asStringArray().toList(),
+        const <String>['fluxer_oxygen', kDesktopAutostartLaunchArg],
+      );
+
+      final Map<String, DBusValue> disableOpts =
+          flatpakBackgroundRequestOptions(
+            enabled: false,
+            handleToken: 'tok_2',
+            reason: 'Stop autostart',
+          );
+      expect((disableOpts['autostart']! as DBusBoolean).value, isFalse);
+      expect(disableOpts.containsKey('commandline'), isFalse);
+    });
+
+    test('parses portal Response autostart result and ignores rejections', () {
+      expect(
+        parseFlatpakBackgroundResponse(<DBusValue>[
+          const DBusUint32(0),
+          DBusDict.stringVariant(const <String, DBusValue>{
+            'autostart': DBusBoolean(true),
+            'background': DBusBoolean(true),
+          }),
+        ]),
+        isTrue,
+      );
+      expect(
+        parseFlatpakBackgroundResponse(<DBusValue>[
+          const DBusUint32(0),
+          DBusDict.stringVariant(const <String, DBusValue>{
+            'autostart': DBusBoolean(false),
+          }),
+        ]),
+        isFalse,
+      );
+      expect(
+        parseFlatpakBackgroundResponse(<DBusValue>[
+          const DBusUint32(1),
+          DBusDict.stringVariant(const <String, DBusValue>{
+            'autostart': DBusBoolean(true),
+          }),
+        ]),
+        isNull,
+      );
+    });
+
+    test('resolves Flatpak state file inside XDG_CONFIG_HOME', () {
+      expect(
+        flatpakAutostartStatePath(
+          environment: const <String, String>{
+            'XDG_CONFIG_HOME': '/home/u/.var/app/com.fluxer.oxygen.custom/config',
+          },
+        ),
+        '/home/u/.var/app/com.fluxer.oxygen.custom/config/flatpak-autostart-enabled',
+      );
+    });
   });
 }

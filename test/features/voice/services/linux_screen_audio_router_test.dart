@@ -156,6 +156,20 @@ void main() {
       final ({Set<(int, int)> toAdd, Set<(int, int)> toRemove}) firefoxDiff =
           computeScreenAudioLinkDiff(graph, targetAppKey: 'bin:firefox');
       expect(firefoxDiff.toAdd, <(int, int)>{(1002, 2001), (1003, 2002)});
+
+      // Muted sentinel tears down existing links and adds none.
+      final PipeWireGraphSnapshot linkedGraph = PipeWireGraphSnapshot(
+        playbackNodes: graph.playbackNodes,
+        sinkInputPorts: graph.sinkInputPorts,
+        existingLinks: const <(int, int)>{(1002, 2001), (1003, 2002)},
+      );
+      final ({Set<(int, int)> toAdd, Set<(int, int)> toRemove}) mutedDiff =
+          computeScreenAudioLinkDiff(
+            linkedGraph,
+            targetAppKey: kLinuxScreenAudioMutedKey,
+          );
+      expect(mutedDiff.toAdd, isEmpty);
+      expect(mutedDiff.toRemove, <(int, int)>{(1002, 2001), (1003, 2002)});
     });
 
     test('matches flutter_webrtc loopback source-output IDs only for this app', () {

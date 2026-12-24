@@ -59,7 +59,8 @@ class DesktopTray with WindowListener {
   bool _quitting = false;
   bool _trayHostAvailable = false;
   Timer? _trayHostLossTimer;
-  ({bool colored, MonochromeTrayIconTone tone})? _iconStyle;
+  ({bool colored, MonochromeTrayIconTone tone, DesktopTrayBadge badge})?
+  _iconStyle;
   String? _visibilityLabelShown;
 
   static StatusIcon _defaultCreateIcon({required VoidCallback onActivated}) =>
@@ -135,19 +136,24 @@ class DesktopTray with WindowListener {
     }
   }
 
-  ({bool colored, MonochromeTrayIconTone tone}) _currentIconStyle() => (
+  ({bool colored, MonochromeTrayIconTone tone, DesktopTrayBadge badge})
+  _currentIconStyle() => (
     colored: _preferences.coloredTrayIcon,
     tone: _preferences.monochromeTrayIconTone,
+    badge: _menuState.badge,
   );
 
   Future<void> _refreshIcon() async {
-    final ({bool colored, MonochromeTrayIconTone tone}) style =
-        _currentIconStyle();
+    final ({bool colored, MonochromeTrayIconTone tone, DesktopTrayBadge badge})
+    style = _currentIconStyle();
     if (style == _iconStyle) {
       return;
     }
     _iconStyle = style;
-    final String iconPath = await resolveDesktopTrayIcon(_preferences);
+    final String iconPath = await resolveDesktopTrayIcon(
+      _preferences,
+      badge: style.badge,
+    );
     final StatusIcon? icon = _icon;
     if (icon == null) {
       return;
@@ -161,12 +167,15 @@ class DesktopTray with WindowListener {
   Future<void> _createTray() async {
     _trayVisible = true;
     final int generation = ++_trayGeneration;
-    final ({bool colored, MonochromeTrayIconTone tone}) style =
-        _currentIconStyle();
+    final ({bool colored, MonochromeTrayIconTone tone, DesktopTrayBadge badge})
+    style = _currentIconStyle();
     _iconStyle = style;
     StatusIcon? icon;
     try {
-      final String iconPath = await resolveDesktopTrayIcon(_preferences);
+      final String iconPath = await resolveDesktopTrayIcon(
+        _preferences,
+        badge: style.badge,
+      );
       if (!_trayVisible || generation != _trayGeneration) {
         return;
       }
@@ -225,9 +234,12 @@ class DesktopTray with WindowListener {
     );
     _guard('update menu', () {
       icon
-        ..setTooltip(state.productName)
+        ..setTooltip(state.tooltip)
         ..setMenu(menu);
     });
+    if (_iconStyle != null && _currentIconStyle() != _iconStyle) {
+      unawaited(_refreshIcon());
+    }
   }
 
   void _guard(String action, void Function() run) {

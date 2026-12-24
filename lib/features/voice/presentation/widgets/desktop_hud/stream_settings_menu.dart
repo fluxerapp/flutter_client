@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
@@ -10,6 +11,7 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_quality_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_quality_submenu.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_settings_view_provider.dart';
+import 'package:fluxer_app/features/voice/services/linux_screen_audio_router.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_capability.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_labels.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
@@ -80,6 +82,15 @@ class VoiceStreamSettingsMenu extends ConsumerWidget {
           ),
         ],
         const FluxerMenuDivider(),
+        if (Platform.isLinux && LinuxScreenAudioRouter.instance.isRunning)
+          VoiceStreamQualitySubmenu(
+            label:
+                Localizations.localeOf(context).languageCode.toLowerCase() ==
+                    'pt'
+                ? 'Fonte de áudio'
+                : 'Audio source',
+            builder: (BuildContext _) => const _LinuxScreenAudioSourceItems(),
+          ),
         if (!screenSharePortalPicksSource &&
             screenShareCapturesSystemAudio &&
             screenShareAudioToggleAvailable)
@@ -136,5 +147,81 @@ class VoiceStreamSettingsMenu extends ConsumerWidget {
             resolution,
             quality.frameRate,
           );
+  }
+}
+
+class _LinuxScreenAudioSourceItems extends StatefulWidget {
+  const _LinuxScreenAudioSourceItems();
+
+  @override
+  State<_LinuxScreenAudioSourceItems> createState() =>
+      _LinuxScreenAudioSourceItemsState();
+}
+
+class _LinuxScreenAudioSourceItemsState
+    extends State<_LinuxScreenAudioSourceItems> {
+  List<LinuxAudioPlaybackApp> _apps = const <LinuxAudioPlaybackApp>[];
+  String? _selectedKey = LinuxScreenAudioRouter.instance.activeTargetAppKey;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadApps());
+  }
+
+  Future<void> _loadApps() async {
+    final List<LinuxAudioPlaybackApp> apps = await LinuxScreenAudioRouter
+        .instance
+        .listPlaybackApps();
+    if (!mounted) {
+      return;
+    }
+    setState(() => _apps = apps);
+  }
+
+  void _select(String? key) {
+    setState(() => _selectedKey = key);
+    unawaited(LinuxScreenAudioRouter.instance.setTargetApp(key));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isPortuguese =
+        Localizations.localeOf(context).languageCode.toLowerCase() == 'pt';
+    final bool selectedMissing =
+        _selectedKey != null &&
+        _selectedKey != kLinuxScreenAudioMutedKey &&
+        !_apps.any((LinuxAudioPlaybackApp app) => app.key == _selectedKey);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        FluxerMenuRadioItem(
+          label: isPortuguese
+              ? 'Todo o sistema (sem eco)'
+              : 'All apps (no echo)',
+          isSelected: _selectedKey == null,
+          onPressed: () => _select(null),
+        ),
+        FluxerMenuRadioItem(
+          label: isPortuguese ? 'Mudo (sem áudio)' : 'Muted (no audio)',
+          isSelected: _selectedKey == kLinuxScreenAudioMutedKey,
+          onPressed: () => _select(kLinuxScreenAudioMutedKey),
+        ),
+        if (_apps.isNotEmpty || selectedMissing) const FluxerMenuDivider(),
+        if (selectedMissing)
+          FluxerMenuRadioItem(
+            label: _selectedKey!,
+            isSelected: true,
+            onPressed: () => _select(_selectedKey),
+          ),
+        for (final LinuxAudioPlaybackApp app in _apps)
+          FluxerMenuRadioItem(
+            label: app.displayName,
+            isSelected: _selectedKey == app.key,
+            onPressed: () => _select(app.key),
+          ),
+      ],
+    );
   }
 }

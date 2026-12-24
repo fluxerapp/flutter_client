@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/talker.dart';
 
 const String _kSinkNamePrefix = 'fluxer_screen_audio_';
+const String kLinuxScreenAudioMutedKey = '__muted__';
 const Duration _kCommandTimeout = Duration(seconds: 2);
 const Duration _kResyncDebounce = Duration(milliseconds: 120);
 
@@ -334,18 +335,20 @@ List<LinuxAudioPlaybackApp> playbackAppsFromGraph(PipeWireGraphSnapshot graph) {
   }
   final Set<int> sinkInIds = <int>{sinkPorts.left!.id, sinkPorts.right!.id};
   final Set<(int, int)> desired = <(int, int)>{};
-  for (final PipeWirePlaybackNode node in graph.playbackNodes) {
-    if (targetAppKey != null && node.appKey != targetAppKey) {
-      continue;
-    }
-    final ({PipeWirePort? left, PipeWirePort? right}) out = _pickStereoPorts(
-      node.outputPorts,
-    );
-    if (out.left != null) {
-      desired.add((out.left!.id, sinkPorts.left!.id));
-    }
-    if (out.right != null) {
-      desired.add((out.right!.id, sinkPorts.right!.id));
+  if (targetAppKey != kLinuxScreenAudioMutedKey) {
+    for (final PipeWirePlaybackNode node in graph.playbackNodes) {
+      if (targetAppKey != null && node.appKey != targetAppKey) {
+        continue;
+      }
+      final ({PipeWirePort? left, PipeWirePort? right}) out = _pickStereoPorts(
+        node.outputPorts,
+      );
+      if (out.left != null) {
+        desired.add((out.left!.id, sinkPorts.left!.id));
+      }
+      if (out.right != null) {
+        desired.add((out.right!.id, sinkPorts.right!.id));
+      }
     }
   }
   final Set<(int, int)> currentForSink = <(int, int)>{
@@ -446,6 +449,8 @@ class LinuxScreenAudioRouter {
   bool get isSupported => Platform.isLinux;
 
   bool get isRunning => _running;
+
+  String? get activeTargetAppKey => _running ? _targetAppKey : preferredTargetAppKey;
 
   String? get _flatpakId => Platform.environment['FLATPAK_ID'];
 

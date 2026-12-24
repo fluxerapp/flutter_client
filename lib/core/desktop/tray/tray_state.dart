@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/badge/app_icon_badge_provider.dart';
+import 'package:fluxer_app/core/desktop/tray/tray_icon.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_update_provider.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_updater.dart';
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
@@ -54,6 +56,7 @@ class DesktopTrayMenuState {
     required this.selfDeaf,
     required this.updaterEnabled,
     required this.updateAvailable,
+    this.unreadCount = 0,
   });
 
   final FluxerLocalizations l10n;
@@ -67,6 +70,30 @@ class DesktopTrayMenuState {
   final bool selfDeaf;
   final bool updaterEnabled;
   final bool updateAvailable;
+  final int unreadCount;
+
+  DesktopTrayBadge get badge => resolveDesktopTrayBadge(
+    inVoice: inVoice,
+    selfMute: selfMute,
+    selfDeaf: selfDeaf,
+    unreadCount: unreadCount,
+  );
+
+  String get tooltip {
+    if (inVoice) {
+      final String base = voiceChannelLabel == null
+          ? productName
+          : '$productName — $voiceChannelLabel';
+      if (selfDeaf) {
+        return '$base (${l10n.voiceParticipantTooltipDeafened})';
+      }
+      if (selfMute) {
+        return '$base (${l10n.voiceParticipantTooltipMuted})';
+      }
+      return base;
+    }
+    return unreadCount > 0 ? '$productName ($unreadCount)' : productName;
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -81,7 +108,8 @@ class DesktopTrayMenuState {
       other.selfMute == selfMute &&
       other.selfDeaf == selfDeaf &&
       other.updaterEnabled == updaterEnabled &&
-      other.updateAvailable == updateAvailable;
+      other.updateAvailable == updateAvailable &&
+      other.unreadCount == unreadCount;
 
   @override
   int get hashCode => Object.hash(
@@ -96,6 +124,7 @@ class DesktopTrayMenuState {
     selfDeaf,
     updaterEnabled,
     updateAvailable,
+    unreadCount,
   );
 }
 
@@ -143,6 +172,9 @@ final Provider<DesktopTrayMenuState> desktopTrayMenuStateProvider =
         updaterEnabled: OxygenUpdater.isInitialized,
         updateAvailable:
             ref.watch(oxygenUpdateProvider) == OxygenUpdateStatus.available,
+        unreadCount: currentUserId != null
+            ? (ref.watch(appIconBadgeProvider)?.count ?? 0)
+            : 0,
       );
     });
 

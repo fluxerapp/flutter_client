@@ -27,9 +27,12 @@ Future<VoiceSettingsState?> showPortalScreenShareSetup(
 }) {
   final FluxerLocalizations l10n = FluxerLocalizations.of(context);
   VoiceSettingsState draft = settings.copyWith(shareScreenAudio: false);
+  final String? preferredKey =
+      LinuxScreenAudioRouter.instance.preferredTargetAppKey;
   String selectedAudioAppKey =
-      LinuxScreenAudioRouter.instance.preferredTargetAppKey ??
-      _kAllAppsAudioKey;
+      preferredKey == null || preferredKey == kLinuxScreenAudioMutedKey
+      ? _kAllAppsAudioKey
+      : preferredKey;
   List<LinuxAudioPlaybackApp> playbackApps = const <LinuxAudioPlaybackApp>[];
   bool loadedApps = false;
   return FluxerModal.show<VoiceSettingsState>(
