@@ -27,6 +27,9 @@ fi
 if [[ ! -f "$out/libfluxer_voice_plugin.so" || packages/fluxer_voice/native/src/noise_filter.cc -nt "$out/libfluxer_voice_plugin.so" ]]; then
   bash tool/linux_flatpak/build_local_voice_plugin.sh
 fi
+if [[ ! -f "$out/libflutter_webrtc_plugin.so" || tool/linux_flatpak/build_local_webrtc_plugin.sh -nt "$out/libflutter_webrtc_plugin.so" ]]; then
+  bash tool/linux_flatpak/build_local_webrtc_plugin.sh
+fi
 
 # The checkout already contains the generated localizations and Riverpod files.
 # Assemble in a separate tree to avoid regenerating all 41 locales and to keep
@@ -67,7 +70,7 @@ files="$app/files"
 mkdir -p "$files"/{bin,share/applications,share/icons/hicolor/512x512/apps,share/metainfo}
 cp -a --reflink=auto "$source_dir/files/oxygen" "$files/"
 install -m755 "$out/fluxer_oxygen" "$files/oxygen/"
-install -m644 "$work/libapp.so" "$out/libflutter_secure_storage_linux_plugin.so" "$out/libfluxer_voice_plugin.so" "$files/oxygen/lib/"
+install -m644 "$work/libapp.so" "$out/libflutter_secure_storage_linux_plugin.so" "$out/libfluxer_voice_plugin.so" "$out/libflutter_webrtc_plugin.so" "$files/oxygen/lib/"
 ln -s ../oxygen/fluxer_oxygen "$files/bin/fluxer_oxygen"
 sed "s/^name=$base$/name=$id/" "$source_dir/metadata" > "$app/metadata"
 # Cap glibc malloc arenas to prevent 90+ WebRTC/Flutter threads from holding

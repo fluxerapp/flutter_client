@@ -1,6 +1,6 @@
 # HANDOFF — Fluxer Oxygen Local (Voz, Áudio, Anti-ruído, Bandeja KDE, Atalhos Wayland e PiP)
 
-Data: 2026-12-23  
+Data: 2026-12-24  
 Branch: `codex/oxygen-desktop`  
 Repositório: `/home/quini/Documentos/ChatGPT/Fluxer Oxygen`
 
@@ -31,6 +31,9 @@ Repositório: `/home/quini/Documentos/ChatGPT/Fluxer Oxygen`
   - Liga via `pw-link` as portas de saída dos aplicativos de reprodução (`Stream/Output/Audio`), **excluindo automaticamente** os streams do próprio Fluxer Oxygen (`WEBRTC VoiceEngine` / `fluxer_oxygen` / `FLATPAK_ID`) para eliminar eco da chamada.
   - Redireciona automaticamente o stream `"System audio loopback"` do `flutter_webrtc` via `pactl move-source-output` (com `LC_ALL=C` para independência de idioma) e acompanha novos apps em tempo real via `pactl subscribe`, descarregando o módulo ao encerrar o compartilhamento ou sair da call.
 - **Seletor no modal pré-portal (`portal_setup.dart`):** ao ativar *Compartilhar áudio*, permite escolher **Todo o sistema (sem eco)** (padrão) ou **um aplicativo específico** atualmente reproduzindo áudio.
+- **Correção da janela duplicada do seletor de tela no Wayland/KDE (`tool/linux_flatpak/build_local_webrtc_plugin.sh`, `tool/linux_flatpak/build_local.sh`):**
+  - **Causa raiz:** na primeira chamada de `getDisplayMedia` com `source_id == "0"`, o `flutter_screen_capture.cc` chamava `BuildDesktopSourcesList(["screen"], true)`, instanciando `RTCDesktopMediaListImpl` na `libwebrtc.so` — cujo construtor já chamava `capturer_->Start()` e abria a 1ª janela do portal XDG ScreenCast enquanto `CreateDesktopCapturer` + `Start()` abria a 2ª janela lado a lado.
+  - **Solução:** recompilação local isolada de `libflutter_webrtc_plugin.so` (em cópia temporária, sem tocar em `~/.pub-cache`, mantendo `HAVE_LIBPULSE` ativo) com um `WaylandPortalScreenSource` sintético (vtable e offset `+8` verificados 1:1 contra `MediaSourceImpl` via `static_assert`) quando `XDG_SESSION_TYPE=wayland` e `source_id == "0"`, pulando `BuildDesktopSourcesList` para abrir sempre apenas uma janela do portal.
 
 ### Atalhos globais e Push-to-Talk no Wayland/KDE (`org.freedesktop.portal.GlobalShortcuts`)
 - **Cliente XDG Portal (`lib/features/input/services/linux_global_shortcuts.dart` + `global_shortcuts_provider.dart`):** integra `org.freedesktop.portal.GlobalShortcuts` (v1/v2) no Linux/Wayland, convertendo atalhos para a sintaxe XKB (`CTRL+SHIFT+m`, `F13`, `grave`, etc.), escutando `Activated` (press) e `Deactivated` (release — suportando Push-to-Talk e Push-to-Mute mesmo em jogos/outras janelas), habilitando a opção **Atalho global** em `row_menus.dart` e expondo o botão **Configurar atalhos globais (Wayland)** em Configurações → Atalhos (`ConfigureShortcuts` v2 do KDE).
