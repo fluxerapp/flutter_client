@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
@@ -432,7 +434,7 @@ void main() {
     final List<MethodCall> engineCalls = audioCalls
         .where((MethodCall c) => c.method == 'setEngineAvailability')
         .toList();
-    expect(engineCalls, isNotEmpty);
+    expect(engineCalls, Platform.isMacOS ? isNotEmpty : isEmpty);
     for (final MethodCall engineCall in engineCalls) {
       expect(
         (engineCall.arguments as Map<Object?, Object?>).values,
