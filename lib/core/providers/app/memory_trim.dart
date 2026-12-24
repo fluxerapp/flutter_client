@@ -82,9 +82,7 @@ Future<void> _trimMessageCache(WidgetRef ref) async {
 
 Future<void> _shrinkDatabaseMemory(WidgetRef ref) async {
   try {
-    await ref
-        .read(fluxerDatabaseProvider)
-        .customStatement('PRAGMA shrink_memory;');
+    await ref.read(fluxerDatabaseProvider).releaseMemory();
   } on Object catch (error, stackTrace) {
     talker.warning(
       '[Memory] Failed to shrink database memory',

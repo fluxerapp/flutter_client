@@ -1,4 +1,6 @@
-import 'package:drift/drift.dart' show Value;
+import 'dart:async';
+
+import 'package:drift/drift.dart' show TableUpdateQuery, Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 
@@ -116,6 +118,98 @@ void main() {
     row = await db.channelDao.getChannelById('t1');
     expect(row?.messageCount, 0);
     expect(row?.totalMessageSent, 1);
+  });
+
+  group('thread counters', () {
+    late FluxerDatabase db;
+
+    setUp(() async {
+      db = openTestDatabase();
+      await db.channelDao.upsertChannels(<ChannelsCompanion>[
+        _thread('t1'),
+        _thread('t2', parentId: 'other'),
+      ]);
+    });
+
+    Future<List<T>> record<T>(Stream<T> stream) async {
+      final List<T> seen = <T>[];
+      final StreamSubscription<T> sub = stream.listen(seen.add);
+      addTearDown(sub.cancel);
+      await pumpEventQueue();
+      return seen;
+    }
+
+    test('reach the streams that show them', () async {
+      final List<int?> byId = await record(
+        db.channelDao
+            .watchChannelById('t1')
+            .map((Channel? row) => row?.messageCount),
+      );
+      final List<List<int?>> byParent = await record(
+        db.threadDao
+            .watchThreadsForParent('p1')
+            .map(
+              (List<Channel> rows) => <int?>[
+                for (final Channel row in rows) row.messageCount,
+              ],
+            ),
+      );
+
+      await db.transaction(
+        () => db.threadDao.bumpMessageCounters('t1', delta: 2),
+      );
+      await pumpEventQueue();
+
+      expect(byId, <int?>[1, 3]);
+      expect(byParent, <List<int?>>[
+        <int?>[1],
+        <int?>[3],
+      ]);
+    });
+
+    test('do not reload channel lists or other parents', () async {
+      final List<Object> all = await record(
+        db.channelDao.watchAllChannels(includeThreads: true),
+      );
+      final List<Object> guild = await record(
+        db.threadDao.watchActiveThreadsForGuild('g1'),
+      );
+      final List<Object> tables = await record(
+        db.tableUpdates(TableUpdateQuery.onTable(db.channels)),
+      );
+      final List<Object> other = await record(
+        db.threadDao.watchThreadsForParent('other'),
+      );
+
+      await db.threadDao.bumpMessageCounters('t1', delta: 1);
+      await db.threadDao.setMemberCount('t1', 9);
+      await pumpEventQueue();
+
+      expect(all, hasLength(1));
+      expect(guild, hasLength(1));
+      expect(tables, isEmpty);
+      expect(other, hasLength(1));
+      expect((await db.channelDao.getChannelById('t1'))?.memberCount, 9);
+    });
+
+    test('never show a count that was rolled back', () async {
+      final List<int?> counts = await record(
+        db.channelDao
+            .watchChannelById('t1')
+            .map((Channel? row) => row?.messageCount),
+      );
+
+      await expectLater(
+        db.transaction(() async {
+          await db.threadDao.bumpMessageCounters('t1', delta: 1);
+          throw StateError('rolled back');
+        }),
+        throwsStateError,
+      );
+      await pumpEventQueue();
+
+      expect(counts, <int?>[1]);
+    });
   });
 
   test('pruneArchived drops old unjoined archived threads', () async {

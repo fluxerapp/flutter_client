@@ -54,12 +54,10 @@ void main() {
 
   test('snowflake range compares ids numerically', () async {
     await db.messageDao.upsertMessage(_row('99'));
-    final List<Message> rows = await db.messageDao.getMessagesInSnowflakeRange(
-      'c1',
-      '99',
-      '200',
+    expect(
+      await db.messageDao.getMessageIdsInSnowflakeRange('c1', '99', '200'),
+      <String>['99', '100', '200'],
     );
-    expect(rows.map((Message m) => m.id), <String>['99', '100', '200']);
   });
 
   test('per-channel trim keeps the newest rows and preserved ids', () async {

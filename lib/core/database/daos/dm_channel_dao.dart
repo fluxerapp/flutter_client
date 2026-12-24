@@ -89,13 +89,12 @@ class DmChannelDao extends DatabaseAccessor<FluxerDatabase>
         DmChannelsCompanion(unreadCount: Value(count)),
       );
 
-  Future<void> incrementUnreadCount(String channelId) async {
-    final row = await getDmChannelById(channelId);
-    if (row == null) {
-      return;
-    }
-    await updateUnreadCount(channelId, row.unreadCount + 1);
-  }
+  Future<void> incrementUnreadCount(String channelId) =>
+      (update(dmChannels)..where((d) => d.id.equals(channelId))).write(
+        DmChannelsCompanion.custom(
+          unreadCount: dmChannels.unreadCount + const Constant<int>(1),
+        ),
+      );
 
   Future<void> deleteDmChannel(String channelId) =>
       (delete(dmChannels)..where((d) => d.id.equals(channelId))).go();
@@ -128,45 +127,47 @@ class DmChannelDao extends DatabaseAccessor<FluxerDatabase>
     );
   }
 
-  Future<void> addRecipientId(String channelId, String userId) async {
-    final DmChannel? row = await getDmChannelById(channelId);
-    if (row == null) {
-      return;
-    }
-    final List<String> recipientIds = _parseRecipientIds(row.recipientIds);
-    if (recipientIds.contains(userId)) {
-      return;
-    }
-    final List<String> updated = <String>[...recipientIds, userId];
-    await (update(dmChannels)..where((d) => d.id.equals(channelId))).write(
-      DmChannelsCompanion(
-        recipientIds: Value(jsonEncode(updated)),
-        recipientCount: Value(updated.length + 1),
-        recipientId: recipientIds.isEmpty
-            ? Value(userId)
-            : const Value.absent(),
-      ),
-    );
-  }
+  Future<void> addRecipientId(String channelId, String userId) =>
+      transaction(() async {
+        final DmChannel? row = await getDmChannelById(channelId);
+        if (row == null) {
+          return;
+        }
+        final List<String> recipientIds = _parseRecipientIds(row.recipientIds);
+        if (recipientIds.contains(userId)) {
+          return;
+        }
+        final List<String> updated = <String>[...recipientIds, userId];
+        await (update(dmChannels)..where((d) => d.id.equals(channelId))).write(
+          DmChannelsCompanion(
+            recipientIds: Value(jsonEncode(updated)),
+            recipientCount: Value(updated.length + 1),
+            recipientId: recipientIds.isEmpty
+                ? Value(userId)
+                : const Value.absent(),
+          ),
+        );
+      });
 
-  Future<void> removeRecipientId(String channelId, String userId) async {
-    final DmChannel? row = await getDmChannelById(channelId);
-    if (row == null) {
-      return;
-    }
-    final List<String> updated = _parseRecipientIds(
-      row.recipientIds,
-    ).where((String id) => id != userId).toList();
-    await (update(dmChannels)..where((d) => d.id.equals(channelId))).write(
-      DmChannelsCompanion(
-        recipientIds: Value(jsonEncode(updated)),
-        recipientCount: Value(updated.length + 1),
-        recipientId: updated.isEmpty
-            ? const Value.absent()
-            : Value(updated.first),
-      ),
-    );
-  }
+  Future<void> removeRecipientId(String channelId, String userId) =>
+      transaction(() async {
+        final DmChannel? row = await getDmChannelById(channelId);
+        if (row == null) {
+          return;
+        }
+        final List<String> updated = _parseRecipientIds(
+          row.recipientIds,
+        ).where((String id) => id != userId).toList();
+        await (update(dmChannels)..where((d) => d.id.equals(channelId))).write(
+          DmChannelsCompanion(
+            recipientIds: Value(jsonEncode(updated)),
+            recipientCount: Value(updated.length + 1),
+            recipientId: updated.isEmpty
+                ? const Value.absent()
+                : Value(updated.first),
+          ),
+        );
+      });
 
   List<String> _parseRecipientIds(String json) {
     try {

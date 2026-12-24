@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:fluxer_app/core/database/drift_stream_utils.dart';
 
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/keyed_row_watcher.dart';
 import 'package:fluxer_app/core/database/tables/relationships.dart';
 
 part 'relationship_dao.g.dart';
@@ -25,12 +26,20 @@ class RelationshipDao extends DatabaseAccessor<FluxerDatabase>
   Stream<List<Relationship>> watchRelationships() =>
       select(relationships).watch().suppressDriftCancellation;
 
+  late final KeyedRowWatcher<String, Relationship> _rowWatcher =
+      KeyedRowWatcher<String, Relationship>(
+        updates: () => tableUpdates(TableUpdateQuery.onTable(relationships)),
+        load: (List<String> userIds) async => <String, Relationship>{
+          for (final Relationship row in await getRelationshipsFor(userIds))
+            row.userId: row,
+        },
+      );
+
   Stream<Relationship?> watchRelationship(String userId) =>
-      (select(relationships)
-            ..where((r) => r.userId.equals(userId))
-            ..limit(1))
-          .watchSingleOrNull()
-          .suppressDriftCancellation;
+      _rowWatcher.watch(userId);
+
+  Future<List<Relationship>> getRelationshipsFor(List<String> userIds) =>
+      (select(relationships)..where((r) => r.userId.isIn(userIds))).get();
 
   Future<Relationship?> getRelationship(String userId) =>
       (select(relationships)

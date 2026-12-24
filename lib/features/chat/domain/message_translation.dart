@@ -67,10 +67,15 @@ class TranslatedText {
 }
 
 class MessageTranslationSnapshot {
-  const MessageTranslationSnapshot({required this.content, this.translation});
+  const MessageTranslationSnapshot({
+    required this.content,
+    this.translation,
+    this.clientNonce,
+  });
 
   final String content;
   final MessageTranslation? translation;
+  final String? clientNonce;
 }
 
 class MessageTranslationUnavailableException implements Exception {

@@ -787,10 +787,10 @@ class MessageRepository {
     }
     final String oldestId = networkPage.first.id;
     final String newestId = networkPage.last.id;
-    final List<db.Message> localRows = await _db.messageDao
-        .getMessagesInSnowflakeRange(channelId, oldestId, newestId);
+    final List<String> localIds = await _db.messageDao
+        .getMessageIdsInSnowflakeRange(channelId, oldestId, newestId);
     final List<String> staleIds = networkPageStaleLocalIds(
-      localMessageIds: localRows.map((db.Message row) => row.id),
+      localMessageIds: localIds,
       networkPage: networkPage,
     );
     await _db.messageDao.deleteMessages(channelId, staleIds);

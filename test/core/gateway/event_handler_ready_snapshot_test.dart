@@ -269,6 +269,41 @@ void main() {
       fail('server row not updated within timeout');
     }
 
+    test('a cached READY trim keeps the message a draft replies to', () async {
+      final FluxerDatabase database = openTestDatabase();
+      await database.messageDao.upsertMessages(<MessagesCompanion>[
+        for (int i = 0; i < 102; i++)
+          MessagesCompanion.insert(
+            id: '${1000 + i}',
+            channelId: 'c-kept',
+            authorId: '100',
+            content: 'message $i',
+            timestamp: DateTime.utc(2026).add(Duration(seconds: i)),
+          ),
+      ]);
+      await database.composerDraftDao.upsertDraft(
+        channelId: 'c-kept',
+        content: '',
+        replyToMessageId: '1000',
+      );
+      final GatewayEventHandler handler = GatewayEventHandler(
+        database: database,
+        isCacheOwnedBy: (_) async => true,
+      );
+
+      await sendReady(
+        handler,
+        sessionId: 'session-1',
+        rawGuilds: <Map<String, dynamic>>[
+          _guild(channelIds: <String>['c-kept'], roleIds: <String>['g1']),
+        ],
+      );
+
+      expect(await database.messageDao.getMessage('c-kept', '1000'), isNotNull);
+      expect(await database.messageDao.getMessage('c-kept', '1001'), isNull);
+      expect(await database.messageDao.getMessage('c-kept', '1002'), isNotNull);
+    });
+
     test('GUILD_CREATE stores the guild member and online counts', () async {
       final FluxerDatabase database = openTestDatabase();
       final GatewayEventHandler handler = GatewayEventHandler(

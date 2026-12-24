@@ -3,6 +3,7 @@ import 'package:fluxer_app/core/database/bulk_upsert.dart';
 import 'package:fluxer_app/core/database/drift_stream_utils.dart';
 
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/keyed_row_watcher.dart';
 import 'package:fluxer_app/core/database/tables/read_states.dart';
 import 'package:fluxer_app/features/channels/data/read_state_repository.dart';
 
@@ -25,10 +26,17 @@ class ReadStateDao extends DatabaseAccessor<FluxerDatabase>
   Stream<List<ReadState>> watchReadStates() =>
       select(readStates).watch().suppressDriftCancellation;
 
+  late final KeyedRowWatcher<String, ReadState> _rowWatcher =
+      KeyedRowWatcher<String, ReadState>(
+        updates: () => tableUpdates(TableUpdateQuery.onTable(readStates)),
+        load: (List<String> channelIds) async => <String, ReadState>{
+          for (final ReadState row in await getReadStatesFor(channelIds))
+            row.channelId: row,
+        },
+      );
+
   Stream<ReadState?> watchReadState(String channelId) =>
-      (select(readStates)..where((r) => r.channelId.equals(channelId)))
-          .watchSingleOrNull()
-          .suppressDriftCancellation;
+      _rowWatcher.watch(channelId);
 
   Future<void> upsertReadState(ReadStatesCompanion state) =>
       into(readStates).insertOnConflictUpdate(state);
@@ -43,19 +51,12 @@ class ReadStateDao extends DatabaseAccessor<FluxerDatabase>
   }
 
   Future<void> updatePinTimestamp(String channelId, String? timestamp) =>
-      transaction(() async {
-        final existing = await getReadState(channelId);
-        await upsertReadState(
-          ReadStatesCompanion(
-            channelId: Value(channelId),
-            lastMessageId: Value(existing?.lastMessageId),
-            mentionCount: Value(existing?.mentionCount ?? 0),
-            lastPinTimestamp: Value(timestamp),
-            manual: Value(existing?.manual ?? false),
-            stickyUnreadMessageId: Value(existing?.stickyUnreadMessageId),
-          ),
-        );
-      });
+      upsertReadState(
+        ReadStatesCompanion(
+          channelId: Value(channelId),
+          lastPinTimestamp: Value(timestamp),
+        ),
+      );
 
   Future<void> setManual(String channelId, {required bool manual}) =>
       setManualUnread(

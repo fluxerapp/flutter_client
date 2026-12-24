@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/database/bulk_upsert.dart';
 import 'package:fluxer_app/core/database/drift_stream_utils.dart';
 
 import 'package:fluxer_app/core/database/fluxer_database.dart';
+import 'package:fluxer_app/core/database/keyed_row_watcher.dart';
 import 'package:fluxer_app/core/database/tables/users.dart';
 
 part 'user_dao.g.dart';
@@ -26,11 +27,15 @@ class UserDao extends DatabaseAccessor<FluxerDatabase> with _$UserDaoMixin {
     return (select(users)..where((u) => u.id.isIn(ids))).get();
   }
 
-  Stream<User?> watchUserById(String id) =>
-      (select(users)..where((u) => u.id.equals(id)))
-          .watchSingleOrNull()
-          .distinct()
-          .suppressDriftCancellation;
+  late final KeyedRowWatcher<String, User> _rowWatcher =
+      KeyedRowWatcher<String, User>(
+        updates: () => tableUpdates(TableUpdateQuery.onTable(users)),
+        load: (List<String> ids) async => <String, User>{
+          for (final User row in await getUsersByIds(ids)) row.id: row,
+        },
+      );
+
+  Stream<User?> watchUserById(String id) => _rowWatcher.watch(id);
 
   Stream<List<User>> watchUsersByIds(List<String> ids) {
     if (ids.isEmpty) {

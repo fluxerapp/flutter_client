@@ -67,23 +67,13 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     ];
     final Map<MessageKey, MessageTranslationSnapshot> existing =
         snapshots ?? await getTranslationSnapshots(keys);
-    final List<MessageKey> nonceLookupKeys = <MessageKey>[
-      for (final MessagesCompanion message in messageList)
-        if (_keyOf(message) case final MessageKey key
-            when !message.clientNonce.present ||
-                message.clientNonce.value == null)
-          key,
-    ];
-    final Map<MessageKey, String> existingNonces = await _clientNonces(
-      nonceLookupKeys,
-    );
     final List<MessagesCompanion> companions = <MessagesCompanion>[
       for (final MessagesCompanion message in await _keepKnownPollResults(
         messageList,
       ))
         _keepExistingNonce(
           _clearStaleTranslation(message, existing[_keyOf(message)]?.content),
-          existingNonces[_keyOf(message)],
+          existing[_keyOf(message)]?.clientNonce,
         ),
     ];
     await batch((b) {
@@ -184,15 +174,13 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
 
   Future<List<TypedResult>> _selectByKeys(
     Iterable<MessageKey> keys,
-    List<Expression<Object>> columns, {
-    Expression<bool>? filter,
-  }) async {
+    List<Expression<Object>> columns,
+  ) async {
     final List<TypedResult> rows = <TypedResult>[];
     for (final List<MessageKey> chunk in _chunked(keys.toList())) {
-      final Expression<bool> matches = _matchesKeys(chunk);
       final query = selectOnly(messages)
         ..addColumns(columns)
-        ..where(filter == null ? matches : matches & filter);
+        ..where(_matchesKeys(chunk));
       rows.addAll(await query.get());
     }
     return rows;
@@ -264,6 +252,7 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
       messages.translatedSourceContent,
       messages.translationTargetLanguage,
       messages.translationShowOriginal,
+      messages.clientNonce,
     ]);
     return <MessageKey, MessageTranslationSnapshot>{
       for (final TypedResult row in rows)
@@ -272,6 +261,7 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
           id: row.read(messages.id)!,
         ): MessageTranslationSnapshot(
           content: row.read(messages.content)!,
+          clientNonce: row.read(messages.clientNonce),
           translation: MessageTranslation.tryParse(
             translatedContent: row.read(messages.translatedContent),
             sourceLanguage: row.read(messages.translationSourceLanguage),
@@ -312,27 +302,6 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
       return message;
     }
     return message.copyWith(clientNonce: Value(existingNonce));
-  }
-
-  Future<Map<MessageKey, String>> _clientNonces(List<MessageKey> keys) async {
-    final List<TypedResult> rows = await _selectByKeys(keys, [
-      messages.channelId,
-      messages.id,
-      messages.clientNonce,
-    ], filter: messages.clientNonce.isNotNull());
-    final Map<MessageKey, String> nonces = <MessageKey, String>{};
-    for (final TypedResult row in rows) {
-      final String? nonce = row.read(messages.clientNonce);
-      if (nonce == null || nonce.isEmpty) {
-        continue;
-      }
-      nonces[(
-            channelId: row.read(messages.channelId)!,
-            id: row.read(messages.id)!,
-          )] =
-          nonce;
-    }
-    return nonces;
   }
 
   Future<Message?> getMessage(String channelId, String id) => (select(
@@ -399,22 +368,22 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
             ..limit(1))
           .getSingleOrNull();
 
-  Future<String?> newestServerMessageId(String channelId) async {
-    final Message? row =
-        await (select(messages)
-              ..where(
-                (m) =>
-                    m.channelId.equals(channelId) &
-                    m.deliveryState.equals(MessageDeliveryState.sent.index),
-              )
-              ..orderBy([
-                (m) => OrderingTerm.desc(m.id.cast<int>()),
-                (m) => OrderingTerm.desc(m.timestamp),
-              ])
-              ..limit(1))
-            .getSingleOrNull();
-    return row?.id;
-  }
+  Future<String?> newestServerMessageId(String channelId) =>
+      (selectOnly(messages)
+            ..addColumns([messages.id])
+            ..where(
+              messages.channelId.equals(channelId) &
+                  messages.deliveryState.equals(
+                    MessageDeliveryState.sent.index,
+                  ),
+            )
+            ..orderBy([
+              OrderingTerm.desc(messages.id.cast<int>()),
+              OrderingTerm.desc(messages.timestamp),
+            ])
+            ..limit(1))
+          .map((TypedResult row) => row.read(messages.id)!)
+          .getSingleOrNull();
 
   Future<int> countRecentMessagesAfter(
     String channelId, {
@@ -534,23 +503,24 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
         .get();
   }
 
-  Future<List<Message>> getMessagesInSnowflakeRange(
+  Future<List<String>> getMessageIdsInSnowflakeRange(
     String channelId,
     String oldestId,
     String newestId,
   ) =>
-      (select(messages)
+      (selectOnly(messages)
+            ..addColumns([messages.id])
             ..where(
-              (m) =>
-                  m.channelId.equals(channelId) &
-                  m.id.cast<int>().isBiggerOrEqual(
+              messages.channelId.equals(channelId) &
+                  messages.id.cast<int>().isBiggerOrEqual(
                     Variable<String>(oldestId).cast<int>(),
                   ) &
-                  m.id.cast<int>().isSmallerOrEqual(
+                  messages.id.cast<int>().isSmallerOrEqual(
                     Variable<String>(newestId).cast<int>(),
                   ),
             )
-            ..orderBy([(m) => OrderingTerm.asc(m.id.cast<int>())]))
+            ..orderBy([OrderingTerm.asc(messages.id.cast<int>())]))
+          .map((TypedResult row) => row.read(messages.id)!)
           .get();
 
   Future<Message?> getPreviousMessage(String channelId, String beforeId) async {
@@ -712,22 +682,14 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     await attachedDatabase.messageSegmentDao.clipToStoredRows();
   }
 
-  Future<void> _deleteRowsOutsideKnownChannels() {
-    final $ChannelsTable channels = attachedDatabase.channels;
-    final $DmChannelsTable dmChannels = attachedDatabase.dmChannels;
-    return (delete(messages)..where(
-          (m) =>
-              m.channelId.isNotInQuery(
-                selectOnly(channels)
-                  ..addColumns(<Expression<Object>>[channels.id]),
-              ) &
-              m.channelId.isNotInQuery(
-                selectOnly(dmChannels)
-                  ..addColumns(<Expression<Object>>[dmChannels.id]),
-              ),
-        ))
-        .go();
-  }
+  Future<void> _deleteRowsOutsideKnownChannels() => customUpdate(
+    'DELETE FROM messages WHERE channel_id IN ( '
+    'SELECT DISTINCT channel_id FROM messages '
+    'WHERE channel_id NOT IN (SELECT id FROM channels) '
+    'AND channel_id NOT IN (SELECT id FROM dm_channels))',
+    updates: <TableInfo<Table, Object?>>{messages},
+    updateKind: UpdateKind.delete,
+  );
 
   Future<int> keepNewestMessagesForChannel(
     String channelId,
@@ -810,14 +772,6 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
     ];
   }
 
-  Future<int> keepNewestMessagesPerChannel(int limit) async {
-    int deleted = 0;
-    for (final String channelId in await channelsWithMoreMessagesThan(limit)) {
-      deleted += await keepNewestMessagesForChannel(channelId, limit);
-    }
-    return deleted;
-  }
-
   Future<Map<String, Message>> getLastMessageForChannels(
     List<String> channelIds,
   ) async {
@@ -830,27 +784,28 @@ class MessageDao extends DatabaseAccessor<FluxerDatabase>
   Future<Map<String, Message>> _getLastMessageForChannelsChunk(
     List<String> channelIds,
   ) async {
-    final String placeholders = List.filled(channelIds.length, '?').join(', ');
-    final List<Variable<String>> channelVariables = channelIds
-        .map(Variable<String>.new)
-        .toList();
+    final String values = List<String>.filled(
+      channelIds.length,
+      '(?)',
+    ).join(', ');
     final List<Message> latestMessages = await customSelect(
       '''
+      WITH ids(channel_id) AS (VALUES $values)
       SELECT m.channel_id, m.id, m.content, m.type, m.author_id,
              m.attachments_json, m.mentioned_user_ids_json, m.timestamp,
              m.embeds_json, m.poll_json
-      FROM messages m
-      INNER JOIN (
-        SELECT channel_id, MAX(CAST(id AS INTEGER)) AS max_snowflake
-        FROM messages
-        WHERE channel_id IN ($placeholders)
-        GROUP BY channel_id
-      ) latest
-        ON m.channel_id = latest.channel_id
-       AND CAST(m.id AS INTEGER) = latest.max_snowflake
-      WHERE m.channel_id IN ($placeholders)
+      FROM ids
+      CROSS JOIN messages m
+        ON m.rowid = (
+          SELECT latest.rowid FROM messages latest
+          WHERE latest.channel_id = ids.channel_id
+          ORDER BY CAST(latest.id AS INTEGER) DESC, latest.timestamp DESC
+          LIMIT 1
+        )
       ''',
-      variables: <Variable<Object>>[...channelVariables, ...channelVariables],
+      variables: <Variable<Object>>[
+        for (final String channelId in channelIds) Variable<String>(channelId),
+      ],
       readsFrom: <TableInfo<Table, Object?>>{messages},
     ).map(_messageFromDmListPreviewRow).get();
     return <String, Message>{
