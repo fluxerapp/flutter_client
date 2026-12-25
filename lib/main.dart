@@ -25,6 +25,7 @@ import 'package:fluxer_app/core/database/drift_stream_utils.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/database/sqlite_connection.dart';
 import 'package:fluxer_app/core/desktop/linux/desktop_integration.dart';
+import 'package:fluxer_app/core/desktop/linux/safe_connectivity_platform.dart';
 import 'package:fluxer_app/core/desktop/tray/tray.dart';
 import 'package:fluxer_app/core/desktop/updater/oxygen_updater.dart';
 import 'package:fluxer_app/core/desktop/window/window.dart';
@@ -209,6 +210,10 @@ Future<void> _bootstrapFluxer(List<String> args) async {
   }
   final Duration? processAge = androidProcessAge();
   FluxerAppZoomBinding.ensureInitialized();
+  if (Platform.isLinux) {
+    DartPluginRegistrant.ensureInitialized();
+    installSafeLinuxConnectivityPlatform();
+  }
   registerBundledLicenses();
   registerEnglishBackedIntlLocales();
   final Future<void> rootCertificates = _bootstrapStep(
