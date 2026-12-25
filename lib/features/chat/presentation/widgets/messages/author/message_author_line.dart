@@ -135,8 +135,7 @@ class MessageAuthorLine extends StatelessWidget {
           if (timestamp != null)
             _AuthorLinePart(
               gap: _kTimestampGap * scale,
-              breakBefore: true,
-              keepGapOnWrap: !preview,
+              breakBefore: preview,
               wrapBaseline: timestampLineBaseline,
               child: timestamp,
             ),
@@ -183,7 +182,6 @@ typedef _PartSpec = ({
   double gap,
   bool isName,
   bool breakBefore,
-  bool keepGapOnWrap,
   double? wrapBaseline,
   double? middle,
   bool snap,
@@ -194,7 +192,6 @@ class _AuthorLinePartData extends ContainerBoxParentData<RenderBox> {
     gap: 0,
     isName: false,
     breakBefore: false,
-    keepGapOnWrap: false,
     wrapBaseline: null,
     middle: null,
     snap: false,
@@ -207,7 +204,6 @@ class _AuthorLinePart extends ParentDataWidget<_AuthorLinePartData> {
     required super.child,
     bool isName = false,
     bool breakBefore = false,
-    bool keepGapOnWrap = false,
     double? wrapBaseline,
     double? middle,
     bool snap = false,
@@ -215,7 +211,6 @@ class _AuthorLinePart extends ParentDataWidget<_AuthorLinePartData> {
          gap: gap,
          isName: isName,
          breakBefore: breakBefore,
-         keepGapOnWrap: keepGapOnWrap,
          wrapBaseline: wrapBaseline,
          middle: middle,
          snap: snap,
@@ -386,7 +381,7 @@ class _RenderAuthorLineFlow extends RenderBox
       if (lineHasContent && x + gap + unitWidth > maxWidth + 0.01) {
         line += 1;
         wrapBaselines.add(first.wrapBaseline);
-        x = first.keepGapOnWrap ? first.gap : 0;
+        x = 0;
       } else {
         x += gap;
       }

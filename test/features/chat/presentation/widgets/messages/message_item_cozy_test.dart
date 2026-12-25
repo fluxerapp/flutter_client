@@ -145,7 +145,7 @@ void main() {
     );
 
     messageItemTestWidgets(
-      'timestamp wraps below an author name that fills the line',
+      'an author name that fills the line truncates beside the timestamp',
       (tester) async {
         const String longName = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
         final DateTime now = DateTime.now();
@@ -174,14 +174,14 @@ void main() {
           tester.renderObject<RenderParagraph>(nameFinder).didExceedMaxLines,
           isTrue,
         );
-        expect(name.right, lessThanOrEqualTo(320 - 16));
-        expect(stamp.top, greaterThanOrEqualTo(name.bottom));
-        expect(stamp.left, moreOrLessEquals(name.left + 7.2));
+        expect(stamp.right, lessThanOrEqualTo(320 - 16));
+        expect(stamp.top, lessThan(name.bottom));
+        expect(stamp.left, moreOrLessEquals(name.right + 7.2));
       },
     );
 
     messageItemTestWidgets(
-      'timestamp wraps while a fitting author name stays whole',
+      'timestamp stays on the line when the author name only fits alone',
       (tester) async {
         final DateTime now = DateTime.now();
         final DateTime timestamp = DateTime(now.year, now.month, now.day, 12);
@@ -219,10 +219,14 @@ void main() {
         final Rect stamp = tester.getRect(timestampFinder);
         expect(
           tester.renderObject<RenderParagraph>(nameFinder).didExceedMaxLines,
-          isFalse,
+          isTrue,
         );
-        expect(stamp.top, greaterThanOrEqualTo(nameRect.bottom));
-        expect(stamp.left, moreOrLessEquals(nameRect.left + 7.2));
+        expect(stamp.top, lessThan(nameRect.bottom));
+        expect(stamp.left, moreOrLessEquals(nameRect.right + 7.2));
+        expect(
+          stamp.right,
+          lessThanOrEqualTo(nameRect.left + lineWidth + 0.01),
+        );
       },
     );
 
