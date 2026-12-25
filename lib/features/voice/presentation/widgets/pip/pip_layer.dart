@@ -72,6 +72,7 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
   var _expandWaitFrames = 0;
   var _holdCollapseAtFullscreen = false;
   Size? _pipCardSize;
+  Size? _viewportSize;
   var _desktop = false;
   double? _resizeWidth;
   double _resizeStartWidth = 0;
@@ -216,11 +217,14 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
     );
   }
 
+  Size _effectiveViewport(BuildContext context) =>
+      _viewportSize ?? MediaQuery.sizeOf(context);
+
   Rect _expandTarget({Size? pipSize}) {
     return _slotRect() ??
         _lastSlotRect ??
         voicePipFallbackExpandRect(
-          viewport: MediaQuery.sizeOf(context),
+          viewport: _effectiveViewport(context),
           padding: MediaQuery.paddingOf(context),
           pipSize: pipSize,
         );
@@ -517,6 +521,7 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
 
   Widget _buildPip({
     required BuildContext context,
+    required Size viewport,
     required String tileId,
     required Widget video,
     required bool hasVideo,
@@ -527,7 +532,6 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
         parseVoiceParticipantTileId(tileId);
     final bool isScreen =
         parsed?.source == VoiceParticipantTileSource.screenShare;
-    final Size viewport = MediaQuery.sizeOf(context);
     final Size measured = _desktop
         ? voicePipDesktopCardSize(
             viewport,
@@ -880,7 +884,7 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
   }
 
   Rect _currentPipRect({required String? featuredTileId}) {
-    final Size viewport = MediaQuery.sizeOf(context);
+    final Size viewport = _effectiveViewport(context);
     final ({String identity, VoiceParticipantTileSource source})? parsed =
         featuredTileId == null
         ? null
@@ -1024,25 +1028,35 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
             key: ValueKey<String>(featuredTileId),
             child: VoicePipVideo(tileId: featuredTileId),
           );
-    return Stack(
-      children: <Widget>[
-        widget.child,
-        if (showOverlay && featuredVideo != null)
-          AnimatedBuilder(
-            animation: _flightTick,
-            child: featuredVideo,
-            builder: (BuildContext context, Widget? video) {
-              return _buildPip(
-                context: context,
-                tileId: featuredTileId,
-                video: video!,
-                hasVideo: hasFeaturedVideo,
-                storedOrigin: pipPlacement,
-                screenReaderActive: screenReaderActive,
-              );
-            },
-          ),
-      ],
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final Size viewport =
+            constraints.hasBoundedWidth && constraints.hasBoundedHeight
+            ? constraints.biggest
+            : MediaQuery.sizeOf(context);
+        _viewportSize = viewport;
+        return Stack(
+          children: <Widget>[
+            widget.child,
+            if (showOverlay && featuredVideo != null)
+              AnimatedBuilder(
+                animation: _flightTick,
+                child: featuredVideo,
+                builder: (BuildContext context, Widget? video) {
+                  return _buildPip(
+                    context: context,
+                    viewport: viewport,
+                    tileId: featuredTileId,
+                    video: video!,
+                    hasVideo: hasFeaturedVideo,
+                    storedOrigin: pipPlacement,
+                    screenReaderActive: screenReaderActive,
+                  );
+                },
+              ),
+          ],
+        );
+      },
     );
   }
 }
