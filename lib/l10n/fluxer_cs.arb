@@ -12385,10 +12385,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "Ve výchozím nastavení se animace na mobilu spouští při interakci, aby se šetřila baterie.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "Pohyb",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."

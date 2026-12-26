@@ -5859,10 +5859,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "Mặc định là ảnh động khi tương tác trên di động để tiết kiệm pin.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "Chuyển động",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."

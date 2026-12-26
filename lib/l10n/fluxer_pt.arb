@@ -32,7 +32,7 @@
     "@splashConnectionLost": {
         "description": "Fallback headline on splash when gateway is unavailable (web parity)."
     },
-    "splashViewOnStatusPage": "Ver no status da página",
+    "splashViewOnStatusPage": "Ver na página de estado",
     "@splashViewOnStatusPage": {
         "description": "Link under incident title on splash to open the status page."
     },
@@ -40,7 +40,7 @@
     "@splashConnectionIssuesPrompt": {
         "description": "Prompt above status links on splash after a long wait."
     },
-    "splashStatusPageLink": "Página de status",
+    "splashStatusPageLink": "Página de estado",
     "@splashStatusPageLink": {
         "description": "Link label to the public service status site."
     },
@@ -232,7 +232,7 @@
     "@accountExpired": {
         "description": "Label shown on accounts with expired sessions."
     },
-    "accountSessionExpiredNotice": "Sua sessão de {name} expirou. Faça login novamente.",
+    "accountSessionExpiredNotice": "A tua sessão de {name} expirou. Inicia sessão de novo.",
     "@accountSessionExpiredNotice": {
         "description": "Notice above the sign-in form when a saved account's session expired. {name} is the account's username.",
         "placeholders": {
@@ -253,11 +253,11 @@
     "@profileTabMenuSwitchAccounts": {
         "description": "Menu item to open the account switcher from the profile tab."
     },
-    "statusChangeSheetTitle": "Definir status",
+    "statusChangeSheetTitle": "Definir estado",
     "@statusChangeSheetTitle": {
         "description": "Title for the status change bottom sheet."
     },
-    "statusOnlineStatusSection": "Status online",
+    "statusOnlineStatusSection": "Estado online",
     "@statusOnlineStatusSection": {
         "description": "Section header for presence status options."
     },
@@ -269,7 +269,7 @@
     "@statusIdle": {
         "description": "Idle presence status label."
     },
-    "statusDnd": "Não perturbe",
+    "statusDnd": "Não incomodar",
     "@statusDnd": {
         "description": "Do not disturb presence status label."
     },
@@ -337,15 +337,15 @@
     "@statusInvisibleDescription": {
         "description": "Description shown for the invisible status option."
     },
-    "customStatusSetTitle": "Definir status personalizado",
+    "customStatusSetTitle": "Definir um estado personalizado",
     "@customStatusSetTitle": {
         "description": "Title for the custom status editor."
     },
-    "customStatusCurrentHint": "Status personalizado",
+    "customStatusCurrentHint": "Estado personalizado",
     "@customStatusCurrentHint": {
         "description": "Hint label for the current custom status row."
     },
-    "customStatusClear": "Limpar status personalizado",
+    "customStatusClear": "Limpar estado personalizado",
     "@customStatusClear": {
         "description": "Action to remove the current custom status."
     },
@@ -429,7 +429,7 @@
     "@resetPasswordMismatch": {
         "description": "Error when password and confirmation don't match."
     },
-    "recoverAccountTitle": "Recupere sua conta",
+    "recoverAccountTitle": "Recupera a tua conta",
     "@recoverAccountTitle": {
         "description": "Title of the screen where someone resets their password with a recovery kit."
     },
@@ -437,11 +437,11 @@
     "@recoverAccountDescription": {
         "description": "Description on the account recovery screen."
     },
-    "recoverAccountNoKit": "Sem kit de recuperação? Peça a um administrador desta instância um link para redefinir sua senha.",
+    "recoverAccountNoKit": "Sem kit de recuperação? Pede a um administrador desta instância um link para redefinir a tua palavra-passe.",
     "@recoverAccountNoKit": {
         "description": "Hint under the account recovery form for people without a recovery kit."
     },
-    "recoveryKitTitle": "Seu kit de recuperação",
+    "recoveryKitTitle": "O teu kit de recuperação",
     "@recoveryKitTitle": {
         "description": "Title of the sheet that shows a newly created account recovery kit."
     },
@@ -457,7 +457,7 @@
     "@recoveryKitRecoveredDescription": {
         "description": "Recovery kit sheet description shown after someone recovers their account with a recovery key."
     },
-    "recoveryKitWarning": "Qualquer pessoa com esta chave pode redefinir sua senha. Nunca a compartilhe.",
+    "recoveryKitWarning": "Qualquer pessoa com esta chave pode redefinir a tua palavra-passe. Nunca a partilhes.",
     "@recoveryKitWarning": {
         "description": "Warning under the recovery key in the recovery kit sheet."
     },
@@ -486,11 +486,11 @@
     "@recoveryKitCreatedAtLabel": {
         "description": "Label for the creation date on the saved recovery kit."
     },
-    "recoveryKitQrCaption": "Escaneie para abrir a página de recuperação com seus dados preenchidos.",
+    "recoveryKitQrCaption": "Faz scan para abrir a página de recuperação com os teus dados preenchidos.",
     "@recoveryKitQrCaption": {
         "description": "Caption under the QR code on the saved recovery kit."
     },
-    "recoveryKitStepsTitle": "Como recuperar sua conta",
+    "recoveryKitStepsTitle": "Como recuperar a tua conta",
     "@recoveryKitStepsTitle": {
         "description": "Heading above the recovery steps on the saved recovery kit."
     },
@@ -503,7 +503,7 @@
             }
         }
     },
-    "recoveryKitStepEnter": "Digite seu nome de usuário e esta chave de recuperação.",
+    "recoveryKitStepEnter": "Escreve o teu nome de utilizador e esta chave de recuperação.",
     "@recoveryKitStepEnter": {
         "description": "Second recovery step on the saved recovery kit."
     },
@@ -515,11 +515,11 @@
     "@recoveryKitBackupCodesTitle": {
         "description": "Heading above the two-factor backup codes on the saved recovery kit."
     },
-    "recoveryKitBackupCodesNote": "Cada código funciona uma vez no lugar do seu app autenticador.",
+    "recoveryKitBackupCodesNote": "Cada código funciona uma vez no lugar da tua aplicação autenticadora.",
     "@recoveryKitBackupCodesNote": {
         "description": "Note under the two-factor backup codes heading on the saved recovery kit."
     },
-    "recoveryKitBackupCodesFailed": "Não foi possível carregar seus códigos de backup.",
+    "recoveryKitBackupCodesFailed": "Não foi possível carregar os teus códigos de backup.",
     "@recoveryKitBackupCodesFailed": {
         "description": "Toast shown when the two-factor backup codes cannot be loaded, in the recovery kit sheet or from View codes in security settings."
     },
@@ -608,11 +608,11 @@
     "@registerUsernameSignInHint": {
         "description": "Helper text under the required username field when the instance uses usernames to sign in."
     },
-    "registerUsernameTaken": "Este nome de usuário já está em uso",
+    "registerUsernameTaken": "Este nome de utilizador já está em uso",
     "@registerUsernameTaken": {
         "description": "Registration form message when the chosen username belongs to someone else."
     },
-    "registerUsernameAvailable": "Este nome de usuário está disponível",
+    "registerUsernameAvailable": "Este nome de utilizador está disponível",
     "@registerUsernameAvailable": {
         "description": "Registration form message when the chosen username is free to use."
     },
@@ -1405,7 +1405,7 @@
     "@gifPickerNoResultsTitle": {
         "description": "GIF picker empty search title."
     },
-    "gifPickerNoResultsDescription": "Tente outro termo de pesquisa",
+    "gifPickerNoResultsDescription": "Tenta outro termo de pesquisa",
     "@gifPickerNoResultsDescription": {
         "description": "GIF picker empty search description."
     },
@@ -1709,11 +1709,11 @@
     "@premiumUpsellCustomizeTag": {
         "description": "Upsell text encouraging non-premium users to get Plutonium for tag customization."
     },
-    "fluxerTagUpdated": "Nome de usuário atualizada",
+    "fluxerTagUpdated": "Nome de utilizador atualizado",
     "@fluxerTagUpdated": {
         "description": "Success toast after username change."
     },
-    "fluxerTagUpdateFailed": "Falha ao atualizar Nome de usuário. Por favor, tente novamente.",
+    "fluxerTagUpdateFailed": "Falha ao atualizar nome de utilizador. Por favor tenta de novo.",
     "@fluxerTagUpdateFailed": {
         "description": "Error message when username update fails."
     },
@@ -1733,7 +1733,7 @@
     "@usernameLabel": {
         "description": "Label for the username field in profile settings."
     },
-    "claimAccountToChangeFluxerTag": "Reivindique sua conta para alterar sua Nome de usuário",
+    "claimAccountToChangeFluxerTag": "Reclama a tua conta para alterar o teu nome de utilizador",
     "@claimAccountToChangeFluxerTag": {
         "description": "Tooltip when unverified user hovers the disabled Change username button."
     },
@@ -2006,7 +2006,7 @@
     "@securitySectionDescription": {
         "description": "Description for Security section heading."
     },
-    "securitySectionDescriptionNoPasskeys": "Proteja sua conta com autenticação de dois fatores",
+    "securitySectionDescriptionNoPasskeys": "Protege a tua conta com autenticação de dois fatores",
     "@securitySectionDescriptionNoPasskeys": {
         "description": "Description for the Security section heading when passkeys are not available on the instance."
     },
@@ -2249,7 +2249,7 @@
     "@securityTfaAuthenticatorEnabled": {
         "description": "Status when TOTP is enabled."
     },
-    "securityTfaAuthenticatorDisabled": "Use um app autenticador para gerar códigos para autenticação de dois fatores",
+    "securityTfaAuthenticatorDisabled": "Usa uma aplicação autenticadora para gerar códigos para autenticação de dois fatores",
     "@securityTfaAuthenticatorDisabled": {
         "description": "Status when TOTP is disabled."
     },
@@ -2638,7 +2638,7 @@
             }
         }
     },
-    "blockedUsersCopyTag": "Copiar Nome de usuário",
+    "blockedUsersCopyTag": "Copiar nome de utilizador",
     "@blockedUsersCopyTag": {
         "description": "Context menu item that copies the user's tag."
     },
@@ -3576,7 +3576,7 @@
     "@channelComposerBarrierVerifyEmail": {
         "description": "Action button on the composer barrier for unverified email."
     },
-    "accountLimitedNotice": "O envio de mensagens está pausado na sua conta. Confira seu e-mail para concluir uma etapa rápida e continuar.",
+    "accountLimitedNotice": "O envio de mensagens está pausado na tua conta. Vê o teu e-mail para completar um passo rápido e continuar.",
     "@accountLimitedNotice": {
         "description": "Notice shown in place of the message composer and as a banner at the top of the app when messaging is paused on the current account until the user completes one quick step described in an email. Keep the tone calm and friendly."
     },
@@ -3614,7 +3614,7 @@
             }
         }
     },
-    "messagingPausedHelpUsernameLine": "Nome de usuário: {username}",
+    "messagingPausedHelpUsernameLine": "Nome de utilizador: {username}",
     "@messagingPausedHelpUsernameLine": {
         "description": "One line of the support email written for the user. username is the account username with its tag.",
         "placeholders": {
@@ -3870,7 +3870,7 @@
             }
         }
     },
-    "chatAttachmentExpiresOn": "Expira em {date}",
+    "chatAttachmentExpiresOn": "Expira a {date}",
     "@chatAttachmentExpiresOn": {
         "description": "Footnote when attachment(s) share one expiry date. {date} is already formatted for the locale.",
         "placeholders": {
@@ -4465,7 +4465,7 @@
             }
         }
     },
-    "messagesMediaLinkPreviewsSectionTitle": "Pré-visualizações de Links",
+    "messagesMediaLinkPreviewsSectionTitle": "Pré-visualizações de links",
     "@messagesMediaLinkPreviewsSectionTitle": {
         "description": "Section title for link preview settings."
     },
@@ -4589,11 +4589,11 @@
     "@messagesMediaAutocompleteStickersLabel": {
         "description": "Toggle label for stickers in expression autocomplete."
     },
-    "accessibilityDmMessagePreviewGroupTitle": "Pré-visualizações de mensagens diretas",
+    "accessibilityDmMessagePreviewGroupTitle": "Pré-visualizações de DMs",
     "@accessibilityDmMessagePreviewGroupTitle": {
         "description": "Section title for DM message preview accessibility settings."
     },
-    "accessibilityDmMessagePreviewModeLabel": "Modo de pré-visualização de mensagens diretas",
+    "accessibilityDmMessagePreviewModeLabel": "Modo de pré-visualização de DMs",
     "@accessibilityDmMessagePreviewModeLabel": {
         "description": "Accessibility label for the DM message preview mode radio group."
     },
@@ -4601,7 +4601,7 @@
     "@accessibilityDmMessagePreviewAllName": {
         "description": "Radio option name for showing DM previews for all conversations."
     },
-    "accessibilityDmMessagePreviewAllDescription": "Mostrar pré-visualizações de mensagens para todas as conversas diretas",
+    "accessibilityDmMessagePreviewAllDescription": "Mostrar pré-visualizações de mensagens para todas as conversas de DM",
     "@accessibilityDmMessagePreviewAllDescription": {
         "description": "Radio option description for showing DM previews for all conversations."
     },
@@ -5320,7 +5320,7 @@
     "@reportFlowTitleUserProfile": {
         "description": "Report flow: sheet title while the user profile report form loads or fails to load."
     },
-    "reportFlowSummaryTitle": "Confira sua denúncia",
+    "reportFlowSummaryTitle": "Revê a tua denúncia",
     "@reportFlowSummaryTitle": {
         "description": "Report flow: title of the last screen, where the reporter reviews the report before sending it."
     },
@@ -5354,7 +5354,7 @@
     "@reportFlowSelectedPerson": {
         "description": "Report flow: heading above the card of the reported person on the first screen and the report summary screen. Used for both profile and call reports, so it must not say profile."
     },
-    "reportFlowReportCategory": "Suas respostas",
+    "reportFlowReportCategory": "As tuas respostas",
     "@reportFlowReportCategory": {
         "description": "Report flow: heading above the list of answers the reporter picked, on the report summary screen."
     },
@@ -5400,7 +5400,7 @@
     "@reportFlowThankYouNoReportBodyShort": {
         "description": "Report flow: body of the thank-you screen when the chosen answer does not send a report and the reporter is already past the first screen of the form."
     },
-    "reportFlowMoreYouCanDo": "Suas opções",
+    "reportFlowMoreYouCanDo": "As tuas opções",
     "@reportFlowMoreYouCanDo": {
         "description": "Report flow: heading above the extra actions (such as blocking the user) on the thank-you screen."
     },
@@ -5454,11 +5454,11 @@
     "@reportFlowRateLimited": {
         "description": "Report flow: note on the report summary screen when the reporter sent too many reports."
     },
-    "reportFlowSubmitFailed": "Sua denúncia não foi enviada. Tente novamente.",
+    "reportFlowSubmitFailed": "A tua denúncia não foi enviada. Tenta de novo.",
     "@reportFlowSubmitFailed": {
         "description": "Report flow: note on the report summary screen when the report could not be sent."
     },
-    "reportFlowAccountSetupRequired": "Reivindique sua conta e verifique seu e-mail para enviar denúncias.",
+    "reportFlowAccountSetupRequired": "Reclama a tua conta e confirma o teu e-mail para enviar denúncias.",
     "@reportFlowAccountSetupRequired": {
         "description": "Report flow: notice on the report summary screen when the account must be claimed and its email verified before it can send reports."
     },
@@ -5498,7 +5498,7 @@
     "@chatReplyOriginalFailedToLoad": {
         "description": "Error message in the channel and chat reply preview."
     },
-    "chatReplyAttachedMedia": "A mensagem contém multimédia anexada",
+    "chatReplyAttachedMedia": "Mensagem com multimédia anexada",
     "@chatReplyAttachedMedia": {
         "description": "Label in the channel and chat reply preview."
     },
@@ -5747,7 +5747,7 @@
     "@systemPinMessageMessageLink": {
         "description": "Link label in the pin system message for jumping to the pinned message."
     },
-    "systemPinMessageAllPinsLink": "todas as mensagens fixadas",
+    "systemPinMessageAllPinsLink": "todas as mensagens afixadas",
     "@systemPinMessageAllPinsLink": {
         "description": "Link label in the pin system message for opening all pinned messages."
     },
@@ -5755,7 +5755,7 @@
     "@channelPinsEmptyTitle": {
         "description": "Title shown when a channel has no pinned messages."
     },
-    "channelPinsEmptyDescription": "Mensagens fixadas aparecem aqui.",
+    "channelPinsEmptyDescription": "Mensagens afixadas aparecem aqui.",
     "@channelPinsEmptyDescription": {
         "description": "Description shown when a channel has no pinned messages."
     },
@@ -5920,7 +5920,7 @@
     "@notificationsPushRelaySectionTitle": {
         "description": "Notification settings section title for the Fluxer push relay."
     },
-    "notificationsPushRelaySectionDescription": "A {pushProvider} só entrega notificações push através do seu próprio serviço, por isso as deste dispositivo passam pela retransmissão da Fluxer.",
+    "notificationsPushRelaySectionDescription": "A {pushProvider} só entrega notificações push através do seu próprio serviço, por isso as deste dispositivo passam pela retransmissão do Fluxer.",
     "@notificationsPushRelaySectionDescription": {
         "description": "Notification settings section description explaining why the push relay exists.",
         "placeholders": {
@@ -5941,7 +5941,7 @@
     "@pushRelayConsentTitle": {
         "description": "Title of the one-time Fluxer push relay consent sheet."
     },
-    "pushRelayConsentDescription": "A {pushProvider} só entrega notificações push através do seu próprio serviço, por isso as deste dispositivo passam pela retransmissão da Fluxer.",
+    "pushRelayConsentDescription": "A {pushProvider} só entrega notificações push através do seu próprio serviço, por isso as deste dispositivo passam pela retransmissão do Fluxer.",
     "@pushRelayConsentDescription": {
         "description": "Subtitle of the push relay consent sheet explaining why the relay exists.",
         "placeholders": {
@@ -7856,11 +7856,11 @@
     "@guildSettingsCopiedUrl": {
         "description": "Snackbar after copying a URL."
     },
-    "guildSettingsDiscoveryDescription": "Liste sua comunidade em Explorar para que outras pessoas possam encontrá-la e participar.",
+    "guildSettingsDiscoveryDescription": "Lista a tua comunidade em Explorar para que outras pessoas possam encontrá-la e juntar-se a ela.",
     "@guildSettingsDiscoveryDescription": {
         "description": "Subtitle for the \"Explore\" community settings tab."
     },
-    "guildSettingsDiscoveryNotEligible": "Sua comunidade precisa de pelo menos {count, plural, one{{count} membro} other{{count} membros}} para poder ser listada em Explorar.",
+    "guildSettingsDiscoveryNotEligible": "A tua comunidade precisa de pelo menos {count, plural, one{{count} membro} other{{count} membros}} para poder ser listada em Explorar.",
     "@guildSettingsDiscoveryNotEligible": {
         "description": "Message when the community does not have enough members to be listed in Explore.",
         "placeholders": {
@@ -8846,7 +8846,7 @@
             }
         }
     },
-    "embedGiftClaimHelp": "Toque para resgatar seu presente!",
+    "embedGiftClaimHelp": "Clica para reclamares o teu presente!",
     "@embedGiftClaimHelp": {
         "description": "Help text on a redeemable gift embed."
     },
@@ -8854,7 +8854,7 @@
     "@embedGiftAlreadyRedeemed": {
         "description": "Help text when a gift code has already been claimed."
     },
-    "embedGiftClaimAccountHelp": "Reivindique sua conta para resgatar este presente.",
+    "embedGiftClaimAccountHelp": "Reclama a tua conta para aceitares este presente.",
     "@embedGiftClaimAccountHelp": {
         "description": "Help text on a gift embed for unclaimed accounts."
     },
@@ -8874,7 +8874,7 @@
     "@embedGiftUnknownSubtitle": {
         "description": "Subtitle when a gift code cannot be resolved."
     },
-    "giftAcceptClaimSubscription": "Resgate seu presente para ativar sua assinatura {productName}!",
+    "giftAcceptClaimSubscription": "Reclama o teu presente para ativares a tua subscrição {productName}!",
     "@giftAcceptClaimSubscription": {
         "description": "Help text on the gift accept modal for a claimable gift.",
         "placeholders": {
@@ -8948,7 +8948,7 @@
     "@notificationUseCommunityDefault": {
         "description": "Radio option to inherit notification settings from the community."
     },
-    "dmDeleteMyMessagesTitle": "Excluir suas mensagens nesta conversa?",
+    "dmDeleteMyMessagesTitle": "Queres apagar as tuas mensagens nesta conversa?",
     "@dmDeleteMyMessagesTitle": {
         "description": "Confirmation title for deleting all of the caller's messages in a DM or group DM."
     },
@@ -8956,11 +8956,11 @@
     "@dmDeleteMyMessagesDescription": {
         "description": "Confirmation description for deleting all of the caller's messages in a DM or group DM."
     },
-    "addFriendVerifyToSend": "Verifique seu e-mail antes de enviar pedidos de amizade.",
+    "addFriendVerifyToSend": "Confirma o teu e-mail antes de enviares pedidos de amizade.",
     "@addFriendVerifyToSend": {
         "description": "Error when an unverified account tries to send a friend request."
     },
-    "addFriendFriendsListFull": "Sua lista de amigos está cheia, ou a da outra pessoa está. Remova alguém e tente novamente.",
+    "addFriendFriendsListFull": "A tua lista de amigos está cheia, ou a deles. Remove alguém e tenta de novo.",
     "@addFriendFriendsListFull": {
         "description": "Error when either user's friends list is at the limit."
     },
@@ -9231,7 +9231,7 @@
     "@applicationsPublicBot": {
         "description": "Switch label for allowing anyone to invite the bot."
     },
-    "applicationsPublicBotDescription": "Permitir que qualquer pessoa convide este bot para suas comunidades.",
+    "applicationsPublicBotDescription": "Permitir que qualquer pessoa convide este bot para as tuas comunidades.",
     "@applicationsPublicBotDescription": {
         "description": "Switch description for public bot."
     },
@@ -9259,7 +9259,7 @@
     "@applicationsBotProfileTitle": {
         "description": "Section title for bot profile settings."
     },
-    "applicationsBotProfileDescription": "Avatar, tag e detalhes do perfil do seu bot.",
+    "applicationsBotProfileDescription": "Avatar, etiqueta e detalhes do perfil do teu bot.",
     "@applicationsBotProfileDescription": {
         "description": "Section description for bot profile settings."
     },
@@ -9267,19 +9267,19 @@
     "@applicationsBotAvatar": {
         "description": "Label for the bot avatar preview."
     },
-    "applicationsUsernameRequired": "O nome de usuário é obrigatório",
+    "applicationsUsernameRequired": "O nome de utilizador é obrigatório",
     "@applicationsUsernameRequired": {
         "description": "Validation error when the bot username is empty."
     },
-    "applicationsUsernameTooLong": "O nome de usuário deve ter no máximo 32 caracteres",
+    "applicationsUsernameTooLong": "O nome de utilizador deve ter no máximo 32 caracteres",
     "@applicationsUsernameTooLong": {
         "description": "Validation error when the bot username is too long."
     },
-    "applicationsUsernameInvalid": "O nome de usuário só pode conter letras, números e sublinhados",
+    "applicationsUsernameInvalid": "O nome de utilizador só pode conter letras, números e subtraços",
     "@applicationsUsernameInvalid": {
         "description": "Validation error when the bot username has invalid characters."
     },
-    "applicationsBotUsername": "Nome de usuário do bot",
+    "applicationsBotUsername": "Nome de utilizador do bot",
     "@applicationsBotUsername": {
         "description": "Label for the bot username field."
     },
@@ -9303,7 +9303,7 @@
     "@applicationsFriendlyBot": {
         "description": "Switch label for allowing friend requests to the bot."
     },
-    "applicationsFriendlyBotDescription": "Permitir que usuários enviem pedidos de amizade a este bot para aprovação manual.",
+    "applicationsFriendlyBotDescription": "Permitir que utilizadores enviem pedidos de amizade a este bot para aprovação manual.",
     "@applicationsFriendlyBotDescription": {
         "description": "Switch description for friendly bot."
     },
@@ -9379,7 +9379,7 @@
     "@applicationsDelete": {
         "description": "Button that deletes the current application."
     },
-    "applicationsDeleteConfirmDescription": "Tem certeza de que deseja excluir {name}? Essa ação não pode ser desfeita. Todos os dados associados, incluindo o usuário do bot, serão excluídos permanentemente.",
+    "applicationsDeleteConfirmDescription": "Tens a certeza de que desejas apagar {name}? Esta ação é irreversível. Todos os dados associados, incluindo o nome de utilizador do bot, serão apagados permanentemente.",
     "@applicationsDeleteConfirmDescription": {
         "description": "Confirmation body when deleting an application.",
         "placeholders": {
@@ -9453,7 +9453,7 @@
             }
         }
     },
-    "userProfileNoRolesInCommunity": "Este usuário não tem cargos nesta comunidade.",
+    "userProfileNoRolesInCommunity": "Este utilizador não tem cargos nesta comunidade.",
     "@userProfileNoRolesInCommunity": {
         "description": "Empty state when a member has no assigned roles."
     },
@@ -9495,7 +9495,7 @@
     "@profileLocalTimeSettingsTitle": {
         "description": "Profile settings row title for profile local time."
     },
-    "profileLocalTimeSettingsSummary": "Defina seu fuso horário uma vez para que o {productName} mantenha seu deslocamento UTC atualizado quando o horário de verão mudar. Outras pessoas só podem ver seu deslocamento UTC, não o identificador exato do seu fuso horário.",
+    "profileLocalTimeSettingsSummary": "Define o teu fuso horário uma vez para que o {productName} mantenha o teu desfasamento UTC atualizado quando o horário de verão mudar. Outras pessoas só podem ver o teu desfasamento UTC, não o identificador exato do teu fuso horário.",
     "@profileLocalTimeSettingsSummary": {
         "description": "Description for the profile local time settings section.",
         "placeholders": {
@@ -9512,7 +9512,7 @@
     "@profileLocalTimeTimezoneLabel": {
         "description": "Field label for the profile timezone picker."
     },
-    "profileLocalTimeTimezoneHelp": "Escolha o fuso horário que o {productName} usa para calcular seu deslocamento UTC na hora local do perfil.",
+    "profileLocalTimeTimezoneHelp": "Escolhe o fuso horário que o {productName} usa para calcular teu desfasamento UTC na hora local do perfil.",
     "@profileLocalTimeTimezoneHelp": {
         "description": "Helper text under the profile timezone picker.",
         "placeholders": {
@@ -9545,7 +9545,7 @@
     "@profileLocalTimePrivacyEveryone": {
         "description": "Profile timezone privacy option label."
     },
-    "profileLocalTimePrivacyEveryoneDesc": "Permitir que qualquer pessoa que possa ver seu perfil completo veja sua hora local",
+    "profileLocalTimePrivacyEveryoneDesc": "Permitir que qualquer pessoa que possa ver o teu perfil completo veja a tua hora local",
     "@profileLocalTimePrivacyEveryoneDesc": {
         "description": "Profile timezone privacy option description for Everyone."
     },
@@ -9553,7 +9553,7 @@
     "@profileLocalTimePrivacyFriends": {
         "description": "Profile timezone privacy option label."
     },
-    "profileLocalTimePrivacyFriendsDesc": "Permitir que seus amigos vejam sua hora local",
+    "profileLocalTimePrivacyFriendsDesc": "Permitir que os teus amigos vejam a tua hora local",
     "@profileLocalTimePrivacyFriendsDesc": {
         "description": "Profile timezone privacy option description for Friends."
     },
@@ -9691,7 +9691,7 @@
     "@chatAttachmentDownloadFailedToast": {
         "description": "Toast shown when an attachment download fails."
     },
-    "chatAttachmentDownloadPhotosAccessToast": "O {productName} precisa de acesso à sua biblioteca de fotos para salvar este anexo.",
+    "chatAttachmentDownloadPhotosAccessToast": "O {productName} precisa de acesso à tua biblioteca de fotos para guardar este anexo.",
     "@chatAttachmentDownloadPhotosAccessToast": {
         "description": "Toast shown when saving an attachment to the photo library fails because the app has no photo library access. Shown with an \"Open settings\" action.",
         "placeholders": {
@@ -9857,7 +9857,7 @@
     "@lookAndFeelThemeColorsSyncFromStudioLabel": {
         "description": "Toggle to apply custom CSS colors synced from desktop Theme Studio."
     },
-    "lookAndFeelThemeColorsSyncFromStudioDescription": "Quando ativado, as alterações de cor feitas no Theme Studio no desktop são aplicadas neste dispositivo. Quando desativado, este dispositivo mantém suas próprias cores.",
+    "lookAndFeelThemeColorsSyncFromStudioDescription": "Quando ativado, as alterações de cor feitas no Theme Studio no desktop são aplicadas neste dispositivo. Quando desativado, este dispositivo mantém as suas próprias cores.",
     "@lookAndFeelThemeColorsSyncFromStudioDescription": {
         "description": "Description for pulling theme colors from Theme Studio."
     },
@@ -9894,7 +9894,7 @@
     "@lookAndFeelThemeColorsResetConfirmTitle": {
         "description": "Title for reset-all theme colors confirmation."
     },
-    "lookAndFeelThemeColorsResetConfirmBody": "Isso remove suas cores personalizadas de {mode} neste dispositivo.",
+    "lookAndFeelThemeColorsResetConfirmBody": "Isso remove as tuas cores personalizadas de {mode} neste dispositivo.",
     "@lookAndFeelThemeColorsResetConfirmBody": {
         "description": "Body for reset-all theme colors confirmation.",
         "placeholders": {
@@ -9965,7 +9965,7 @@
     "@lookAndFeelMessageDisplayComfyName": {
         "description": "Comfy message display mode option name."
     },
-    "lookAndFeelMessageDisplayComfyDescription": "Layout espaçoso com separação visual clara entre as mensagens.",
+    "lookAndFeelMessageDisplayComfyDescription": "Disposição espaçosa com separação visual clara entre mensagens.",
     "@lookAndFeelMessageDisplayComfyDescription": {
         "description": "Comfy message display mode option description."
     },
@@ -9977,7 +9977,7 @@
     "@lookAndFeelMessageDisplayDenseDescription": {
         "description": "Dense message display mode option description."
     },
-    "lookAndFeelHideUserAvatarsLabel": "Ocultar avatares de usuários",
+    "lookAndFeelHideUserAvatarsLabel": "Ocultar os avatares dos utilizadores",
     "@lookAndFeelHideUserAvatarsLabel": {
         "description": "Toggle to hide user avatars in dense message display mode."
     },
@@ -10107,7 +10107,7 @@
             }
         }
     },
-    "accessibilityPreviewUserName": "Usuário de prévia",
+    "accessibilityPreviewUserName": "Pré-visualizar utilizador",
     "@accessibilityPreviewUserName": {
         "description": "Fallback display name for the accessibility preview message author."
     },
@@ -10212,10 +10212,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "No celular, o padrão é animar ao interagir para economizar bateria.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "Movimento",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."
@@ -10240,7 +10236,7 @@
     "@accessibilityReducedMotionOverrideManualDescription": {
         "description": "Reduce motion description when not synced with system."
     },
-    "accessibilityReducedMotionAnimationTabHint": "Emojis animados, GIFs e stickers continuam sob seu controle na aba Animação.",
+    "accessibilityReducedMotionAnimationTabHint": "Emojis animados, GIFs e autocolantes continuam sob o teu controlo na aba Animação.",
     "@accessibilityReducedMotionAnimationTabHint": {
         "description": "Extra hint under reduce motion while reduced motion is active."
     },
@@ -10272,7 +10268,7 @@
     "@accessibilityTtsPlaybackFailedDescription": {
         "description": "Shown when TTS playback fails."
     },
-    "ttsSubstitutionUnknownUser": "usuário desconhecido",
+    "ttsSubstitutionUnknownUser": "utilizador desconhecido",
     "@ttsSubstitutionUnknownUser": {
         "description": "TTS substitution for unresolved user mentions."
     },
@@ -10514,7 +10510,7 @@
     "@voiceJoinFailedTitle": {
         "description": "Title for the modal shown when a voice join attempt fails."
     },
-    "voiceMultiDeviceDisconnectFailed": "Não foi possível desconectar seus outros dispositivos. Tente novamente em um momento.",
+    "voiceMultiDeviceDisconnectFailed": "Não foi possível desconectar os teus outros dispositivos. Tenta de novo num momento.",
     "@voiceMultiDeviceDisconnectFailed": {
         "description": "Shown when switch-to-this-device times out waiting for other sessions to leave."
     },
@@ -10671,7 +10667,7 @@
     "@userAreaUnmuteMicrophone": {
         "description": "Tooltip for the unmute button in the desktop user area."
     },
-    "userAreaUserSettings": "Configurações do usuário",
+    "userAreaUserSettings": "Definições de utilizador",
     "@userAreaUserSettings": {
         "description": "Tooltip for the settings button in the desktop user area."
     },
@@ -10695,7 +10691,7 @@
     "@voiceParticipantMenuCommunityDeafen": {
         "description": "Voice participant context menu item to community-deafen another member."
     },
-    "voiceParticipantMenuUserVolume": "Volume do usuário",
+    "voiceParticipantMenuUserVolume": "Volume do utilizador",
     "@voiceParticipantMenuUserVolume": {
         "description": "Voice participant context menu slider label for per-user volume."
     },
@@ -10857,7 +10853,7 @@
     "@privacyDashboardDataDeletionSection": {
         "description": "Short label in the privacy dashboard."
     },
-    "privacyDashboardProfilePrivacyTitle": "Quem pode ver seu perfil completo",
+    "privacyDashboardProfilePrivacyTitle": "Quem pode ver o teu perfil completo",
     "@privacyDashboardProfilePrivacyTitle": {
         "description": "Privacy > Profile privacy: section title."
     },
@@ -10865,7 +10861,7 @@
     "@privacyDashboardProfilePrivacyAllCommunities": {
         "description": "Privacy > Profile privacy: radio option label."
     },
-    "privacyDashboardProfilePrivacyAllCommunitiesDesc": "Seu perfil completo fica visível para amigos e para qualquer pessoa nas suas comunidades",
+    "privacyDashboardProfilePrivacyAllCommunitiesDesc": "O teu perfil é visível para amigos e para qualquer pessoa nas tuas comunidades",
     "@privacyDashboardProfilePrivacyAllCommunitiesDesc": {
         "description": "Privacy > Profile privacy: helper text."
     },
@@ -10873,7 +10869,7 @@
     "@privacyDashboardProfilePrivacySmallCommunities": {
         "description": "Privacy > Profile privacy: radio option label."
     },
-    "privacyDashboardProfilePrivacySmallCommunitiesDesc": "Seu perfil completo fica visível para amigos e para membros das suas comunidades com 200 membros ou menos",
+    "privacyDashboardProfilePrivacySmallCommunitiesDesc": "O teu perfil completo é visível para amigos e membros das tuas comunidades com 200 membros ou menos.",
     "@privacyDashboardProfilePrivacySmallCommunitiesDesc": {
         "description": "Privacy > Profile privacy: helper text."
     },
@@ -10881,7 +10877,7 @@
     "@privacyDashboardProfilePrivacyFriendsOnly": {
         "description": "Privacy > Profile privacy: radio option label."
     },
-    "privacyDashboardProfilePrivacyFriendsOnlyDesc": "Seu perfil completo fica visível apenas para seus amigos",
+    "privacyDashboardProfilePrivacyFriendsOnlyDesc": "O teu perfil completo é apenas visível para os teus amigos.",
     "@privacyDashboardProfilePrivacyFriendsOnlyDesc": {
         "description": "Privacy > Profile privacy: helper text."
     },
@@ -10977,7 +10973,7 @@
     "@privacyDashboardVoiceActivityTitle": {
         "description": "Privacy > Active now: settings subsection title."
     },
-    "privacyDashboardShareVoiceActivity": "Compartilhar sua atividade de voz com amigos",
+    "privacyDashboardShareVoiceActivity": "Partilhar a tua atividade de voz em chamadas com amigos",
     "@privacyDashboardShareVoiceActivity": {
         "description": "Privacy > Active now: switch label."
     },
@@ -11397,7 +11393,7 @@
     "@doubleTapReactionHint": {
         "description": "Hint under quick reactions explaining double-tap to react."
     },
-    "doubleTapEditHint": "Toque duas vezes na sua própria mensagem para editá-la",
+    "doubleTapEditHint": "Toca duas vezes na tua própria mensagem para a editar",
     "@doubleTapEditHint": {
         "description": "Hint under quick reactions in the message actions sheet when the double-tap action is set to edit."
     },
@@ -11437,7 +11433,7 @@
     "@messagesMediaGesturesDoubleTapActionReactName": {
         "description": "Double tap adds the default reaction emoji."
     },
-    "messagesMediaGesturesDoubleTapActionReactDescription": "Adiciona seu emoji padrão de toque duplo como reação.",
+    "messagesMediaGesturesDoubleTapActionReactDescription": "Adiciona o teu emoji padrão para o toque duplo como reação.",
     "@messagesMediaGesturesDoubleTapActionReactDescription": {
         "description": "Help text for the react double-tap action."
     },
@@ -11465,7 +11461,7 @@
     "@messagesMediaGesturesSwipeRightToLeftReplyName": {
         "description": "Swipe opens reply on the message."
     },
-    "messagesMediaGesturesSwipeRightToLeftReplyDescription": "Deslize uma mensagem para responder e mantenha pressionado para editar suas próprias mensagens.",
+    "messagesMediaGesturesSwipeRightToLeftReplyDescription": "Desliza uma mensagem para responder, e mantém pressionado para editar as tuas próprias mensagens.",
     "@messagesMediaGesturesSwipeRightToLeftReplyDescription": {
         "description": "Help text for swipe to reply."
     },
@@ -11646,7 +11642,7 @@
     "@chatMessagesFailedToLoad": {
         "description": "Shown in a bottom bar when message history fails to load while scrolling in a channel."
     },
-    "chatEditFailed": "Sua mensagem não foi atualizada",
+    "chatEditFailed": "A tua mensagem não foi atualizada",
     "@chatEditFailed": {
         "description": "Toast when saving an edit to a message fails and the message reverts."
     },
@@ -11707,15 +11703,15 @@
     "@composerAutocompleteNoGifs": {
         "description": "Empty-state title when GIF autocomplete finds no results."
     },
-    "composerCommandShrugDescription": "Adiciona ¯\\_(ツ)_/¯ à sua mensagem.",
+    "composerCommandShrugDescription": "Adiciona ¯\\_(ツ)_/¯ à tua mensagem.",
     "@composerCommandShrugDescription": {
         "description": "Slash-command description for /shrug."
     },
-    "composerCommandTableflipDescription": "Adiciona (╯°□°)╯︵ ┻━┻ à sua mensagem.",
+    "composerCommandTableflipDescription": "Adiciona (╯°□°)╯︵ ┻━┻ à tua mensagem.",
     "@composerCommandTableflipDescription": {
         "description": "Slash-command description for /tableflip."
     },
-    "composerCommandUnflipDescription": "Adiciona ┬─┬ ノ( ゜-゜ノ) à sua mensagem.",
+    "composerCommandUnflipDescription": "Adiciona ┬─┬ ノ( ゜-゜ノ) à tua mensagem.",
     "@composerCommandUnflipDescription": {
         "description": "Slash-command description for /unflip."
     },
@@ -11731,7 +11727,7 @@
     "@composerCommandTtsDescription": {
         "description": "Slash-command description for /tts."
     },
-    "composerCommandNickDescription": "Altera seu apelido nesta comunidade.",
+    "composerCommandNickDescription": "Mudar a tua alcunha nesta comunidade.",
     "@composerCommandNickDescription": {
         "description": "Slash-command description for /nick."
     },
@@ -11743,7 +11739,7 @@
     "@composerCommandBanDescription": {
         "description": "Slash-command description for /ban."
     },
-    "composerCommandMsgDescription": "Envia uma mensagem direta para um usuário.",
+    "composerCommandMsgDescription": "Enviar uma mensagem direta a um utilizador.",
     "@composerCommandMsgDescription": {
         "description": "Slash-command description for /msg."
     },
@@ -11775,7 +11771,7 @@
     "@composerCommandQueryOption": {
         "description": "Description for a media search slash-command query."
     },
-    "composerCommandNicknameOption": "Seu novo apelido, ou deixe em branco para redefini-lo.",
+    "composerCommandNicknameOption": "A tua nova alcunha, ou deixa em branco para a repor.",
     "@composerCommandNicknameOption": {
         "description": "Description for the /nick nickname option."
     },
@@ -11820,7 +11816,7 @@
             }
         }
     },
-    "composerCommandUnknownUser": "Usuário desconhecido",
+    "composerCommandUnknownUser": "Utilizador desconhecido",
     "@composerCommandUnknownUser": {
         "description": "Fallback name in local command system messages when the current user is unavailable."
     },
@@ -11842,7 +11838,7 @@
             }
         }
     },
-    "addGuildCreateClaimTitle": "Reivindique sua conta",
+    "addGuildCreateClaimTitle": "Reclama a tua conta",
     "@addGuildCreateClaimTitle": {
         "description": "Gate title when the user must claim their account before creating a community."
     },
@@ -11937,7 +11933,7 @@
             }
         }
     },
-    "channelDetailsCloseDmDescription": "Fechar sua conversa com {name}?",
+    "channelDetailsCloseDmDescription": "Queres fechar a tua conversa com {name}?",
     "@channelDetailsCloseDmDescription": {
         "description": "Confirmation body when closing a 1:1 DM from channel details.",
         "placeholders": {
@@ -12325,7 +12321,7 @@
     "@channelSettingsUnknownRole": {
         "description": "Fallback label for unknown role in permission overwrites."
     },
-    "channelSettingsUnknownUser": "Usuário desconhecido",
+    "channelSettingsUnknownUser": "Utilizador desconhecido",
     "@channelSettingsUnknownUser": {
         "description": "Fallback label for unknown user in permission overwrites."
     },
@@ -12556,7 +12552,7 @@
             }
         }
     },
-    "channelDuplicateVoiceHelper": "O novo canal de voz usará as mesmas permissões, limite de usuários e taxa de bits de {channelName}.",
+    "channelDuplicateVoiceHelper": "O novo canal de voz reutilizará as permissões, limite de utilizadores e taxa de bits de {channelName}.",
     "@channelDuplicateVoiceHelper": {
         "description": "Helper text under the name field in the duplicate channel sheet when the source is a voice channel. channelName is the source channel name with a leading #.",
         "placeholders": {
@@ -12590,7 +12586,7 @@
     "@channelMenuResetMatureContentAgreeState": {
         "description": "Developer tool action that forgets a local mature-content gate acknowledgement."
     },
-    "channelMenuDeleteMyMessagesTitle": "Excluir suas mensagens neste canal?",
+    "channelMenuDeleteMyMessagesTitle": "Queres apagar as tuas mensagens neste canal?",
     "@channelMenuDeleteMyMessagesTitle": {
         "description": "Confirmation title for deleting all of the caller's messages in a channel."
     },
@@ -12602,11 +12598,11 @@
     "@channelMenuDeleteMyMessagesConfirm": {
         "description": "Confirm button for deleting all of the caller's messages in a channel."
     },
-    "channelMenuDeletedYourMessages": "Suas mensagens foram excluídas",
+    "channelMenuDeletedYourMessages": "Mensagens apagadas",
     "@channelMenuDeletedYourMessages": {
         "description": "Success toast after deleting messages in a channel."
     },
-    "channelMenuCouldNotDeleteYourMessages": "Não foi possível excluir suas mensagens",
+    "channelMenuCouldNotDeleteYourMessages": "Não foi possível apagar as tuas mensagens",
     "@channelMenuCouldNotDeleteYourMessages": {
         "description": "Error toast when deleting messages in a channel fails."
     },
@@ -12658,7 +12654,7 @@
     "@channelDetailsTabMembers": {
         "description": "Members tab label in channel details."
     },
-    "channelDetailsTabPins": "Fixadas",
+    "channelDetailsTabPins": "Afixadas",
     "@channelDetailsTabPins": {
         "description": "Pins tab label in channel details."
     },
@@ -12702,7 +12698,7 @@
     "@memberListUnavailableBody": {
         "description": "Body when member list updates are disabled for the community."
     },
-    "channelDetailsPinsLoadFailedTitle": "Não foi possível carregar as mensagens fixadas",
+    "channelDetailsPinsLoadFailedTitle": "Não foi possível carregar as mensagens afixadas",
     "@channelDetailsPinsLoadFailedTitle": {
         "description": "Error title when pinned messages fail to load in channel details."
     },
@@ -12718,11 +12714,11 @@
     "@channelDetailsPinsEndReached": {
         "description": "Footer label when the user has scrolled through all pinned messages."
     },
-    "channelHeaderPinnedMessages": "Mensagens fixadas",
+    "channelHeaderPinnedMessages": "Mensagens afixadas",
     "@channelHeaderPinnedMessages": {
         "description": "Toolbar button label for pinned messages."
     },
-    "channelHeaderPinnedMessagesUnread": "Mensagens fixadas, não lidas",
+    "channelHeaderPinnedMessagesUnread": "Mensagens afixadas, não lidas",
     "@channelHeaderPinnedMessagesUnread": {
         "description": "Toolbar button label when pinned messages have unread items."
     },
@@ -12779,7 +12775,7 @@
             }
         }
     },
-    "channelDetailsSearchUsersCount": "{count} usuários",
+    "channelDetailsSearchUsersCount": "{count} utilizadores",
     "@channelDetailsSearchUsersCount": {
         "description": "User filter chip value when multiple users are selected.",
         "placeholders": {
@@ -12788,7 +12784,7 @@
             }
         }
     },
-    "channelDetailsSearchAuthorTypeUser": "Usuário",
+    "channelDetailsSearchAuthorTypeUser": "Utilizador",
     "@channelDetailsSearchAuthorTypeUser": {
         "description": "Author type filter option for regular users."
     },
@@ -12812,15 +12808,15 @@
     "@channelDetailsSearchChannelsEmpty": {
         "description": "Empty state in the channel filter sheet."
     },
-    "channelDetailsSearchMoreFiltersPinned": "Fixadas",
+    "channelDetailsSearchMoreFiltersPinned": "Afixadas",
     "@channelDetailsSearchMoreFiltersPinned": {
         "description": "Pinned filter section in the More filters sheet."
     },
-    "channelDetailsSearchPinnedTrue": "Somente fixadas",
+    "channelDetailsSearchPinnedTrue": "Apenas afixadas",
     "@channelDetailsSearchPinnedTrue": {
         "description": "Pinned true option in More filters."
     },
-    "channelDetailsSearchPinnedFalse": "Excluir fixadas",
+    "channelDetailsSearchPinnedFalse": "Excluir afixadas",
     "@channelDetailsSearchPinnedFalse": {
         "description": "Pinned false option in More filters."
     },
@@ -12884,7 +12880,7 @@
     "@channelHeaderSearchRecentTitle": {
         "description": "Section header for inline channel search history."
     },
-    "channelHeaderSearchUsersTitle": "Usuários",
+    "channelHeaderSearchUsersTitle": "Utilizadores",
     "@channelHeaderSearchUsersTitle": {
         "description": "Section title for user filter autocomplete"
     },
@@ -12972,7 +12968,7 @@
     "@channelSearchTabImages": {
         "description": "Result tab in mobile message search showing matching messages with an image upload."
     },
-    "channelSearchTabPins": "Fixadas",
+    "channelSearchTabPins": "Afixadas",
     "@channelSearchTabPins": {
         "description": "Result tab in mobile message search showing matching pinned messages."
     },
@@ -12997,11 +12993,11 @@
             }
         }
     },
-    "channelHeaderSearchFilterDescFrom": "um usuário",
+    "channelHeaderSearchFilterDescFrom": "um utilizador",
     "@channelHeaderSearchFilterDescFrom": {
         "description": "Description for the from: search filter."
     },
-    "channelHeaderSearchFilterDescMentions": "um usuário",
+    "channelHeaderSearchFilterDescMentions": "um utilizador",
     "@channelHeaderSearchFilterDescMentions": {
         "description": "Description for the mentions: search filter."
     },
@@ -13067,7 +13063,7 @@
             }
         }
     },
-    "channelDetailsSearchFilterByUser": "Filtrar por usuário",
+    "channelDetailsSearchFilterByUser": "Filtrar por utilizador",
     "@channelDetailsSearchFilterByUser": {
         "description": "Title for the author filter sheet in channel message search."
     },
@@ -13103,7 +13099,7 @@
     "@channelDetailsSearchNoResultsTitle": {
         "description": "Title when a channel message search returns no results."
     },
-    "channelDetailsSearchNoResultsBody": "Tente outros termos de pesquisa ou filtros.",
+    "channelDetailsSearchNoResultsBody": "Experimenta outros termos de pesquisa ou filtros.",
     "@channelDetailsSearchNoResultsBody": {
         "description": "Body when a channel message search returns no results."
     },
@@ -13119,7 +13115,7 @@
     "@channelDetailsMemberYou": {
         "description": "Label for the current user in the channel details member list."
     },
-    "channelDetailsSearchUsersHint": "Pesquisar usuários",
+    "channelDetailsSearchUsersHint": "Pesquisar utilizadores",
     "@channelDetailsSearchUsersHint": {
         "description": "Search field hint in channel details user picker sheets."
     },
@@ -13127,11 +13123,11 @@
     "@channelDetailsSearchUsersTypeToSearch": {
         "description": "Prompt shown before the user types in the member search picker."
     },
-    "channelDetailsSearchUsersEmpty": "Nenhum usuário encontrado",
+    "channelDetailsSearchUsersEmpty": "Nenhum utilizador encontrado",
     "@channelDetailsSearchUsersEmpty": {
         "description": "Empty state when member search returns no results."
     },
-    "channelDetailsSearchUsersNoAvailable": "Nenhum usuário disponível",
+    "channelDetailsSearchUsersNoAvailable": "Nenhum utilizador está disponível",
     "@channelDetailsSearchUsersNoAvailable": {
         "description": "Empty state when no users are available in the member picker."
     },
@@ -13446,7 +13442,7 @@
     "@groupDmCreateInvite": {
         "description": "Button to create a group DM invite link."
     },
-    "groupDmInviteExpires24Hours": "Seu convite expira em 24 horas",
+    "groupDmInviteExpires24Hours": "O teu convite expira em 24 horas",
     "@groupDmInviteExpires24Hours": {
         "description": "Note below the invite link field in add friends to group."
     },
@@ -13532,7 +13528,7 @@
             }
         }
     },
-    "groupDmInviteCreatedByExpires": "Criado por {name}. Expira em {time}.",
+    "groupDmInviteCreatedByExpires": "Criado por {name}. Expira a {time}.",
     "@groupDmInviteCreatedByExpires": {
         "description": "Mobile group invite row subtitle.",
         "placeholders": {
@@ -13696,13 +13692,13 @@
             }
         }
     },
-    "giftSettingsClaimAccountTitle": "Reivindique sua conta",
-    "giftSettingsClaimAccountDescription": "Reivindique sua conta para resgatar ou gerenciar códigos de presente do Plutonium.",
+    "giftSettingsClaimAccountTitle": "Reclama a tua conta",
+    "giftSettingsClaimAccountDescription": "Reclama a tua conta para resgatar ou gerir códigos de presente do Plutonium.",
     "giftSettingsRedeemTitle": "Resgatar um presente",
-    "giftSettingsRedeemDescription": "Digite um código de presente para resgatar o Plutonium na sua conta.",
+    "giftSettingsRedeemDescription": "Escreve um código de presente para resgatar o Plutonium na tua conta.",
     "giftSettingsRedeemPlaceholder": "Digite o código de presente…",
     "giftSettingsRedeemButton": "Resgatar",
-    "giftSettingsRedeemSuccess": "Presente resgatado com sucesso. Aproveite seu Plutonium.",
+    "giftSettingsRedeemSuccess": "Presente resgatado com sucesso. Aproveita o teu Plutonium.",
     "giftSettingsPurchasedTitle": "Presentes comprados",
     "giftSettingsPurchasedDescription": "Gere os teus códigos de presente de Plutonium comprados. Partilha o URL do presente com alguém especial ou reclama para ti mesmo!",
     "giftSettingsEmptyTitle": "Nenhum presente ainda",
@@ -13766,7 +13762,7 @@
     "premiumCancelSubscriptionBody": "Manténs as tuas vantagens até à tua próxima data de renovação, e depois tens um período de carência de 3 dias para assinares novamente e manteres o teu histórico de assinante.",
     "premiumCancelSubscriptionConfirm": "Cancelar assinatura",
     "premiumPurchaseHistoryTitle": "Histórico de compras",
-    "premiumPurchaseHistoryDescription": "Suas faturas recentes. Para alterar a forma de pagamento da sua assinatura, adicione ou escolha uma no portal de cobrança e defina-a como padrão.",
+    "premiumPurchaseHistoryDescription": "As tuas faturas recentes. Para alterar a forma de pagamento da tua assinatura, adiciona ou escolhe uma no portal de faturação e define-a como padrão.",
     "premiumManagePaymentMethods": "Gerenciar formas de pagamento",
     "premiumSelfServeRefundButton": "Reembolsar última compra",
     "premiumDisclaimerAgreement": "{links, select, both{Ao comprar, concordas com os <terms>Termos de serviço</terms> e a <privacy>Política de privacidade</privacy>.} terms{Ao comprar, concordas com os <terms>Termos de serviço</terms>.} other{Ao comprar, concordas com a <privacy>Política de privacidade</privacy>.}}",
@@ -13798,7 +13794,7 @@
             }
         }
     },
-    "premiumGiftGraceEnded": "Seu tempo de presente acabou. Assine para continuar com o Plutonium.",
+    "premiumGiftGraceEnded": "O tempo do teu presente acabou. Assina para continuares com o Plutonium.",
     "@premiumGiftGraceEnded": {
         "description": "Plutonium settings summary line shown during the grace period after gifted Plutonium time runs out."
     },
@@ -13807,7 +13803,7 @@
         "description": "Note next to the subscription plans when the user still has gifted Plutonium time left."
     },
     "premiumComparisonFeatureColumn": "Recurso",
-    "premiumDisclaimerRefund": "Reembolsos por conta própria disponíveis em até 3 dias após o pagamento, uma vez a cada 30 dias. Reembolsar uma assinatura a cancela. Compradores da UE/EEE renunciam ao direito de arrependimento de 14 dias no checkout para acessar o conteúdo imediatamente. Use o botão de reembolso no app em vez de contestar a cobrança. Contestações de cobrança podem restringir sua conta permanentemente. O Stripe processa o pagamento com segurança. Nunca vemos o número completo do seu cartão.",
+    "premiumDisclaimerRefund": "Reembolsos por conta própria disponíveis em até 3 dias após o pagamento, uma vez a cada 30 dias. Reembolsar uma assinatura cancela-a. Compradores da UE/EEE renunciam ao direito de arrependimento de 14 dias na finalização para aceder ao conteúdo imediatamente. Usa o botão de reembolso na aplicação em vez de contestar a cobrança. Contestações de cobrança podem restringir a tua conta permanentemente. O Stripe processa o pagamento com segurança. Nunca vemos o número completo do teu cartão.",
     "premiumTermsOfService": "Termos de serviço",
     "premiumPrivacyPolicy": "Política de privacidade",
     "premiumCheckoutStartFailedTitle": "Não foi possível iniciar o checkout",
@@ -13829,9 +13825,9 @@
     "premiumCompletePaymentTitle": "Concluir pagamento",
     "premiumCompletePaymentBody": "Agora estamos a redirecionar-te para o Stripe de modo a concluíres o pagamento. Volta ao Fluxer depois de o concluíres.",
     "premiumChoosePaymentMethodTitle": "Escolher forma de pagamento",
-    "premiumPixPaymentPromptDescription": "Pague com Pix automático para autorizar cobranças recorrentes diretamente do seu banco brasileiro. Ou escolha usar cartão para informar um cartão de crédito na próxima tela do Stripe.",
+    "premiumPixPaymentPromptDescription": "Paga com Pix automático para autorizar cobranças recorrentes diretamente do teu banco brasileiro. Ou escolhe usar cartão para incluir um cartão de crédito no próximo ecrã do Stripe.",
     "premiumUsePix": "Usar Pix",
-    "premiumUpiPaymentPromptDescription": "Pague com UPI para configurar um mandato eletrônico em conformidade com o RBI a partir do seu banco indiano. Ou escolha usar cartão para informar um cartão de crédito na próxima tela do Stripe.",
+    "premiumUpiPaymentPromptDescription": "Paga com UPI para configurar um mandato eletrónico em conformidade com o RBI a partir do teu banco indiano. Ou escolhe usar cartão para incluir um cartão de crédito no próximo ecrã do Stripe.",
     "premiumUseUpi": "Usar UPI",
     "premiumUseCard": "Usar cartão",
     "premiumCustomerPortalOpenFailedTitle": "Não foi possível abrir o portal de cobrança",
@@ -13854,7 +13850,7 @@
     "@premiumPurchasesDisabledBodySelfHosted": {
         "description": "Shown on a self-hosted instance when purchases are disabled for the account. Names no email address."
     },
-    "premiumClaimAccountToPurchase": "Reivindique sua conta para comprar o Fluxer Plutonium.",
+    "premiumClaimAccountToPurchase": "Reclama a tua conta para comprar o Fluxer Plutonium.",
     "premiumVerifyEmailToPurchase": "Precisas de verificar o teu e-mail antes de comprares o Fluxer Plutonium.",
     "premiumPerkCommunities": "Comunidades",
     "premiumPerkMessageCharacterLimit": "Limite de caracteres por mensagem",
@@ -13878,7 +13874,7 @@
     },
     "storePlutoniumPriceOr": "ou",
     "storePlutoniumCompareProfile": "Um perfil separado para cada comunidade",
-    "storePlutoniumCompareBadge": "Selo de assinante no seu perfil",
+    "storePlutoniumCompareBadge": "Crachá de assinante no teu perfil",
     "storePlutoniumCompareBackgrounds": "Fundos de chamada de vídeo que podes guardar",
     "storePlutoniumCompareCommunities": "Comunidades a que te podes juntar",
     "storePlutoniumCompareCharacters": "Caracteres em uma única mensagem",
@@ -13909,7 +13905,7 @@
     "@audioAndVideoAudioSectionTitle": {
         "description": "Settings section title for audio settings in the voice and video tab."
     },
-    "audioAndVideoAudioSectionDescription": "Configure seu microfone, alto-falantes e processamento de voz.",
+    "audioAndVideoAudioSectionDescription": "Configura o teu microfone, altifalantes e processamento de voz.",
     "@audioAndVideoAudioSectionDescription": {
         "description": "Settings section description for audio settings in the voice and video tab."
     },
@@ -13965,7 +13961,7 @@
     "@audioAndVideoFocusedVoiceLabel": {
         "description": "Voice processing profile optimized for speech."
     },
-    "audioAndVideoFocusedVoiceDescription": "Recomendado. Limpa o som do seu microfone para uma fala nítida.",
+    "audioAndVideoFocusedVoiceDescription": "Recomendado. Filtra o ruído do teu microfone para um som mais nítido.",
     "@audioAndVideoFocusedVoiceDescription": {
         "description": "Description for the focused voice processing profile."
     },
@@ -14077,7 +14073,7 @@
     "@notificationsEnableNotificationsLabel": {
         "description": "Toggle label for enabling push or system notifications."
     },
-    "notificationsEnableNotificationsDescription": "Seja notificado quando receber mensagens. Talvez seja necessário permitir notificações do {productName} nas configurações do seu dispositivo. Para controles por canal ou por comunidade, abra as configurações de notificação no menu de uma comunidade.",
+    "notificationsEnableNotificationsDescription": "Sê notificado quando receberes mensagens. Talvez seja necessário permitir notificações do {productName} nas definições do teu dispositivo. Para controlos por canal ou por comunidade, abre as definições de notificação no menu de uma comunidade.",
     "@notificationsEnableNotificationsDescription": {
         "description": "Description for the enable notifications toggle on mobile.",
         "placeholders": {
@@ -14157,7 +14153,7 @@
     "@notificationsTtsEnableCommandLabel": {
         "description": "Toggle label for enabling /tts speech playback."
     },
-    "notificationsTtsEnableCommandDescription": "Permite que o /tts leia sua mensagem em voz alta. Ao desativar a configuração, esses comandos ficam como texto comum.",
+    "notificationsTtsEnableCommandDescription": "Permite que o /tts leia a tua mensagem em voz alta. Desativar a definição faz esses comandos ficar em texto comum.",
     "@notificationsTtsEnableCommandDescription": {
         "description": "Toggle description for enabling /tts speech playback."
     },
@@ -14229,7 +14225,7 @@
     "@notificationsDisableAllSoundsLabel": {
         "description": "Toggle label for disabling all notification sounds."
     },
-    "notificationsDisableAllSoundsDescription": "Suas configurações atuais de sons de notificação serão preservadas.",
+    "notificationsDisableAllSoundsDescription": "As tuas configurações atuais de sons de notificação serão preservadas.",
     "@notificationsDisableAllSoundsDescription": {
         "description": "Description for the disable all notification sounds toggle."
     },
@@ -14335,15 +14331,15 @@
     "@notificationsSoundUndeaf": {
         "description": "Sound toggle label for voice undeafen."
     },
-    "notificationsSoundUserJoin": "Usuário entra no canal",
+    "notificationsSoundUserJoin": "Utilizador entra no canal",
     "@notificationsSoundUserJoin": {
         "description": "Sound toggle label for user joins channel."
     },
-    "notificationsSoundUserLeave": "Usuário sai do canal",
+    "notificationsSoundUserLeave": "Utilizador sai do canal",
     "@notificationsSoundUserLeave": {
         "description": "Sound toggle label for user leaves channel."
     },
-    "notificationsSoundUserMove": "Usuário mudou de canal",
+    "notificationsSoundUserMove": "Utilizador mudou de canal",
     "@notificationsSoundUserMove": {
         "description": "Sound toggle label for user moved channel."
     },
@@ -14525,7 +14521,7 @@
     "@appIconSectionTitle": {
         "description": "Title for the app icon settings section."
     },
-    "appIconSectionDescription": "Escolha qual ícone aparece na sua tela inicial.",
+    "appIconSectionDescription": "Escolhe que ícone aparece no teu ecrã inicial.",
     "@appIconSectionDescription": {
         "description": "Description for the app icon settings section."
     },
@@ -14635,7 +14631,7 @@
         "description": "Toggle description for the local-only haptic feedback setting."
     },
     "advancedSettingShowNekoLabel": "Mostrar Neko",
-    "advancedSettingShowNekoDescription": "Gato Neko que persegue o seu cursor",
+    "advancedSettingShowNekoDescription": "Gato Neko que persegue o teu cursor",
     "advancedSettingShowNekoDescriptionTouch": "Mostrar Neko no campo de mensagem",
     "advancedSettingMobileSplashZoomAnimationLabel": "Animação de zoom na abertura",
     "advancedSettingMobileSplashZoomAnimationDescription": "Afastar o logo ao sair da tela de abertura",
@@ -14654,8 +14650,8 @@
     "advancedSettingStripTrackingLabel": "Remover parâmetros de rastreamento de URLs",
     "advancedSettingStripTrackingDescription": "Remover automaticamente parâmetros de rastreamento de URLs nas mensagens que envias",
     "advancedSettingTrustAllLinksLabel": "Confiar em todos os links externos",
-    "advancedSettingSearchEnginesLabel": "Mecanismos de pesquisa",
-    "advancedSettingSearchEnginesDescription": "Configure os mecanismos de pesquisa usados a partir do texto selecionado",
+    "advancedSettingSearchEnginesLabel": "Motores de busca",
+    "advancedSettingSearchEnginesDescription": "Configurar os motores de busca usados a partir de texto selecionado",
     "advancedSettingTranslatorsLabel": "Tradutores",
     "advancedSettingTranslatorsDescription": "Configure os provedores de tradução usados a partir do texto selecionado",
     "advancedSettingReverseImageSearchLabel": "Pesquisa reversa de imagens",
@@ -14706,41 +14702,41 @@
     "advancedSettingHideStreamPreviewLabel": "Ocultar a miniatura de prévia da minha transmissão",
     "advancedSettingDeveloperModeLabel": "Ativar modo de programador",
     "advancedSettingDeveloperModeDescription": "Ativar modo de programador",
-    "advancedSettingDefaultSearchEngineLabel": "Mecanismo de pesquisa padrão",
-    "advancedSettingDefaultSearchEngineDescription": "Escolha qual mecanismo de pesquisa é usado por padrão ao pesquisar o texto selecionado.",
-    "advancedSettingBuiltInSearchEnginesLabel": "Mecanismos de pesquisa integrados",
-    "advancedSettingBuiltInSearchEnginesDescription": "Ative ou desative os mecanismos de pesquisa integrados. Os mecanismos ativados aparecem no menu de contexto da mensagem quando há texto selecionado.",
-    "advancedSettingCustomSearchEnginesLabel": "Mecanismos de pesquisa personalizados",
-    "advancedSettingCustomSearchEnginesDescription": "Adicione seus próprios mecanismos de pesquisa com um padrão de URL personalizado. Use '{query}' como marcador para o texto da pesquisa.",
-    "advancedSettingAddSearchEngineLabel": "Adicionar mecanismo de pesquisa",
-    "advancedSettingEnableAtLeastOneSearchEngineLabel": "Ative pelo menos um mecanismo de pesquisa abaixo.",
-    "advancedSettingRemoveSearchEngineLabel": "Remover mecanismo de pesquisa",
+    "advancedSettingDefaultSearchEngineLabel": "Motor de busca padrão",
+    "advancedSettingDefaultSearchEngineDescription": "Escolhe que motor de busca é usado por padrão ao pesquisar texto selecionado.",
+    "advancedSettingBuiltInSearchEnginesLabel": "Motores de busca integrados",
+    "advancedSettingBuiltInSearchEnginesDescription": "Ativa ou desativa os motores de busca integrados. Os motores ativados aparecem no menu de contexto da mensagem quando há texto selecionado.",
+    "advancedSettingCustomSearchEnginesLabel": "Motores de busca personalizados",
+    "advancedSettingCustomSearchEnginesDescription": "Adiciona os teus próprios motores de busca com um padrão de URL personalizado. Usa '{query}' como marcador para o texto da pesquisa.",
+    "advancedSettingAddSearchEngineLabel": "Adicionar motor de busca",
+    "advancedSettingEnableAtLeastOneSearchEngineLabel": "Ativa pelo menos um motor de busca abaixo.",
+    "advancedSettingRemoveSearchEngineLabel": "Remover motor de busca",
     "advancedSettingDefaultTranslatorLabel": "Tradutor padrão",
     "advancedSettingDefaultTranslatorDescription": "Escolha qual tradutor é usado por padrão ao traduzir o texto selecionado.",
     "advancedSettingBuiltInTranslatorsLabel": "Tradutores integrados",
     "advancedSettingBuiltInTranslatorsDescription": "Ative ou desative os tradutores integrados. Os tradutores ativados aparecem no menu de contexto da mensagem quando há texto selecionado.",
     "advancedSettingCustomTranslatorsLabel": "Tradutores personalizados",
-    "advancedSettingCustomTranslatorsDescription": "Adicione seus próprios tradutores com um padrão de URL personalizado. Use '{query}' como marcador para o texto a ser traduzido.",
+    "advancedSettingCustomTranslatorsDescription": "Adiciona os teus próprios tradutores com um padrão de URL personalizado. Usa '{query}' como marcador para o texto a ser traduzido.",
     "advancedSettingAddTranslatorLabel": "Adicionar tradutor",
     "advancedSettingEnableAtLeastOneTranslatorLabel": "Ative pelo menos um tradutor abaixo.",
     "advancedSettingRemoveTranslatorLabel": "Remover tradutor",
     "advancedSettingDefaultReverseImageSearchLabel": "Pesquisa reversa de imagens padrão",
-    "advancedSettingDefaultReverseImageSearchDescription": "Escolha qual serviço de pesquisa reversa de imagens é usado por padrão ao pesquisar uma imagem.",
+    "advancedSettingDefaultReverseImageSearchDescription": "Escolhe que serviço de pesquisa reversa de imagens é usado por padrão ao pesquisar uma imagem.",
     "advancedSettingBuiltInReverseImageSearchLabel": "Pesquisa reversa de imagens integrada",
     "advancedSettingCustomReverseImageSearchLabel": "Pesquisa reversa de imagens personalizada",
-    "advancedSettingCustomReverseImageSearchDescription": "Adicione seus próprios provedores de pesquisa reversa de imagens com um padrão de URL personalizado. Use '{url}' como marcador para a URL da imagem.",
+    "advancedSettingCustomReverseImageSearchDescription": "Adiciona os teus próprios provedores de pesquisa reversa de imagens com um padrão de URL personalizado. Usa '{url}' como marcador para a URL da imagem.",
     "advancedSettingAddReverseImageSearchLabel": "Adicionar pesquisa reversa de imagens",
-    "advancedSettingEnableAtLeastOneReverseImageSearchLabel": "Ative pelo menos um provedor de pesquisa reversa de imagens abaixo.",
+    "advancedSettingEnableAtLeastOneReverseImageSearchLabel": "Ativa pelo menos um provedor de pesquisa reversa de imagens abaixo.",
     "advancedSettingRemoveReverseImageSearchLabel": "Remover pesquisa reversa de imagens",
-    "advancedSettingAddSearchEngineTitle": "Adicionar mecanismo de pesquisa",
-    "advancedSettingEditSearchEngineTitle": "Editar mecanismo de pesquisa",
+    "advancedSettingAddSearchEngineTitle": "Adicionar motor de busca",
+    "advancedSettingEditSearchEngineTitle": "Editar motor de busca",
     "advancedSettingAddTranslatorTitle": "Adicionar provedor de tradução",
     "advancedSettingEditTranslatorTitle": "Editar provedor de tradução",
-    "advancedSettingAddReverseImageSearchTitle": "Adicionar mecanismo de pesquisa reversa de imagens",
-    "advancedSettingEditReverseImageSearchTitle": "Editar mecanismo de pesquisa reversa de imagens",
+    "advancedSettingAddReverseImageSearchTitle": "Adicionar motor de busca reversa de imagens",
+    "advancedSettingEditReverseImageSearchTitle": "Editar motor de busca reversa de imagens",
     "advancedSettingSearchProviderNameLabel": "Nome",
     "advancedSettingSearchProviderUrlLabel": "Padrão de URL",
-    "advancedSettingSearchProviderNameTextPlaceholder": "Meu mecanismo de pesquisa",
+    "advancedSettingSearchProviderNameTextPlaceholder": "O meu motor de busca",
     "advancedSettingSearchProviderNameTranslatePlaceholder": "Meu tradutor",
     "advancedSettingSearchProviderNameImagePlaceholder": "Minha pesquisa reversa de imagens",
     "advancedSettingSearchProviderUrlTextHint": "Use '{query}' onde o texto da pesquisa deve ser inserido.",
@@ -14906,11 +14902,11 @@
     "@instanceCompatibilityUpdateApp": {
         "description": "Button to open the app store or download page when the client is too old."
     },
-    "instanceCompatibilityStatusPagePrompt": "Confira a página de status para atualizações.",
+    "instanceCompatibilityStatusPagePrompt": "Visita a página de estado para atualizações.",
     "@instanceCompatibilityStatusPagePrompt": {
         "description": "Hint below compatibility error copy when a status page URL is available."
     },
-    "instanceCompatibilityStatusPageLink": "página de status",
+    "instanceCompatibilityStatusPageLink": "página de estado",
     "@instanceCompatibilityStatusPageLink": {
         "description": "Link label for the instance status page on the compatibility blocker."
     },
@@ -14987,7 +14983,7 @@
     "@profileRemoveFriend": {
         "description": "Screen reader label for removing a friend from a profile."
     },
-    "profileUnblockUser": "Desbloquear usuário",
+    "profileUnblockUser": "Desbloquear utilizador",
     "@profileUnblockUser": {
         "description": "Screen reader label for unblocking a user from a profile."
     },
@@ -15400,7 +15396,7 @@
     "@permissionManageRoles": {
         "description": "Permission name."
     },
-    "permissionManageRolesDescription": "Criar, editar ou excluir cargos abaixo do seu cargo mais alto. Também permite editar as permissões específicas dos canais.",
+    "permissionManageRolesDescription": "Criar, editar ou apagar cargos abaixo do teu cargo mais alto. Também permite editar as permissões específicas dos canais.",
     "@permissionManageRolesDescription": {
         "description": "Permission description."
     },
@@ -15472,7 +15468,7 @@
     "@permissionChangeOwnNickname": {
         "description": "Permission name."
     },
-    "permissionChangeOwnNicknameDescription": "Atualizar o seu próprio apelido.",
+    "permissionChangeOwnNicknameDescription": "Atualizar a tua própria alcunha.",
     "@permissionChangeOwnNicknameDescription": {
         "description": "Permission description."
     },
@@ -15488,7 +15484,7 @@
     "@permissionCreateEmojiStickers": {
         "description": "Permission name."
     },
-    "permissionCreateEmojiStickersDescription": "Enviar novos emojis e stickers e gerenciar suas próprias criações.",
+    "permissionCreateEmojiStickersDescription": "Enviar novos emojis e autocolantes, e gerir as tuas próprias criações.",
     "@permissionCreateEmojiStickersDescription": {
         "description": "Permission description."
     },
@@ -15885,7 +15881,7 @@
     "@threadLeave": {
         "description": "Action that removes the current user from a thread."
     },
-    "threadJoinNotice": "Entre neste tópico para acompanhá-lo na sua lista de canais e receber notificações.",
+    "threadJoinNotice": "Entra neste tópico para o acompanhar na tua lista de canais e receber notificações.",
     "@threadJoinNotice": {
         "description": "Notice above the composer when the user is not a member of the thread."
     },
@@ -16250,7 +16246,7 @@
     "@guildSettingsDiscoveryPrimaryLanguage": {
         "description": "Label for the primary language field on the application form for Explore."
     },
-    "guildSettingsDiscoveryPrimaryLanguageHelp": "O idioma que a maior parte da sua comunidade fala. Ele é usado para filtrar os resultados em Explorar.",
+    "guildSettingsDiscoveryPrimaryLanguageHelp": "O idioma que a maior parte da tua comunidade fala. Ele é usado para filtrar os resultados em Explorar.",
     "@guildSettingsDiscoveryPrimaryLanguageHelp": {
         "description": "Help text below the primary language field."
     },
@@ -16280,7 +16276,7 @@
             }
         }
     },
-    "guildSettingsDiscoveryTagsHelp": "Até {maxTags} tags ajudam as pessoas a encontrar sua comunidade. Elas aparecem quando as pessoas pesquisam em Explorar.",
+    "guildSettingsDiscoveryTagsHelp": "Até {maxTags} etiquetas ajudam as pessoas a encontrar a tua comunidade. Elas aparecem quando as pessoas pesquisam em Explorar.",
     "@guildSettingsDiscoveryTagsHelp": {
         "description": "Help text below the custom tags field.",
         "placeholders": {
@@ -16605,7 +16601,7 @@
     "@guildSettingsInvitesPauseConfirmDescription": {
         "description": "Confirmation body before pausing invites."
     },
-    "guildSettingsInvitesEnableConfirmDescription": "Ativar os convites? Os usuários poderão voltar a entrar nesta comunidade por links de convite.",
+    "guildSettingsInvitesEnableConfirmDescription": "Ativar os convites? Os utilizadores poderão voltar a entrar nesta comunidade através de links de convite.",
     "@guildSettingsInvitesEnableConfirmDescription": {
         "description": "Confirmation body before enabling invites."
     },
@@ -16617,7 +16613,7 @@
     "@guildSettingsInvitesPausedForCommunity": {
         "description": "Status message when invites are manually paused."
     },
-    "guildSettingsInvitesPausedBecauseRaid": "Os convites estão pausados porque o {productName} detectou um possível raid. Novos usuários não podem entrar no momento.",
+    "guildSettingsInvitesPausedBecauseRaid": "Os convites estão pausados porque o {productName} detetou um possível ataque. De momento, novos utilizadores não podem entrar.",
     "@guildSettingsInvitesPausedBecauseRaid": {
         "description": "Status message when invites are paused due to raid detection.",
         "placeholders": {
@@ -16646,7 +16642,7 @@
     "@guildSettingsInvitesLabelCreated": {
         "description": "Mobile invite row label for created date."
     },
-    "guildSettingsInvitesLabelExpires": "Expira em:",
+    "guildSettingsInvitesLabelExpires": "Expira:",
     "@guildSettingsInvitesLabelExpires": {
         "description": "Mobile invite row label for expiration date."
     },
@@ -16697,7 +16693,7 @@
     "guildSettingsEmojiSlotsTitle": "Espaços de emoji",
     "guildSettingsEmojiDropZone": "Arraste e solte arquivos de emoji aqui",
     "guildSettingsEmojiLoadFailed": "Falha ao carregar os emojis. Tente novamente mais tarde.",
-    "guildSettingsEmojiSearchEmpty": "Nenhum emoji encontrado para a sua pesquisa.",
+    "guildSettingsEmojiSearchEmpty": "Nenhum emoji encontrado para a tua pesquisa.",
     "guildSettingsEmojiSlotsFull": "Atingiste o número máximo de emojis. Apaga alguns emojis existentes para libertar espaço.",
     "guildSettingsEmojiUploadRequirements": "Os nomes de emoji precisam ter pelo menos 2 caracteres e podem usar letras, números e sublinhados. Os emojis devem ter menos de {maxSize}. Imagens estáticas são redimensionadas para 128x128 pixels e comprimidas automaticamente. Emojis animados e SVGs já devem estar dentro do limite.",
     "@guildSettingsEmojiUploadRequirements": {
@@ -16727,10 +16723,10 @@
     "guildSettingsEmojiInvalidNameTitle": "Nome de emoji inválido",
     "guildSettingsEmojiRenameFailedTitle": "Não foi possível renomear este emoji",
     "guildSettingsEmojiDeleteFailedTitle": "Não foi possível excluir este emoji",
-    "guildSettingsCloneEmojiTitle": "Permitir que outros clonem seus emojis",
-    "guildSettingsCloneEmojiDescription": "Quando ativado, membros de outras comunidades podem usar o atalho \"Clonar\" do app, com um clique, nos seus emojis personalizados. Isso não os impede de salvar a imagem e enviá-la eles mesmos.",
-    "guildSettingsCloneStickerTitle": "Permitir que outros clonem seus stickers",
-    "guildSettingsCloneStickerDescription": "Quando ativado, membros de outras comunidades podem usar o atalho \"Clonar\" do app, com um clique, nos seus stickers personalizados. Isso não os impede de salvar a imagem e enviá-la eles mesmos.",
+    "guildSettingsCloneEmojiTitle": "Permitir que outros clonem os teus emojis",
+    "guildSettingsCloneEmojiDescription": "Quando ativado, membros de outras comunidades podem usar o atalho \"Clonar\" da aplicação, com um clique, nos teus emojis personalizados. Isso não os impede de guardar a imagem e enviá-la eles mesmos.",
+    "guildSettingsCloneStickerTitle": "Permitir que outros clonem os teus autocolantes",
+    "guildSettingsCloneStickerDescription": "Quando ativado, membros de outras comunidades podem usar o atalho \"Clonar\" da aplicação, com um clique, nos teus autocolantes personalizados. Isso não os impede de guardar a imagem e enviá-la eles mesmos.",
     "guildSettingsClonePermissionHint": "Somente membros com a permissão \"{permission}\" podem alterar isso.",
     "@guildSettingsClonePermissionHint": {
         "placeholders": {
@@ -16749,7 +16745,7 @@
     "guildSettingsStickerDensityCompact": "Compacto",
     "guildSettingsStickersLoadFailedTitle": "Falha ao carregar os stickers",
     "guildSettingsStickersLoadFailedBody": "Ocorreu um erro ao carregar os stickers. Tente novamente.",
-    "guildSettingsStickersSearchEmpty": "Nenhum sticker encontrado para a sua pesquisa.",
+    "guildSettingsStickersSearchEmpty": "Nenhum autocolante encontrado para a tua pesquisa.",
     "guildSettingsStickerSlotsFull": "Atingiste o número máximo de autocolantes. Apaga alguns autocolantes existentes para libertar espaço.",
     "guildSettingsStickerUploadRequirements": "Os stickers são salvos em 320x320 pixels e devem ter menos de {maxSize}. Imagens estáticas são redimensionadas e comprimidas automaticamente. Stickers animados e SVGs já devem estar dentro do limite.",
     "@guildSettingsStickerUploadRequirements": {
@@ -16794,7 +16790,7 @@
     },
     "guildSettingsStickerPurgeLabel": "Remover este sticker do armazenamento e da CDN",
     "guildSettingsStickerDeleteFailedTitle": "Não foi possível excluir este sticker",
-    "guildSettingsInvitesTableExpires": "Expira em",
+    "guildSettingsInvitesTableExpires": "Expira",
     "createDm": "Criar DM",
     "@createDm": {
         "description": "Button to create a direct message with selected friends."
@@ -16827,15 +16823,15 @@
     "@createDmNoFriendsYet": {
         "description": "Empty state when the user has no friends."
     },
-    "createDmClaimToStartDms": "Reivindique sua conta para iniciar DMs.",
+    "createDmClaimToStartDms": "Reclama a tua conta para iniciar DMs.",
     "@createDmClaimToStartDms": {
         "description": "Blocked state when an unclaimed account cannot start DMs."
     },
-    "createDmVerifyToStartDms": "Verifique seu e-mail para iniciar DMs.",
+    "createDmVerifyToStartDms": "Confirma o teu e-mail para iniciar DMs.",
     "@createDmVerifyToStartDms": {
         "description": "Blocked state when an unverified account cannot start DMs."
     },
-    "createDmVerifyYourEmail": "Verifique seu e-mail",
+    "createDmVerifyYourEmail": "Confirma o teu e-mail",
     "@createDmVerifyYourEmail": {
         "description": "Title when email verification is required to start DMs."
     },
@@ -16877,7 +16873,7 @@
     "@createDmNoActivityYet": {
         "description": "Fallback label for duplicate group list items with no recent activity."
     },
-    "createDmSomeUsersCantBeAdded": "Alguns usuários não podem ser adicionados",
+    "createDmSomeUsersCantBeAdded": "Alguns utilizadores não podem ser adicionados",
     "@createDmSomeUsersCantBeAdded": {
         "description": "Title for unaddable recipients confirmation."
     },
@@ -16902,7 +16898,7 @@
     "@createDmUnaddableNoneRemaining": {
         "description": "Shown when every selected recipient is unaddable."
     },
-    "createDmUnaddableUserNotFound": "Usuário não encontrado",
+    "createDmUnaddableUserNotFound": "Utilizador não encontrado",
     "@createDmUnaddableUserNotFound": {
         "description": "Reason when an unaddable recipient is unknown."
     },
@@ -16910,7 +16906,7 @@
     "@createDmUnaddableBlocked": {
         "description": "Reason when an unaddable recipient is blocked or DMs are disallowed."
     },
-    "createDmUnaddableNotFriends": "Não está na sua lista de amigos",
+    "createDmUnaddableNotFriends": "Não está na tua lista de amigos",
     "@createDmUnaddableNotFriends": {
         "description": "Reason when a recipient is not a friend."
     },
@@ -16943,7 +16939,7 @@
     "keybindActionFocusTextarea": "Focar a área de texto",
     "keybindActionSwitchCommunities": "Alternar entre comunidades",
     "keybindActionSwitchChannels": "Alternar entre canais",
-    "keybindActionHistoryBack": "Voltar no histórico de canais visualizados",
+    "keybindActionHistoryBack": "Retroceder no histórico de canais visualizados",
     "keybindActionHistoryForward": "Avançar no histórico de canais visualizados",
     "keybindActionJumpUnreadChannels": "Pular entre canais não lidos",
     "keybindActionJumpMentionChannels": "Pular entre canais não lidos com menções",
@@ -16969,7 +16965,7 @@
     "keybindActionMarkCommunityRead": "Marcar comunidade como lida",
     "keybindActionMarkChannelRead": "Marcar canal como lido",
     "keybindActionStartGroupDm": "Iniciar uma DM em grupo",
-    "keybindActionTogglePinnedMessages": "Abrir ou fechar mensagens fixadas",
+    "keybindActionTogglePinnedMessages": "Abrir ou fechar mensagens afixadas",
     "keybindActionToggleInbox": "Abrir ou fechar a caixa de entrada",
     "keybindActionMarkTopInboxRead": "Marcar o primeiro canal da caixa de entrada como lido",
     "keybindActionMarkAllInboxRead": "Marcar todos os canais da caixa de entrada como lidos",
@@ -16994,7 +16990,7 @@
     "keybindActionOpenHelp": "Abrir a ajuda",
     "keybindActionSearchMessages": "Pesquisar mensagens",
     "keybindActionOpenContextMenu": "Abrir o menu de contexto",
-    "keybindActionOpenSettings": "Abrir suas configurações",
+    "keybindActionOpenSettings": "Abrir definições",
     "keybindActionOpenThemeStudio": "Abrir o Theme Studio em uma janela separada",
     "keybindActionZoomIn": "Aumentar zoom",
     "keybindActionZoomOut": "Diminuir zoom",
@@ -17032,7 +17028,7 @@
     "assistantOkLeftVoice": "Saíste do canal de voz.",
     "assistantOkJoinedVoice": "Entrando na voz.",
     "assistantOkStartedCall": "Iniciando a chamada.",
-    "assistantOkStatusSet": "Status definido como {status}.",
+    "assistantOkStatusSet": "Estado definido como {status}.",
     "@assistantOkStatusSet": {
         "placeholders": {
             "status": {
@@ -17042,13 +17038,13 @@
     },
     "assistantOkOpened": "Abrindo o Fluxer.",
     "assistantOkMessageSent": "Mensagem enviada.",
-    "assistantOkCustomStatusSet": "Status personalizado atualizado.",
-    "assistantOkCustomStatusCleared": "Status personalizado removido.",
+    "assistantOkCustomStatusSet": "Estado personalizado atualizado.",
+    "assistantOkCustomStatusCleared": "Estado personalizado removido.",
     "guildNavbarAnnouncementChannel": "Anúncios",
     "guildNavbarAnnouncementChannelDescription": "Publique novidades que outras comunidades podem seguir",
     "channelDetailsAnnouncementChannel": "Canal de anúncios",
     "channelSettingsAnnouncementChannel": "Canal de anúncios",
-    "channelSettingsAnnouncementChannelDescription": "Permite que outras comunidades sigam este canal e recebam cópias do que você publicar.",
+    "channelSettingsAnnouncementChannelDescription": "Permite que outras comunidades sigam este canal e recebam cópias do que publicares.",
     "channelSettingsStopAnnouncementTitle": "Deixar de ser um canal de anúncios?",
     "channelSettingsStopAnnouncementBody": "{count, plural, =1{1 canal segue este canal. Convertê-lo em canal de texto remove esse seguimento.} other{{count} canais seguem este canal. Convertê-lo em canal de texto remove esses seguimentos.}}",
     "@channelSettingsStopAnnouncementBody": {
@@ -17064,13 +17060,13 @@
     "channelSettingsChannelHasFollowers": "Este canal ainda tem seguidores. Remova esses seguimentos antes de convertê-lo.",
     "channelMenuFollow": "Seguir canal",
     "channelFollowTitle": "Seguir este canal",
-    "channelFollowBody": "Escolha para onde as mensagens publicadas devem ir. Você pode deixar de seguir a qualquer momento em Configurações da comunidade → Webhooks.",
+    "channelFollowBody": "Escolhe para onde as mensagens publicadas devem ir. Podes deixar de seguir a qualquer momento em Definições da comunidade → Webhooks.",
     "channelFollowCommunity": "Comunidade",
     "channelFollowChannel": "Canal",
     "channelFollowAgeWarning": "Este é um canal com restrição de idade. As atualizações só podem ir para canais com restrição de idade.",
     "channelFollowContentWarning": "Este canal tem um aviso de conteúdo. As atualizações só podem ir para canais com aviso de conteúdo ou restrição de idade.",
-    "channelFollowHiddenHint": "Comunidades e canais onde você não pode gerenciar webhooks ficam ocultos.",
-    "channelFollowEmpty": "Você não pode gerenciar webhooks em nenhuma comunidade. Peça a um administrador para seguir este canal.",
+    "channelFollowHiddenHint": "Comunidades e canais onde não podes gerir webhooks estão ocultos.",
+    "channelFollowEmpty": "Não podes gerir webhooks em nenhuma comunidade. Pede a um administrador para seguir este canal.",
     "channelFollowSubmit": "Seguir",
     "channelFollowFailed": "Não foi possível seguir este canal.",
     "channelFollowSuccessTitle": "As atualizações estão a caminho!",
@@ -17086,7 +17082,7 @@
         }
     },
     "channelFollowSuccessDismiss": "Entendi!",
-    "channelFollowBarrier": "Siga para receber estes anúncios em um canal à sua escolha.",
+    "channelFollowBarrier": "Segue para receber estes anúncios num canal à tua escolha.",
     "channelHeaderFollow": "Seguir canal",
     "chatMessagePublish": "Publicar",
     "chatMessagePublished": "Publicada",
@@ -17097,7 +17093,7 @@
     "chatMessagePublishFailedTitle": "Não foi possível publicar esta mensagem",
     "chatMessagePublishFailedBody": "Algo deu errado. Tente novamente em instantes.",
     "chatMessagePublishLimitTitle": "Mais devagar",
-    "chatMessagePublishLimitBody": "Você poderá publicar novamente em {duration}.",
+    "chatMessagePublishLimitBody": "Podes publicar novamente em {duration}.",
     "@chatMessagePublishLimitBody": {
         "placeholders": {
             "duration": {
@@ -17105,13 +17101,13 @@
             }
         }
     },
-    "chatMessagePublishLimitUnknown": "Você está publicando rápido demais. Tente novamente em instantes.",
+    "chatMessagePublishLimitUnknown": "Estás a publicar rápido demais. Tenta outra vez daqui a um momento.",
     "chatMessageDeletePublished": "Isso também remove as cópias enviadas aos canais que seguem este.",
     "chatMessageEditPublishedTitle": "Editar mensagem publicada?",
     "chatMessageEditPublishedBody": "Isso atualiza as cópias enviadas aos canais que seguem este.",
     "chatMessageEditPublishedSave": "Salvar",
     "chatMessageEditLimitTitle": "Mais devagar",
-    "chatMessageEditLimitBody": "Você poderá editar esta mensagem publicada novamente em {duration}.",
+    "chatMessageEditLimitBody": "Podes voltar a editar esta mensagem publicada em {duration}.",
     "@chatMessageEditLimitBody": {
         "placeholders": {
             "duration": {
@@ -17119,7 +17115,7 @@
             }
         }
     },
-    "chatMessageEditLimitUnknown": "Você está editando esta mensagem publicada rápido demais. Tente novamente em instantes.",
+    "chatMessageEditLimitUnknown": "Estás a editar depressa demais esta mensagem publicada. Tenta outra vez daqui a um momento.",
     "chatMessageOriginalDeleted": "[Mensagem original excluída]",
     "userTagCommunity": "Comunidade",
     "systemFollowAdd": "{username} seguiu {source} neste canal. As mensagens publicadas lá vão aparecer aqui.",
@@ -17255,7 +17251,7 @@
     "@forumNoPostsHint": {
         "description": "Body of the empty state in a forum channel without posts."
     },
-    "forumNoSearchResults": "Nenhuma publicação corresponde à sua pesquisa",
+    "forumNoSearchResults": "Nenhuma publicação corresponde à tua pesquisa",
     "@forumNoSearchResults": {
         "description": "Title of the empty state in a forum channel when the search or tag filter finds nothing."
     },
@@ -17377,7 +17373,7 @@
     "@forumPostMessage": {
         "description": "Forum and media channel UI."
     },
-    "forumPostMessagePlaceholder": "Escreva a primeira mensagem da sua publicação",
+    "forumPostMessagePlaceholder": "Escreve a primeira mensagem da tua publicação",
     "@forumPostMessagePlaceholder": {
         "description": "Forum and media channel UI."
     },
@@ -17409,7 +17405,7 @@
     "@forumPostSubmit": {
         "description": "Forum and media channel UI."
     },
-    "forumPostTitleRequired": "Dê um título à sua publicação.",
+    "forumPostTitleRequired": "Dá um título à tua publicação.",
     "@forumPostTitleRequired": {
         "description": "Forum and media channel UI."
     },
@@ -17582,7 +17578,7 @@
     "@forumTagModeratedBadge": {
         "description": "Forum and media channel UI."
     },
-    "forumPostCooldown": "{seconds, plural, =1{Você poderá publicar novamente em 1 segundo.} other{Você poderá publicar novamente em {seconds} segundos.}}",
+    "forumPostCooldown": "{seconds, plural, =1{Poderás publicar novamente em 1 segundo.} other{Poderás publicar novamente em {seconds} segundos.}}",
     "@forumPostCooldown": {
         "description": "Forum and media channel UI.",
         "placeholders": {
@@ -17595,7 +17591,7 @@
     "@voiceP2pStartTitle": {
         "description": "Title of the sheet offering to start a call in P2P mode."
     },
-    "voiceP2pStartDescription": "O áudio e o vídeo vão diretamente entre os participantes, com menor latência. Os outros participantes podem ver seu endereço IP. Até {maxParticipants} pessoas podem participar. Quem não conseguir se conectar diretamente não poderá participar até que alguém mude para uma chamada padrão.",
+    "voiceP2pStartDescription": "O áudio e o vídeo passam diretamente entre os participantes, com menor latência. Os outros participantes podem ver o teu endereço IP. Até {maxParticipants} pessoas podem participar. Quem não se conseguir ligar diretamente não poderá participar até que alguém mude para uma chamada padrão.",
     "@voiceP2pStartDescription": {
         "description": "Explains the costs of starting a P2P call. maxParticipants is the participant cap, for example 4.",
         "placeholders": {
@@ -17616,7 +17612,7 @@
     "@voiceP2pJoinTitle": {
         "description": "Title of the sheet asking for agreement before joining a P2P call."
     },
-    "voiceP2pJoinDescription": "Esta chamada conecta os participantes diretamente. Os outros participantes podem ver seu endereço IP. Até {maxParticipants} pessoas podem participar. Se você não conseguir se conectar diretamente, não poderá participar até que alguém mude para uma chamada padrão.",
+    "voiceP2pJoinDescription": "Esta chamada conecta os participantes diretamente. Os outros participantes podem ver o teu endereço IP. Até {maxParticipants} pessoas podem participar. Se não te conseguires conectar diretamente, não poderás participar até que alguém mude para uma chamada padrão.",
     "@voiceP2pJoinDescription": {
         "description": "Explains the costs of joining a P2P call. maxParticipants is the participant cap, for example 4.",
         "placeholders": {
@@ -17625,7 +17621,7 @@
             }
         }
     },
-    "voiceP2pPinnedJoinDescription": "Este canal só permite chamadas P2P. Os participantes se conectam diretamente e podem ver seu endereço IP. Até {maxParticipants} pessoas podem participar. Se você não conseguir se conectar diretamente, não poderá participar.",
+    "voiceP2pPinnedJoinDescription": "Este canal só permite chamadas P2P. Os participantes conectam-se diretamente e podem ver o teu endereço IP. Até {maxParticipants} pessoas podem participar. Se não te conseguires conectar diretamente, não poderás participar.",
     "@voiceP2pPinnedJoinDescription": {
         "description": "Explains the costs of joining a channel that only allows P2P calls. maxParticipants is the participant cap, for example 4.",
         "placeholders": {
@@ -17646,7 +17642,7 @@
     "@voiceP2pAlwaysAgreeSettingLabel": {
         "description": "Settings toggle that skips the P2P join agreement."
     },
-    "voiceP2pAlwaysAgreeSettingDescription": "Entrar em chamadas P2P sem perguntar. Os outros participantes podem ver seu endereço IP.",
+    "voiceP2pAlwaysAgreeSettingDescription": "Entrar em chamadas P2P sem perguntar. Os outros participantes podem ver o teu endereço IP.",
     "@voiceP2pAlwaysAgreeSettingDescription": {
         "description": "Description of the setting that skips the P2P join agreement."
     },
@@ -17674,7 +17670,7 @@
     "@voiceP2pUnavailableError": {
         "description": "Shown when the server rejects a P2P call."
     },
-    "voiceP2pConsentRequiredError": "Esta chamada é P2P e precisa da sua concordância para você entrar.",
+    "voiceP2pConsentRequiredError": "Esta chamada é P2P e precisa da tua concordância para entrares.",
     "@voiceP2pConsentRequiredError": {
         "description": "Shown when the server rejects a join because P2P agreement is missing."
     },
@@ -17720,7 +17716,7 @@
     "@friendAcceptUnavailable": {
         "description": "Body of the accept friend request error dialog when the request no longer exists."
     },
-    "friendAcceptClaimToAccept": "Conclua seu cadastro para aceitar solicitações de amizade.",
+    "friendAcceptClaimToAccept": "Conclui o teu registo para aceitar pedidos de amizade.",
     "@friendAcceptClaimToAccept": {
         "description": "Body of the accept friend request error dialog when the account is unclaimed."
     },
@@ -17748,7 +17744,7 @@
     "@friendRemoveFailedMessage": {
         "description": "Body of the remove friend error dialog."
     },
-    "userBlockFailedTitle": "Não foi possível bloquear o usuário",
+    "userBlockFailedTitle": "Não foi possível bloquear o utilizador",
     "@userBlockFailedTitle": {
         "description": "Title of the dialog shown when blocking a user fails."
     },
@@ -17756,19 +17752,19 @@
     "@userBlockSystemAccount": {
         "description": "Body of the block user error dialog when the target is a system account."
     },
-    "userBlockFailedMessage": "Não foi possível bloquear este usuário. Tente novamente.",
+    "userBlockFailedMessage": "Não foi possível bloquear este utilizador. Tenta de novo.",
     "@userBlockFailedMessage": {
         "description": "Fallback body of the block user error dialog."
     },
-    "userUnblockFailedTitle": "Não foi possível desbloquear o usuário",
+    "userUnblockFailedTitle": "Não foi possível desbloquear o utilizador",
     "@userUnblockFailedTitle": {
         "description": "Title of the dialog shown when unblocking a user fails."
     },
-    "userUnblockFailedMessage": "Não foi possível desbloquear este usuário. Tente novamente.",
+    "userUnblockFailedMessage": "Não foi possível desbloquear este utilizador. Tenta de novo.",
     "@userUnblockFailedMessage": {
         "description": "Body of the unblock user error dialog."
     },
-    "friendCancelRequestConfirmDescription": "Cancelar sua solicitação de amizade para {userName}?",
+    "friendCancelRequestConfirmDescription": "Cancelar o teu pedido de amizade a {userName}?",
     "@friendCancelRequestConfirmDescription": {
         "description": "Confirmation body before cancelling an outgoing friend request.",
         "placeholders": {
@@ -17789,7 +17785,7 @@
     "@errorMessagingPausedTitle": {
         "description": "Title of the dialog shown when the account is temporarily limited from messaging."
     },
-    "errorMessagingPausedMessage": "O envio de mensagens está pausado na sua conta. Verifique seu e-mail para concluir uma etapa rápida e continuar.",
+    "errorMessagingPausedMessage": "O envio de mensagens está pausado na tua conta. Confirma o teu e-mail para completar um passo rápido e continuar.",
     "@errorMessagingPausedMessage": {
         "description": "Fallback body of the messaging paused dialog when the server gives no reason."
     },
@@ -17805,19 +17801,19 @@
     "@dmErrorStartConversationTitle": {
         "description": "Title of the dialog shown when opening or creating a direct message fails."
     },
-    "dmErrorCannotMessageMessage": "Talvez essa pessoa não esteja aceitando mensagens suas, ou vocês não estão mais em uma comunidade em comum.",
+    "dmErrorCannotMessageMessage": "Pode ser que esta pessoa não esteja a aceitar mensagens tuas, ou que vocês já não partilhem uma comunidade.",
     "@dmErrorCannotMessageMessage": {
         "description": "Body of the open DM error dialog when the user can't be messaged."
     },
-    "dmErrorUnknownUserMessage": "Este usuário não existe mais. Atualize e tente novamente.",
+    "dmErrorUnknownUserMessage": "Este utilizador já não existe. Recarrega e tenta de novo.",
     "@dmErrorUnknownUserMessage": {
         "description": "Body of the open DM error dialog when the user no longer exists."
     },
-    "dmErrorClaimMessage": "Você precisa reivindicar sua conta antes de iniciar uma mensagem direta.",
+    "dmErrorClaimMessage": "Precisas de reclamar a tua conta antes de poderes iniciar uma mensagem direta.",
     "@dmErrorClaimMessage": {
         "description": "Body of the open DM error dialog when the account is unclaimed."
     },
-    "dmErrorVerifyEmailMessage": "Você precisa verificar seu endereço de e-mail antes de iniciar uma mensagem direta.",
+    "dmErrorVerifyEmailMessage": "Precisas de verificar o teu endereço de e-mail antes de poderes iniciar uma mensagem direta.",
     "@dmErrorVerifyEmailMessage": {
         "description": "Body of the open DM error dialog when the email is unverified."
     },
@@ -17825,15 +17821,15 @@
     "@dmErrorTooManyRecipientsTitle": {
         "description": "Title of the create group DM error dialog when too many people were added."
     },
-    "dmErrorTooManyRecipientsMessage": "Você adicionou mais pessoas do que uma DM em grupo permite. Remova algumas e tente novamente.",
+    "dmErrorTooManyRecipientsMessage": "Adicionaste mais pessoas do que uma DM de grupo permite. Remove algumas e tenta de novo.",
     "@dmErrorTooManyRecipientsMessage": {
         "description": "Body of the create group DM error dialog when too many people were added."
     },
-    "dmErrorMaxGroupDmsTitle": "Você atingiu o limite de DMs em grupo",
+    "dmErrorMaxGroupDmsTitle": "Atingiste o limite de DMs de grupo",
     "@dmErrorMaxGroupDmsTitle": {
         "description": "Title of the create group DM error dialog when someone has too many group DMs."
     },
-    "dmErrorMaxGroupDmsMessage": "Você ou alguém que você está adicionando já tem o número máximo de DMs em grupo abertas. Saia de uma e tente novamente.",
+    "dmErrorMaxGroupDmsMessage": "Tu ou alguém que estás a adicionar já tem o número máximo de DMs de grupo abertas. Sai de uma e tenta de novo.",
     "@dmErrorMaxGroupDmsMessage": {
         "description": "Body of the create group DM error dialog when someone has too many group DMs."
     },
@@ -17857,7 +17853,7 @@
     "@inviteJoinFailedTitle": {
         "description": "Title of the dialog shown when accepting an invite fails for an unknown reason."
     },
-    "inviteErrorPausedMessage": "Os administradores pausaram os convites — você não pode entrar agora.",
+    "inviteErrorPausedMessage": "Os administradores pausaram os convites — tu não podes entrar agora.",
     "@inviteErrorPausedMessage": {
         "description": "Body of the invite error dialog when the community has paused invites."
     },
@@ -17877,19 +17873,19 @@
     "@inviteErrorPresenceMessage": {
         "description": "Body of the invite error dialog when a temporary invite needs a live connection."
     },
-    "inviteErrorBannedTitle": "Você está banido",
+    "inviteErrorBannedTitle": "Tu estás banido",
     "@inviteErrorBannedTitle": {
         "description": "Title of the invite error dialog when the user is banned from the community."
     },
-    "inviteErrorBannedMessage": "Você está banido desta comunidade e não pode entrar.",
+    "inviteErrorBannedMessage": "Estás banido desta comunidade e não podes entrar.",
     "@inviteErrorBannedMessage": {
         "description": "Body of the invite error dialog when the user is banned from the community."
     },
-    "inviteErrorIpBannedTitle": "Seu IP está banido",
+    "inviteErrorIpBannedTitle": "O teu IP está banido",
     "@inviteErrorIpBannedTitle": {
         "description": "Title of the invite error dialog when the user's IP address is banned."
     },
-    "inviteErrorIpBannedMessage": "Seu endereço IP está banido desta comunidade e você não pode entrar.",
+    "inviteErrorIpBannedMessage": "O teu endereço IP está banido desta comunidade e não podes entrar.",
     "@inviteErrorIpBannedMessage": {
         "description": "Body of the invite error dialog when the user's IP address is banned."
     },
@@ -17897,7 +17893,7 @@
     "@inviteErrorClaimTitle": {
         "description": "Title of the invite error dialog when an unclaimed account tries to join a group."
     },
-    "inviteErrorClaimMessage": "Adicione um e-mail e uma senha à sua conta primeiro.",
+    "inviteErrorClaimMessage": "Adiciona um e-mail e uma palavra-passe à tua conta primeiro.",
     "@inviteErrorClaimMessage": {
         "description": "Body of the invite error dialog when an unclaimed account tries to join a group."
     },
@@ -17909,15 +17905,15 @@
     "@leaveCommunityFailedMessage": {
         "description": "Body of the dialog shown when leaving a community fails."
     },
-    "chatSendFailedTitle": "Sua mensagem não foi enviada",
+    "chatSendFailedTitle": "A tua mensagem não foi enviada",
     "@chatSendFailedTitle": {
         "description": "Title of the dialog shown when sending a message fails."
     },
-    "chatSendFailedMessage": "Tente enviar sua mensagem novamente.",
+    "chatSendFailedMessage": "Tenta enviar a tua mensagem novamente.",
     "@chatSendFailedMessage": {
         "description": "Body of the dialog shown when sending a message fails."
     },
-    "chatSendTooQuickTitle": "Você está enviando mensagens rápido demais",
+    "chatSendTooQuickTitle": "Estás a enviar mensagens rápido demais",
     "@chatSendTooQuickTitle": {
         "description": "Title of the dialog shown when sending is rate limited."
     },
@@ -17933,7 +17929,7 @@
     "@chatMatureContentGuildMessage": {
         "description": "Body of the mature content dialog in a community channel."
     },
-    "chatMatureContentDmMessage": "Você ou a pessoa com quem você está conversando optou por bloquear mídia sensível em mensagens diretas. Cada um de vocês pode alterar isso em {settingsPath}.",
+    "chatMatureContentDmMessage": "Tu ou a pessoa com quem estás a conversar optou por bloquear conteúdo multimédia sensível em mensagens diretas. Cada um de vocês pode alterar isto em {settingsPath}.",
     "@chatMatureContentDmMessage": {
         "description": "Body of the mature content dialog in a direct message. settingsPath is the settings location, such as User settings > Privacy dashboard > Sensitive content.",
         "placeholders": {
@@ -17950,7 +17946,7 @@
     "@chatFileTooLargeTitle": {
         "description": "Title of the dialog shown when an attachment is over the size limit."
     },
-    "chatFileTooLargeMessage": "Um ou mais arquivos que você está tentando enviar excedem o limite máximo de {maxSize} por arquivo.",
+    "chatFileTooLargeMessage": "Um ou mais ficheiros que estás a tentar enviar excedem o limite máximo de {maxSize} por ficheiro.",
     "@chatFileTooLargeMessage": {
         "description": "Body of the dialog shown when an attachment is over the size limit. maxSize is a formatted size such as 25 MB.",
         "placeholders": {
@@ -17963,15 +17959,15 @@
     "@chatHeavyTitle": {
         "description": "Title of the dialog shown when a message has too many reactions or too many files are attached."
     },
-    "chatReactionsHeavyMessage": "Esta mensagem está pesada demais. Algumas reações precisam ser removidas antes que você possa adicionar mais.",
+    "chatReactionsHeavyMessage": "Esta mensagem tem peso. Algumas reações precisam de ser removidas antes de poderes adicionar mais.",
     "@chatReactionsHeavyMessage": {
         "description": "Body of the dialog shown when a message has the maximum number of reactions."
     },
-    "chatReactionTimedOut": "Você não pode adicionar novas reações enquanto estiver silenciado.",
+    "chatReactionTimedOut": "Não podes adicionar novas reações enquanto estiveres silenciado.",
     "@chatReactionTimedOut": {
         "description": "Toast shown when adding a reaction fails because the user is timed out."
     },
-    "chatTooManyAttachmentsMessage": "Você só pode enviar {count, plural, one {{count} arquivo} other {{count} arquivos}} por vez. Tente novamente com menos arquivos.",
+    "chatTooManyAttachmentsMessage": "Só podes enviar {count, plural, one {{count} ficheiro} other {{count} ficheiros}} de cada vez. Tenta outra vez com menos ficheiros.",
     "@chatTooManyAttachmentsMessage": {
         "description": "Body of the dialog shown when too many files are attached to one message.",
         "placeholders": {
@@ -17980,15 +17976,15 @@
             }
         }
     },
-    "chatEditTooQuickTitle": "Você está editando mensagens rápido demais",
+    "chatEditTooQuickTitle": "Estás a editar mensagens rápido demais",
     "@chatEditTooQuickTitle": {
         "description": "Title of the dialog shown when editing is rate limited."
     },
-    "chatEditFailedMessage": "Tente editar sua mensagem novamente.",
+    "chatEditFailedMessage": "Tenta editar a tua mensagem novamente.",
     "@chatEditFailedMessage": {
         "description": "Body of the dialog shown when editing a message fails."
     },
-    "chatDeleteTooQuickTitle": "Você está excluindo mensagens rápido demais",
+    "chatDeleteTooQuickTitle": "Estás a apagar mensagens rápido demais",
     "@chatDeleteTooQuickTitle": {
         "description": "Title of the dialog shown when deleting is rate limited."
     },
@@ -18020,7 +18016,7 @@
     "@chatAltTextUnknownMessage": {
         "description": "Body of the alt text error dialog when the message was deleted."
     },
-    "chatAltTextNoPermission": "Você não pode editar esta mensagem.",
+    "chatAltTextNoPermission": "Não podes editar esta mensagem.",
     "@chatAltTextNoPermission": {
         "description": "Body of the alt text error dialog when the user lacks permission."
     },
@@ -18044,7 +18040,7 @@
     "@chatPinFailedMessage": {
         "description": "Body of the dialog shown when pinning or unpinning a message fails."
     },
-    "chatPinBlockedMessage": "Você não pode interagir com este usuário no momento.",
+    "chatPinBlockedMessage": "Não podes interagir com este utilizador neste momento.",
     "@chatPinBlockedMessage": {
         "description": "Body of the pin error dialog when the other user can't be interacted with."
     },
@@ -18052,7 +18048,7 @@
     "@bookmarkLimitTitle": {
         "description": "Title of the dialog shown when the bookmark limit is reached."
     },
-    "bookmarkLimitMessage": "Você está com {count, plural, one {{count} mensagem salva} other {{count} mensagens salvas}}. Remova uma para adicionar outra.",
+    "bookmarkLimitMessage": "Tens {count, plural, one {{count} mensagem guardada} other {{count} mensagens guardadas}}. Remove uma para adicionar outra.",
     "@bookmarkLimitMessage": {
         "description": "Body of the dialog shown when the bookmark limit is reached.",
         "placeholders": {
@@ -18065,11 +18061,11 @@
     "@errorContentBlockedTitle": {
         "description": "Title of the dialog shown when an action is flagged by safety systems."
     },
-    "errorContentBlockedMessage": "Não foi possível concluir sua ação porque ela foi sinalizada pelos nossos sistemas de segurança. Se você acredita que isso é um erro, entre em contato com o suporte.",
+    "errorContentBlockedMessage": "Não foi possível concluir a tua ação porque ela foi sinalizada pelos nossos sistemas de segurança. Se acreditares que isto é um erro, por favor entra em contacto com o suporte.",
     "@errorContentBlockedMessage": {
         "description": "Body of the content blocked dialog on the official instance."
     },
-    "errorContentBlockedSelfHostedMessage": "Não foi possível concluir sua ação porque ela foi sinalizada pelos nossos sistemas de segurança. Se você acredita que isso é um erro, entre em contato com os administradores desta instância.",
+    "errorContentBlockedSelfHostedMessage": "Não foi possível concluir a tua ação porque ela foi sinalizada pelos nossos sistemas de segurança. Se acreditares que isto é um erro, por favor entra em contacto com os administradores desta instância.",
     "@errorContentBlockedSelfHostedMessage": {
         "description": "Body of the content blocked dialog on a self-hosted instance."
     },
@@ -18081,15 +18077,15 @@
     "@categoryDeletedToast": {
         "description": "Toast shown after a category is deleted."
     },
-    "channelDeleteNoPermissionTitle": "Você não pode excluir isto",
+    "channelDeleteNoPermissionTitle": "Não podes apagar isto",
     "@channelDeleteNoPermissionTitle": {
         "description": "Title of the delete channel error dialog when the user lacks permission."
     },
-    "channelDeleteNoPermissionChannel": "Você não tem permissão para excluir este canal.",
+    "channelDeleteNoPermissionChannel": "Não tens permissão para apagar este canal.",
     "@channelDeleteNoPermissionChannel": {
         "description": "Body of the delete channel error dialog when the user lacks permission."
     },
-    "channelDeleteNoPermissionCategory": "Você não tem permissão para excluir esta categoria.",
+    "channelDeleteNoPermissionCategory": "Não tens permissão para apagar esta categoria.",
     "@channelDeleteNoPermissionCategory": {
         "description": "Body of the delete category error dialog when the user lacks permission."
     },
@@ -18145,11 +18141,11 @@
     "@emojiRenameGoneMessage": {
         "description": "Body of the rename emoji error dialog when the emoji was deleted."
     },
-    "emojiRenameNoPermissionTitle": "Você não pode renomear este emoji",
+    "emojiRenameNoPermissionTitle": "Não podes mudar o nome deste emoji",
     "@emojiRenameNoPermissionTitle": {
         "description": "Title of the rename emoji error dialog when the user lacks permission."
     },
-    "emojiRenameNoPermissionMessage": "Você não tem permissão para renomear este emoji. O nome voltou ao que era antes.",
+    "emojiRenameNoPermissionMessage": "Não tens permissão para mudar o nome deste emoji. O nome voltou ao que era antes.",
     "@emojiRenameNoPermissionMessage": {
         "description": "Body of the rename emoji error dialog when the user lacks permission."
     },
@@ -18165,11 +18161,11 @@
     "@emojiDeleteGoneMessage": {
         "description": "Body of the delete emoji error dialog when the emoji was already deleted."
     },
-    "emojiDeleteNoPermissionTitle": "Você não pode excluir este emoji",
+    "emojiDeleteNoPermissionTitle": "Não podes apagar este emoji",
     "@emojiDeleteNoPermissionTitle": {
         "description": "Title of the delete emoji error dialog when the user lacks permission."
     },
-    "emojiDeleteNoPermissionMessage": "Você não tem permissão para excluir este emoji.",
+    "emojiDeleteNoPermissionMessage": "Não tens permissão para apagar este emoji.",
     "@emojiDeleteNoPermissionMessage": {
         "description": "Body of the delete emoji error dialog when the user lacks permission."
     },
@@ -18231,11 +18227,11 @@
     "@revokeBanFailedTitle": {
         "description": "Title of the dialog shown when revoking a ban fails."
     },
-    "voiceModerationNoPermissionTitle": "Você não pode fazer isso",
+    "voiceModerationNoPermissionTitle": "Não podes fazer isso",
     "@voiceModerationNoPermissionTitle": {
         "description": "Title of the voice moderation error dialog when the user lacks permission."
     },
-    "voiceModerationNoPermissionMessage": "Você não tem permissão para fazer isso com este membro.",
+    "voiceModerationNoPermissionMessage": "Não tens permissão para fazer isto a este membro.",
     "@voiceModerationNoPermissionMessage": {
         "description": "Body of the voice moderation error dialog when the user lacks permission."
     },
@@ -18255,19 +18251,19 @@
     "@voiceModerationUnknownMemberMessage": {
         "description": "Body of the voice moderation error dialog when the member left the community."
     },
-    "voiceJoinTimedOut": "Você não pode entrar enquanto estiver silenciado.",
+    "voiceJoinTimedOut": "Não podes entrar enquanto estiveres silenciado.",
     "@voiceJoinTimedOut": {
         "description": "Shown when joining a voice channel fails because the user is timed out."
     },
-    "voiceJoinClaimAccount": "Reivindique sua conta para entrar neste canal de voz.",
+    "voiceJoinClaimAccount": "Reclama a tua conta para entrar neste canal de voz.",
     "@voiceJoinClaimAccount": {
         "description": "Shown when an unclaimed account tries to join a community voice channel."
     },
-    "voiceJoinClaimAccountDirectCall": "Reivindique sua conta para iniciar ou entrar em chamadas individuais.",
+    "voiceJoinClaimAccountDirectCall": "Reclama a tua conta para iniciar ou entrar em chamadas individuais.",
     "@voiceJoinClaimAccountDirectCall": {
         "description": "Shown when an unclaimed account tries to start or join a direct call."
     },
-    "voiceJoinUserLimit": "Este canal de voz atingiu o limite de usuários. Tente novamente mais tarde ou entre em outro canal.",
+    "voiceJoinUserLimit": "Este canal de voz atingiu o limite de utilizadores. Tenta outra vez mais tarde ou entra noutro canal.",
     "@voiceJoinUserLimit": {
         "description": "Shown when joining a voice channel fails because it is full."
     },
@@ -18315,7 +18311,7 @@
     "@premiumAlreadyCancelingTitle": {
         "description": "Title of the billing error dialog when the subscription is already set to cancel."
     },
-    "premiumAlreadyCancelingMessage": "Sua assinatura já está programada para ser cancelada no fim do seu período de cobrança.",
+    "premiumAlreadyCancelingMessage": "A tua assinatura já está programada para ser cancelada no fim do teu período de faturação.",
     "@premiumAlreadyCancelingMessage": {
         "description": "Body of the billing error dialog when the subscription is already set to cancel."
     },
@@ -18323,31 +18319,31 @@
     "@premiumNotCancelingTitle": {
         "description": "Title of the billing error dialog when there is nothing to reactivate."
     },
-    "premiumNotCancelingMessage": "Sua assinatura não está programada para ser cancelada, então não há nada para reativar.",
+    "premiumNotCancelingMessage": "A tua assinatura não está programada para ser cancelada, por isso não há nada para reativar.",
     "@premiumNotCancelingMessage": {
         "description": "Body of the billing error dialog when there is nothing to reactivate."
     },
-    "premiumCancelFailedTitle": "Não foi possível cancelar sua assinatura",
+    "premiumCancelFailedTitle": "Não foi possível cancelar a tua assinatura",
     "@premiumCancelFailedTitle": {
         "description": "Title of the dialog shown when cancelling the subscription fails."
     },
-    "premiumCancelFailedMessage": "Algo deu errado ao cancelar sua assinatura. Tente novamente em instantes.",
+    "premiumCancelFailedMessage": "Algo correu mal no cancelamento da tua assinatura. Por favor tenta de novo daqui a um momento.",
     "@premiumCancelFailedMessage": {
         "description": "Body of the dialog shown when cancelling the subscription fails."
     },
-    "premiumReactivateFailedTitle": "Não foi possível reativar sua assinatura",
+    "premiumReactivateFailedTitle": "Não foi possível reativar a tua assinatura",
     "@premiumReactivateFailedTitle": {
         "description": "Title of the dialog shown when reactivating the subscription fails."
     },
-    "premiumReactivateFailedMessage": "Algo deu errado ao reativar sua assinatura. Tente novamente em instantes.",
+    "premiumReactivateFailedMessage": "Algo correu mal na reativação da tua assinatura. Por favor tenta de novo daqui a um momento.",
     "@premiumReactivateFailedMessage": {
         "description": "Body of the dialog shown when reactivating the subscription fails."
     },
-    "premiumRefundConfirmTitle": "Reembolsar sua compra mais recente?",
+    "premiumRefundConfirmTitle": "Reembolsar a tua compra mais recente?",
     "@premiumRefundConfirmTitle": {
         "description": "Title of the confirmation before a self-serve refund."
     },
-    "premiumRefundConfirmBody": "Isso reembolsa sua fatura mais recente e cancela qualquer assinatura associada. Você não poderá solicitar outro reembolso por conta própria durante 30 dias.",
+    "premiumRefundConfirmBody": "Isto reembolsa a tua fatura mais recente e cancela qualquer assinatura associada. Não poderás solicitar outro reembolso por conta própria durante 30 dias.",
     "@premiumRefundConfirmBody": {
         "description": "Body of the confirmation before a self-serve refund."
     },
@@ -18439,15 +18435,15 @@
     "@accountDeletionScheduledNoticeNoDate": {
         "description": "Notice on the sign-in screen after the person scheduled their account for deletion, when the instance did not say when the deletion runs."
     },
-    "accountDeletionImmediateNotice": "Estamos excluindo sua conta agora. Se sua conta tiver um endereço de e-mail, enviaremos um e-mail quando terminarmos.",
+    "accountDeletionImmediateNotice": "Estamos a apagar a tua conta agora. Se a tua conta tiver um endereço de e-mail, enviaremos um e-mail quando terminarmos.",
     "@accountDeletionImmediateNotice": {
         "description": "Notice on the sign-in screen after the person chose \"Delete now\" for their account."
     },
-    "accountDeletionImmediateNoticeNoEmail": "Estamos excluindo sua conta agora.",
+    "accountDeletionImmediateNoticeNoEmail": "Estamos a apagar a tua conta agora.",
     "@accountDeletionImmediateNoticeNoEmail": {
         "description": "Notice on the sign-in screen after the person chose \"Delete now\" for their account, on an instance that does not send email."
     },
-    "accountDisabledNotice": "Sua conta está desativada. Faça login novamente quando quiser usá-la.",
+    "accountDisabledNotice": "A tua conta está desativada. Inicia sessão de novo quando quiseres usá-la.",
     "@accountDisabledNotice": {
         "description": "Notice on the sign-in screen after the person disabled their account."
     },
@@ -18455,7 +18451,7 @@
     "@verificationResendEmail": {
         "description": "Button that sends the email verification link again. Shown in the verify email bar, the add friend screen and \"Security & login\"."
     },
-    "verificationEmailSent": "E-mail de verificação enviado. Verifique sua caixa de entrada.",
+    "verificationEmailSent": "E-mail de verificação enviado. Verifica a tua caixa de entrada.",
     "@verificationEmailSent": {
         "description": "Toast after the verification email was sent again."
     },
@@ -18475,7 +18471,7 @@
             }
         }
     },
-    "nagbarPremiumExpiredNoAction": "Sua assinatura do {productName} expirou.",
+    "nagbarPremiumExpiredNoAction": "A tua assinatura do {productName} expirou.",
     "@nagbarPremiumExpiredNoAction": {
         "description": "Premium expired nagbar body when the bar has no button.",
         "placeholders": {
@@ -18579,7 +18575,7 @@
             }
         }
     },
-    "suspendedDeletionRequest": "Para nos pedir que excluamos sua conta e seus dados, envie um e-mail para {email} a partir do endereço da sua conta.",
+    "suspendedDeletionRequest": "Para nos pedires para apagar a tua conta e os teus dados, envia um e-mail para {email} a partir do endereço da tua conta.",
     "@suspendedDeletionRequest": {
         "description": "Line on the account restriction screen about asking for account deletion. email is the appeals address, shown as a link.",
         "placeholders": {
@@ -18589,7 +18585,7 @@
             }
         }
     },
-    "suspendedDeletionRequestNoEmail": "Para nos pedir que excluamos sua conta e seus dados, envie um e-mail para {email} e informe seu nome de usuário.",
+    "suspendedDeletionRequestNoEmail": "Para nos pedires que apaguemos a tua conta e os teus dados, envia um e-mail para {email} e inclui o teu nome de utilizador.",
     "@suspendedDeletionRequestNoEmail": {
         "description": "Line on the account restriction screen about asking for account deletion, for an account with no email address. email is the appeals address, shown as a link.",
         "placeholders": {
@@ -18607,7 +18603,7 @@
     "@registerDateOfBirthNotSet": {
         "description": "VoiceOver value of the date of birth field before a date is chosen."
     },
-    "registerConsentBuiltInRules": "Concordo que esta instância não tolera conteúdo censurável nem usuários abusivos, e que os administradores dela podem remover conteúdos e contas que violem essas regras.",
+    "registerConsentBuiltInRules": "Concordo que esta instância não tolera conteúdo censurável nem utilizadores abusivos, e que os administradores dela podem remover conteúdos e contas que violem essas regras.",
     "@registerConsentBuiltInRules": {
         "description": "Sign-up consent checkbox text on an instance that has no terms or privacy policy links."
     },
@@ -18639,7 +18635,7 @@
     "@stickerPickerNoResultsTitle": {
         "description": "Title shown in the sticker picker when the search matches nothing."
     },
-    "stickerPickerNoResultsBody": "Tente outro termo de pesquisa.",
+    "stickerPickerNoResultsBody": "Tenta outro termo de pesquisa.",
     "@stickerPickerNoResultsBody": {
         "description": "Body shown in the sticker picker when the search matches nothing."
     },
@@ -18668,7 +18664,7 @@
     "@profileBadgesSettingsTitle": {
         "description": "Title of the profile settings section that lists held badges and visibility toggles."
     },
-    "profileBadgesSettingsDescription": "Escolha quais selos outras pessoas veem no seu perfil.",
+    "profileBadgesSettingsDescription": "Escolhe quais os crachás que outras pessoas veem no teu perfil.",
     "@profileBadgesSettingsDescription": {
         "description": "Description under the Badges title in profile settings."
     },
@@ -18676,11 +18672,11 @@
     "@profileBadgesSettingsEmpty": {
         "description": "Shown in profile badge settings when the user holds no badges."
     },
-    "profileBadgesSettingsLoadFailed": "Não foi possível carregar seus selos.",
+    "profileBadgesSettingsLoadFailed": "Não foi possível carregar os teus crachás.",
     "@profileBadgesSettingsLoadFailed": {
         "description": "Shown when the badge list fails to load in profile settings."
     },
-    "profileBadgesShowOnProfile": "Mostrar {badgeLabel} no seu perfil",
+    "profileBadgesShowOnProfile": "Mostrar {badgeLabel} no teu perfil",
     "@profileBadgesShowOnProfile": {
         "description": "Screen reader label for a badge visibility switch in profile settings.",
         "placeholders": {
@@ -18711,7 +18707,7 @@
             }
         }
     },
-    "profileBadgesVisionaryNumberNote": "Só aparece quando seu selo Visionary está visível e não é exibido como assinatura.",
+    "profileBadgesVisionaryNumberNote": "Apresentado apenas quando o teu distintivo de Visionary está visível e não mascarado.",
     "@profileBadgesVisionaryNumberNote": {
         "description": "Note under the Visionary ID row when its visibility switch is disabled."
     },
@@ -18753,7 +18749,7 @@
     "@sudoEmailCodeSend": {
         "description": "Button in the identity check sheet for accounts without a password. Sends a 6-digit code to the account email address."
     },
-    "sudoEmailCodeSent": "Enviamos um código de 6 dígitos para o seu endereço de e-mail.",
+    "sudoEmailCodeSent": "Enviámos um código de 6 dígitos para o teu endereço de e-mail.",
     "@sudoEmailCodeSent": {
         "description": "Shown in the identity check sheet after the code was sent."
     },
@@ -18787,7 +18783,7 @@
     "@sudoSsoReauthWrongAccount": {
         "description": "Error in the identity check sheet when the single sign-on returned another account."
     },
-    "sudoPasskeyUnavailable": "As chaves de acesso desta instância não funcionam neste app. Use seu app autenticador ou um código de backup, ou confirme pela web.",
+    "sudoPasskeyUnavailable": "As chaves de acesso desta instância não funcionam nesta aplicação. Usa a tua aplicação autenticadora ou um código de backup, ou confirma pela web.",
     "@sudoPasskeyUnavailable": {
         "description": "Shown in the identity check sheet on iOS for a self-hosted instance when a passkey is the only way to confirm."
     },
@@ -18807,7 +18803,7 @@
     "@dangerZoneDeleteMessagesHint": {
         "description": "Hint under the \"Also delete my messages\" switch in the delete account sheet."
     },
-    "dangerZoneDeleteExportHint": "Para guardar uma cópia dos seus dados, solicite antes uma exportação no {privacyDashboard}.",
+    "dangerZoneDeleteExportHint": "Para guardares uma cópia dos teus dados, solicita primeiro uma exportação no {privacyDashboard}.",
     "@dangerZoneDeleteExportHint": {
         "description": "Line in the delete account sheet. privacyDashboard is the \"Privacy dashboard\" settings page name, shown as a link.",
         "placeholders": {
@@ -18837,19 +18833,19 @@
     "@dangerZoneDeleteNow": {
         "description": "Button in the delete account sheet that deletes the account right away, and the confirm button of the follow-up sheet."
     },
-    "dangerZoneDeleteNowConfirmTitle": "Excluir sua conta agora?",
+    "dangerZoneDeleteNowConfirmTitle": "Apagar a tua conta agora?",
     "@dangerZoneDeleteNowConfirmTitle": {
         "description": "Title of the confirmation sheet after tapping \"Delete now\"."
     },
-    "dangerZoneDeleteNowConfirmBody": "Sua conta é excluída imediatamente e não pode ser recuperada.",
+    "dangerZoneDeleteNowConfirmBody": "A tua conta é apagada imediatamente e não pode ser recuperada.",
     "@dangerZoneDeleteNowConfirmBody": {
         "description": "Body of the confirmation sheet after tapping \"Delete now\"."
     },
-    "dangerZoneDeleteAppStoreBilling": "Sua assinatura do Plutonium é cobrada pela Apple. Excluir sua conta não a cancela, então cancele-a primeiro na App Store.",
+    "dangerZoneDeleteAppStoreBilling": "A tua assinatura do Plutonium é cobrada pela Apple. Apagar a tua conta não a cancela, por isso cancela-a primeiro na App Store.",
     "@dangerZoneDeleteAppStoreBilling": {
         "description": "Notice in the delete account sheet when the Plutonium subscription was bought in the App Store."
     },
-    "dangerZoneDeleteGooglePlayBilling": "Sua assinatura do Plutonium é cobrada pelo Google Play. Excluir sua conta não a cancela, então cancele-a primeiro no Google Play.",
+    "dangerZoneDeleteGooglePlayBilling": "A tua assinatura do Plutonium é cobrada pelo Google Play. Apagar a tua conta não a cancela, por isso cancela-a primeiro no Google Play.",
     "@dangerZoneDeleteGooglePlayBilling": {
         "description": "Notice in the delete account sheet when the Plutonium subscription was bought in Google Play."
     },
@@ -18869,11 +18865,11 @@
     "@matureMediaAppLockedLabel": {
         "description": "Shown on blurred sensitive media in the iOS app when the account has not allowed 18+ content on the web, in place of the reveal button."
     },
-    "matureMediaMinorLockedLabel": "A mídia sensível fica oculta para sua conta.",
+    "matureMediaMinorLockedLabel": "O conteúdo multimédia sensível está oculto para a tua conta.",
     "@matureMediaMinorLockedLabel": {
         "description": "Shown on blurred sensitive media when the account belongs to a minor, in place of the reveal button."
     },
-    "matureContentAppLockedBody": "O conteúdo 18+ está desativado no iPhone e iPad. Para ver aqui comunidades e canais marcados como 18+, abra o Fluxer na web ou no desktop, vá em \"Privacidade\" nas suas configurações e ative \"Permitir conteúdo 18+ no iPhone e iPad\".",
+    "matureContentAppLockedBody": "O conteúdo 18+ está desativado no iPhone e iPad. Para ver aqui comunidades e canais marcados como 18+, abre o Fluxer na web ou no desktop, vai a \"Privacidade\" nas tuas definições e ativa \"Permitir conteúdo 18+ no iPhone e iPad\".",
     "@matureContentAppLockedBody": {
         "description": "Body of the gate shown in place of an 18+ community or channel in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's Privacy tab and switch."
     },
@@ -18885,11 +18881,11 @@
     "@ageRangeUnderMinimumTitle": {
         "description": "Title of the full-screen page shown on iPhone and iPad when the age range shared by the Apple Account is under 13."
     },
-    "ageRangeUnderMinimumBody": "A faixa etária compartilhada pela sua Apple Account é menor de 13 anos. O Fluxer é apenas para pessoas com 13 anos ou mais.",
+    "ageRangeUnderMinimumBody": "A faixa etária partilhada pela tua Apple Account é menor de 13 anos. O Fluxer é apenas para pessoas com 13 anos ou mais.",
     "@ageRangeUnderMinimumBody": {
         "description": "Body of the full-screen page shown on iPhone and iPad when the age range shared by the Apple Account is under 13."
     },
-    "sensitiveContentAppLockedHint": "Para escolher \"Mostrar\" aqui, abra o Fluxer na web ou no desktop, vá em \"Privacidade\" nas suas configurações e ative \"Permitir conteúdo 18+ no iPhone e iPad\".",
+    "sensitiveContentAppLockedHint": "Para escolher \"Mostrar\" aqui, abre o Fluxer na web ou no desktop, vai a \"Privacidade\" nas tuas definições e ativa \"Permitir conteúdo 18+ no iPhone e iPad\".",
     "@sensitiveContentAppLockedHint": {
         "description": "Hint under the sensitive content settings in the iOS app when the account has not allowed 18+ content on the web. The quoted labels must match the web app's labels."
     },
@@ -19013,12 +19009,12 @@
     "@channelHeaderOpenDetails": {
         "description": "Accessibility label of the channel title in the channel header, which opens the channel details."
     },
-    "storePlutoniumManageHeading": "Sua assinatura",
+    "storePlutoniumManageHeading": "A tua assinatura",
     "storePlutoniumAppleEula": "Termos de Uso padrão da Apple (EULA)",
     "@storePlutoniumAppleEula": {
         "description": "Link under the iOS Plutonium buttons to Apple's standard end user licence agreement."
     },
-    "storePlutoniumRestoreDone": "Sua assinatura do Plutonium foi restaurada.",
+    "storePlutoniumRestoreDone": "A tua assinatura do Plutonium foi restaurada.",
     "@storePlutoniumRestoreDone": {
         "description": "Toast after \"Restore purchases\" on the iOS Plutonium page found and restored a subscription."
     },
@@ -19038,11 +19034,11 @@
     "@storePlutoniumClaimFailedTitle": {
         "description": "Title of the dialog shown when the App Store confirmed a purchase but the server refused to add Plutonium."
     },
-    "storePlutoniumClaimFailedBody": "A App Store confirmou sua compra, mas não foi possível adicionar o Plutonium a esta conta. Toque em \"Restaurar compras\" para tentar novamente ou entre em contato com o suporte se ainda não funcionar.",
+    "storePlutoniumClaimFailedBody": "A App Store confirmou a tua compra, mas não foi possível adicionar o Plutonium a esta conta. Toca em \"Restaurar compras\" para tentar novamente, ou entra em contacto com o suporte se ainda não funcionar.",
     "@storePlutoniumClaimFailedBody": {
         "description": "Body of the dialog shown when the App Store confirmed a purchase but the server refused to add Plutonium."
     },
-    "storePlutoniumApprovalPending": "Sua compra está aguardando aprovação. O Plutonium será adicionado à sua conta assim que ela for aprovada.",
+    "storePlutoniumApprovalPending": "A tua compra está pendente de aprovação. O Plutonium será adicionado à tua conta assim que ela for aprovada.",
     "@storePlutoniumApprovalPending": {
         "description": "Status line on the Plutonium page while a purchase waits for approval, for example Ask to Buy."
     },
@@ -19078,7 +19074,7 @@
     "@advancedSettingSplashQuotesDescription": {
         "description": "Toggle description for the local-only splash screen quotes setting."
     },
-    "advancedSettingBuiltInReverseImageSearchDescription": "Ative ou desative os provedores integrados de pesquisa de imagem reversa. Os provedores ativados aparecem nas opções das imagens.",
+    "advancedSettingBuiltInReverseImageSearchDescription": "Ativa ou desativa os provedores integrados de pesquisa de imagem reversa. Os provedores ativados aparecem nas opções das imagens.",
     "searchProviderSearchWith": "Pesquisar com {engine}",
     "@searchProviderSearchWith": {
         "description": "Menu action that searches the selected text or image with a search provider. {engine} is the provider name, such as Google.",
@@ -19131,7 +19127,7 @@
     "@friendsActiveNowEmptyTitle": {
         "description": "Title shown in the active now panel when no friends are in voice channels."
     },
-    "friendsActiveNowEmptyBody": "Quando seus amigos estiverem ativos em canais de voz, a atividade deles aparecerá aqui.",
+    "friendsActiveNowEmptyBody": "Quando os teus amigos estiverem ativos em canais de voz, a atividade deles aparecerá aqui.",
     "@friendsActiveNowEmptyBody": {
         "description": "Body shown in the active now panel when no friends are in voice channels."
     },
@@ -19163,7 +19159,7 @@
     "@friendsSearchPending": {
         "description": "Search placeholder on the pending tab of the friends page."
     },
-    "friendsSearchBlocked": "Pesquisar usuários bloqueados",
+    "friendsSearchBlocked": "Pesquisar utilizadores bloqueados",
     "@friendsSearchBlocked": {
         "description": "Search placeholder on the blocked tab of the friends page."
     },
@@ -19370,11 +19366,11 @@
     "@dmListFriendsButton": {
         "description": "Button at the top of the direct messages list that opens the friends page."
     },
-    "forumPostBlockedAuthor": "Publicação de alguém que você bloqueou",
+    "forumPostBlockedAuthor": "Publicação de alguém que bloqueaste",
     "@forumPostBlockedAuthor": {
         "description": "Forum post card title shown instead of the real title when the post author is blocked."
     },
-    "threadBlockedAuthor": "Tópico de alguém que você bloqueou",
+    "threadBlockedAuthor": "Tópico de alguém que bloqueaste",
     "@threadBlockedAuthor": {
         "description": "Thread title shown instead of the real title in thread lists, the thread header and the thread intro when the person who started the thread is blocked."
     },
@@ -19560,5 +19556,34 @@
                 "example": "3"
             }
         }
+    },
+    "giftPurchaseUnavailable": "Os presentes não estão disponíveis neste momento.",
+    "@giftPurchaseUnavailable": {
+        "description": "Message in the gift purchase dialog when gifts cannot be bought."
+    },
+    "premiumPageShowcaseUpload": "Envia ficheiros de até {size}",
+    "@premiumPageShowcaseUpload": {
+        "description": "Caption on the premium page about upload size, used under an illustration and in the list of free features. size is a formatted size such as 500 MB.",
+        "placeholders": {
+            "size": {
+                "type": "String"
+            }
+        }
+    },
+    "operatorPassShowOperatorsDescription": "Desligar isto tira-te o acesso a #operators até ligares de novo.",
+    "@operatorPassShowOperatorsDescription": {
+        "description": "Description under the Show #operators toggle."
+    },
+    "pollPrivacySmallGroup": "Num grupo pequeno, a mudança na contagem pode dar a entender qual o teu voto.",
+    "@pollPrivacySmallGroup": {
+        "description": "Tooltip on the anonymous poll icon in a small group, when the vote counts are shown while the poll is open. Others could work out how you voted from which count went up."
+    },
+    "pollEndBody": "A votação irá parar imediatamente, podendo todos ver os resultados finais.",
+    "@pollEndBody": {
+        "description": "Body of the dialog that asks the poll author to confirm ending their poll early."
+    },
+    "profileTabMenuFriends": "Amigos",
+    "@profileTabMenuFriends": {
+        "description": "Menu item on the profile tab that opens the friends list."
     }
 }

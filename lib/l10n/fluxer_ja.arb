@@ -12385,10 +12385,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "バッテリーを節約するため、モバイルでは操作時にアニメーションを再生します。",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "モーション",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."
