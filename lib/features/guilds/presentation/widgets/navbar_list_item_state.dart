@@ -91,19 +91,25 @@ class _GuildListItemState extends State<_GuildListItem>
         context,
         GuildNavbarIconShape.sizeOf(context),
       );
-      return CachedNetworkImage(
-        imageUrl: iconUrl,
-        fit: BoxFit.cover,
-        width: GuildNavbarIconShape.sizeOf(context),
-        height: GuildNavbarIconShape.sizeOf(context),
-        memCacheWidth: cacheSize,
-        memCacheHeight: cacheSize,
-        fadeInDuration: activeAnimatedIconUrl != null
-            ? context.motion.panel
-            : const Duration(milliseconds: 500),
-        errorBuilder: (context, url, error) => _buildBackupIcon(context),
-        progressIndicatorBuilder: (context, url, progress) =>
-            _buildBackupIcon(context),
+      return ReloadOnNetworkRestored(
+        builder: (BuildContext context, VoidCallback onFailed) =>
+            CachedNetworkImage(
+              imageUrl: iconUrl,
+              fit: BoxFit.cover,
+              width: GuildNavbarIconShape.sizeOf(context),
+              height: GuildNavbarIconShape.sizeOf(context),
+              memCacheWidth: cacheSize,
+              memCacheHeight: cacheSize,
+              fadeInDuration: activeAnimatedIconUrl != null
+                  ? context.motion.panel
+                  : const Duration(milliseconds: 500),
+              errorBuilder: (context, url, error) {
+                onFailed();
+                return _buildBackupIcon(context);
+              },
+              progressIndicatorBuilder: (context, url, progress) =>
+                  _buildBackupIcon(context),
+            ),
       );
     }
     return Builder(builder: _buildBackupIcon);

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/account_sessions/visibility.dart';
+import 'package:fluxer_app/core/media/network_restored.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/startup_gateway_fallback_provider.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
@@ -22,90 +23,39 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'reconnect_provider.g.dart';
 
-const Duration kGatewayReconnectFailureTimeout = Duration(seconds: 8);
-const Duration kGatewayResumeReconnectFailureTimeout = Duration(seconds: 15);
-const Duration kGatewayFailureScreenRetryTimeout = Duration(seconds: 30);
+const Duration kGatewayUnreachableDelay = Duration(seconds: 20);
+const Duration kGatewayProbeTimeout = Duration(seconds: 10);
+const Duration kGatewayOfflineConfirmDelay = Duration(seconds: 2);
 const Duration kBackgroundGatewayDisconnectGrace = Duration(seconds: 45);
-const Duration kResumeReconnectDelay = Duration(milliseconds: 500);
 const Duration kConnectivityReconnectDebounce = Duration(milliseconds: 500);
 const Duration kReconnectBannerDelay = Duration(seconds: 2);
 const Duration kReconnectBannerSuccessHold = Duration(milliseconds: 1400);
 
 enum GatewayReconnectBannerPhase { hidden, reconnecting, connected }
 
-@Riverpod(keepAlive: true)
-class GatewayResumeReconnectInFlight extends _$GatewayResumeReconnectInFlight {
-  @override
-  bool build() => false;
-
-  void setInFlight({required bool value}) {
-    if (state == value) {
-      return;
-    }
-    state = value;
-  }
-}
-
-Future<void> nudgeGatewayConnectionReconnect(
+Future<void> nudgeGatewayReconnect(
   GatewayConnection connection, {
-  void Function({required bool inFlight})? onResumeReconnectInFlight,
-  Future<bool> Function() hasConnectivity = _hasAnyConnectivity,
-  bool forceReconnect = false,
+  Duration probeTimeout = kGatewayProbeTimeout,
 }) async {
-  var holdInFlightUntilOnline = false;
-  onResumeReconnectInFlight?.call(inFlight: true);
-  try {
-    var hasConnection = await hasConnectivity();
-    if (!hasConnection) {
-      await Future<void>.delayed(kResumeReconnectDelay);
-      hasConnection = await hasConnectivity();
-    }
-    if (!hasConnection) {
-      talker.warning('[Gateway] Reconnect skipped: no connectivity');
-      return;
-    }
-    talker.info('[Gateway] Reconnect nudge starting');
-    if (connection.isReconnectSuspended) {
-      await connection.unsuspendAndReconnect();
-      holdInFlightUntilOnline = onResumeReconnectInFlight != null;
-      return;
-    }
-    final GatewayState state = connection.state;
-    if (state == GatewayState.connected) {
-      if (forceReconnect || connection.isLikelyStale) {
+  talker.info('[Gateway] Reconnect nudge starting');
+  if (connection.isReconnectSuspended) {
+    await connection.unsuspendAndReconnect();
+    return;
+  }
+  switch (connection.state) {
+    case GatewayState.connected:
+      if (connection.isLikelyStale) {
         await connection.reconnectNow();
-        holdInFlightUntilOnline =
-            onResumeReconnectInFlight != null && !forceReconnect;
         return;
       }
-      if (!await connection.verifyLiveness()) {
-        holdInFlightUntilOnline = onResumeReconnectInFlight != null;
-      }
+      await connection.verifyLiveness(timeout: probeTimeout);
+    case GatewayState.connecting:
       return;
-    }
-    if (state == GatewayState.connecting && !forceReconnect) {
-      return;
-    }
-    await connection.reconnectNow();
-    holdInFlightUntilOnline =
-        onResumeReconnectInFlight != null && state == GatewayState.disconnected;
-  } finally {
-    if (!holdInFlightUntilOnline) {
-      onResumeReconnectInFlight?.call(inFlight: false);
-    }
+    case GatewayState.reconnecting:
+    case GatewayState.disconnected:
+    case GatewayState.failed:
+      await connection.reconnectNow();
   }
-}
-
-Future<void> nudgeGatewayReconnectAfterResume(
-  GatewayConnection connection, {
-  void Function({required bool inFlight})? onResumeReconnectInFlight,
-  Future<bool> Function() hasConnectivity = _hasAnyConnectivity,
-}) {
-  return nudgeGatewayConnectionReconnect(
-    connection,
-    onResumeReconnectInFlight: onResumeReconnectInFlight,
-    hasConnectivity: hasConnectivity,
-  );
 }
 
 Future<bool> _hasAnyConnectivity() async {
@@ -117,18 +67,59 @@ Future<bool> _hasAnyConnectivity() async {
 final Provider<Future<bool> Function()> gatewayConnectivityCheckProvider =
     Provider<Future<bool> Function()>((Ref ref) => _hasAnyConnectivity);
 
+final Provider<Stream<List<ConnectivityResult>>>
+gatewayConnectivityChangesProvider = Provider<Stream<List<ConnectivityResult>>>(
+  (Ref ref) => Connectivity().onConnectivityChanged,
+);
+
 @Riverpod(keepAlive: true)
 class GatewayDeviceOffline extends _$GatewayDeviceOffline {
+  Timer? _confirmTimer;
+  int _generation = 0;
+
   @override
-  bool build() => false;
+  bool build() {
+    ref.onDispose(() => _confirmTimer?.cancel());
+    return false;
+  }
 
   void setOffline({required bool value}) {
+    _generation++;
+    _confirmTimer?.cancel();
+    _confirmTimer = null;
     if (state == value) {
       return;
     }
     state = value;
+    if (!value) {
+      NetworkRestored.instance.announce();
+    }
+  }
+
+  void confirmAfterDelay(GatewayConnection connection) {
+    final int generation = ++_generation;
+    _confirmTimer?.cancel();
+    _confirmTimer = Timer(kGatewayOfflineConfirmDelay, () {
+      _confirmTimer = null;
+      unawaited(_confirm(connection, generation));
+    });
+  }
+
+  Future<void> _confirm(GatewayConnection connection, int generation) async {
+    final bool online =
+        await ref.read(gatewayConnectivityCheckProvider)() ||
+        (connection.state == GatewayState.connected &&
+            await connection.verifyLiveness());
+    if (!ref.mounted || generation != _generation) {
+      return;
+    }
+    setOffline(value: !online);
   }
 }
+
+bool isLinkDown(Ref ref) =>
+    ref.read(gatewayDeviceOfflineProvider) ||
+    !ref.read(serverReachableProvider);
 
 @Riverpod(keepAlive: true)
 class AccountClosureInFlight extends _$AccountClosureInFlight {
@@ -281,37 +272,32 @@ class GatewayConnectionFailed extends _$GatewayConnectionFailed {
 @Riverpod(keepAlive: true)
 Raw<StreamSubscription<GatewayState>?> gatewayStateListener(Ref ref) {
   final connection = ref.watch(gatewayConnectionProvider);
-  Timer? failureTimer;
-  GatewayState? reconnectingState;
-  var failureTimeoutPasses = 0;
+  Timer? unreachableTimer;
+  var unreachableDue = false;
 
-  void clearFailureTimer() {
-    failureTimer?.cancel();
-    failureTimer = null;
+  bool isReconnecting() =>
+      connection.state == GatewayState.connecting ||
+      connection.state == GatewayState.reconnecting;
+
+  void clearUnreachable() {
+    unreachableTimer?.cancel();
+    unreachableTimer = null;
+    unreachableDue = false;
   }
 
   void markOnline() {
-    clearFailureTimer();
-    failureTimeoutPasses = 0;
-    reconnectingState = null;
-    ref
-        .read(gatewayResumeReconnectInFlightProvider.notifier)
-        .setInFlight(value: false);
+    clearUnreachable();
     ref.read(serverReachableProvider.notifier).setReachable(value: true);
     ref.read(gatewayConnectionFailedProvider.notifier).reset();
     ref.read(gatewayDeviceOfflineProvider.notifier).setOffline(value: false);
+    NetworkRestored.instance.announce();
   }
 
   void markFailed() {
     if (!ref.read(appUiForegroundProvider)) {
       return;
     }
-    clearFailureTimer();
-    failureTimeoutPasses = 0;
-    reconnectingState = null;
-    ref
-        .read(gatewayResumeReconnectInFlightProvider.notifier)
-        .setInFlight(value: false);
+    clearUnreachable();
     ref.read(serverReachableProvider.notifier).setReachable(value: false);
     ref.read(gatewayConnectionFailedProvider.notifier).setFailed(value: true);
     ref.read(guildSyncProvider(readAccountUserId(ref)).notifier).clearAll();
@@ -341,67 +327,37 @@ Raw<StreamSubscription<GatewayState>?> gatewayStateListener(Ref ref) {
     }
   }
 
-  Duration failureTimeoutForCurrentReconnect() {
-    if (ref.read(gatewayConnectionFailedProvider)) {
-      return kGatewayFailureScreenRetryTimeout;
-    }
-    if (ref.read(gatewayResumeReconnectInFlightProvider)) {
-      return kGatewayResumeReconnectFailureTimeout;
-    }
-    return kGatewayReconnectFailureTimeout;
-  }
-
-  Future<void> markFailedUnlessOffline(void Function() retryLater) async {
+  Future<bool> isStillDownWhileOnline() async {
     final bool online = await ref.read(gatewayConnectivityCheckProvider)();
     if (!ref.mounted ||
         !ref.read(appUiForegroundProvider) ||
         connection.state == GatewayState.connected) {
-      return;
+      return false;
     }
     if (!online) {
-      talker.warning('[Gateway] Reconnect timeout while the device is offline');
       ref.read(gatewayDeviceOfflineProvider.notifier).setOffline(value: true);
-      retryLater();
-      return;
     }
-    markFailed();
+    return online;
   }
 
-  void scheduleFailureTimeout() {
-    if (!ref.read(appUiForegroundProvider)) {
-      clearFailureTimer();
+  Future<void> reportUnreachable() async {
+    if (await isStillDownWhileOnline() &&
+        connection.state == GatewayState.reconnecting) {
+      ref.read(serverReachableProvider.notifier).setReachable(value: false);
+    }
+  }
+
+  void scheduleUnreachable() {
+    if (unreachableDue ||
+        unreachableTimer != null ||
+        !ref.read(appUiForegroundProvider)) {
       return;
     }
-    clearFailureTimer();
-    final Duration timeout = failureTimeoutForCurrentReconnect();
-    failureTimer = Timer(timeout, () {
-      if (!ref.read(appUiForegroundProvider)) {
-        return;
-      }
-      if (connection.state != GatewayState.connected) {
-        if (ref.read(gatewayConnectionFailedProvider)) {
-          talker.warning(
-            '[Gateway] Failure screen reconnect timeout — forcing reconnect',
-          );
-          unawaited(
-            nudgeGatewayConnectionReconnect(connection, forceReconnect: true),
-          );
-          scheduleFailureTimeout();
-          return;
-        }
-        if (failureTimeoutPasses == 0) {
-          failureTimeoutPasses++;
-          talker.warning(
-            '[Gateway] Reconnect failure timeout — forcing reconnect',
-          );
-          unawaited(connection.reconnectNow());
-          scheduleFailureTimeout();
-          return;
-        }
-        failureTimeoutPasses = 0;
-        talker.warning('[Gateway] Reconnect failure timeout reached');
-        unawaited(markFailedUnlessOffline(scheduleFailureTimeout));
-      }
+    unreachableTimer = Timer(kGatewayUnreachableDelay, () {
+      unreachableTimer = null;
+      unreachableDue = true;
+      talker.warning('[Gateway] Still reconnecting');
+      unawaited(reportUnreachable());
     });
   }
 
@@ -416,22 +372,23 @@ Raw<StreamSubscription<GatewayState>?> gatewayStateListener(Ref ref) {
     talker.warning('[Gateway] Instance maintenance in progress — taking over');
     maintenanceEscalationInFlight = true;
     try {
-      await markFailedUnlessOffline(scheduleFailureTimeout);
+      if (await isStillDownWhileOnline()) {
+        markFailed();
+      }
     } finally {
       maintenanceEscalationInFlight = false;
     }
   }
 
-  void handleReconnectingState(GatewayState state) {
-    reconnectingState = state;
-    ref.read(serverReachableProvider.notifier).setReachable(value: true);
+  void handleReconnecting() {
     if (ref.read(instanceMaintenanceActiveProvider)) {
       unawaited(escalateForMaintenance());
     }
-    if (failureTimer?.isActive ?? false) {
+    if (unreachableDue) {
+      unawaited(reportUnreachable());
       return;
     }
-    scheduleFailureTimeout();
+    scheduleUnreachable();
   }
 
   ref
@@ -439,27 +396,15 @@ Raw<StreamSubscription<GatewayState>?> gatewayStateListener(Ref ref) {
       bool? previous,
       bool next,
     ) {
-      if (!next || (previous ?? false)) {
-        return;
-      }
-      final GatewayState? state = reconnectingState;
-      if (state == GatewayState.connecting ||
-          state == GatewayState.reconnecting) {
+      if (next && !(previous ?? false) && isReconnecting()) {
         unawaited(escalateForMaintenance());
       }
     })
     ..listen<bool>(appUiForegroundProvider, (bool? previous, bool next) {
-      if ((previous ?? false) && !next) {
-        clearFailureTimer();
-        return;
-      }
-      if ((previous ?? false) || !next) {
-        return;
-      }
-      final GatewayState state = reconnectingState ?? connection.state;
-      if (state == GatewayState.connecting ||
-          state == GatewayState.reconnecting) {
-        scheduleFailureTimeout();
+      if (!next) {
+        clearUnreachable();
+      } else if (!(previous ?? false) && isReconnecting()) {
+        scheduleUnreachable();
       }
     });
 
@@ -469,9 +414,9 @@ Raw<StreamSubscription<GatewayState>?> gatewayStateListener(Ref ref) {
         markOnline();
       case GatewayState.connecting:
       case GatewayState.reconnecting:
-        handleReconnectingState(state);
+        handleReconnecting();
       case GatewayState.disconnected:
-        reconnectingState = null;
+        break;
       case GatewayState.failed:
         if (ref.read(accountClosureInFlightProvider)) {
           talker.info('[Gateway] Gateway closed after the account was closed');
@@ -484,7 +429,7 @@ Raw<StreamSubscription<GatewayState>?> gatewayStateListener(Ref ref) {
   });
 
   ref.onDispose(() {
-    clearFailureTimer();
+    clearUnreachable();
     unawaited(subscription.cancel());
   });
   return subscription;
@@ -546,16 +491,10 @@ void gatewayForegroundListener(Ref ref) {
       } else {
         talker.info('[Gateway] App resumed, reconnecting');
       }
-      unawaited(
-        nudgeGatewayReconnectAfterResume(
-          connection,
-          onResumeReconnectInFlight: ({required bool inFlight}) {
-            ref
-                .read(gatewayResumeReconnectInFlightProvider.notifier)
-                .setInFlight(value: inFlight);
-          },
-        ),
-      );
+      ref
+          .read(gatewayDeviceOfflineProvider.notifier)
+          .confirmAfterDelay(connection);
+      unawaited(nudgeGatewayReconnect(connection));
     });
 }
 
@@ -593,37 +532,66 @@ class GatewayReconnectBanner extends _$GatewayReconnectBanner {
 
 @Riverpod(keepAlive: true)
 void gatewayReconnectBannerListener(Ref ref) {
-  GatewayState? previousState;
-  var reconnectBannerShown = false;
-  Timer? pendingReconnectBannerTimer;
   final connection = ref.watch(gatewayConnectionProvider);
+  var hasConnected = connection.state == GatewayState.connected;
+  var bannerShown = false;
+  Timer? pendingBannerTimer;
 
-  void clearPendingReconnectBanner() {
-    pendingReconnectBannerTimer?.cancel();
-    pendingReconnectBannerTimer = null;
+  void clearPendingBanner() {
+    pendingBannerTimer?.cancel();
+    pendingBannerTimer = null;
   }
 
-  void hideBanner() {
-    reconnectBannerShown = false;
-    ref.read(gatewayReconnectBannerProvider.notifier).hide();
+  void showReconnecting() {
+    clearPendingBanner();
+    bannerShown = true;
+    ref.read(gatewayReconnectBannerProvider.notifier).showReconnecting();
   }
 
-  bool isReconnectingState(GatewayState state) {
-    return state == GatewayState.connecting ||
-        state == GatewayState.reconnecting;
+  bool isReconnecting() =>
+      connection.state == GatewayState.connecting ||
+      connection.state == GatewayState.reconnecting;
+
+  void update() {
+    if (ref.read(gatewayConnectionFailedProvider)) {
+      clearPendingBanner();
+      bannerShown = false;
+      ref.read(gatewayReconnectBannerProvider.notifier).hide();
+      return;
+    }
+    final bool offline = ref.read(gatewayDeviceOfflineProvider);
+    if (connection.state == GatewayState.connected && !offline) {
+      clearPendingBanner();
+      if (bannerShown) {
+        bannerShown = false;
+        ref.read(gatewayReconnectBannerProvider.notifier).showConnected();
+      }
+      return;
+    }
+    final bool shellShown =
+        hasConnected ||
+        ref.read(startupGatewayFallbackProvider) ==
+            StartupGatewayFallback.cachedShell;
+    if (!shellShown || bannerShown || (!offline && !isReconnecting())) {
+      return;
+    }
+    if (offline ||
+        ref.read(gatewayReconnectBannerProvider) ==
+            GatewayReconnectBannerPhase.connected) {
+      showReconnecting();
+      return;
+    }
+    pendingBannerTimer ??= Timer(kReconnectBannerDelay, () {
+      pendingBannerTimer = null;
+      if (isReconnecting() && !ref.read(gatewayConnectionFailedProvider)) {
+        showReconnecting();
+      }
+    });
   }
 
   ref
-    ..listen<bool>(gatewayConnectionFailedProvider, (
-      bool? previous,
-      bool next,
-    ) {
-      if (!next) {
-        return;
-      }
-      clearPendingReconnectBanner();
-      hideBanner();
-    })
+    ..listen<bool>(gatewayConnectionFailedProvider, (_, _) => update())
+    ..listen<bool>(gatewayDeviceOfflineProvider, (_, _) => update())
     ..listen<StartupGatewayFallback>(startupGatewayFallbackProvider, (
       StartupGatewayFallback? previous,
       StartupGatewayFallback next,
@@ -633,63 +601,16 @@ void gatewayReconnectBannerListener(Ref ref) {
           ref.read(gatewayConnectionFailedProvider)) {
         return;
       }
-      clearPendingReconnectBanner();
-      reconnectBannerShown = true;
-      ref.read(gatewayReconnectBannerProvider.notifier).showReconnecting();
+      showReconnecting();
     });
 
   final subscription = connection.stateChanges.listen((GatewayState state) {
-    if (ref.read(gatewayConnectionFailedProvider)) {
-      clearPendingReconnectBanner();
-      hideBanner();
-      previousState = state;
-      return;
-    }
-    final GatewayState? prior = previousState;
-    previousState = state;
-    final bool isConnected = state == GatewayState.connected;
-    if (isConnected) {
-      clearPendingReconnectBanner();
-      if (reconnectBannerShown) {
-        reconnectBannerShown = false;
-        ref.read(gatewayReconnectBannerProvider.notifier).showConnected();
-      }
-      return;
-    }
-    if (prior == null) {
-      return;
-    }
-    final bool wasConnected = prior == GatewayState.connected;
-    final bool isReconnecting = isReconnectingState(state);
-    if (wasConnected && isReconnecting) {
-      final GatewayReconnectBanner banner = ref.read(
-        gatewayReconnectBannerProvider.notifier,
-      );
-      final GatewayReconnectBannerPhase phase = ref.read(
-        gatewayReconnectBannerProvider,
-      );
-      if (phase == GatewayReconnectBannerPhase.connected) {
-        reconnectBannerShown = true;
-        banner.showReconnecting();
-      } else if (!reconnectBannerShown) {
-        clearPendingReconnectBanner();
-        pendingReconnectBannerTimer = Timer(kReconnectBannerDelay, () {
-          pendingReconnectBannerTimer = null;
-          if (ref.read(gatewayConnectionFailedProvider)) {
-            return;
-          }
-          if (!isReconnectingState(connection.state)) {
-            return;
-          }
-          reconnectBannerShown = true;
-          ref.read(gatewayReconnectBannerProvider.notifier).showReconnecting();
-        });
-      }
-    }
+    hasConnected = hasConnected || state == GatewayState.connected;
+    update();
   });
 
   ref.onDispose(() {
-    clearPendingReconnectBanner();
+    clearPendingBanner();
     unawaited(subscription.cancel());
   });
 }
@@ -699,6 +620,7 @@ Raw<StreamSubscription<List<ConnectivityResult>>?> connectivityListener(
   Ref ref,
 ) {
   final connection = ref.watch(gatewayConnectionProvider);
+  Set<ConnectivityResult>? lastNetworks;
   Timer? debounceTimer;
 
   void clearDebounce() {
@@ -706,46 +628,60 @@ Raw<StreamSubscription<List<ConnectivityResult>>?> connectivityListener(
     debounceTimer = null;
   }
 
-  final subscription = Connectivity().onConnectivityChanged.listen((
+  void reconnect({required bool lostNetwork}) {
+    switch (connection.state) {
+      case GatewayState.reconnecting:
+      case GatewayState.disconnected:
+        talker.info('[Gateway] Network restored, reconnecting');
+        unawaited(connection.reconnectNow());
+      case GatewayState.connecting:
+        if (lostNetwork) {
+          talker.info('[Gateway] Network changed, restarting the connect');
+          unawaited(connection.restartConnect());
+        }
+      case GatewayState.connected:
+      case GatewayState.failed:
+        return;
+    }
+  }
+
+  final subscription = ref.read(gatewayConnectivityChangesProvider).listen((
     List<ConnectivityResult> results,
   ) {
-    final bool hasConnection = results.any(
-      (ConnectivityResult r) => r != ConnectivityResult.none,
+    final Set<ConnectivityResult> networks = <ConnectivityResult>{
+      for (final ConnectivityResult result in results)
+        if (result != ConnectivityResult.none) result,
+    };
+    final Set<ConnectivityResult>? previous = lastNetworks;
+    lastNetworks = networks;
+    clearDebounce();
+    final GatewayDeviceOffline deviceOffline = ref.read(
+      gatewayDeviceOfflineProvider.notifier,
     );
-    if (hasConnection) {
-      ref.read(gatewayDeviceOfflineProvider.notifier).setOffline(value: false);
-    }
-    if (!hasConnection) {
-      clearDebounce();
+    if (networks.isEmpty) {
+      deviceOffline.confirmAfterDelay(connection);
       return;
     }
+    deviceOffline.setOffline(value: false);
+    if (connection.isReconnectSuspended || !sessionMayHoldGateway(ref)) {
+      return;
+    }
+    final bool lostNetwork =
+        previous != null && previous.difference(networks).isNotEmpty;
     if (connection.state == GatewayState.connected) {
-      clearDebounce();
-      if (ref.read(appUiForegroundProvider)) {
-        unawaited(connection.verifyLiveness());
-      }
-      return;
-    }
-    if ((!ref.read(appUiForegroundProvider) &&
-            !ref.read(gatewayHeldInBackgroundProvider)) ||
-        connection.isReconnectSuspended) {
-      clearDebounce();
+      unawaited(
+        connection.verifyLiveness(
+          timeout: lostNetwork ? kGatewayLivenessTimeout : kGatewayProbeTimeout,
+        ),
+      );
       return;
     }
     if (ref.read(gatewayConnectionFailedProvider)) {
       return;
     }
-    clearDebounce();
     debounceTimer = Timer(kConnectivityReconnectDebounce, () {
       debounceTimer = null;
-      final GatewayState state = connection.state;
-      if (state == GatewayState.connected ||
-          state == GatewayState.connecting ||
-          state == GatewayState.failed) {
-        return;
-      }
-      talker.info('[Gateway] Network restored, reconnecting');
-      unawaited(connection.reconnectNow());
+      reconnect(lostNetwork: lostNetwork);
     });
   });
 

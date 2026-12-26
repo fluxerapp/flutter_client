@@ -113,6 +113,15 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get gatewayConnectedToast => '연결됨';
 
   @override
+  String get errorNoConnection =>
+      'No connection. Check your internet and try again.';
+
+  @override
+  String gatewayUnreachableToast(String domain) {
+    return 'Can\'t reach $domain. Trying again…';
+  }
+
+  @override
   String get gatewayOfflineToast => '오프라인 상태입니다. 다시 온라인이 되면 Fluxer가 다시 연결됩니다.';
 
   @override

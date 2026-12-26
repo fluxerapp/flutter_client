@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/api_exception.dart';
+import 'package:fluxer_app/core/api/transient_network_error.dart';
 import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
@@ -812,6 +813,9 @@ ApiErrorPresentation presentApiErrorFrom(
   Object error, {
   ApiErrorDetails details = const ApiErrorDetails(),
 }) {
+  if (isNetworkFailure(error)) {
+    return ApiErrorToast(body: l10n.errorNoConnection);
+  }
   final ApiException exception = ApiException.from(error);
   return presentApiError(
     l10n,

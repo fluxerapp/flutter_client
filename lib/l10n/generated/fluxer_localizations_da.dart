@@ -116,6 +116,15 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
   String get gatewayConnectedToast => 'Forbundet';
 
   @override
+  String get errorNoConnection =>
+      'No connection. Check your internet and try again.';
+
+  @override
+  String gatewayUnreachableToast(String domain) {
+    return 'Can\'t reach $domain. Trying again…';
+  }
+
+  @override
   String get gatewayOfflineToast =>
       'Du er offline. Fluxer opretter forbindelse igen, når du er online.';
 

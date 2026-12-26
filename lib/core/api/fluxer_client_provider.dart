@@ -9,6 +9,7 @@ import 'package:fluxer_app/core/api/attachment_request_auth.dart';
 import 'package:fluxer_app/core/api/captcha_interceptor.dart';
 import 'package:fluxer_app/core/api/fluxer_api_features.dart';
 import 'package:fluxer_app/core/api/fluxer_client_properties.dart';
+import 'package:fluxer_app/core/api/link_failure_interceptor.dart';
 import 'package:fluxer_app/core/api/premium_state_response_interceptor.dart';
 import 'package:fluxer_app/core/api/rate_limit_interceptor.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
@@ -24,6 +25,7 @@ import 'package:fluxer_app/core/observability/fluxer_measure_dio.dart';
 import 'package:fluxer_app/core/observability/measure_http_policy.dart';
 import 'package:fluxer_app/core/providers/app_runtime_info_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/link_probe_provider.dart';
 import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
@@ -79,7 +81,7 @@ Dio _buildFluxerDio({
       baseUrl: baseUrl,
       contentType: 'application/json',
       connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 20),
       headers: <String, dynamic>{
         'User-Agent': userAgent,
         'X-Fluxer-Client-Properties': clientPropertiesHeader,
@@ -102,6 +104,15 @@ Dio _buildFluxerDio({
     ),
   );
   dio.interceptors.add(SkipAuthInterceptor());
+  dio.interceptors.add(
+    LinkFailureInterceptor(
+      onLinkFailure: () {
+        if (ref.mounted) {
+          container.read(gatewayLinkProbeProvider.notifier).requestFailed();
+        }
+      },
+    ),
+  );
   dio.interceptors.add(RetryInterceptor(dio: dio, readToken: readToken));
   final RateLimitPacer rateLimitPacer = RateLimitPacer();
   ref.listen<String?>(

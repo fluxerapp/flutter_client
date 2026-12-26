@@ -125,6 +125,20 @@
   "@gatewayConnectedToast": {
     "description": "Banner shown when the gateway connection is restored."
   },
+  "errorNoConnection": "No connection. Check your internet and try again.",
+  "@errorNoConnection": {
+    "description": "Toast shown when any action failed because the device is offline or the connection dropped before the server answered."
+  },
+  "gatewayUnreachableToast": "Can't reach {domain}. Trying again…",
+  "@gatewayUnreachableToast": {
+    "description": "Banner shown instead of the reconnecting message when the device is online but the instance has not answered for a while. The app keeps showing cached content and reconnects on its own. domain is the instance host, for example fluxer.com.",
+    "placeholders": {
+      "domain": {
+        "type": "String",
+        "example": "fluxer.com"
+      }
+    }
+  },
   "gatewayOfflineToast": "You're offline. Fluxer reconnects when you're back online.",
   "@gatewayOfflineToast": {
     "description": "Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own."

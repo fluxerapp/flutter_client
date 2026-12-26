@@ -1,6 +1,7 @@
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_guild_acronym.dart';
+import 'package:fluxer_app/features/ui/media/reload_on_network_restored.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
@@ -62,11 +63,15 @@ class FluxerGuildIconAvatar extends StatelessWidget {
     if (url == null) {
       return FluxerGuildAcronym(name: name, color: fallbackColor);
     }
-    return CachedNetworkImage(
-      imageUrl: url,
-      fit: BoxFit.cover,
-      errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
-          FluxerGuildAcronym(name: name, color: fallbackColor),
+    return ReloadOnNetworkRestored(
+      builder: (BuildContext _, VoidCallback onFailed) => CachedNetworkImage(
+        imageUrl: url,
+        fit: BoxFit.cover,
+        errorBuilder: (BuildContext _, Object _, StackTrace? _) {
+          onFailed();
+          return FluxerGuildAcronym(name: name, color: fallbackColor);
+        },
+      ),
     );
   }
 }

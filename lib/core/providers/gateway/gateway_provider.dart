@@ -128,6 +128,7 @@ void gatewayConnectBinding(Ref ref) {
           ref.read(gatewayReadyProvider) ||
           ref.read(startupGatewayFallbackProvider).showsShell;
       ref.read(gatewayReadyProvider.notifier).reset();
+      ref.read(serverReachableProvider.notifier).setReachable(value: true);
       ref.read(guildAvailabilityProvider.notifier).clear();
       ref.read(guildDegradedProvider.notifier).clear();
       if (shellShown) {
@@ -450,11 +451,15 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
           .replaceGuild(guildId, states);
       syncVoiceSessionFromStates(states);
     }),
-    onGuildVoiceEnded: (guildId) => ifMounted(() {
+    onGuildVoiceEnded: (guildId, {required unavailable}) => ifMounted(() {
+      final VoiceSession voice = ref.read(voiceSessionProvider.notifier);
+      if (unavailable && voice.handleGuildUnavailable(guildId)) {
+        return;
+      }
       ref
           .read(voiceStatesMapProvider(readAccountUserId(ref)).notifier)
           .replaceGuild(guildId, const <VoiceState>[]);
-      ref.read(voiceSessionProvider.notifier).handleGuildDeleted(guildId);
+      voice.handleGuildDeleted(guildId);
     }),
     onGatewayError: (event) => ifMounted(() {
       ref.read(voiceSessionProvider.notifier).handleGatewayError(event);
@@ -853,6 +858,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
             }),
     onGuildAvailable: (guildId, {required synced}) => ifMounted(() {
       ref.read(guildAvailabilityProvider.notifier).setGuildAvailable(guildId);
+      ref.read(voiceSessionProvider.notifier).handleGuildAvailable(guildId);
       if (!synced && ref.read(activeGuildIdProvider) == guildId) {
         ref
             .read(guildSyncProvider(readAccountUserId(ref)).notifier)

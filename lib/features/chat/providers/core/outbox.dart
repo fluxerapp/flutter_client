@@ -1,10 +1,13 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
+import 'package:fluxer_app/core/api/transient_network_error.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/reconnect_provider.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
@@ -43,7 +46,7 @@ class Outbox {
   Map<String, Message> get inFlightOptimisticMessages =>
       _sends.inFlightOptimisticMessages;
 
-  Map<String, int> get sendsAwaitingReconnect => _sends.sendsAwaitingReconnect;
+  Set<String> get _queuedSends => _sends.queuedSends;
 
   Map<String, List<String>> get _maybeCreatedSends => _sends.maybeCreatedSends;
 
@@ -62,6 +65,7 @@ class Outbox {
       changed: _applyPeerChange,
       discarded: _applyPeerDiscard,
       holds: _holds,
+      flush: flushQueuedSends,
     ),
   );
 
@@ -341,22 +345,75 @@ class Outbox {
     return mergeMessagesSorted(messages, inFlight);
   }
 
-  void resendSendsAwaitingReconnect() {
-    if (sendsAwaitingReconnect.isEmpty) {
+  bool shouldQueueSend(String channelId) =>
+      ref.read(gatewayDeviceOfflineProvider) || _sends.hasQueueFor(channelId);
+
+  void queueSend(Message local) {
+    _queuedSends.add(local.id);
+    _sends.scheduleFlush();
+  }
+
+  bool queueAfterNetworkFailure(Message local, Object error) {
+    final bool isForward = retrySendOptions[local.id]?.forward != null;
+    if (!isNetworkFailure(error) ||
+        local.attachments.isNotEmpty ||
+        !localSends.containsKey(local.clientNonce) ||
+        !ref.read(gatewayHasAuthTokenProvider) ||
+        (isForward && sendMaybeCreated(error))) {
+      return false;
+    }
+    queueSend(local);
+    return true;
+  }
+
+  void flushQueuedSendsNow() {
+    _sends.resetFlushBackoff();
+    flushQueuedSends();
+  }
+
+  void flushQueuedSends() {
+    if (_queuedSends.isEmpty) {
       return;
     }
-    final int generation = ref.read(gatewaySessionRecoveryProvider);
-    final List<Message> due = <Message>[
-      for (final Message message in state.messages)
-        if ((sendsAwaitingReconnect[message.id] ?? generation) < generation)
-          message,
-    ];
-    for (final Message message in due) {
-      sendsAwaitingReconnect.remove(message.id);
-      if (!message.isSending || _adoptDeliveredMatch(message)) {
-        continue;
+    if (ref.read(gatewayDeviceOfflineProvider)) {
+      _sends.scheduleFlush();
+      return;
+    }
+    _queuedSends.removeWhere((String id) => !localSends.containsKey(id));
+    final Set<String> channelIds = <String>{
+      for (final String id in _queuedSends) localSends[id]!.channelId,
+    };
+    for (final String channelId in channelIds) {
+      unawaited(_flushChannel(channelId));
+    }
+  }
+
+  Future<void> _flushChannel(String channelId) async {
+    if (!_sends.flushingChannels.add(channelId)) {
+      return;
+    }
+    try {
+      while (ref.mounted) {
+        final Message? next = _sends.nextQueuedFor(channelId);
+        if (next == null) {
+          break;
+        }
+        _queuedSends.remove(next.id);
+        if (_adoptDeliveredMatch(next)) {
+          continue;
+        }
+        await _resendLocalMessage(next);
+        if (!ref.mounted && localSends.containsKey(next.id)) {
+          _maybeCreatedSends.putIfAbsent(next.id, () => const <String>[]);
+          _queuedSends.add(next.id);
+        }
+        if (_queuedSends.contains(next.id)) {
+          break;
+        }
       }
-      unawaited(_resendLocalMessage(message));
+    } finally {
+      _sends.flushingChannels.remove(channelId);
+      _sends.scheduleFlush();
     }
   }
 
@@ -467,7 +524,7 @@ class Outbox {
           .cancelMessageUpload(nonce);
     }
     retrySendOptions.remove(message.id);
-    sendsAwaitingReconnect.remove(message.id);
+    _queuedSends.remove(message.id);
     announceDiscarded(message);
     final List<Message>? next = _ctx.removeIds(state.messages, {message.id});
     if (next == null) {
@@ -535,6 +592,11 @@ class Outbox {
       return false;
     }
     _maybeCreatedSends[optimisticMessageId] = attachmentFilenames;
+    if (error is DioException &&
+        error.response == null &&
+        error.type != DioExceptionType.receiveTimeout) {
+      return false;
+    }
     return await _resolveMaybeCreatedSend(optimisticMessageId);
   }
 
@@ -634,7 +696,7 @@ class Outbox {
         return absent;
       }
       retrySendOptions.remove(optimisticMessageId);
-      sendsAwaitingReconnect.remove(optimisticMessageId);
+      _queuedSends.remove(optimisticMessageId);
       ref
           .read(
             cloudUploadControllerProvider(
@@ -676,6 +738,9 @@ class Outbox {
       }
       final Object? error = lookup.error;
       if (error != null) {
+        if (queueAfterNetworkFailure(message, error)) {
+          return;
+        }
         _ctx.sender.handleSendFailure(message.id, error);
         _ctx.sender.recordLocalSendFailure(message);
         return;
@@ -776,7 +841,7 @@ class Outbox {
           await adoptMaybeCreatedSend(message.id, e, const <String>[])) {
         return;
       }
-      if (!ref.mounted) {
+      if (!ref.mounted || queueAfterNetworkFailure(message, e)) {
         return;
       }
       _ctx.sender.handleSendFailure(message.id, e);

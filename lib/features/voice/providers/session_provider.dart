@@ -65,6 +65,8 @@ const List<Duration> kMicPublishFailureRetryDelays = <Duration>[
 
 const Duration kPostReadyVoiceReassertDelay = Duration(seconds: 3);
 
+const Duration kUnavailableGuildVoiceGrace = Duration(minutes: 1);
+
 String? normalizeVoiceGuildId(String? value) {
   if (value == null || value.isEmpty) {
     return null;
@@ -254,6 +256,12 @@ class VoiceSession extends _$VoiceSession {
 
   void handleGuildDeleted(String guildId) =>
       _ctx.events.handleGuildDeleted(guildId);
+
+  bool handleGuildUnavailable(String guildId) =>
+      _ctx.events.handleGuildUnavailable(guildId);
+
+  void handleGuildAvailable(String guildId) =>
+      _ctx.events.handleGuildAvailable(guildId);
 
   void handleEntranceSoundPlay(EntranceSoundPlayEvent event) =>
       _ctx.events.handleEntranceSoundPlay(event);

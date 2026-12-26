@@ -273,26 +273,28 @@ void main() {
 
     test('GUILD_DELETE ends voice for a guild that is gone', () async {
       final database = openTestDatabase();
-      final endedGuildIds = <String>[];
+      final endedGuildIds = <(String, bool)>[];
       final handler = GatewayEventHandler(
         database: database,
         currentUserId: '100',
-        onGuildVoiceEnded: endedGuildIds.add,
+        onGuildVoiceEnded: (String guildId, {required bool unavailable}) =>
+            endedGuildIds.add((guildId, unavailable)),
       );
 
       await handler.handle(const GuildDeleteEvent(guildId: 'g1'));
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
-      expect(endedGuildIds, <String>['g1']);
+      expect(endedGuildIds, <(String, bool)>[('g1', false)]);
     });
 
     test('GUILD_DELETE ends voice for a guild that went unavailable', () async {
       final database = openTestDatabase();
-      final endedGuildIds = <String>[];
+      final endedGuildIds = <(String, bool)>[];
       final handler = GatewayEventHandler(
         database: database,
         currentUserId: '100',
-        onGuildVoiceEnded: endedGuildIds.add,
+        onGuildVoiceEnded: (String guildId, {required bool unavailable}) =>
+            endedGuildIds.add((guildId, unavailable)),
       );
 
       await handler.handle(
@@ -300,7 +302,7 @@ void main() {
       );
       await Future<void>.delayed(const Duration(milliseconds: 50));
 
-      expect(endedGuildIds, <String>['g1']);
+      expect(endedGuildIds, <(String, bool)>[('g1', true)]);
     });
 
     test(

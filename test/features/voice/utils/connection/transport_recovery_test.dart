@@ -84,4 +84,34 @@ void main() {
       expect(decide(sessionChannelId: 'c2'), isFalse);
     });
   });
+
+  test('a removal while the gateway is down is recovered', () {
+    expect(
+      voiceTransportLossAction(
+        DisconnectReason.participantRemoved,
+        gatewayConnected: false,
+      ),
+      VoiceTransportLossAction.recover,
+    );
+    expect(
+      voiceTransportLossAction(
+        DisconnectReason.roomDeleted,
+        gatewayConnected: false,
+      ),
+      VoiceTransportLossAction.leave,
+    );
+  });
+
+  test('a voice state from an older gateway session is not ours', () {
+    bool other(String? voice, String? gateway) =>
+        voiceStateBelongsToOtherSession(
+          voiceStateSessionId: voice,
+          gatewaySessionId: gateway,
+        );
+    expect(other('old', 'new'), isTrue);
+    expect(other('new', 'new'), isFalse);
+    expect(other(null, 'new'), isFalse);
+    expect(other('', 'new'), isFalse);
+    expect(other('old', null), isFalse);
+  });
 }

@@ -69,7 +69,13 @@ class TransportRecovery {
   void onLiveKitTransportLost({required Room room, DisconnectReason? reason}) {
     final String? channelId = state.channelId;
     final bool recover =
-        voiceTransportLossAction(reason) == VoiceTransportLossAction.recover &&
+        voiceTransportLossAction(
+              reason,
+              gatewayConnected:
+                  ref.read(gatewayConnectionProvider).state ==
+                  GatewayState.connected,
+            ) ==
+            VoiceTransportLossAction.recover &&
         identical(state.liveKitRoom, room) &&
         state.isConnected &&
         channelId != null &&
@@ -82,13 +88,45 @@ class TransportRecovery {
       return;
     }
     _ctx.connection.runVoiceAsync(
-      () => _recoverLiveKitTransport(
-        room: room,
-        channelId: channelId,
-        reason: reason,
-      ),
+      () => _recoverLiveKitTransport(channelId: channelId, reason: reason),
       label: 'recover voice transport',
     );
+  }
+
+  void rejoinUnderCurrentSession() {
+    final String? channelId = state.channelId;
+    if (!state.isConnected ||
+        state.mesh != null ||
+        channelId == null ||
+        channelId.isEmpty) {
+      return;
+    }
+    talker.info(
+      '[Voice] Rejoining voice under the new gateway session '
+      '(channelId=$channelId).',
+    );
+    _ctx.connection.runVoiceAsync(
+      () => _recoverLiveKitTransport(
+        channelId: channelId,
+        releaseConnectionId: state.activeConnectionId,
+      ),
+      label: 'rejoin voice under new session',
+    );
+  }
+
+  Future<bool> _waitForGateway() async {
+    final GatewayConnection gateway = ref.read(gatewayConnectionProvider);
+    if (gateway.state == GatewayState.connected) {
+      return true;
+    }
+    final bool connected = await gateway.stateChanges
+        .map((GatewayState state) => state == GatewayState.connected)
+        .firstWhere((bool connected) => connected, orElse: () => false)
+        .timeout(kVoiceTransportRecoveryGatewayWait, onTimeout: () => false);
+    if (connected) {
+      await Future<void>.delayed(kVoiceTransportRecoveryDelays.first);
+    }
+    return connected;
   }
 
   void completeTransportRecoveryAttempt({required bool success}) {
@@ -132,9 +170,9 @@ class TransportRecovery {
   }
 
   Future<void> _recoverLiveKitTransport({
-    required Room room,
     required String channelId,
     DisconnectReason? reason,
+    String? releaseConnectionId,
   }) async {
     final String? guildId = normalizeVoiceGuildId(state.guildId);
     final VoiceState? self = _ctx.teardown.selfConnectionVoiceState();
@@ -152,7 +190,10 @@ class TransportRecovery {
     _ctx.watchdogs.cancelConnectWatchdog();
     _ctx.watchdogs.cancelLiveKitConnectWatchdog();
     cancelDeferredServerDisconnect();
-    _ctx.startWithVideoAfterConnect = self?.selfVideo ?? false;
+    _ctx.startWithVideoAfterConnect =
+        self?.selfVideo ??
+        state.liveKitRoom?.localParticipant?.isCameraEnabled() ??
+        false;
     _ctx.connection.syncPendingSelfAudioFlags(
       selfMute: selfMute,
       selfDeaf: selfDeaf,
@@ -160,6 +201,12 @@ class TransportRecovery {
     _ctx.expectedGuildId = guildId;
     _ctx.expectedChannelId = channelId;
     await resetRecoveryConnectAttempt(reason: 'transport_lost');
+    if (releaseConnectionId != null && guildId != null) {
+      _ctx.teardown.sendVoiceDisconnectState(
+        guildId: guildId,
+        connectionId: releaseConnectionId,
+      );
+    }
     bool isCurrent() =>
         ref.mounted &&
         _ctx.connectGeneration == recovery &&
@@ -169,10 +216,14 @@ class TransportRecovery {
       if (!isCurrent()) {
         return;
       }
-      final GatewayConnection gateway = ref.read(gatewayConnectionProvider);
-      if (gateway.state != GatewayState.connected) {
-        continue;
+      final bool gatewayReady = await _waitForGateway();
+      if (!isCurrent()) {
+        return;
       }
+      if (!gatewayReady) {
+        break;
+      }
+      final GatewayConnection gateway = ref.read(gatewayConnectionProvider);
       final Completer<bool> attempt = Completer<bool>();
       _transportRecoveryAttempt = attempt;
       _ctx.expectedGuildId = guildId;

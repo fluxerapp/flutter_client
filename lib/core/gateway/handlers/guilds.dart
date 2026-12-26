@@ -305,7 +305,12 @@ class GuildHandler {
         unavailableHidden: event.unavailableHidden,
       ),
     );
-    _ctx.emit(() => _gateway.onGuildVoiceEnded?.call(guildId));
+    _ctx.emit(
+      () => _gateway.onGuildVoiceEnded?.call(
+        guildId,
+        unavailable: event.unavailable,
+      ),
+    );
     _gateway.stageChannelIndex?.dropGuild(guildId);
     _ctx.emit(() => _gateway.onStageGuildDelete?.call(guildId));
     _ctx.emit(

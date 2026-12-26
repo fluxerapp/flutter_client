@@ -975,8 +975,9 @@ class VoiceCallKitCoordinatorLogic {
     if (isOwnRing && _isPendingOnGateway(channelId, messageId: messageId)) {
       _pendingRingsSeen.add(channelId);
     }
-    await nudgeGatewayReconnectAfterResume(
+    await nudgeGatewayReconnect(
       _ref.read(gatewayConnectionProvider),
+      probeTimeout: kGatewayLivenessTimeout,
     );
     if (!_ref.mounted) {
       return false;

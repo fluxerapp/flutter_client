@@ -116,6 +116,15 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get gatewayConnectedToast => 'Csatlakoztatva';
 
   @override
+  String get errorNoConnection =>
+      'No connection. Check your internet and try again.';
+
+  @override
+  String gatewayUnreachableToast(String domain) {
+    return 'Can\'t reach $domain. Trying again…';
+  }
+
+  @override
   String get gatewayOfflineToast =>
       'Nincs internetkapcsolat. A Fluxer újracsatlakozik, amint újra online leszel.';
 

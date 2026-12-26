@@ -162,6 +162,7 @@ class SessionTeardown {
     _ctx.localAudio.micPublishFailureRetryCount = 0;
     _ctx.events.postReadyReassertTimer?.cancel();
     _ctx.events.postReadyReassertTimer = null;
+    _ctx.events.cancelUnavailableGuildTimer();
     _abortInFlightLiveKitConnects();
     logVoiceLifecycle(
       'leave_voice',
@@ -245,6 +246,7 @@ class SessionTeardown {
     _ctx.localAudio.micPublishFailureRetryTimer = null;
     _ctx.events.postReadyReassertTimer?.cancel();
     _ctx.events.postReadyReassertTimer = null;
+    _ctx.events.cancelUnavailableGuildTimer();
     _ctx.intentionalLiveKitTeardown = true;
     _ctx.connectGeneration++;
     logVoiceLifecycle(

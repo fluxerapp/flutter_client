@@ -4,7 +4,6 @@ import 'package:cross_file/cross_file.dart';
 import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/dio_error_message.dart';
 import 'package:fluxer_app/core/api/retry_after.dart';
-import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/experiments/experiments_provider.dart';
 import 'package:fluxer_app/core/permissions/channel_effective_permissions.dart';
@@ -13,8 +12,6 @@ import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/permissions/thread_permissions.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
-import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/push/apns/apns_mobile_device_registration.dart';
 import 'package:fluxer_app/core/push/notification/permission.dart';
@@ -77,7 +74,6 @@ import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoticon_conversion.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/export.dart';
-import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_markdown/fluxer_markdown.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -310,9 +306,16 @@ class MessageSender {
       if (!ref.mounted) {
         return;
       }
-      _failLocalSend(forward, error);
+      final bool queued = _ctx.outbox.queueAfterNetworkFailure(forward, error);
+      if (!queued) {
+        _failLocalSend(forward, error);
+      }
       if (comment != null) {
-        _markLocalSendFailed(comment);
+        if (queued) {
+          _ctx.outbox.queueSend(comment);
+        } else {
+          _markLocalSendFailed(comment);
+        }
       }
       return;
     }
@@ -358,7 +361,8 @@ class MessageSender {
   }
 
   void _failLocalSend(Message local, Object error) {
-    if (!_ctx.outbox.localSends.containsKey(local.clientNonce)) {
+    if (!_ctx.outbox.localSends.containsKey(local.clientNonce) ||
+        _ctx.outbox.queueAfterNetworkFailure(local, error)) {
       return;
     }
     if (state.channelId != local.channelId) {
@@ -971,6 +975,15 @@ class MessageSender {
     bool tts = false,
     PollCreateRequest? poll,
   }) async {
+    if (_ctx.outbox.shouldQueueSend(channelId)) {
+      final Message? queued = _ctx.outbox.localSends[clientNonce];
+      if (queued != null) {
+        _ctx.outbox
+          ..queueSend(queued)
+          ..flushQueuedSends();
+      }
+      return;
+    }
     final DateTime sendStartedAt = DateTime.now();
     try {
       final Message sent = await sendWithRateLimitRetry(
@@ -1369,12 +1382,6 @@ class MessageSender {
     if (deliveredMatchForLocalSend(state.messages, local) != null) {
       return;
     }
-    if (local.attachments.isEmpty && _shouldAwaitReconnect(error)) {
-      _ctx.outbox.sendsAwaitingReconnect[optimisticMessageId] = ref.read(
-        gatewaySessionRecoveryProvider,
-      );
-      return;
-    }
     final FluxerLocalizations l10n = ref.read(appLocalizationsProvider);
     final String failedMessage = l10n.chatMessageFailedToSend;
     final List<Message> nextMessages = List<Message>.from(state.messages);
@@ -1460,18 +1467,6 @@ class MessageSender {
     return error is DioException &&
         (error.response?.statusCode == 404 ||
             apiErrorCodeFromDioException(error) == 'UNKNOWN_MESSAGE');
-  }
-
-  bool _shouldAwaitReconnect(Object error) {
-    if (error is! DioException || !isTransientConnectionError(error)) {
-      return false;
-    }
-    if (!ref.read(gatewayHasAuthTokenProvider)) {
-      return false;
-    }
-    final GatewayConnection connection = ref.read(gatewayConnectionProvider);
-    return connection.state != GatewayState.connected ||
-        connection.isLikelyStale;
   }
 
   Message _buildOptimisticMessage({

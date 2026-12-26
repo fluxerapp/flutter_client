@@ -84,6 +84,19 @@ bool isTransientConnectionError(DioException error) =>
     error.type == DioExceptionType.sendTimeout ||
     error.error is HandshakeException;
 
+bool isNetworkFailure(Object error) =>
+    error is DioException &&
+    error.response == null &&
+    isTransientNetworkError(error);
+
+bool requestMayHaveLanded(DioException error) => switch (error.type) {
+  DioExceptionType.receiveTimeout || DioExceptionType.sendTimeout => true,
+  DioExceptionType.connectionError => error.error is HttpException,
+  DioExceptionType.unknown =>
+    error.error is! TlsException && isTransientIoFailure(error.error),
+  _ => false,
+};
+
 bool isTransientNetworkError(Object error) {
   return walkTransientNetworkError(error, <int>{});
 }

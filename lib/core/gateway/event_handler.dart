@@ -194,7 +194,8 @@ class GatewayEventHandler {
 
   final GuildVoiceStatesSnapshotCallback? onGuildVoiceStatesSnapshot;
 
-  final GuildCallback? onGuildVoiceEnded;
+  final void Function(String guildId, {required bool unavailable})?
+  onGuildVoiceEnded;
 
   final VoiceServerUpdateCallback? onVoiceServerUpdate;
 

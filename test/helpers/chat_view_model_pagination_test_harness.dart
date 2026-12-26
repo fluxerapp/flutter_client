@@ -162,6 +162,7 @@ class PaginatingAdapter implements HttpClientAdapter {
   final Map<String, List<Map<String, Object?>>> messagesByChannel;
   final int pageLimit;
   final bool honorRequestLimit;
+  bool networkDown = false;
   bool holdBeforeFetch = false;
   bool holdAfterFetch = false;
   bool holdAroundFetch = false;
@@ -219,6 +220,12 @@ class PaginatingAdapter implements HttpClientAdapter {
     ).firstMatch(options.uri.path);
     if (options.method == 'GET' && match != null) {
       messageFetchCount++;
+      if (networkDown) {
+        throw DioException.connectionError(
+          requestOptions: options,
+          reason: 'Network is unreachable',
+        );
+      }
       final channelId = match.group(1)!;
       final all = messagesByChannel[channelId] ?? const [];
       final before = options.uri.queryParameters['before'];

@@ -1149,4 +1149,20 @@ void main() {
       contains("You can't add new reactions while you're timed out."),
     );
   });
+
+  test('any action that loses the network shows the same toast', () {
+    final RequestOptions options = RequestOptions(path: '/x');
+    for (final ApiErrorAction action in ApiErrorAction.values) {
+      final ApiErrorPresentation presentation = presentApiErrorFrom(
+        testL10n,
+        action,
+        DioException.connectionError(
+          requestOptions: options,
+          reason: 'Network is unreachable',
+        ),
+      );
+      expect(presentation, isA<ApiErrorToast>(), reason: action.name);
+      expect(presentation.body, testL10n.errorNoConnection);
+    }
+  });
 }

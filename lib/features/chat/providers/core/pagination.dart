@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fluxer_app/core/database/daos/message_segment_dao.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/reconnect_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/channels/data/read_state_utils.dart';
 import 'package:fluxer_app/features/chat/data/message_repository.dart';
@@ -108,7 +109,9 @@ class Pagination {
     try {
       final repo = ref.read(messageRepositoryProvider);
       talker.debug('[ChatPagination] older request oldest=$requestedBeforeId');
-      final String? segmentOldestId = _ctx.sync.messagesNeedResync(channelId)
+      final bool cacheIsStale =
+          _ctx.sync.messagesNeedResync(channelId) && !isLinkDown(ref);
+      final String? segmentOldestId = cacheIsStale
           ? null
           : (await _storedSegmentContaining(
               channelId,
@@ -755,6 +758,31 @@ class Pagination {
         if (isLocalOnlyMessage(message) ||
             compareSnowflakeIds(message.id, segment.oldest) >= 0)
           message,
+    ];
+  }
+
+  Future<List<Message>> newestStoredRun(
+    String channelId, {
+    required int limit,
+  }) async {
+    final MessageSegmentRange? segment = await ref
+        .read(fluxerDatabaseProvider)
+        .messageSegmentDao
+        .newestSegment(channelId);
+    if (segment == null || !ref.mounted) {
+      return const <Message>[];
+    }
+    final List<Message> rows = await ref
+        .read(messageRepositoryProvider)
+        .getCachedMessagesBefore(
+          channelId,
+          '${segment.newest + 1}',
+          limit: limit,
+        );
+    final String oldest = segment.oldest.toString();
+    return <Message>[
+      for (final Message message in rows)
+        if (compareSnowflakeIds(message.id, oldest) >= 0) message,
     ];
   }
 

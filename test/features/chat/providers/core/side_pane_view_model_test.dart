@@ -185,6 +185,7 @@ void main() {
         changed: (_) => seen.add('$name changed'),
         discarded: (_) => seen.add('$name discarded'),
         holds: (String channelId) => name == 'second' && channelId == 'c',
+        flush: () {},
       );
       sends
         ..addPeer(first, peer('first'))
@@ -209,6 +210,7 @@ void main() {
           changed: (_) => calls++,
           discarded: (_) => calls++,
           holds: (_) => true,
+          flush: () => calls++,
         ),
       )();
       sends.announceChanged(
