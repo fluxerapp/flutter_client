@@ -12385,10 +12385,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "По умолчанию анимация на мобильных устройствах включается при взаимодействии для экономии заряда батареи.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "Движение",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."
