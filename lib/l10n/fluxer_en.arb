@@ -18494,6 +18494,18 @@
   "@auditLogActionStickerDelete": {
     "description": "Audit log action filter label."
   },
+  "auditLogActionSoundboardSoundCreate": "Sound added",
+  "@auditLogActionSoundboardSoundCreate": {
+    "description": "Audit log action filter label."
+  },
+  "auditLogActionSoundboardSoundUpdate": "Sound updated",
+  "@auditLogActionSoundboardSoundUpdate": {
+    "description": "Audit log action filter label."
+  },
+  "auditLogActionSoundboardSoundDelete": "Sound deleted",
+  "@auditLogActionSoundboardSoundDelete": {
+    "description": "Audit log action filter label."
+  },
   "auditLogActionMessageDelete": "Message deleted",
   "@auditLogActionMessageDelete": {
     "description": "Audit log action filter label."
@@ -19020,6 +19032,42 @@
   "auditLogSummaryStickerDelete": "{actor} deleted the sticker {target}.",
   "@auditLogSummaryStickerDelete": {
     "description": "Activity log entry summary.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLogSummarySoundboardSoundCreate": "{actor} added the sound {target}.",
+  "@auditLogSummarySoundboardSoundCreate": {
+    "description": "Activity log entry summary for a soundboard sound.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLogSummarySoundboardSoundUpdate": "{actor} updated the sound {target}.",
+  "@auditLogSummarySoundboardSoundUpdate": {
+    "description": "Activity log entry summary for a soundboard sound.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLogSummarySoundboardSoundDelete": "{actor} deleted the sound {target}.",
+  "@auditLogSummarySoundboardSoundDelete": {
+    "description": "Activity log entry summary for a soundboard sound.",
     "placeholders": {
       "actor": {
         "type": "String"

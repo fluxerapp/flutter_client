@@ -65,6 +65,7 @@ WellKnownFluxerResponse _buildEveryoneModeWellKnown({
     registration: const InstanceRegistrationSchema(
       mode: InstanceRegistrationModeSchema.open,
       adminRegistrationUrlsEnabled: false,
+      pendingApprovalMessage: null,
     ),
     community: const InstanceCommunitySchema(
       singleCommunity: false,

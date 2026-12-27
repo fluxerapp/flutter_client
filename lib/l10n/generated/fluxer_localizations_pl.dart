@@ -15223,6 +15223,15 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   String get auditLogActionStickerDelete => 'Naklejka usunięta';
 
   @override
+  String get auditLogActionSoundboardSoundCreate => 'Sound added';
+
+  @override
+  String get auditLogActionSoundboardSoundUpdate => 'Sound updated';
+
+  @override
+  String get auditLogActionSoundboardSoundDelete => 'Sound deleted';
+
+  @override
   String get auditLogActionMessageDelete => 'Wiadomość usunięta';
 
   @override
@@ -15470,6 +15479,21 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   @override
   String auditLogSummaryStickerDelete(String actor, String target) {
     return '$actor usunął naklejkę $target.';
+  }
+
+  @override
+  String auditLogSummarySoundboardSoundCreate(String actor, String target) {
+    return '$actor added the sound $target.';
+  }
+
+  @override
+  String auditLogSummarySoundboardSoundUpdate(String actor, String target) {
+    return '$actor updated the sound $target.';
+  }
+
+  @override
+  String auditLogSummarySoundboardSoundDelete(String actor, String target) {
+    return '$actor deleted the sound $target.';
   }
 
   @override

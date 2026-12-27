@@ -34,6 +34,43 @@ void main() {
       expect(row?.onlineCount, 7);
     });
 
+    test('Fluxer voice server and stream events emit callbacks', () async {
+      final List<GatewayEvent> received = <GatewayEvent>[];
+      final handler = GatewayEventHandler(
+        database: database,
+        onVoiceServerFluxerUpdate: received.add,
+        onStreamCreate: received.add,
+        onStreamServerUpdate: received.add,
+        onStreamDelete: received.add,
+      );
+      const List<GatewayEvent> events = <GatewayEvent>[
+        VoiceServerFluxerUpdateEvent(
+          token: 'token',
+          endpoint: 'wss://voice.example.com',
+          connectionId: 'connection',
+        ),
+        StreamCreateEvent(
+          streamKey: 'call:2:3',
+          rtcServerId: '9',
+          rtcChannelId: '2',
+          viewerIds: <String>[],
+          paused: false,
+        ),
+        StreamServerUpdateEvent(
+          streamKey: 'call:2:3',
+          token: '',
+          endpoint: null,
+        ),
+        StreamDeleteEvent(streamKey: 'call:2:3', reason: 'stream_full'),
+      ];
+
+      for (final GatewayEvent event in events) {
+        await handler.handle(event);
+      }
+
+      expect(received, events);
+    });
+
     test('GUILD_BAN_ADD emits callback', () async {
       String? guildId;
       String? userId;

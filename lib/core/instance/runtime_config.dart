@@ -28,6 +28,7 @@ class InstanceRuntimeConfig {
     this.instantAccountAvailability = InstantAccountAvailabilitySchema.disabled,
     this.guildCreateAccess = true,
     this.discoveryEnabled = true,
+    this.soundboardEnabled = false,
     this.iconUrl,
     this.symbolUrl,
     this.logoUrl,
@@ -61,6 +62,7 @@ class InstanceRuntimeConfig {
   final bool directMessagesDisabled;
   final bool guildCreateAccess;
   final bool discoveryEnabled;
+  final bool soundboardEnabled;
   final bool registrationClosed;
   final bool adminRegistrationUrlsEnabled;
   final bool collectDateOfBirth;
@@ -146,6 +148,7 @@ class InstanceRuntimeConfig {
       directMessagesDisabled: response.community.directMessagesDisabled,
       guildCreateAccess: response.community.guildCreateAccess,
       discoveryEnabled: response.features.discoveryEnabled ?? true,
+      soundboardEnabled: response.features.soundboard ?? false,
       registrationClosed:
           response.registration.mode == InstanceRegistrationModeSchema.closed,
       adminRegistrationUrlsEnabled:
@@ -233,6 +236,7 @@ class InstanceRuntimeConfig {
         other.directMessagesDisabled == directMessagesDisabled &&
         other.guildCreateAccess == guildCreateAccess &&
         other.discoveryEnabled == discoveryEnabled &&
+        other.soundboardEnabled == soundboardEnabled &&
         other.registrationClosed == registrationClosed &&
         other.adminRegistrationUrlsEnabled == adminRegistrationUrlsEnabled &&
         other.collectDateOfBirth == collectDateOfBirth &&
@@ -268,6 +272,7 @@ class InstanceRuntimeConfig {
     directMessagesDisabled,
     guildCreateAccess,
     discoveryEnabled,
+    soundboardEnabled,
     registrationClosed,
     adminRegistrationUrlsEnabled,
     collectDateOfBirth,

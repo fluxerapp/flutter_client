@@ -14,6 +14,7 @@ enum AuditLogTargetType {
   webhook,
   emoji,
   sticker,
+  soundboardSound,
   message,
 }
 
@@ -63,6 +64,12 @@ class GuildAuditLogConstants {
       AuditLogActionType.stickerCreate => l10n.auditLogActionStickerCreate,
       AuditLogActionType.stickerUpdate => l10n.auditLogActionStickerUpdate,
       AuditLogActionType.stickerDelete => l10n.auditLogActionStickerDelete,
+      AuditLogActionType.soundboardSoundCreate =>
+        l10n.auditLogActionSoundboardSoundCreate,
+      AuditLogActionType.soundboardSoundUpdate =>
+        l10n.auditLogActionSoundboardSoundUpdate,
+      AuditLogActionType.soundboardSoundDelete =>
+        l10n.auditLogActionSoundboardSoundDelete,
       AuditLogActionType.messageDelete => l10n.auditLogActionMessageDelete,
       AuditLogActionType.messageBulkDelete =>
         l10n.auditLogActionMessageBulkDelete,
@@ -131,6 +138,10 @@ class GuildAuditLogConstants {
       AuditLogActionType.stickerCreate ||
       AuditLogActionType.stickerUpdate ||
       AuditLogActionType.stickerDelete => AuditLogTargetType.sticker,
+      AuditLogActionType.soundboardSoundCreate ||
+      AuditLogActionType.soundboardSoundUpdate ||
+      AuditLogActionType.soundboardSoundDelete =>
+        AuditLogTargetType.soundboardSound,
       AuditLogActionType.$unknown => AuditLogTargetType.all,
     };
   }
@@ -144,6 +155,7 @@ class GuildAuditLogConstants {
       AuditLogActionType.webhookCreate ||
       AuditLogActionType.emojiCreate ||
       AuditLogActionType.stickerCreate ||
+      AuditLogActionType.soundboardSoundCreate ||
       AuditLogActionType.botAdd ||
       AuditLogActionType.threadCreate ||
       AuditLogActionType.stageInstanceCreate ||
@@ -155,6 +167,7 @@ class GuildAuditLogConstants {
       AuditLogActionType.webhookDelete ||
       AuditLogActionType.emojiDelete ||
       AuditLogActionType.stickerDelete ||
+      AuditLogActionType.soundboardSoundDelete ||
       AuditLogActionType.memberKick ||
       AuditLogActionType.memberBanAdd ||
       AuditLogActionType.messageDelete ||
@@ -173,6 +186,7 @@ class GuildAuditLogConstants {
       AuditLogActionType.webhookUpdate ||
       AuditLogActionType.emojiUpdate ||
       AuditLogActionType.stickerUpdate ||
+      AuditLogActionType.soundboardSoundUpdate ||
       AuditLogActionType.messagePin ||
       AuditLogActionType.threadUpdate ||
       AuditLogActionType.stageInstanceUpdate ||
@@ -182,8 +196,14 @@ class GuildAuditLogConstants {
     };
   }
 
-  static List<AuditLogActionType> get filterableActions =>
-      AuditLogActionType.$valuesDefined;
+  static List<AuditLogActionType> filterableActions({
+    required bool soundboardEnabled,
+  }) => <AuditLogActionType>[
+    for (final AuditLogActionType action in AuditLogActionType.$valuesDefined)
+      if (soundboardEnabled ||
+          getTargetType(action) != AuditLogTargetType.soundboardSound)
+        action,
+  ];
 
   static const Map<AuditLogActionType, IconData> _actionIconMap =
       <AuditLogActionType, IconData>{
@@ -236,6 +256,7 @@ class GuildAuditLogConstants {
         AuditLogTargetType.webhook: PhosphorIconsFill.plugs,
         AuditLogTargetType.emoji: PhosphorIconsFill.smiley,
         AuditLogTargetType.sticker: PhosphorIconsFill.stamp,
+        AuditLogTargetType.soundboardSound: PhosphorIconsFill.waveform,
         AuditLogTargetType.message: PhosphorIconsFill.pencilSimple,
       };
 

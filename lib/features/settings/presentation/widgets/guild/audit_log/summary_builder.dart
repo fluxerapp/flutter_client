@@ -190,6 +190,12 @@ class GuildAuditLogSummaryBuilder {
         actor,
         target,
       ),
+      AuditLogActionType.soundboardSoundCreate =>
+        l10n.auditLogSummarySoundboardSoundCreate(actor, target),
+      AuditLogActionType.soundboardSoundUpdate =>
+        l10n.auditLogSummarySoundboardSoundUpdate(actor, target),
+      AuditLogActionType.soundboardSoundDelete =>
+        l10n.auditLogSummarySoundboardSoundDelete(actor, target),
       AuditLogActionType.messageDelete =>
         hasChannel
             ? l10n.auditLogSummaryMessageDeleteInChannel(actor, channel)

@@ -127,6 +127,16 @@ typedef VoiceServerUpdateCallback = void Function(VoiceServerUpdateEvent event);
 typedef VoiceServerP2pUpdateCallback =
     void Function(VoiceServerP2pUpdateEvent event);
 
+typedef VoiceServerFluxerUpdateCallback =
+    void Function(VoiceServerFluxerUpdateEvent event);
+
+typedef StreamCreateCallback = void Function(StreamCreateEvent event);
+
+typedef StreamServerUpdateCallback =
+    void Function(StreamServerUpdateEvent event);
+
+typedef StreamDeleteCallback = void Function(StreamDeleteEvent event);
+
 typedef VoiceSignalCallback = void Function(VoiceSignalEvent event);
 
 typedef GatewayErrorCallback = void Function(GatewayErrorEvent event);

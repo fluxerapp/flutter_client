@@ -48,6 +48,7 @@ class FakeWellKnown extends WellKnown {
       registration: InstanceRegistrationSchema(
         mode: InstanceRegistrationModeSchema.open,
         adminRegistrationUrlsEnabled: false,
+        pendingApprovalMessage: null,
       ),
       community: InstanceCommunitySchema(
         singleCommunity: false,

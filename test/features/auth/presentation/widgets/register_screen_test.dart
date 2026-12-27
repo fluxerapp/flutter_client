@@ -576,6 +576,7 @@ InstanceConfigSnapshot _snapshot({
       registration: InstanceRegistrationSchema(
         mode: mode,
         adminRegistrationUrlsEnabled: adminRegistrationUrlsEnabled,
+        pendingApprovalMessage: null,
       ),
       community: const InstanceCommunitySchema(
         singleCommunity: false,

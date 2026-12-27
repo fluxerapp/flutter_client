@@ -334,16 +334,10 @@ _ErrorCopy _copyFor(
           ? l10n.chatPinBlockedMessage
           : l10n.chatPinFailedMessage,
     ),
-    ApiErrorAction.saveBookmark =>
-      code == 'MAX_BOOKMARKS'
-          ? (
-              title: l10n.bookmarkLimitTitle,
-              body: l10n.bookmarkLimitMessage(details.count ?? 0),
-            )
-          : (
-              title: l10n.errorSomethingWentWrongTitle,
-              body: _apiMessageOr(apiMessage, l10n.errorUnexpectedTryAgain),
-            ),
+    ApiErrorAction.saveBookmark => (
+      title: l10n.errorSomethingWentWrongTitle,
+      body: _apiMessageOr(apiMessage, l10n.errorUnexpectedTryAgain),
+    ),
     ApiErrorAction.deleteChannel => _deleteChannelCopy(
       l10n,
       code,

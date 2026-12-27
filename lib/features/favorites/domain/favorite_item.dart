@@ -120,7 +120,7 @@ class FavoriteItem {
   bool get isGifv => wire.isGifv;
   Map<String, sdk.GifMediaFormat>? get media => wire.media;
   sdk.FavoriteItemResponseSource get source => wire.source;
-  sdk.FavoriteItemResponseSendAsSendAs get sendAs => wire.sendAs;
+  String get sendAs => wire.sendAs;
   sdk.FavoriteItemStatus get status => wire.status;
   bool get stored => wire.stored;
   int get size => wire.size;
@@ -186,6 +186,8 @@ FavoriteItemWire favoriteWireWith(
   sendAs: wire.sendAs,
   status: wire.status,
   stored: wire.stored,
+  keptUntil: wire.keptUntil,
+  copyExpired: wire.copyExpired,
   size: wire.size,
   favoritedAt: wire.favoritedAt,
   lastUsedAt: wire.lastUsedAt,

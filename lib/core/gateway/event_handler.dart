@@ -51,6 +51,10 @@ class GatewayEventHandler {
     this.onGuildVoiceEnded,
     this.onVoiceServerUpdate,
     this.onVoiceServerP2pUpdate,
+    this.onVoiceServerFluxerUpdate,
+    this.onStreamCreate,
+    this.onStreamServerUpdate,
+    this.onStreamDelete,
     this.onVoiceSignal,
     this.onStageChannelsReady,
     this.onStageGuildCreate,
@@ -200,6 +204,10 @@ class GatewayEventHandler {
   final VoiceServerUpdateCallback? onVoiceServerUpdate;
 
   final VoiceServerP2pUpdateCallback? onVoiceServerP2pUpdate;
+  final VoiceServerFluxerUpdateCallback? onVoiceServerFluxerUpdate;
+  final StreamCreateCallback? onStreamCreate;
+  final StreamServerUpdateCallback? onStreamServerUpdate;
+  final StreamDeleteCallback? onStreamDelete;
 
   final VoiceSignalCallback? onVoiceSignal;
 
@@ -770,6 +778,18 @@ class GatewayEventHandler {
           'channelId=${e.channelId}',
         );
         _ctx.emit(() => onVoiceServerP2pUpdate?.call(e));
+      case final VoiceServerFluxerUpdateEvent e:
+        talker.info(
+          '[Gateway] VOICE_SERVER_UPDATE fluxer_voice guildId=${e.guildId} '
+          'channelId=${e.channelId}',
+        );
+        _ctx.emit(() => onVoiceServerFluxerUpdate?.call(e));
+      case final StreamCreateEvent e:
+        _ctx.emit(() => onStreamCreate?.call(e));
+      case final StreamServerUpdateEvent e:
+        _ctx.emit(() => onStreamServerUpdate?.call(e));
+      case final StreamDeleteEvent e:
+        _ctx.emit(() => onStreamDelete?.call(e));
       case final VoiceSignalEvent e:
         _ctx.emit(() => onVoiceSignal?.call(e));
       case StageInstanceCreateEvent():

@@ -24477,6 +24477,24 @@ abstract class FluxerLocalizations {
   /// Audit log action filter label.
   ///
   /// In en, this message translates to:
+  /// **'Sound added'**
+  String get auditLogActionSoundboardSoundCreate;
+
+  /// Audit log action filter label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound updated'**
+  String get auditLogActionSoundboardSoundUpdate;
+
+  /// Audit log action filter label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound deleted'**
+  String get auditLogActionSoundboardSoundDelete;
+
+  /// Audit log action filter label.
+  ///
+  /// In en, this message translates to:
   /// **'Message deleted'**
   String get auditLogActionMessageDelete;
 
@@ -24777,6 +24795,24 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'{actor} deleted the sticker {target}.'**
   String auditLogSummaryStickerDelete(String actor, String target);
+
+  /// Activity log entry summary for a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} added the sound {target}.'**
+  String auditLogSummarySoundboardSoundCreate(String actor, String target);
+
+  /// Activity log entry summary for a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} updated the sound {target}.'**
+  String auditLogSummarySoundboardSoundUpdate(String actor, String target);
+
+  /// Activity log entry summary for a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} deleted the sound {target}.'**
+  String auditLogSummarySoundboardSoundDelete(String actor, String target);
 
   /// Activity log entry summary.
   ///
