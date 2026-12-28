@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
 case "$(uname -s)" in
   Linux)
     sudo=()
@@ -22,3 +24,15 @@ case "$(uname -s)" in
     fi
     ;;
 esac
+
+if ! command -v rustup >/dev/null 2>&1; then
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+    | sh -s -- -y --profile minimal --default-toolchain none
+  export PATH="$HOME/.cargo/bin:$PATH"
+  if [[ -n "${GITHUB_PATH:-}" ]]; then
+    echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+  fi
+fi
+
+bash "${ROOT}/tool/install_rust_toolchain.sh" "${ROOT}/fluxer" "$@"
+flutter config --enable-native-assets

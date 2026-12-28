@@ -56,8 +56,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
-      - name: Install voice engine build tools
-        run: bash tool/install_voice_engine_tools.sh
+      - name: Install the packages from the F-Droid recipe
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake libclang-dev make perl
 
       - name: Install Rust
         run: |

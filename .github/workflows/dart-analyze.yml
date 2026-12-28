@@ -100,8 +100,8 @@ jobs:
       - name: Analyze project source
         run: bash tool/flutter_analyze.sh
 
-      - name: Install voice engine build tools
-        run: bash tool/install_voice_engine_tools.sh
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh
 
       - name: Install GTK, X11 and Xi headers
         run: |
@@ -141,22 +141,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-build-runner-
 
-      - name: Install voice engine build tools
-        run: bash tool/install_voice_engine_tools.sh
-
-      - name: Set up Rust
-        run: |
-          if ! command -v cargo >/dev/null 2>&1; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-              | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-            . "$HOME/.cargo/env"
-          fi
-          rustup show active-toolchain || rustup toolchain install stable
-          (cd fluxer && rustup toolchain install)
-
-      - name: Enable native asset build hooks
-        run: flutter config --enable-native-assets
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh
 
       - name: Configure dev build tree
         run: dart tool/configure_build.dart --profile=dev
@@ -205,17 +191,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
-      - name: Set up Rust
+      - name: Set up native builds
         if: startsWith(matrix.package, 'fluxer_markdown')
-        run: |
-          if ! command -v cargo >/dev/null 2>&1; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-              | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-            . "$HOME/.cargo/env"
-          fi
-          rustup show active-toolchain || rustup toolchain install stable
-          (cd fluxer && rustup toolchain install)
+        run: bash tool/setup_native_builds.sh
 
       - name: Enable native asset build hooks
         run: flutter config --enable-native-assets

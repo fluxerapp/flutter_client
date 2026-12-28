@@ -10,6 +10,8 @@ on:
       - "lib/features/voice/**"
       - "packages/fluxer_voice/**"
       - "packages/fluxer_voice_native/**"
+      - "tool/install_rust_toolchain.sh"
+      - "tool/setup_native_builds.sh"
       - ".github/workflows/voice-engine.yml"
       - "fluxer"
   pull_request:
@@ -20,6 +22,8 @@ on:
       - "lib/features/voice/**"
       - "packages/fluxer_voice/**"
       - "packages/fluxer_voice_native/**"
+      - "tool/install_rust_toolchain.sh"
+      - "tool/setup_native_builds.sh"
       - ".github/workflows/voice-engine.yml"
       - "fluxer"
 
@@ -54,23 +58,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-voice-engine-
 
-      - name: Set up Rust
-        run: |
-          if ! command -v cargo >/dev/null 2>&1; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-              | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-            . "$HOME/.cargo/env"
-          fi
-          cd fluxer
-          rustup toolchain install
-          rustup component add clippy rustfmt
-
-      - name: Install voice engine build tools
-        run: bash tool/install_voice_engine_tools.sh
-
-      - name: Enable native asset build hooks
-        run: flutter config --enable-native-assets
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh
 
       - name: Run package tests
         working-directory: packages/fluxer_voice_native
@@ -86,6 +75,7 @@ jobs:
       - name: Check the crate
         working-directory: fluxer
         run: |
+          rustup component add clippy rustfmt
           cargo fmt --manifest-path "$ENGINE" --check
           cargo clippy --manifest-path "$ENGINE" --locked --all-targets --features virtual-audio,desktop-video -- -D warnings
 
@@ -119,19 +109,8 @@ jobs:
           channel: stable
           flutter-version: 3.50.4
 
-      - name: Install voice engine build tools
-        run: bash tool/install_voice_engine_tools.sh
-
-      - name: Set up Rust
-        run: |
-          if ! command -v cargo >/dev/null 2>&1; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-              | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-            . "$HOME/.cargo/env"
-          fi
-          (cd fluxer && rustup toolchain install && rustup target add aarch64-linux-android)
-          flutter config --enable-native-assets
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh aarch64-linux-android
 
       - name: Prepare the app
         run: |
@@ -164,22 +143,12 @@ jobs:
           channel: stable
           flutter-version: 3.50.4
 
-      - name: Install voice engine build tools
-        run: bash tool/install_voice_engine_tools.sh
-
-      - name: Set up Rust
-        run: |
-          if ! command -v cargo >/dev/null 2>&1; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-              | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-            . "$HOME/.cargo/env"
-          fi
-          (cd fluxer && rustup toolchain install && rustup target add aarch64-apple-ios-sim x86_64-apple-ios)
-          flutter config --enable-native-assets --enable-swift-package-manager
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh aarch64-apple-ios-sim x86_64-apple-ios
 
       - name: Prepare the app
         run: |
+          flutter config --enable-swift-package-manager
           dart tool/configure_build.dart --profile=dev
           flutter pub get
           dart run build_runner build
@@ -209,15 +178,8 @@ jobs:
           channel: stable
           flutter-version: 3.50.4
 
-      - name: Set up Rust
-        run: |
-          rustup show active-toolchain || rustup toolchain install stable
-          rustup target add x86_64-pc-windows-msvc
-          (cd fluxer && rustup toolchain install && rustup target add x86_64-pc-windows-msvc)
-          flutter config --enable-native-assets
-
-      - name: Install voice engine build tools
-        run: bash tool/install_voice_engine_tools.sh
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh x86_64-pc-windows-msvc
 
       - name: Restore pub cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830

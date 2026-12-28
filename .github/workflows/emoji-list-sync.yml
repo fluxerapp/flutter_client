@@ -73,17 +73,8 @@ jobs:
           channel: stable
           flutter-version: 3.50.4
 
-      - name: Set up Rust and native asset build hooks
-        run: |
-          if ! command -v cargo >/dev/null 2>&1; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-              | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-            . "$HOME/.cargo/env"
-          fi
-          rustup show active-toolchain || rustup toolchain install stable
-          (cd fluxer && rustup toolchain install)
-          flutter config --enable-native-assets
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh
 
       - name: Configure dev build tree
         run: dart tool/configure_build.dart --profile=dev
@@ -92,9 +83,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libgtk-3-dev libx11-dev libxi-dev pkg-config
-
-      - name: Install voice engine build tools
-        run: bash tool/install_voice_engine_tools.sh
 
       - name: Verify emoji registry
         run: flutter test test/shared/utils/emoji/emoji_registry_test.dart

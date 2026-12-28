@@ -77,15 +77,8 @@ jobs:
           channel: stable
           flutter-version: 3.50.4
 
-      - name: Set up Rust and native asset build hooks
-        run: |
-          rustup show active-toolchain || rustup toolchain install stable
-          rustup target add x86_64-pc-windows-msvc
-          (cd fluxer && rustup toolchain install && rustup target add x86_64-pc-windows-msvc)
-          flutter config --enable-native-assets
-
-      - name: Install voice engine build tools
-        run: bash tool/install_voice_engine_tools.sh
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh x86_64-pc-windows-msvc
 
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73

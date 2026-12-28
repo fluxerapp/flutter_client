@@ -178,7 +178,7 @@ Future<void> runTool(
       executable,
       arguments,
       'Could not start $executable, which the voice engine build needs. '
-      'Run tool/install_voice_engine_tools.sh. (${error.message})',
+      'Run tool/setup_native_builds.sh. (${error.message})',
       error.errorCode,
     );
   }
