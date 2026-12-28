@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
 import 'package:fluxer_app/features/voice/providers/active_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/services/engine/transport.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_layout_config.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_main_tile.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_pinned_layout.dart';
@@ -12,6 +13,8 @@ import 'package:fluxer_app/features/voice/utils/grid_layout/grid_speaking_order.
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile_builder.dart';
 import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
+import 'package:fluxer_voice_native/testing.dart';
 
 const String _me = 'me';
 
@@ -43,11 +46,28 @@ VoiceGridTile _share(String userId) => VoiceGridTile(
   source: VoiceParticipantTileSource.screenShare,
 );
 
+class _FakeRoom extends Fake implements VoiceMediaRoom {
+  _FakeRoom({required this.sharing});
+
+  final Set<String> sharing;
+
+  @override
+  VoiceMediaParticipant? participantFor({
+    required VoiceState voice,
+    required String userId,
+    required String? currentUserId,
+    required String? localConnectionId,
+  }) => _FakeParticipant(userId, hasScreenShare: sharing.contains(userId));
+}
+
 class _FakeParticipant extends Fake implements VoiceMediaParticipant {
-  _FakeParticipant(this.identity);
+  _FakeParticipant(this.identity, {this.hasScreenShare = false});
 
   @override
   final String identity;
+
+  @override
+  final bool hasScreenShare;
 }
 
 List<String> _ids(List<VoiceGridTile> tiles) => <String>[
@@ -60,10 +80,11 @@ List<VoiceGridTile> _build(
   bool showOwnCamera = true,
   Set<String> expandedUserIds = const <String>{},
   String? forceShowUserId,
+  VoiceMediaRoom? media,
 }) {
   return buildVoiceGridTiles(
     participants: participants,
-    media: null,
+    media: media,
     currentUserId: _me,
     localConnectionId: _me,
     onlyShowVideos: onlyShowVideos,
@@ -84,6 +105,44 @@ void main() {
           ]),
         ),
         <String>['me|camera', 'a|camera', 'me|screen'],
+      );
+    });
+
+    test('shows an engine share before anyone watches it', () {
+      final EngineClient client = EngineClient(FakeBackend(), FakeHost());
+      final FakeStreamGateway gateway = FakeStreamGateway();
+      final EngineTransport transport = EngineTransport(
+        client: client,
+        grant: testGrant(),
+        observer: RecordingObserver(),
+        streamGateway: gateway,
+      )..call.connect();
+      addTearDown(() async {
+        await transport.close();
+        await client.dispose();
+      });
+
+      List<String> tiles({required bool selfStream}) => _ids(
+        _build(<VoiceChannelParticipantData>[
+          _participant('a', selfStream: selfStream),
+        ], media: transport),
+      );
+
+      expect(tiles(selfStream: true), <String>['a|camera', 'a|screen']);
+      expect(gateway.log, isEmpty);
+      expect(tiles(selfStream: false), <String>['a|camera']);
+    });
+
+    test('waits for the published share in other calls', () {
+      final List<VoiceChannelParticipantData> participants =
+          <VoiceChannelParticipantData>[_participant('a', selfStream: true)];
+      expect(
+        _ids(_build(participants, media: _FakeRoom(sharing: <String>{}))),
+        <String>['a|camera'],
+      );
+      expect(
+        _ids(_build(participants, media: _FakeRoom(sharing: <String>{'a'}))),
+        <String>['a|camera', 'a|screen'],
       );
     });
 

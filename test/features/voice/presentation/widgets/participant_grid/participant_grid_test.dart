@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
+import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
@@ -33,7 +34,10 @@ import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.d
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/services/engine/transport.dart';
+import 'package:fluxer_app/features/voice/services/viewer_stream_coordinator.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
+import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -41,6 +45,8 @@ import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_dart/models/channel_response.dart';
 import 'package:fluxer_dart/models/channel_type.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
+import 'package:fluxer_voice_native/testing.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../../../../helpers/input_modality_override.dart';
@@ -157,6 +163,64 @@ void main() {
 
     await tester.pump(const Duration(seconds: 4));
     await releaseTestWidgetTree(tester);
+  });
+
+  testWidgets('a share in an engine call can be watched from its tile', (
+    WidgetTester tester,
+  ) async {
+    final FakeBackend backend = FakeBackend();
+    final FakeStreamGateway gateway = FakeStreamGateway();
+    final EngineClient client = EngineClient(backend, FakeHost());
+    final EngineTransport transport = EngineTransport(
+      client: client,
+      grant: testGrant(),
+      observer: RecordingObserver(),
+      streamGateway: gateway,
+    )..call.connect();
+    backend.emit('participant_joined', <String, Object?>{
+      'user_id': '10',
+      'session_id': 'sharer',
+    });
+    await _pumpEngineCall(tester, transport);
+
+    expect(_mediaFinder(VoiceParticipantTileSource.screenShare), findsOne);
+    expect(gateway.log, isEmpty);
+
+    await tester.tap(find.text(testL10n.voiceWatchStream));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(gateway.log, <String>['watch:guild:1:2:10']);
+
+    transport.streams.onServerUpdate(
+      streamKey: 'guild:1:2:10',
+      token: 'stream',
+      endpoint: 'wss://stream.example.com',
+    );
+    backend.emit('participant_video', <String, Object?>{
+      'connection': 2,
+      'user_id': '10',
+      'session_id': 'sharer',
+      'track': 'screen',
+      'active': true,
+      'paused': false,
+    });
+    await tester.pump();
+    await tester.pump();
+    backend.emit('view_size', <String, Object?>{
+      'connection': 2,
+      'view': 1,
+      'width': 1280,
+      'height': 720,
+    });
+    await tester.pump();
+    expect(find.byType(Texture), findsOne);
+
+    await tester.pump(const Duration(seconds: 4));
+    await releaseTestWidgetTree(tester);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(() async {
+      await transport.close();
+      await client.dispose();
+    });
   });
 
   testWidgets('tablet grid centers for visible and hidden call controls', (
@@ -543,6 +607,81 @@ Future<ProviderContainer> _pumpTabletGridCall(WidgetTester tester) async {
   return container;
 }
 
+Future<void> _pumpEngineCall(
+  WidgetTester tester,
+  EngineTransport transport,
+) async {
+  tester.view.physicalSize = _phone;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+
+  const VoiceState self = VoiceState(
+    userId: '3',
+    guildId: _guildId,
+    channelId: _channelId,
+    connectionId: 'self',
+  );
+  const VoiceState sharer = VoiceState(
+    userId: '10',
+    guildId: _guildId,
+    channelId: _channelId,
+    connectionId: 'sharer',
+    selfStream: true,
+  );
+  final String participantKey = voiceChannelParticipantsFamilyKey(
+    _guildId,
+    _channelId,
+  );
+  final ProviderContainer container = ProviderContainer(
+    overrides: [
+      fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+      voiceSessionProvider.overrideWith(() => _EngineVoiceSession(transport)),
+      currentUserIdProvider.overrideWithValue('3'),
+      localVoiceStateProvider.overrideWithValue(const LocalVoiceStateData()),
+      guildUserDisplayFromDbProvider.overrideWith(
+        (Ref ref, (String, String?) args) =>
+            const AsyncValue<GuildUserDisplay?>.data(null),
+      ),
+      voiceChannelGridStructureProvider(
+        participantKey,
+      ).overrideWith((Ref ref) => 'self;sharer'),
+      voiceChannelParticipantsProvider(participantKey).overrideWith(
+        (Ref ref) => const <VoiceChannelParticipantData>[
+          VoiceChannelParticipantData(userId: '3', voice: self),
+          VoiceChannelParticipantData(userId: '10', voice: sharer),
+        ],
+      ),
+    ],
+  );
+  addTearDown(container.dispose);
+  container
+      .read(voiceStatesMapProvider(readAccountUserId(container)).notifier)
+      .updateBulk(const <VoiceState>[self, sharer]);
+  container.read(viewerStreamCoordinatorProvider);
+  final FluxerColorTheme colorTheme = buildDarkColorTheme();
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        locale: kTestLocale,
+        localizationsDelegates: fluxerLocalizationsDelegates,
+        supportedLocales: FluxerLocalizations.supportedLocales,
+        theme: buildFluxerTheme(
+          colorTheme: colorTheme,
+          textTheme: FluxerTextTheme.fromColors(colorTheme),
+          layoutTheme: FluxerLayoutTheme.scaled(),
+        ),
+        home: const Scaffold(
+          body: VoiceParticipantGrid(guildId: _guildId, channelId: _channelId),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 Future<ProviderContainer> _pumpCall(WidgetTester tester) async {
   tester.view.physicalSize = _phone;
   tester.view.devicePixelRatio = 1;
@@ -695,4 +834,23 @@ class _ConnectedVoiceSession extends VoiceSession {
 
   @override
   void updateViewerStreamKeys(List<String> viewerStreamKeys) {}
+}
+
+class _EngineVoiceSession extends VoiceSession {
+  _EngineVoiceSession(this._transport);
+
+  final EngineTransport _transport;
+
+  @override
+  VoiceSessionState build() => VoiceSessionState(
+    isConnected: true,
+    guildId: _guildId,
+    channelId: _channelId,
+    activeConnectionId: 'self',
+    transport: _transport,
+  );
+
+  @override
+  void updateViewerStreamKeys(List<String> viewerStreamKeys) =>
+      _transport.watchStreams(viewerStreamKeys.map(viewerStreamConnectionId));
 }

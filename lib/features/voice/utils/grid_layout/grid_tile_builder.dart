@@ -1,5 +1,6 @@
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_consolidation.dart';
@@ -94,7 +95,8 @@ bool _showsScreenShare(
       participant.voice.connectionId == localConnectionId) {
     return false;
   }
-  if (media == null) {
+  if (media == null ||
+      media is VoiceTransport && media.serverAnnouncesScreenShare) {
     return participant.voice.selfStream;
   }
   final VoiceMediaParticipant? mediaParticipant = resolveVoiceParticipant(
