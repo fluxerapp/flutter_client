@@ -1,8 +1,15 @@
 import 'package:fluxer_app/features/ui/voice/fluxer_live_badge.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_app/features/voice/utils/media/stream_info.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:livekit_client/livekit_client.dart';
+
+typedef _ObservedShare = ({
+  VoiceVideo? track,
+  VideoDimensions? dimensions,
+  bool isLive,
+});
 
 class VoiceStreamStatusBadge extends StatefulWidget {
   const VoiceStreamStatusBadge({
@@ -36,13 +43,12 @@ class _VoiceStreamStatusBadgeState extends State<VoiceStreamStatusBadge> {
   late final VoiceStreamStatsSubscription _stats = VoiceStreamStatsSubscription(
     _refresh,
   );
-  VideoTrack? _observedTrack;
-  bool _observedHasScreenShare = false;
+  _ObservedShare? _observed;
 
   @override
   void initState() {
     super.initState();
-    _observeParticipant();
+    _observed = _screenShare;
     widget.participant?.addListener(_onParticipantChanged);
     _syncStatsListener();
     _refresh();
@@ -55,7 +61,7 @@ class _VoiceStreamStatusBadgeState extends State<VoiceStreamStatusBadge> {
     if (participantChanged) {
       oldWidget.participant?.removeListener(_onParticipantChanged);
       widget.participant?.addListener(_onParticipantChanged);
-      _observeParticipant();
+      _observed = _screenShare;
     }
     final bool collectChanged =
         oldWidget.collectQuality != widget.collectQuality;
@@ -77,27 +83,26 @@ class _VoiceStreamStatusBadgeState extends State<VoiceStreamStatusBadge> {
     super.dispose();
   }
 
-  void _observeParticipant() {
-    _observedTrack = widget.participant?.screenShareTrack;
-    _observedHasScreenShare = widget.participant?.hasScreenShare ?? false;
-  }
+  _ObservedShare get _screenShare => (
+    track: widget.participant?.screenShareTrack,
+    dimensions: widget.participant?.screenShareDimensions,
+    isLive: widget.participant?.hasScreenShare ?? false,
+  );
 
   void _syncStatsListener() {
     _stats.sync(
       widget.collectQuality && widget.pollStats
-          ? widget.participant?.screenShareTrack
+          ? widget.participant?.screenShareTrack?.webRtcTrack
           : null,
     );
   }
 
   void _onParticipantChanged() {
-    final VideoTrack? track = widget.participant?.screenShareTrack;
-    final bool hasScreenShare = widget.participant?.hasScreenShare ?? false;
-    if (identical(track, _observedTrack) &&
-        hasScreenShare == _observedHasScreenShare) {
+    final _ObservedShare screenShare = _screenShare;
+    if (screenShare == _observed) {
       return;
     }
-    _observeParticipant();
+    _observed = screenShare;
     _syncStatsListener();
     _refresh();
   }

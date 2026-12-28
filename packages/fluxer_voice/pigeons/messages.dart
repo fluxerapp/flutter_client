@@ -74,7 +74,7 @@ class NativeVoiceActiveRoute {
   String? name;
 }
 
-enum NativePipVideoSourceKind { webRtcTrack }
+enum NativePipVideoSourceKind { webRtcTrack, engineVideo }
 
 class NativePipVideoSource {
   NativePipVideoSource({required this.kind, this.trackId});

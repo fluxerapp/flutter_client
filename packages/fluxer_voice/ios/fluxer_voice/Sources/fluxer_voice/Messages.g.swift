@@ -209,6 +209,7 @@ enum NativeTelecomCallStatus: Int, CaseIterable {
 
 enum NativePipVideoSourceKind: Int, CaseIterable {
   case webRtcTrack = 0
+  case engineVideo = 1
 }
 
 /// Generated class from Pigeon that represents data sent in messages.

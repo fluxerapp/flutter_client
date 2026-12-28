@@ -91,6 +91,18 @@ void main() {
     expect(api.configs.last.sourceRect, isNull);
   });
 
+  test('engine video is named by its own id', () async {
+    await FluxerVoicePip.instance.arm(
+      const VoicePipRequest(
+        source: VoicePipVideoSource.engineVideo('4:session'),
+        aspect: Size(16, 9),
+      ),
+    );
+    final NativePipVideoSource source = api.configs.single.source;
+    expect(source.kind, NativePipVideoSourceKind.engineVideo);
+    expect(source.trackId, '4:session');
+  });
+
   test('disarm only reaches the platform when armed', () async {
     final FluxerVoicePip pip = FluxerVoicePip.instance;
     await pip.disarm();

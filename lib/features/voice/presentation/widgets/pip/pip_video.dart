@@ -4,12 +4,13 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/ui/voice/blocked_participant_placeholder.dart';
-import 'package:fluxer_app/features/ui/voice/cached_video_track.dart';
 import 'package:fluxer_app/features/ui/voice/call_avatar.dart';
 import 'package:fluxer_app/features/ui/voice/participant_tracks_builder.dart';
 import 'package:fluxer_app/features/ui/voice/screen_share_audio.dart';
+import 'package:fluxer_app/features/ui/voice/video_view.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/pip_card.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
@@ -191,7 +192,7 @@ class _PipTrackViewState extends State<_PipTrackView> {
       participant: widget.participant,
       isScreenShare: isScreen,
       builder:
-          (BuildContext context, VideoTrack? track, AudioTrack? audioTrack) {
+          (BuildContext context, VoiceVideo? track, AudioTrack? audioTrack) {
             final Widget fallback = _PipAvatarFallback(
               user: widget.user,
               userId: widget.userId,
@@ -230,8 +231,8 @@ class _PipTrackViewState extends State<_PipTrackView> {
             final Widget video = ColoredBox(
               color: widget.background,
               child: IgnorePointer(
-                child: VoiceCachedVideoTrack(
-                  track: track,
+                child: VoiceVideoView(
+                  video: track,
                   fit: fit,
                   mirrorMode: mirrorMode,
                 ),

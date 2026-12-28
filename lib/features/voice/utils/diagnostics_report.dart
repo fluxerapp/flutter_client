@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/voice/providers/connection_stats_provider.da
 import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/services/engine/transport.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_peer.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
@@ -275,6 +276,7 @@ Map<String, Object?> _appInfoJson(AppRuntimeInfo info) {
 Map<String, Object?> _sessionJson(VoiceSessionState session) {
   final Room? room = session.liveKitRoom;
   final VoiceMeshTransport? mesh = session.mesh;
+  final EngineTransport? engine = session.engine;
   return <String, Object?>{
     'isConnecting': session.isConnecting,
     'isConnected': session.isConnected,
@@ -288,12 +290,15 @@ Map<String, Object?> _sessionJson(VoiceSessionState session) {
     'connectionId': session.activeConnectionId,
     'transport': mesh != null
         ? 'p2p'
+        : engine != null
+        ? 'fluxer_voice'
         : room != null
         ? 'livekit'
         : null,
-    'e2ee': session.e2eeKey != null,
+    'e2ee': session.e2eeKey != null || engine?.call.privacyCode != null,
     if (room != null) 'room': _safe(() => _roomJson(room)),
     if (mesh != null) 'mesh': _safe(() => _meshJson(mesh)),
+    if (engine != null) 'engine': _safe(() => _engineJson(engine)),
   };
 }
 
@@ -354,6 +359,17 @@ Map<String, Object?> _meshJson(VoiceMeshTransport mesh) {
           'hasScreenShareAudio': peer.hasScreenShareAudio,
         },
     ],
+  };
+}
+
+Map<String, Object?> _engineJson(EngineTransport engine) {
+  return <String, Object?>{
+    'connectionState': engine.call.state.name,
+    'stage': engine.call.grant.stage,
+    'roundTripMs': engine.call.roundTripMs,
+    'participantCount': engine.participantCount,
+    'isCameraOn': engine.isCameraOn,
+    'hasScreenShare': engine.hasScreenShare,
   };
 }
 

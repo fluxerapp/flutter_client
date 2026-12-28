@@ -10002,6 +10002,30 @@ abstract class FluxerLocalizations {
   /// **'This client must be updated before joining this encrypted call.'**
   String get voiceE2eeUpdateRequired;
 
+  /// Shown when the gateway refuses a join because the call runs on the new voice system and this app can't join it.
+  ///
+  /// In en, this message translates to:
+  /// **'This call uses Fluxer\'s new voice system, which isn\'t available in this app yet.'**
+  String get voiceEngineUnsupportedError;
+
+  /// Shown when no server of the new voice system can take the call.
+  ///
+  /// In en, this message translates to:
+  /// **'The new voice system is unavailable right now. Try again shortly.'**
+  String get voiceEngineUnavailableError;
+
+  /// Shown when a call fails because the network blocks UDP.
+  ///
+  /// In en, this message translates to:
+  /// **'Your network blocks the connection voice needs (UDP).'**
+  String get voiceUdpBlockedError;
+
+  /// Shown when the voice server ends the connection for sending above its media limits.
+  ///
+  /// In en, this message translates to:
+  /// **'You left the call because your camera or screen share kept using more than its limit.'**
+  String get voiceOverLimitError;
+
   /// Non-fatal voice error when LiveKit mic publish fails but the room connection remains active.
   ///
   /// In en, this message translates to:

@@ -470,6 +470,20 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     onVoiceServerP2pUpdate: (event) => ifMounted(() {
       ref.read(voiceSessionProvider.notifier).handleVoiceServerP2pUpdate(event);
     }),
+    onVoiceServerFluxerUpdate: (event) => ifMounted(() {
+      ref
+          .read(voiceSessionProvider.notifier)
+          .handleVoiceServerFluxerUpdate(event);
+    }),
+    onStreamCreate: (event) => ifMounted(() {
+      ref.read(voiceSessionProvider.notifier).handleStreamCreate(event);
+    }),
+    onStreamServerUpdate: (event) => ifMounted(() {
+      ref.read(voiceSessionProvider.notifier).handleStreamServerUpdate(event);
+    }),
+    onStreamDelete: (event) => ifMounted(() {
+      ref.read(voiceSessionProvider.notifier).handleStreamDelete(event);
+    }),
     onVoiceSignal: (event) => ifMounted(() {
       ref.read(voiceSessionProvider.notifier).handleVoiceSignal(event);
     }),

@@ -6392,6 +6392,22 @@ class FluxerLocalizationsFr extends FluxerLocalizations {
       'Ce client doit être mis à jour avant de rejoindre cet appel chiffré.';
 
   @override
+  String get voiceEngineUnsupportedError =>
+      'This call uses Fluxer\'s new voice system, which isn\'t available in this app yet.';
+
+  @override
+  String get voiceEngineUnavailableError =>
+      'The new voice system is unavailable right now. Try again shortly.';
+
+  @override
+  String get voiceUdpBlockedError =>
+      'Your network blocks the connection voice needs (UDP).';
+
+  @override
+  String get voiceOverLimitError =>
+      'You left the call because your camera or screen share kept using more than its limit.';
+
+  @override
   String get voiceMicPublishFailedStayConnected =>
       'Impossible de démarrer votre microphone. Vous êtes toujours dans l\'appel.';
 

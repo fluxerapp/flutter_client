@@ -1,0 +1,1023 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::ffi::c_void;
+use std::net::{SocketAddr, TcpListener as StdListener, UdpSocket};
+use std::process::{Child, Command as Process, Stdio};
+use std::ptr;
+use std::slice;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, Once};
+use std::thread;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use base64::Engine as _;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use fluxer_voice_client_core::voice::{VoiceEncoder, VoiceEncoderConfig};
+use hmac::{Hmac, KeyInit, Mac};
+use parking_lot::{Mutex, MutexGuard};
+use serde_json::{Value, json};
+use sha2::Sha256;
+use tokio::io::copy_bidirectional;
+use tokio::net::{TcpListener, TcpStream};
+use tokio::sync::watch;
+
+use crate::audio::io::virtual_audio::VIRTUAL_AUDIO_ENV;
+use crate::command::AudioSourceName;
+use crate::engine::Engine;
+use crate::event::{ConnectionState, Event};
+use crate::media::MediaCommand;
+use crate::screen_audio::{SCREEN_AUDIO_SAMPLE_RATE_HZ, ScreenAudioPcm};
+use crate::video::{EncodedFrame, VideoCallbacks};
+
+const SERVER_ENV: &str = "FLUXER_VOICE_SERVER_BIN";
+const KEY: &str = "test-key";
+const SECRET: &str = "0123456789abcdef0123456789abcdef";
+const GUILD: &str = "111";
+const WAIT: Duration = Duration::from_secs(15);
+
+static VIRTUAL_AUDIO: Once = Once::new();
+
+fn install_virtual_audio() {
+    let directory = std::env::temp_dir().join(format!("fluxer-voice-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).expect("a directory for virtual audio");
+    let voice = directory.join("voice.f32");
+    let samples: Vec<u8> = voiced(3_000)
+        .into_iter()
+        .flat_map(f32::to_le_bytes)
+        .collect();
+    std::fs::write(&voice, samples).expect("the virtual microphone recording");
+    let config = directory.join("devices.json");
+    let devices = json!({
+        "inputs": [{
+            "id": "microphone",
+            "file": voice,
+            "format": "f32",
+            "sampleRate": 48_000,
+            "channels": 1,
+            "default": true,
+        }],
+        "outputs": [{"id": "speaker", "default": true}],
+    });
+    std::fs::write(&config, devices.to_string()).expect("the virtual device list");
+    unsafe { std::env::set_var(VIRTUAL_AUDIO_ENV, config) };
+}
+
+static ONE_CALL_AT_A_TIME: Mutex<()> = Mutex::new(());
+
+struct Server {
+    _turn: MutexGuard<'static, ()>,
+    process: Child,
+    http: SocketAddr,
+}
+
+impl Server {
+    fn start() -> Option<Self> {
+        let Ok(binary) = std::env::var(SERVER_ENV) else {
+            eprintln!("skipped: {SERVER_ENV} is not set");
+            return None;
+        };
+        let turn = ONE_CALL_AT_A_TIME.lock();
+        VIRTUAL_AUDIO.call_once(install_virtual_audio);
+        let http = free_tcp();
+        let admin = free_tcp();
+        let quic = UdpSocket::bind("127.0.0.1:0")
+            .and_then(|socket| socket.local_addr())
+            .expect("a free UDP port");
+        let settings = [
+            ("REGION_ID", "test".to_owned()),
+            ("SERVER_ID", "test-1.test".to_owned()),
+            ("API_KEY", KEY.to_owned()),
+            ("API_SECRET", SECRET.to_owned()),
+            ("METRICS_TOKEN", SECRET.to_owned()),
+            ("HTTP_BIND", http.to_string()),
+            ("ADMIN_BIND", admin.to_string()),
+            ("QUIC_BIND", quic.to_string()),
+            ("QUIC_PUBLIC_HOST", "127.0.0.1".to_owned()),
+            ("QUIC_PUBLIC_PORT", quic.port().to_string()),
+        ];
+        let mut command = Process::new(binary);
+        if std::env::var_os("RUST_LOG").is_none() {
+            command.stdout(Stdio::null());
+        }
+        for (key, value) in settings {
+            command.env(format!("FLUXER_VOICE_SERVER_{key}"), value);
+        }
+        let process = command.spawn().expect("the voice server starts");
+        let deadline = Instant::now() + WAIT;
+        while std::net::TcpStream::connect(http).is_err() {
+            assert!(Instant::now() < deadline, "the voice server never listened");
+            thread::sleep(Duration::from_millis(50));
+        }
+        Some(Self {
+            _turn: turn,
+            process,
+            http,
+        })
+    }
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.process.kill();
+        let _ = self.process.wait();
+    }
+}
+
+fn free_tcp() -> SocketAddr {
+    StdListener::bind("127.0.0.1:0")
+        .and_then(|listener| listener.local_addr())
+        .expect("a free TCP port")
+}
+
+#[derive(Clone, Copy)]
+enum Gate {
+    Open = 0,
+    Refusing = 1,
+    Stalled = 2,
+}
+
+struct Proxy {
+    gate: Arc<AtomicU32>,
+    address: SocketAddr,
+    cut: watch::Sender<u32>,
+    accepted: Arc<AtomicU32>,
+    _runtime: tokio::runtime::Runtime,
+}
+
+impl Proxy {
+    fn start(target: SocketAddr) -> Self {
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
+            .enable_all()
+            .build()
+            .expect("proxy runtime");
+        let listener = runtime
+            .block_on(TcpListener::bind("127.0.0.1:0"))
+            .expect("proxy listener");
+        let address = listener.local_addr().expect("proxy address");
+        let (cut, signal) = watch::channel(0);
+        let accepted = Arc::new(AtomicU32::new(0));
+        let count = Arc::clone(&accepted);
+        let gate = Arc::new(AtomicU32::new(Gate::Open as u32));
+        let passes = Arc::clone(&gate);
+        runtime.spawn(async move {
+            while let Ok((mut client, _)) = listener.accept().await {
+                let gate = passes.load(Ordering::SeqCst);
+                if gate == Gate::Refusing as u32 {
+                    continue;
+                }
+                if gate == Gate::Stalled as u32 {
+                    tokio::spawn(async move {
+                        let _held = client;
+                        std::future::pending::<()>().await;
+                    });
+                    continue;
+                }
+                count.fetch_add(1, Ordering::SeqCst);
+                let mut signal = signal.clone();
+                signal.mark_unchanged();
+                tokio::spawn(async move {
+                    let Ok(mut server) = TcpStream::connect(target).await else {
+                        return;
+                    };
+                    tokio::select! {
+                        _ = copy_bidirectional(&mut client, &mut server) => {}
+                        _ = signal.changed() => {}
+                    }
+                });
+            }
+        });
+        Self {
+            gate,
+            address,
+            cut,
+            accepted,
+            _runtime: runtime,
+        }
+    }
+
+    fn cut(&self, gate: Gate) {
+        self.gate.store(gate as u32, Ordering::SeqCst);
+        self.cut.send_modify(|cuts| *cuts += 1);
+    }
+
+    fn open(&self) {
+        self.gate.store(Gate::Open as u32, Ordering::SeqCst);
+    }
+}
+
+fn token(room: &Room, user: &str, session: &str) -> String {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("clock after 1970")
+        .as_secs();
+    let claims = json!({
+        "aud": "fluxer-voice-connect",
+        "cid": room.channel,
+        "conn": session,
+        "deaf": false,
+        "entity_key": room.server_id,
+        "exp": now + 300,
+        "grants": room.grants,
+        "iat": now,
+        "iss": KEY,
+        "jti": format!("{user}-{session}-{}-{now}", room.name),
+        "kind": room.kind,
+        "media_caps": {
+            "camera_max_framerate": 30,
+            "camera_max_height": 720,
+            "screen_max_bitrate_bps": 9_000_000,
+            "screen_max_framerate": 60,
+            "screen_max_height": 1080,
+        },
+        "metadata": room.metadata,
+        "mute": false,
+        "nbf": now,
+        "room": room.name,
+        "sub": format!("user_{user}_{session}"),
+        "uid": user,
+    });
+    let header = json!({"alg": "HS256", "kid": KEY, "typ": "JWT"});
+    let signed = format!(
+        "{}.{}",
+        URL_SAFE_NO_PAD.encode(header.to_string()),
+        URL_SAFE_NO_PAD.encode(claims.to_string())
+    );
+    let mut mac = Hmac::<Sha256>::new_from_slice(SECRET.as_bytes()).expect("hmac key");
+    mac.update(signed.as_bytes());
+    let signature = URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes());
+    format!("{signed}.{signature}")
+}
+
+struct Room {
+    channel: &'static str,
+    server_id: String,
+    kind: &'static str,
+    name: String,
+    metadata: String,
+    stage: bool,
+    grants: Value,
+    connection: &'static str,
+    video: bool,
+}
+
+impl Room {
+    fn voice(channel: &'static str) -> Self {
+        Self {
+            channel,
+            server_id: GUILD.to_owned(),
+            kind: "guild",
+            name: format!("guild_{GUILD}_channel_{channel}"),
+            metadata: "{}".to_owned(),
+            stage: false,
+            grants: json!({"speak": true, "stream": true, "subscribe": true, "video": true}),
+            connection: "voice",
+            video: true,
+        }
+    }
+
+    fn without_video(self) -> Self {
+        Self {
+            video: false,
+            ..self
+        }
+    }
+
+    fn stage(channel: &'static str) -> Self {
+        let name = format!("guild_{GUILD}_channel_{channel}");
+        Self {
+            metadata: json!({"stage_role": "speaker", "room": name, "guild_id": GUILD}).to_string(),
+            stage: true,
+            ..Self::voice(channel)
+        }
+    }
+
+    fn stream(channel: &'static str, owner: &str, server: &str, publisher: bool) -> Self {
+        Self {
+            server_id: format!("guild:{GUILD}:{channel}:{owner}"),
+            kind: "stream",
+            name: format!("stream_{server}"),
+            grants: json!({
+                "speak": false,
+                "stream": publisher,
+                "subscribe": !publisher,
+                "video": false,
+            }),
+            connection: if publisher {
+                "stream_publish"
+            } else {
+                "stream_watch"
+            },
+            ..Self::voice(channel)
+        }
+    }
+}
+
+struct Client {
+    engine: Engine,
+    user: &'static str,
+    session: &'static str,
+    seen: Vec<Event>,
+}
+
+impl Client {
+    fn join(server: SocketAddr, room: &Room, user: &'static str, session: &'static str) -> Self {
+        let engine = Engine::new(None).expect("engine");
+        let client = Self {
+            engine,
+            user,
+            session,
+            seen: Vec::new(),
+        };
+        client.connect(1, server, room);
+        client
+    }
+
+    fn connect(&self, connection: u32, server: SocketAddr, room: &Room) {
+        let (user, session) = (self.user, self.session);
+        let codecs: &[&str] = if room.video { &["H264"] } else { &[] };
+        self.command(json!({
+            "type": "connect",
+            "connection": connection,
+            "kind": room.connection,
+            "endpoint": format!("ws://{server}"),
+            "token": token(room, user, session),
+            "server_id": room.server_id,
+            "channel_id": room.channel,
+            "user_id": user,
+            "session_id": session,
+            "stage": room.stage,
+            "decodable_codecs": codecs,
+            "encodable_codecs": codecs,
+            "video_offers": if room.connection == "stream_watch" || !room.video { json!([]) } else { json!([{
+                "rid": "100",
+                "quality": 100,
+                "max_bitrate": 2_500_000,
+                "max_framerate": 30,
+            }]) },
+        }));
+    }
+
+    fn command(&self, command: Value) {
+        self.engine
+            .apply(serde_json::from_value(command).expect("a valid command"));
+    }
+
+    fn wait_for(&mut self, what: &str, found: impl Fn(&Event) -> bool) -> Event {
+        let deadline = Instant::now() + WAIT;
+        loop {
+            self.seen.extend(self.engine.events().drain());
+            if let Some(index) = self.seen.iter().position(&found) {
+                return self.seen.remove(index);
+            }
+            assert!(
+                Instant::now() < deadline,
+                "{} never saw {what}: {:?}",
+                self.user,
+                self.seen
+            );
+            thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    fn wait_connected(&mut self) {
+        self.wait_for("connected", |event| {
+            matches!(
+                event,
+                Event::State {
+                    state: ConnectionState::Connected,
+                    ..
+                }
+            )
+        });
+    }
+
+    fn wait_reconnecting(&mut self) {
+        self.wait_for("the reconnect", |event| {
+            matches!(
+                event,
+                Event::State {
+                    state: ConnectionState::Reconnecting,
+                    ..
+                }
+            )
+        });
+    }
+
+    fn wait_joined(&mut self, other: &str) -> bool {
+        let event = self.wait_for("the other member", |event| {
+            matches!(event, Event::ParticipantJoined { participant, .. } if participant.user_id == other)
+        });
+        matches!(event, Event::ParticipantJoined { existing: true, .. })
+    }
+
+    fn wait_code(&mut self) -> String {
+        let event = self.wait_for("encryption", |event| {
+            matches!(event, Event::Encrypted { code: Some(_), .. })
+        });
+        match event {
+            Event::Encrypted {
+                code: Some(code), ..
+            } => code,
+            _ => unreachable!(),
+        }
+    }
+
+    fn talk(&self, packets: &[Vec<u8>]) {
+        for packet in packets {
+            self.engine
+                .send_media(1, MediaCommand::Opus(packet.clone()));
+            thread::sleep(Duration::from_millis(20));
+        }
+    }
+
+    fn wait_heard(&mut self, other: &Client) {
+        self.wait_for("speech", |event| {
+            matches!(
+                event,
+                Event::Speaking { participant, speaking: true, .. }
+                    if participant.user_id == other.user && participant.session_id == other.session
+            )
+        });
+    }
+}
+
+fn two_members(alice: SocketAddr, server: &Server, room: &Room) -> (Client, Client) {
+    let mut alice = Client::join(alice, room, "201", "alice");
+    alice.wait_connected();
+    let mut bob = Client::join(server.http, room, "202", "bob");
+    bob.wait_connected();
+    assert_eq!(alice.wait_code(), bob.wait_code());
+    (alice, bob)
+}
+
+fn voiced(milliseconds: usize) -> Vec<f32> {
+    let mut phase = 0.0_f32;
+    (0..milliseconds * 48)
+        .map(|sample| {
+            let envelope = 0.3 + 0.2 * ((sample / 480) as f32 * 0.3).sin();
+            phase += 180.0 * std::f32::consts::TAU / 48_000.0;
+            envelope * (phase.sin() + 0.5 * (2.0 * phase).sin() + 0.3 * (5.0 * phase).sin())
+        })
+        .collect()
+}
+
+fn speech(milliseconds: usize) -> Vec<Vec<u8>> {
+    let mut encoder = VoiceEncoder::new(VoiceEncoderConfig {
+        channels: 1,
+        bitrate_bps: 64_000,
+        music: false,
+    })
+    .expect("encoder");
+    let mut packets = Vec::new();
+    for frame in voiced(milliseconds).as_chunks::<480>().0 {
+        if let Ok(Some(packet)) = encoder.push_10ms(frame) {
+            packets.push(packet.to_vec());
+        }
+    }
+    packets
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct Received {
+    connection: u32,
+    session: String,
+    data: Vec<u8>,
+    keyframe: bool,
+}
+
+#[derive(Default)]
+struct Pictures {
+    received: Mutex<Vec<Received>>,
+    keyframes_asked: AtomicU32,
+    bitrate: AtomicU32,
+}
+
+extern "C" fn on_frame(
+    context: *mut c_void,
+    connection: u32,
+    session: *const u8,
+    session_len: usize,
+    data: *const u8,
+    data_len: usize,
+    keyframe: bool,
+) {
+    let (pictures, session, data) = unsafe {
+        (
+            &*context.cast::<Pictures>(),
+            slice::from_raw_parts(session, session_len),
+            slice::from_raw_parts(data, data_len),
+        )
+    };
+    pictures.received.lock().push(Received {
+        connection,
+        session: String::from_utf8_lossy(session).into_owned(),
+        data: data.to_vec(),
+        keyframe,
+    });
+}
+
+extern "C" fn on_control(
+    context: *mut c_void,
+    _connection: u32,
+    bitrate_bps: u32,
+    _max_framerate: u32,
+    _max_long_edge: u32,
+    _max_pixels: u64,
+    _active: bool,
+    keyframe: bool,
+) {
+    let pictures = unsafe { &*context.cast::<Pictures>() };
+    pictures.bitrate.store(bitrate_bps, Ordering::SeqCst);
+    if keyframe {
+        pictures.keyframes_asked.fetch_add(1, Ordering::SeqCst);
+    }
+}
+
+impl Client {
+    fn watch_pictures(&self) -> &'static Pictures {
+        let pictures: &'static Pictures = Box::leak(Box::default());
+        self.engine.video().set(Some(VideoCallbacks {
+            context: ptr::from_ref(pictures).cast_mut().cast(),
+            frame: on_frame,
+            control: on_control,
+        }));
+        pictures
+    }
+
+    fn publish(&self, published: bool) {
+        self.command(json!({
+            "type": "set_video_published",
+            "connection": 1,
+            "published": published,
+        }));
+    }
+
+    fn want(&self, other: &Client) {
+        self.command(json!({
+            "type": "set_video_wants",
+            "connection": 1,
+            "wants": [{"user_id": other.user, "session_id": other.session, "quality": 100}],
+        }));
+    }
+
+    fn wait_video(&mut self, live: bool) {
+        self.wait_for(
+            "the video track",
+            |event| matches!(event, Event::ParticipantVideo { active, .. } if *active == live),
+        );
+    }
+
+    fn film(&self, pictures: &Pictures, seen: &Pictures) -> Vec<u8> {
+        let deadline = Instant::now() + WAIT;
+        let mut asked = 0;
+        for index in 0_u64.. {
+            let requests = pictures.keyframes_asked.load(Ordering::SeqCst);
+            let keyframe = index == 0 || requests != asked;
+            asked = requests;
+            let data = access_unit(keyframe, index);
+            self.engine.send_media(
+                1,
+                MediaCommand::Video(EncodedFrame {
+                    data: data.clone(),
+                    captured_us: index * 33_333,
+                    width: 640,
+                    height: 360,
+                    framerate: 30,
+                    keyframe,
+                }),
+            );
+            thread::sleep(Duration::from_millis(33));
+            if let Some(frame) = seen.received.lock().iter().find(|frame| frame.keyframe) {
+                assert_eq!(frame.connection, 1);
+                assert_eq!(frame.session, self.session);
+                return frame.data.clone();
+            }
+            assert!(Instant::now() < deadline, "no picture ever arrived");
+        }
+        unreachable!()
+    }
+}
+
+fn access_unit(keyframe: bool, index: u64) -> Vec<u8> {
+    let mut data = Vec::new();
+    let mut unit = |header: u8, length: usize| {
+        data.extend_from_slice(&[0, 0, 0, 1, header]);
+        data.extend((0..length).map(|byte| 0x10 | ((byte as u64 + index) % 13) as u8));
+    };
+    if keyframe {
+        unit(0x67, 12);
+        unit(0x68, 4);
+        unit(0x65, 4_000);
+    } else {
+        unit(0x41, 700);
+    }
+    data
+}
+
+fn tone(milliseconds: usize) -> Vec<f32> {
+    (0..milliseconds * 48)
+        .flat_map(|sample| {
+            let value = 0.3 * (sample as f32 * 220.0 * std::f32::consts::TAU / 48_000.0).sin();
+            [value, value]
+        })
+        .collect()
+}
+
+#[test]
+fn a_camera_reaches_the_member_who_asks_for_it() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let room = Room::voice("304");
+    let (alice, mut bob) = two_members(server.http, &server, &room);
+    let camera = alice.watch_pictures();
+    let screen = bob.watch_pictures();
+    alice.publish(true);
+    bob.wait_video(true);
+    bob.want(&alice);
+    let picture = alice.film(camera, screen);
+    assert!(picture.starts_with(&[0, 0, 0, 1, 0x67]));
+    assert!(picture.len() > 4_000);
+    assert!(camera.bitrate.load(Ordering::SeqCst) > 0);
+    alice.publish(false);
+    bob.wait_video(false);
+}
+
+#[test]
+fn a_stream_carries_video_and_shared_audio_to_its_viewer() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let mut owner = Client::join(
+        server.http,
+        &Room::stream("305", "201", "9001", true),
+        "201",
+        "owner-1",
+    );
+    owner.wait_connected();
+    let mut viewer = Client::join(
+        server.http,
+        &Room::stream("305", "201", "9001", false),
+        "202",
+        "viewer-1",
+    );
+    viewer.wait_connected();
+    viewer.connect(2, server.http, &Room::voice("305"));
+    viewer.wait_connected();
+    viewer.wait_joined("201");
+    let capture = owner.watch_pictures();
+    let screen = viewer.watch_pictures();
+    owner.publish(true);
+    viewer.wait_video(true);
+    viewer.want(&owner);
+    let picture = owner.film(capture, screen);
+    assert!(picture.starts_with(&[0, 0, 0, 1, 0x67]));
+    let samples = tone(20);
+    for _ in 0..100 {
+        let pcm = ScreenAudioPcm::new(samples.clone(), SCREEN_AUDIO_SAMPLE_RATE_HZ, 2)
+            .expect("valid audio");
+        owner.engine.send_media(1, MediaCommand::ScreenAudio(pcm));
+        thread::sleep(Duration::from_millis(20));
+    }
+    viewer.wait_for("the shared audio", |event| {
+        matches!(
+            event,
+            Event::Speaking { participant, source: AudioSourceName::ScreenAudio, speaking: true, .. }
+                if participant.user_id == "201"
+        )
+    });
+    owner.command(json!({"type": "disconnect", "connection": 1}));
+    viewer.wait_for("the end of the stream", |event| {
+        matches!(event, Event::ParticipantLeft { participant, .. } if participant.user_id == "201")
+    });
+}
+
+#[cfg(feature = "desktop-video")]
+extern "C" fn on_picture(context: *mut c_void, view: i64) {
+    unsafe { &*context.cast::<AtomicU32>() }.store(view as u32, Ordering::SeqCst);
+}
+
+#[cfg(feature = "desktop-video")]
+#[test]
+fn a_captured_screen_is_encoded_sent_and_shown() {
+    use crate::desktop::api::{I420, PixelBuffer};
+    use crate::desktop::limits::EncoderLimits;
+
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let room = |own| Room::stream("306", "201", "9002", own);
+    let mut owner = Client::join(server.http, &room(true), "201", "owner-1");
+    owner.wait_connected();
+    let mut viewer = Client::join(server.http, &room(false), "202", "viewer-1");
+    viewer.wait_connected();
+    owner.publish(true);
+    viewer.wait_video(true);
+    viewer.want(&owner);
+
+    let limits = EncoderLimits {
+        max_long_edge: 640,
+        max_framerate: 30,
+        ..EncoderLimits::default()
+    };
+    let sending = unsafe { &*owner.engine.video_api() };
+    let capture = (sending.start_capture)(sending.desktop, 1, &raw const limits);
+    assert!(!capture.is_null());
+    let shown: &'static AtomicU32 = Box::leak(Box::default());
+    let showing = unsafe { &*viewer.engine.video_api() };
+    let session = owner.session;
+    let view = (showing.open_view)(
+        showing.desktop,
+        1,
+        session.as_ptr(),
+        session.len(),
+        ptr::null_mut(),
+    );
+    assert!(!view.is_null());
+    assert!(!(showing.view_has_texture)(view));
+    let context = ptr::from_ref(shown).cast_mut().cast();
+    assert!((showing.start_view)(view, 7, context, on_picture));
+    let mut pixels = PixelBuffer {
+        data: ptr::null(),
+        width: 0,
+        height: 0,
+    };
+    assert!((showing.view_pixels)(view, &raw mut pixels));
+    assert_eq!((pixels.width, pixels.height), (1, 1));
+
+    let luma = vec![82_u8; 1_280 * 720];
+    let (blue, red) = (vec![90_u8; 640 * 360], vec![240_u8; 640 * 360]);
+    let frame = I420 {
+        y: luma.as_ptr(),
+        u: blue.as_ptr(),
+        v: red.as_ptr(),
+        y_stride: 1_280,
+        u_stride: 640,
+        v_stride: 640,
+        width: 1_280,
+        height: 720,
+    };
+    let sound = vec![8_000_i16; 441 * 2];
+    let deadline = Instant::now() + WAIT;
+    while shown.load(Ordering::SeqCst) != 7 {
+        assert!(Instant::now() < deadline, "no picture was ever shown");
+        (sending.push_frame)(capture, &raw const frame);
+        (sending.push_audio)(capture, sound.as_ptr(), 441, 2, 44_100);
+        thread::sleep(Duration::from_millis(10));
+    }
+    assert!((showing.view_pixels)(view, &raw mut pixels));
+    assert_eq!((pixels.width, pixels.height), (640, 360));
+    let [red, green, blue, _] = unsafe { pixels.data.cast::<[u8; 4]>().read() };
+    assert!(red > 245 && green < 12 && blue < 12, "{red} {green} {blue}");
+    viewer.wait_for("the size of the picture", |event| {
+        *event
+            == Event::ViewSize {
+                view: 7,
+                width: 640,
+                height: 360,
+            }
+    });
+    (sending.stop_capture)(capture);
+    (showing.stop_view)(view);
+    (showing.free_view)(view);
+}
+
+#[test]
+fn two_members_share_a_code_and_hear_each_other() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let room = Room::voice("300");
+    let mut alice = Client::join(server.http, &room, "201", "alice-1");
+    alice.wait_connected();
+    let mut bob = Client::join(server.http, &room, "202", "bob-1");
+    bob.wait_connected();
+    assert!(!alice.wait_joined("202"));
+    assert!(bob.wait_joined("201"));
+    assert_eq!(alice.wait_code(), bob.wait_code());
+    let packets = speech(1_500);
+    alice.talk(&packets);
+    bob.wait_heard(&alice);
+    bob.talk(&packets);
+    alice.wait_heard(&bob);
+    bob.command(json!({"type": "disconnect", "connection": 1}));
+    alice.wait_for("the leave", |event| {
+        matches!(event, Event::ParticipantLeft { participant, .. } if participant.user_id == "202")
+    });
+}
+
+#[test]
+fn a_member_without_video_is_still_heard() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let mut alice = Client::join(
+        server.http,
+        &Room::voice("310").without_video(),
+        "201",
+        "alice-10",
+    );
+    alice.wait_connected();
+    let mut bob = Client::join(server.http, &Room::voice("310"), "202", "bob-10");
+    bob.wait_connected();
+    assert_eq!(alice.wait_code(), bob.wait_code());
+    let packets = speech(1_500);
+    alice.talk(&packets);
+    bob.wait_heard(&alice);
+    bob.talk(&packets);
+    alice.wait_heard(&bob);
+}
+
+#[test]
+fn a_dropped_socket_resumes_without_leaving_the_call() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let proxy = Proxy::start(server.http);
+    let room = Room::voice("301");
+    let (mut alice, mut bob) = two_members(proxy.address, &server, &room);
+    let before = proxy.accepted.load(Ordering::SeqCst);
+    proxy.cut(Gate::Open);
+    alice.wait_reconnecting();
+    alice.wait_connected();
+    assert_eq!(proxy.accepted.load(Ordering::SeqCst), before + 1);
+    let packets = speech(1_500);
+    bob.talk(&packets);
+    alice.wait_heard(&bob);
+    alice.talk(&packets);
+    bob.wait_heard(&alice);
+    assert!(
+        !bob.seen
+            .iter()
+            .any(|event| matches!(event, Event::ParticipantLeft { .. }))
+    );
+}
+
+#[test]
+fn a_microphone_is_captured_encoded_and_heard() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let room = Room::voice("306");
+    let (mut alice, mut bob) = two_members(server.http, &server, &room);
+    let microphone = |muted: bool| {
+        json!({
+            "type": "set_microphone",
+            "enabled": true,
+            "muted": muted,
+            "noise_suppression": "off",
+            "echo_cancellation": false,
+        })
+    };
+    alice.command(microphone(false));
+    alice.wait_for("its own speech", |event| {
+        matches!(event, Event::LocalSpeaking { speaking: true })
+    });
+    bob.wait_heard(&alice);
+    alice.command(microphone(true));
+    alice.wait_for("the mute", |event| {
+        matches!(event, Event::LocalSpeaking { speaking: false })
+    });
+    bob.wait_for("the silence", |event| {
+        matches!(
+            event,
+            Event::Speaking {
+                speaking: false,
+                ..
+            }
+        )
+    });
+    alice.command(microphone(false));
+    bob.wait_heard(&alice);
+}
+
+#[test]
+fn audio_comes_back_after_an_interruption() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let room = Room::voice("307");
+    let (alice, mut bob) = two_members(server.http, &server, &room);
+    let packets = speech(1_500);
+    thread::scope(|scope| {
+        scope.spawn(|| alice.talk(&packets));
+        bob.wait_heard(&alice);
+        bob.command(json!({"type": "set_audio_active", "active": false}));
+        bob.wait_for("the silence", |event| {
+            matches!(
+                event,
+                Event::Speaking {
+                    speaking: false,
+                    ..
+                }
+            )
+        });
+    });
+    thread::sleep(Duration::from_millis(200));
+    bob.seen.extend(bob.engine.events().drain());
+    bob.seen.clear();
+    bob.command(json!({"type": "set_audio_active", "active": true}));
+    alice.talk(&packets);
+    bob.wait_heard(&alice);
+}
+
+#[test]
+fn a_camera_turned_off_while_offline_is_off_after_the_resume() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let proxy = Proxy::start(server.http);
+    let room = Room::voice("308");
+    let (mut alice, mut bob) = two_members(proxy.address, &server, &room);
+    alice.publish(true);
+    bob.wait_video(true);
+    proxy.cut(Gate::Refusing);
+    alice.wait_reconnecting();
+    alice.publish(false);
+    thread::sleep(Duration::from_millis(100));
+    proxy.open();
+    alice.wait_connected();
+    bob.wait_video(false);
+}
+
+#[test]
+fn hanging_up_does_not_wait_for_a_stalled_reconnect() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let proxy = Proxy::start(server.http);
+    let room = Room::voice("309");
+    let (mut alice, _bob) = two_members(proxy.address, &server, &room);
+    proxy.cut(Gate::Stalled);
+    alice.wait_reconnecting();
+    thread::sleep(Duration::from_millis(200));
+    let started = Instant::now();
+    alice.command(json!({"type": "disconnect", "connection": 1}));
+    alice.wait_for("the end", |event| {
+        matches!(
+            event,
+            Event::State {
+                state: ConnectionState::Closed,
+                ..
+            }
+        )
+    });
+    assert!(started.elapsed() < Duration::from_secs(2));
+}
+
+#[test]
+fn a_stage_carries_audio_without_end_to_end_encryption() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let room = Room::stage("302");
+    let mut alice = Client::join(server.http, &room, "201", "alice-3");
+    alice.wait_connected();
+    let mut bob = Client::join(server.http, &room, "202", "bob-3");
+    bob.wait_connected();
+    alice.wait_joined("202");
+    alice.talk(&speech(1_500));
+    bob.wait_heard(&alice);
+    assert!(
+        !bob.seen
+            .iter()
+            .any(|event| matches!(event, Event::Encrypted { .. }))
+    );
+}
+
+#[test]
+fn a_refused_token_closes_the_connection() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let room = Room::voice("303");
+    let engine = Engine::new(None).expect("engine");
+    let mut client = Client {
+        engine,
+        user: "201",
+        session: "alice-4",
+        seen: Vec::new(),
+    };
+    client.command(json!({
+        "type": "connect",
+        "connection": 1,
+        "kind": "voice",
+        "endpoint": format!("ws://{}", server.http),
+        "token": "a.b.c",
+        "server_id": room.server_id,
+        "channel_id": room.channel,
+        "user_id": client.user,
+        "session_id": client.session,
+    }));
+    client.wait_for("the refusal", |event| {
+        matches!(
+            event,
+            Event::State {
+                state: ConnectionState::Closed,
+                reason: Some(crate::event::CloseReason::Rejected),
+                ..
+            }
+        )
+    });
+}

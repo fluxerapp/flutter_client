@@ -100,6 +100,9 @@ jobs:
       - name: Analyze project source
         run: bash tool/flutter_analyze.sh
 
+      - name: Install voice engine build tools
+        run: bash tool/install_voice_engine_tools.sh
+
       - name: Install GTK, X11 and Xi headers
         run: |
           sudo apt-get update
@@ -137,6 +140,9 @@ jobs:
           key: ${{ runner.os }}-build-runner-${{ hashFiles('pubspec.lock', 'lib/**', 'build.yaml') }}
           restore-keys: |
             ${{ runner.os }}-build-runner-
+
+      - name: Install voice engine build tools
+        run: bash tool/install_voice_engine_tools.sh
 
       - name: Set up Rust
         run: |
@@ -179,6 +185,7 @@ jobs:
           - fluxer_markdown
           - fluxer_fcm
           - fluxer_markdown_native
+          - fluxer_voice
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:

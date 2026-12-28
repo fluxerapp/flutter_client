@@ -1,0 +1,16 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - rust/**
+    - build/**
+    - android/**
+    - linux/**
+    - windows/**
+
+linter:
+  rules:
+    public_member_api_docs: false
+    avoid_catching_errors: false
+    avoid_types_on_closure_parameters: false
+    omit_local_variable_types: false

@@ -19,6 +19,8 @@ public protocol PipFrameSink: AnyObject {
 }
 
 public struct PipVideoSourceDescriptor: Hashable {
+  public static let engineVideoKind = "engineVideo"
+
   public let kind: String
   public let id: String?
 

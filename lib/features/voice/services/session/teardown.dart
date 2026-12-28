@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/sound_prefere
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/settings/utils/sound/sfx_playback.dart';
 import 'package:fluxer_app/features/ui/system_permissions/media_permission_blocked_modal.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/providers/active_screen_share_source_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
@@ -29,14 +30,13 @@ import 'package:fluxer_app/features/voice/providers/screen_share_fullscreen_prov
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
-import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
-import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_voice_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/media_teardown.dart';
 import 'package:fluxer_app/features/voice/utils/lifecycle/lifecycle_log.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_share_background.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/broadcast_request.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -74,7 +74,7 @@ class SessionTeardown {
     }
     final Completer<void> leaveCompleter = Completer<void>();
     _ctx.leaveVoiceInFlight = leaveCompleter.future;
-    VoiceSettingsApplicator.clearPendingIosBroadcast();
+    BroadcastRequest.cancelPending();
     try {
       await _leaveVoiceImpl();
     } on Object catch (error, stackTrace) {
@@ -265,12 +265,11 @@ class SessionTeardown {
     _ctx.audioRoutes.detachMediaDeviceChangeListener();
     _ctx.media.detachLocalParticipantListener();
     _ctx.roomEvents.detachRoomEventsListener();
-    _ctx.mesh.meshConversionTimer?.cancel();
-    _ctx.mesh.meshConversionTimer = null;
-    final VoiceMeshTransport? meshToClose = _ctx.managedMesh;
-    _ctx.managedMesh = null;
-    if (meshToClose != null) {
-      unawaited(meshToClose.close());
+    _ctx.mesh.cancelConversion();
+    final VoiceTransport? transportToClose = _ctx.managedTransport;
+    _ctx.managedTransport = null;
+    if (transportToClose != null) {
+      unawaited(transportToClose.close());
     }
     final Room? roomToDisconnect = _ctx.managedLiveKitRoom;
     _ctx.managedLiveKitRoom = null;
@@ -402,12 +401,12 @@ class SessionTeardown {
     _ctx.roomEvents.detachRoomEventsListener();
     _ctx.media.detachLocalParticipantListener();
     final VoiceSessionState sessionState = state;
-    final VoiceMeshTransport? meshToClose = _ctx.managedMesh;
+    final VoiceTransport? transportToClose = _ctx.managedTransport;
     final Room? roomToDisconnect =
         _ctx.managedLiveKitRoom ?? sessionState.liveKitRoom;
     _ctx.managedLiveKitRoom = null;
     _ctx.recovery.clearE2eeSyncCache();
-    if (roomToDisconnect == null && meshToClose == null) {
+    if (roomToDisconnect == null && transportToClose == null) {
       if (releaseAudioSession) {
         await releaseAndroidRouteIfCurrent(generation);
       }
@@ -432,8 +431,8 @@ class SessionTeardown {
       );
     }
     await prepareVoiceMediaTeardownBeforeRoomDisconnect(replacing: replacing);
-    if (meshToClose != null) {
-      await _ctx.mesh.closeMesh(meshToClose);
+    if (transportToClose != null) {
+      await _ctx.transports.close(transportToClose);
     }
     if (roomToDisconnect != null) {
       await disconnectAndDisposeRoom(roomToDisconnect);

@@ -39,6 +39,9 @@ VideoDimensions iosBroadcastFrameDimensions(VideoDimensions display) {
 
 bool get screenShareCapturesSystemAudio => !isFluxerNativeMobileOs;
 
+bool sharesScreenAudio(VoiceSettingsState settings) =>
+    !screenShareCapturesSystemAudio || settings.shareScreenAudio;
+
 bool get canRestartScreenCaptureSilently =>
     Platform.isMacOS || Platform.isWindows;
 

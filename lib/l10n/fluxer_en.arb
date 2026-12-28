@@ -8029,6 +8029,22 @@
   "@voiceE2eeUpdateRequired": {
     "description": "Shown when the gateway rejects a voice join with VOICE_E2EE_REQUIRED."
   },
+  "voiceEngineUnsupportedError": "This call uses Fluxer's new voice system, which isn't available in this app yet.",
+  "@voiceEngineUnsupportedError": {
+    "description": "Shown when the gateway refuses a join because the call runs on the new voice system and this app can't join it."
+  },
+  "voiceEngineUnavailableError": "The new voice system is unavailable right now. Try again shortly.",
+  "@voiceEngineUnavailableError": {
+    "description": "Shown when no server of the new voice system can take the call."
+  },
+  "voiceUdpBlockedError": "Your network blocks the connection voice needs (UDP).",
+  "@voiceUdpBlockedError": {
+    "description": "Shown when a call fails because the network blocks UDP."
+  },
+  "voiceOverLimitError": "You left the call because your camera or screen share kept using more than its limit.",
+  "@voiceOverLimitError": {
+    "description": "Shown when the voice server ends the connection for sending above its media limits."
+  },
   "voiceMicPublishFailedStayConnected": "Couldn't start your microphone. You're still in the call.",
   "@voiceMicPublishFailedStayConnected": {
     "description": "Non-fatal voice error when LiveKit mic publish fails but the room connection remains active."

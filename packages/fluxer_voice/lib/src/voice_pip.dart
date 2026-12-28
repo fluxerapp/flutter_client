@@ -12,6 +12,9 @@ sealed class VoicePipVideoSource {
   const factory VoicePipVideoSource.webRtcTrack(String trackId) =
       VoicePipWebRtcTrackSource;
 
+  const factory VoicePipVideoSource.engineVideo(String videoId) =
+      VoicePipEngineVideoSource;
+
   NativePipVideoSource toMessage();
 }
 
@@ -36,6 +39,29 @@ final class VoicePipWebRtcTrackSource extends VoicePipVideoSource {
 
   @override
   int get hashCode => Object.hash(VoicePipWebRtcTrackSource, trackId);
+}
+
+@immutable
+final class VoicePipEngineVideoSource extends VoicePipVideoSource {
+  const VoicePipEngineVideoSource(this.videoId);
+
+  final String videoId;
+
+  @override
+  NativePipVideoSource toMessage() {
+    return NativePipVideoSource(
+      kind: NativePipVideoSourceKind.engineVideo,
+      trackId: videoId,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is VoicePipEngineVideoSource && other.videoId == videoId;
+  }
+
+  @override
+  int get hashCode => Object.hash(VoicePipEngineVideoSource, videoId);
 }
 
 @immutable

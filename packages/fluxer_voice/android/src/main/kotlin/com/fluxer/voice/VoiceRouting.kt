@@ -426,9 +426,6 @@ internal class VoiceRouteEventLog(
 }
 
 internal fun telecomCallConnections(context: Context): List<CallkitConnection> {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-        return emptyList()
-    }
     return getDataActiveCalls(context).mapNotNull { CallkitConnection.find(it.id) }
 }
 

@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/voice/domain/screen_share_source.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/callkit_engine_gate_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/providers/stream_audio_provider.dart';
 import 'package:fluxer_app/features/voice/providers/track_handoff_provider.dart';
 import 'package:fluxer_app/features/voice/providers/transmit_provider.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
@@ -118,6 +119,10 @@ class VoiceSession extends _$VoiceSession {
       ..listen<Set<String>>(
         blockedUserIdsProvider,
         (_, _) => unawaited(applyAllParticipantVolumes()),
+      )
+      ..listen<VoiceStreamAudioPrefsState>(
+        voiceStreamAudioProvider,
+        (_, _) => _ctx.engine.applyStreamVolumes(),
       )
       ..listen<bool>(
         voiceMicrophoneGateOpenProvider,
@@ -238,6 +243,18 @@ class VoiceSession extends _$VoiceSession {
 
   void handleVoiceServerUpdate(VoiceServerUpdateEvent event) =>
       _ctx.connection.handleVoiceServerUpdate(event);
+
+  void handleVoiceServerFluxerUpdate(VoiceServerFluxerUpdateEvent event) =>
+      _ctx.connection.handleVoiceServerFluxerUpdate(event);
+
+  void handleStreamCreate(StreamCreateEvent event) =>
+      _ctx.engine.onStreamCreate(event);
+
+  void handleStreamServerUpdate(StreamServerUpdateEvent event) =>
+      _ctx.engine.onStreamServerUpdate(event);
+
+  void handleStreamDelete(StreamDeleteEvent event) =>
+      _ctx.engine.onStreamDelete(event);
 
   void handleVoiceServerP2pUpdate(VoiceServerP2pUpdateEvent event) =>
       _ctx.connection.handleVoiceServerP2pUpdate(event);

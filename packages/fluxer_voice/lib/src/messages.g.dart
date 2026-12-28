@@ -111,7 +111,7 @@ enum NativeVoiceDeviceKind {
 
 enum NativeTelecomCallStatus { active, inactive, missing }
 
-enum NativePipVideoSourceKind { webRtcTrack }
+enum NativePipVideoSourceKind { webRtcTrack, engineVideo }
 
 class NativeVoiceDevice {
   NativeVoiceDevice({

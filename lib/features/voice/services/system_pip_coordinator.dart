@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
-import 'package:fluxer_app/features/ui/voice/cached_video_track.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_app/features/voice/providers/pip_providers.dart';
 import 'package:fluxer_app/features/voice/providers/system_pip_providers.dart';
 import 'package:fluxer_app/features/voice/utils/media/pip_video_source.dart';
@@ -19,6 +19,7 @@ import 'package:livekit_client/livekit_client.dart';
 
 const Duration kVoiceSystemPipSyncDebounce = Duration(milliseconds: 250);
 const Duration kVoiceSystemPipTargetLossGrace = Duration(seconds: 1);
+const Duration kVoiceSystemPipVideoLossGrace = Duration(seconds: 8);
 
 final voiceSystemPipCoordinatorProvider = Provider<VoiceSystemPipCoordinator>((
   Ref ref,
@@ -44,12 +45,13 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
   bool _pipActive = false;
   Size? _pipSize;
   VoiceSystemPipTarget? _target;
-  String? _trackKey;
+  String? _surfaceKey;
   VoiceMediaParticipant? _observed;
   VoiceVideoClaim? _claim;
   VoiceSystemPipTarget? _claimTarget;
   Timer? _debounce;
   Timer? _lossTimer;
+  Duration? _lossGrace;
   StreamSubscription<VoicePipEvent>? _events;
   AppLifecycleListener? _lifecycle;
   List<ProviderSubscription<Object?>> _subscriptions =
@@ -114,7 +116,7 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
   }
 
   void _onSurfaceChanged(String key) {
-    if (key == _trackKey) {
+    if (key == _surfaceKey) {
       _scheduleSync();
     }
   }
@@ -145,15 +147,18 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
     if (_disposed || !_started) {
       return;
     }
-    final VideoTrack? track = _target?.track;
-    _trackKey = track == null ? null : voiceVideoTrackCacheKey(track);
+    final VoiceVideo? video = _target?.video;
+    _surfaceKey = video == null ? null : voiceVideoSurfaceKey(video);
     _applyBackgroundFocus();
     _syncClaim();
-    _syncTargetLoss(hasTrack: track != null);
-    final VoicePipRequest? request = _supported && track != null
-        ? _buildRequest(_target!, track)
+    _syncTargetLoss(hasVideo: video != null);
+    final VoicePipRequest? request = _supported && video != null
+        ? _buildRequest(_target!, video)
         : null;
     if (request == null) {
+      if (_lossTimer != null) {
+        return;
+      }
       unawaited(_pip.disarm().catchError((Object _) {}));
       return;
     }
@@ -206,15 +211,23 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
     _claimTarget = null;
   }
 
-  void _syncTargetLoss({required bool hasTrack}) {
-    if (!_pipActive || hasTrack) {
+  void _syncTargetLoss({required bool hasVideo}) {
+    if (!_pipActive || hasVideo) {
       _lossTimer?.cancel();
       _lossTimer = null;
       return;
     }
-    _lossTimer ??= Timer(kVoiceSystemPipTargetLossGrace, () {
+    final Duration grace = _target?.isSharing ?? false
+        ? kVoiceSystemPipVideoLossGrace
+        : kVoiceSystemPipTargetLossGrace;
+    if (_lossTimer != null && grace == _lossGrace) {
+      return;
+    }
+    _lossTimer?.cancel();
+    _lossGrace = grace;
+    _lossTimer = Timer(grace, () {
       _lossTimer = null;
-      if (!_disposed && _pipActive && _target?.track == null) {
+      if (!_disposed && _pipActive && _target?.video == null) {
         unawaited(_pip.stop().catchError((Object _) {}));
       }
     });
@@ -222,9 +235,9 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
 
   VoicePipRequest? _buildRequest(
     VoiceSystemPipTarget target,
-    VideoTrack track,
+    VoiceVideo video,
   ) {
-    final VoicePipVideoSource? source = voicePipVideoSourceFor(track);
+    final VoicePipVideoSource? source = voicePipVideoSourceFor(video);
     if (source == null) {
       return null;
     }
@@ -233,7 +246,7 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
       return armed;
     }
     final VoiceVideoSurfaceInfo? surface = VoiceVideoSurfaceRegistry.instance
-        .lookup(_trackKey!);
+        .lookup(_surfaceKey!);
     return VoicePipRequest(
       source: source,
       aspect: surface?.videoSize ?? _fallbackAspect(target),

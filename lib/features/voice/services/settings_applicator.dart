@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
 import 'package:fluxer_app/features/voice/utils/e2ee/p2p_mode.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_platform.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_resolution_presets.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/broadcast_request.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_sender.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_target.dart';
@@ -81,7 +82,6 @@ class VoiceSettingsApplicator {
   }
 
   static Future<void> _cameraRefreshInFlight = Future<void>.value();
-  static VoidCallback? _pendingIosBroadcastListener;
 
   RoomOptions buildRoomOptions(
     VoiceSettingsState settings, {
@@ -338,7 +338,7 @@ class VoiceSettingsApplicator {
     void Function(Object? error)? onBroadcastSettled,
   }) async {
     if (!enabled) {
-      _clearPendingIosBroadcast();
+      BroadcastRequest.cancelPending();
       await participant.setScreenShareEnabled(false);
       return false;
     }
@@ -452,13 +452,7 @@ class VoiceSettingsApplicator {
     required VoiceSettingsState settings,
     required void Function(Object? error)? onSettled,
   }) async {
-    _clearPendingIosBroadcast();
-    final BroadcastManager broadcast = BroadcastManager();
-    void onBroadcastChanged() {
-      if (!broadcast.isBroadcasting) {
-        return;
-      }
-      _clearPendingIosBroadcast();
+    await BroadcastRequest.start(() {
       if (!identical(room.localParticipant, participant) ||
           room.connectionState != ConnectionState.connected) {
         return;
@@ -472,18 +466,7 @@ class VoiceSettingsApplicator {
           onSettled: onSettled,
         ),
       );
-    }
-
-    _pendingIosBroadcastListener = onBroadcastChanged;
-    broadcast
-      ..shouldPublishTrack = false
-      ..addListener(onBroadcastChanged);
-    try {
-      await broadcast.requestActivation();
-    } on Object {
-      _clearPendingIosBroadcast();
-      rethrow;
-    }
+    });
   }
 
   Future<void> _publishIosBroadcast({
@@ -510,19 +493,6 @@ class VoiceSettingsApplicator {
       unawaited(BroadcastManager().requestStop());
       onSettled?.call(error);
     }
-  }
-
-  static void clearPendingIosBroadcast() => _clearPendingIosBroadcast();
-
-  static void _clearPendingIosBroadcast() {
-    final VoidCallback? listener = _pendingIosBroadcastListener;
-    if (listener == null) {
-      return;
-    }
-    _pendingIosBroadcastListener = null;
-    BroadcastManager()
-      ..removeListener(listener)
-      ..shouldPublishTrack = true;
   }
 
   Future<void> refreshScreenShare({

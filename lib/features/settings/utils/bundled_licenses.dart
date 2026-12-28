@@ -8,6 +8,7 @@ List<BundledLicense> bundledLicenses(TargetPlatform platform) {
       platform == TargetPlatform.iOS || platform == TargetPlatform.macOS;
   final bool ios = platform == TargetPlatform.iOS;
   final bool linux = platform == TargetPlatform.linux;
+  final bool windows = platform == TargetPlatform.windows;
   return <BundledLicense>[
     (packages: <String>['IBM Plex'], asset: 'assets/licenses/ibm-plex.txt'),
     (
@@ -56,7 +57,9 @@ List<BundledLicense> bundledLicenses(TargetPlatform platform) {
         asset: 'assets/licenses/linux-ubuntu.txt',
       ),
     ],
-    if (platform == TargetPlatform.windows)
+    if (linux || windows)
+      (packages: <String>['OpenH264'], asset: 'assets/licenses/openh264.txt'),
+    if (windows)
       (
         packages: <String>['libmpv', 'FFmpeg', 'ANGLE'],
         asset: 'assets/licenses/windows-libmpv.txt',

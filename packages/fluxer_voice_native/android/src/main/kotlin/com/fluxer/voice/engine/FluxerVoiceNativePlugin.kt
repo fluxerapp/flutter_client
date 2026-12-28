@@ -1,0 +1,272 @@
+package com.fluxer.voice.engine
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.media.projection.MediaProjectionManager
+import android.os.Handler
+import android.os.Looper
+import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
+import io.flutter.plugin.common.PluginRegistry
+import io.flutter.view.TextureRegistry
+import java.util.concurrent.ConcurrentHashMap
+
+class FluxerVoiceNativePlugin :
+    FlutterPlugin,
+    ActivityAware,
+    EngineHostApi,
+    PluginRegistry.ActivityResultListener,
+    EngineLibrary.Listener {
+    private class ActiveCapture(
+        @Volatile var connection: Int,
+        @Volatile var requested: EncoderLimits,
+    ) {
+        lateinit var capture: Capture
+
+        @Volatile var granted: EncoderLimits? = null
+
+        fun apply() {
+            capture.apply(granted?.let(requested::limitedBy) ?: requested)
+        }
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val views = ConcurrentHashMap<Long, VideoView>()
+    private val captures = ConcurrentHashMap<Int, ActiveCapture>()
+    private lateinit var context: Context
+    private lateinit var textures: TextureRegistry
+    private lateinit var events: EngineFlutterApi
+    private var activity: ActivityPluginBinding? = null
+    private var library: EngineLibrary? = null
+    private var screenConsent: Intent? = null
+    private var consentCallback: ((Result<Boolean>) -> Unit)? = null
+
+    override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        context = binding.applicationContext
+        textures = binding.textureRegistry
+        events = EngineFlutterApi(binding.binaryMessenger)
+        EngineHostApi.setUp(binding.binaryMessenger, this)
+    }
+
+    override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        EngineHostApi.setUp(binding.binaryMessenger, null)
+        library?.retire()
+        detach()
+    }
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        activity = binding
+        binding.addActivityResultListener(this)
+    }
+
+    override fun onDetachedFromActivity() {
+        activity?.removeActivityResultListener(this)
+        activity = null
+        answerConsent(false)
+    }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) =
+        onAttachedToActivity(binding)
+
+    override fun onDetachedFromActivityForConfigChanges() {
+        activity?.removeActivityResultListener(this)
+        activity = null
+    }
+
+    override fun prepare(): Boolean = EngineLibrary.prepare(context)
+
+    override fun attach(engine: Long) {
+        detach()
+        library = EngineLibrary.attach(engine, this)
+    }
+
+    override fun detach() {
+        captures.values.forEach { it.capture.stop() }
+        captures.clear()
+        views.values.forEach(VideoView::close)
+        views.clear()
+        library?.detach()
+        library = null
+    }
+
+    override fun startAudio(
+        speaker: Boolean,
+        callback: (Result<Boolean>) -> Unit,
+    ) = callback(Result.success(true))
+
+    override fun stopAudio(callback: (Result<Unit>) -> Unit) = callback(Result.success(Unit))
+
+    override fun createView(
+        connection: Long,
+        sessionId: String,
+    ): Long {
+        val view =
+            VideoView(
+                connection.toInt(),
+                sessionId,
+                textures.createSurfaceProducer(),
+                attached(),
+            ) { id, width, height ->
+                main.post { events.onViewSize(id, width.toLong(), height.toLong()) {} }
+            }
+        views[view.id] = view
+        return view.id
+    }
+
+    override fun disposeView(viewId: Long) {
+        views.remove(viewId)?.close()
+    }
+
+    override fun startTrack(
+        connection: Long,
+        trackId: String,
+        settings: CaptureSettings,
+    ) {
+        val library = attached()
+        val id = connection.toInt()
+        stopCapture(connection)
+        val limits = settings.limits()
+        val active = ActiveCapture(id, limits)
+        active.capture =
+            TrackCapture.start(trackId, limits) { library.pushVideo(active.connection, it) }
+                ?: throw FlutterError("track", "No local track $trackId", null)
+        captures[id] = active
+    }
+
+    override fun requestScreen(callback: (Result<Boolean>) -> Unit) {
+        val host = activity?.activity
+        if (host == null || consentCallback != null) {
+            callback(Result.success(false))
+            return
+        }
+        consentCallback = callback
+        val manager = host.getSystemService(MediaProjectionManager::class.java)
+        @Suppress("DEPRECATION")
+        host.startActivityForResult(manager.createScreenCaptureIntent(), SCREEN_REQUEST)
+    }
+
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ): Boolean {
+        if (requestCode != SCREEN_REQUEST) {
+            return false
+        }
+        screenConsent = data.takeIf { resultCode == Activity.RESULT_OK }
+        answerConsent(screenConsent != null)
+        return true
+    }
+
+    override fun startScreen(
+        connection: Long,
+        settings: CaptureSettings,
+    ) {
+        val library = attached()
+        val id = connection.toInt()
+        stopCapture(connection)
+        val consent = screenConsent ?: throw FlutterError("consent", "No screen consent", null)
+        screenConsent = null
+        val manager = context.getSystemService(MediaProjectionManager::class.java)
+        val projection =
+            manager.getMediaProjection(Activity.RESULT_OK, consent)
+                ?: throw FlutterError("consent", "The screen consent was used", null)
+        val limits = settings.limits()
+        val active = ActiveCapture(id, limits)
+        active.capture =
+            ScreenCapture(
+                context = context,
+                projection = projection,
+                limits = limits,
+                shareAudio = settings.shareAudio,
+                video = { library.pushVideo(active.connection, it) },
+                audio = { samples, frames ->
+                    library.pushScreenAudio(
+                        active.connection,
+                        samples,
+                        frames,
+                        PlaybackAudio.CHANNELS,
+                    )
+                },
+                ended = { main.post { events.onCaptureEnded(active.connection.toLong()) {} } },
+            )
+        captures[id] = active
+    }
+
+    override fun updateCapture(
+        connection: Long,
+        settings: CaptureSettings,
+    ) {
+        captures[connection.toInt()]?.let {
+            it.requested = settings.limits()
+            it.apply()
+        }
+    }
+
+    override fun moveCapture(
+        from: Long,
+        to: Long,
+    ) {
+        val active = captures.remove(from.toInt()) ?: return
+        active.connection = to.toInt()
+        captures[active.connection] = active
+        active.capture.requestKeyframe()
+    }
+
+    override fun stopCapture(connection: Long) {
+        captures.remove(connection.toInt())?.capture?.stop()
+    }
+
+    override fun onFrame(
+        connection: Int,
+        sessionId: String,
+        data: ByteArray,
+        keyframe: Boolean,
+    ) {
+        views.values.forEach {
+            if (it.connection == connection && it.sessionId == sessionId) {
+                it.receive(data, keyframe)
+            }
+        }
+    }
+
+    override fun onControl(
+        connection: Int,
+        bitrate: Int,
+        maxFramerate: Int,
+        maxLongEdge: Int,
+        maxPixels: Long,
+        active: Boolean,
+        keyframe: Boolean,
+    ) {
+        val current = captures[connection] ?: return
+        current.granted = EncoderLimits(maxLongEdge, maxPixels, maxFramerate, bitrate)
+        current.apply()
+        current.capture.setActive(active)
+        if (keyframe) {
+            current.capture.requestKeyframe()
+        }
+    }
+
+    private fun attached(): EngineLibrary =
+        library ?: throw FlutterError("engine", "The voice engine is not attached", null)
+
+    private fun answerConsent(granted: Boolean) {
+        consentCallback?.invoke(Result.success(granted))
+        consentCallback = null
+    }
+
+    private fun CaptureSettings.limits() =
+        EncoderLimits(
+            maxLongEdge = maxLongEdge.toInt(),
+            maxPixels = 0,
+            maxFramerate = maxFramerate.toInt(),
+            bitrate = bitrate.toInt(),
+        )
+
+    private companion object {
+        const val SCREEN_REQUEST = 0x4656
+    }
+}

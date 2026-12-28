@@ -234,7 +234,8 @@ enum class NativeTelecomCallStatus(val raw: Int) {
 }
 
 enum class NativePipVideoSourceKind(val raw: Int) {
-  WEB_RTC_TRACK(0);
+  WEB_RTC_TRACK(0),
+  ENGINE_VIDEO(1);
 
   companion object {
     fun ofRaw(raw: Int): NativePipVideoSourceKind? {

@@ -1,0 +1,505 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
+import 'package:fluxer_app/core/audio/fluxer_sfx.dart';
+import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
+import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
+import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/session_errors.dart';
+import 'package:fluxer_app/features/voice/utils/connection/transport_recovery.dart';
+import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_dart/models/channel_response.dart';
+import 'package:fluxer_dart/models/channel_type.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
+import 'package:fluxer_voice_native/testing.dart';
+
+import '../../../../helpers/open_test_database.dart';
+
+class _Gateway extends Fake implements GatewayConnection {
+  final List<String> streams = <String>[];
+  final List<GatewayVoiceStateUpdate> updates = <GatewayVoiceStateUpdate>[];
+
+  @override
+  String? get sessionId => 'session';
+
+  @override
+  GatewayState get state => GatewayState.connected;
+
+  @override
+  Stream<GatewayState> get stateChanges => const Stream<GatewayState>.empty();
+
+  @override
+  bool updateVoiceState(GatewayVoiceStateUpdate update) {
+    updates.add(update);
+    return true;
+  }
+
+  @override
+  bool watchStream(String streamKey) {
+    streams.add('watch:$streamKey');
+    return true;
+  }
+
+  @override
+  bool deleteStream(String streamKey) {
+    streams.add('delete:$streamKey');
+    return true;
+  }
+}
+
+class _RecordingSfx extends Fake implements FluxerSFX {
+  final List<FluxerSfxClip> played = <FluxerSfxClip>[];
+
+  @override
+  Future<void> playOneShot(
+    FluxerSfxClip clip, {
+    double volume = 0,
+    bool ignoreRingerPolicy = false,
+  }) async => played.add(clip);
+}
+
+class _Session extends VoiceSession {
+  VoiceSessionState get current => state;
+}
+
+const VoiceServerFluxerUpdateEvent _grant = VoiceServerFluxerUpdateEvent(
+  token: 'token',
+  endpoint: 'wss://voice.example.com',
+  connectionId: 'self',
+  guildId: '1',
+  channelId: '2',
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('FlutterWebRTC.Method'),
+          (MethodCall call) async => <String, Object?>{'sources': <Object?>[]},
+        );
+  });
+
+  late FakeBackend backend;
+  late _RecordingSfx sfx;
+  late _Gateway gateway;
+  late ProviderContainer container;
+  late _Session session;
+
+  bool engineStarts = true;
+
+  setUp(() => engineStarts = true);
+
+  void open() {
+    backend = FakeBackend();
+    gateway = _Gateway();
+    sfx = _RecordingSfx();
+    final EngineClient client = EngineClient(backend, FakeHost());
+    container = ProviderContainer(
+      overrides: [
+        gatewayConnectionProvider.overrideWithValue(gateway),
+        fluxerSfxProvider.overrideWithValue(sfx),
+        fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+        voiceSessionProvider.overrideWith(_Session.new),
+        engineClientProvider.overrideWith(
+          (Ref ref) =>
+              Future<EngineClient?>.value(engineStarts ? client : null),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(currentUserIdProvider.notifier).set('3');
+    session = container.read(voiceSessionProvider.notifier) as _Session;
+  }
+
+  Future<void> grant() async {
+    session.handleVoiceServerFluxerUpdate(_grant);
+    await pumpEventQueue();
+  }
+
+  Future<void> join() async {
+    expect(
+      await session.connectToVoiceChannel(guildId: '1', channelId: '2'),
+      isTrue,
+    );
+    await grant();
+  }
+
+  void state(String state, [String? reason]) => backend.emit(
+    'state',
+    <String, Object?>{'state': state, 'reason': reason},
+  );
+
+  test('a grant joins the call on the engine', () async {
+    open();
+    await join();
+    final Map<String, Object?> connect = backend.sent('connect').single;
+    expect(connect['endpoint'], 'wss://voice.example.com');
+    expect(connect['server_id'], '1');
+    expect(connect['channel_id'], '2');
+    expect(connect['user_id'], '3');
+    expect(connect['session_id'], 'self');
+    expect(session.current.isConnected, isFalse);
+    expect(session.current.liveKitRoom, isNull);
+    state('connected');
+    expect(session.current.isConnected, isTrue);
+    expect(session.current.activeConnectionId, 'self');
+  });
+
+  test('the same grant twice connects once', () async {
+    open();
+    await join();
+    await grant();
+    expect(backend.sent('connect'), hasLength(1));
+  });
+
+  test('a dropped connection shows as reconnecting until it is back', () async {
+    open();
+    await join();
+    state('connected');
+    state('reconnecting');
+    expect(session.current.isReconnecting, isTrue);
+    state('connected');
+    expect(session.current.isReconnecting, isFalse);
+    expect(session.current.isConnected, isTrue);
+  });
+
+  test('a blocked network fails with its own error', () async {
+    open();
+    await join();
+    state('closed', 'media_unreachable');
+    await pumpEventQueue();
+    expect(session.current.isConnected, isFalse);
+    expect(session.current.errorMessage, kVoiceSessionErrorUdpBlocked);
+  });
+
+  test('an engine that cannot start fails the join', () async {
+    engineStarts = false;
+    open();
+    await join();
+    expect(backend.sent('connect'), isEmpty);
+    expect(session.current.isConnecting, isFalse);
+    expect(session.current.errorMessage, kVoiceSessionErrorTransportFailed);
+    engineStarts = true;
+    await Future<void>.delayed(const Duration(milliseconds: 1100));
+    await join();
+    expect(backend.sent('connect'), hasLength(1));
+  });
+
+  test('being removed leaves the call', () async {
+    open();
+    await join();
+    state('connected');
+    state('closed', 'removed');
+    await pumpEventQueue();
+    expect(session.current.isInVoice, isFalse);
+    expect(session.current.transport, isNull);
+    expect(backend.sent('disconnect').single['connection'], 1);
+  });
+
+  test('a stage member speaks only while they hold the role', () async {
+    open();
+    container.read(stageChannelIndexProvider('3')).replaceGuild(
+      '1',
+      const <ChannelResponse>[
+        ChannelResponse(id: '2', type: ChannelType.guildStageVoice),
+      ],
+    );
+    await join();
+    expect(backend.sent('connect').single['stage'], isTrue);
+    expect(backend.sent('connect').single['receive_only'], isTrue);
+    state('connected');
+    void role({required bool speaker}) => session.handleSelfVoiceStateUpdate(
+      VoiceState(
+        userId: '3',
+        guildId: '1',
+        channelId: '2',
+        connectionId: 'self',
+        suppress: !speaker,
+      ),
+    );
+    role(speaker: true);
+    role(speaker: false);
+    expect(
+      <Object?>[
+        for (final Map<String, Object?> sent in backend.sent(
+          'set_receive_only',
+        ))
+          sent['receive_only'],
+      ],
+      <Object?>[false, true],
+    );
+    await pumpEventQueue();
+  });
+
+  test('a speaker who rejoins the stage can speak at once', () async {
+    open();
+    container.read(stageChannelIndexProvider('3')).replaceGuild(
+      '1',
+      const <ChannelResponse>[
+        ChannelResponse(id: '2', type: ChannelType.guildStageVoice),
+      ],
+    );
+    container
+        .read(voiceStatesMapProvider('3').notifier)
+        .update(
+          const VoiceState(
+            userId: '3',
+            guildId: '1',
+            channelId: '2',
+            connectionId: 'self',
+          ),
+        );
+    await join();
+    expect(backend.sent('connect').single['receive_only'], isFalse);
+  });
+
+  test('a peer to peer grant replaces an engine grant in progress', () async {
+    open();
+    expect(
+      await session.connectToVoiceChannel(guildId: '1', channelId: '2'),
+      isTrue,
+    );
+    session
+      ..handleVoiceServerFluxerUpdate(_grant)
+      ..handleVoiceServerP2pUpdate(
+        const VoiceServerP2pUpdateEvent(
+          connectionId: 'self',
+          guildId: '1',
+          channelId: '2',
+          iceServers: <VoiceIceServer>[],
+        ),
+      );
+    await pumpEventQueue();
+    expect(backend.sent('connect'), isEmpty);
+    expect(session.current.mesh, isNotNull);
+  });
+
+  test('stream events reach the call', () async {
+    open();
+    await join();
+    state('connected');
+    backend.emit('participant_joined', <String, Object?>{
+      'user_id': '10',
+      'session_id': 'a',
+    });
+    session.updateViewerStreamKeys(<String>['1:2:a']);
+    expect(gateway.streams, <String>['watch:guild:1:2:10']);
+    session
+      ..handleStreamCreate(
+        const StreamCreateEvent(
+          streamKey: 'guild:1:2:10',
+          rtcServerId: '9',
+          rtcChannelId: '2',
+          viewerIds: <String>[],
+          paused: false,
+        ),
+      )
+      ..handleStreamServerUpdate(
+        const StreamServerUpdateEvent(
+          streamKey: 'guild:1:2:10',
+          token: 'stream',
+          endpoint: 'wss://stream.example.com',
+        ),
+      );
+    expect(backend.sent('connect').last['kind'], 'stream_watch');
+    session.handleStreamDelete(
+      const StreamDeleteEvent(
+        streamKey: 'guild:1:2:10',
+        reason: 'stream_ended',
+      ),
+    );
+    expect(backend.sent('disconnect').single['connection'], 2);
+  });
+
+  void member(String userId, String sessionId, {bool existing = false}) =>
+      backend.emit('participant_joined', <String, Object?>{
+        'user_id': userId,
+        'session_id': sessionId,
+        'existing': existing,
+      });
+
+  VoiceServerFluxerUpdateEvent grantWith(String token, {String? endpoint}) =>
+      VoiceServerFluxerUpdateEvent(
+        token: token,
+        endpoint: endpoint,
+        connectionId: 'self',
+        guildId: '1',
+        channelId: '2',
+      );
+
+  test('a lost server keeps the call until its replacement arrives', () async {
+    open();
+    await join();
+    state('connected');
+    state('reconnecting');
+    session.handleVoiceServerFluxerUpdate(grantWith(''));
+    await pumpEventQueue();
+    expect(session.current.errorMessage, isNull);
+    expect(session.current.isReconnecting, isTrue);
+    session.handleVoiceServerFluxerUpdate(
+      grantWith('next', endpoint: 'wss://other.example.com'),
+    );
+    await pumpEventQueue();
+    expect(backend.sent('disconnect').single['connection'], 1);
+    expect(backend.sent('connect').last['endpoint'], 'wss://other.example.com');
+  });
+
+  test('of two grants at once only the last one connects', () async {
+    open();
+    expect(
+      await session.connectToVoiceChannel(guildId: '1', channelId: '2'),
+      isTrue,
+    );
+    session
+      ..handleVoiceServerFluxerUpdate(_grant)
+      ..handleVoiceServerFluxerUpdate(_grant)
+      ..handleVoiceServerFluxerUpdate(
+        grantWith('next', endpoint: 'wss://other.example.com'),
+      );
+    await pumpEventQueue();
+    expect(backend.sent('connect').single['token'], 'next');
+  });
+
+  test('only people who join later make a sound', () async {
+    open();
+    await join();
+    state('connected');
+    member('10', 'a', existing: true);
+    await pumpEventQueue();
+    expect(sfx.played, isNot(contains(FluxerSfxClip.userJoin)));
+    member('11', 'b');
+    await pumpEventQueue();
+    expect(sfx.played, contains(FluxerSfxClip.userJoin));
+  });
+
+  test('going over the media limit leaves with a reason', () async {
+    open();
+    await join();
+    state('connected');
+    state('closed', 'over_limit');
+    await pumpEventQueue();
+    expect(session.current.isInVoice, isFalse);
+    expect(session.current.errorMessage, kVoiceSessionErrorOverLimit);
+  });
+
+  test('a member found before the roster arrives gains video later', () async {
+    open();
+    await join();
+    final VoiceMediaParticipant early = session.current.media!.participantFor(
+      voice: const VoiceState(userId: '10', connectionId: 'a'),
+      userId: '10',
+      currentUserId: '3',
+      localConnectionId: 'self',
+    )!;
+    int changes = 0;
+    early.addListener(() => changes++);
+    state('connected');
+    member('10', 'a', existing: true);
+    backend.emit('participant_video', <String, Object?>{
+      'user_id': '10',
+      'session_id': 'a',
+      'track': 'camera',
+      'active': true,
+      'paused': false,
+    });
+    expect(early.hasCamera, isTrue);
+    expect(changes, 1);
+  });
+
+  test('stream volume reaches the engine', () async {
+    open();
+    await join();
+    state('connected');
+    member('10', 'a', existing: true);
+    session.updateViewerStreamKeys(<String>['1:2:a']);
+    expect(gateway.streams, <String>['watch:guild:1:2:10']);
+    session.handleStreamServerUpdate(
+      const StreamServerUpdateEvent(
+        streamKey: 'guild:1:2:10',
+        token: 'stream',
+        endpoint: 'wss://stream.example.com',
+      ),
+    );
+    final Map<String, Object?> volume = backend
+        .sent('set_volume')
+        .lastWhere(
+          (Map<String, Object?> sent) => sent['source'] == 'screen_audio',
+        );
+    expect(volume['user_id'], '10');
+    expect(volume['volume'], greaterThan(0));
+  });
+
+  for (final String reason in <String>['rejoin', 'session_expired']) {
+    test('a call closed with $reason asks for a new connection', () async {
+      open();
+      await join();
+      state('connected');
+      gateway.updates.clear();
+      state('closed', reason);
+      await Future<void>.delayed(
+        kVoiceTransportRecoveryDelays.first + const Duration(milliseconds: 400),
+      );
+      expect(session.current.isInVoice, isTrue);
+      expect(session.current.errorMessage, isNull);
+      expect(gateway.updates.last.channelId, '2');
+      expect(gateway.updates.last.connectionId, isNull);
+      session.handleVoiceServerFluxerUpdate(
+        const VoiceServerFluxerUpdateEvent(
+          token: 'next',
+          endpoint: 'wss://voice.example.com',
+          connectionId: 'again',
+          guildId: '1',
+          channelId: '2',
+        ),
+      );
+      await pumpEventQueue();
+      expect(backend.sent('connect').last['session_id'], 'again');
+      backend.emit('state', <String, Object?>{
+        'connection': 2,
+        'state': 'connected',
+        'reason': null,
+      });
+      expect(session.current.isConnected, isTrue);
+    });
+  }
+
+  test('a call that never connected fails instead of retrying', () async {
+    open();
+    await join();
+    state('closed', 'rejoin');
+    await pumpEventQueue();
+    expect(session.current.errorMessage, kVoiceSessionErrorTransportFailed);
+    expect(session.current.transport, isNull);
+  });
+
+  test('watched streams follow the call to another server', () async {
+    open();
+    await join();
+    state('connected');
+    member('10', 'a', existing: true);
+    session
+      ..updateViewerStreamKeys(<String>['1:2:a'])
+      ..handleVoiceServerFluxerUpdate(
+        grantWith('next', endpoint: 'wss://other.example.com'),
+      );
+    await pumpEventQueue();
+    gateway.streams.clear();
+    backend.emit('participant_joined', <String, Object?>{
+      'connection': 2,
+      'user_id': '10',
+      'session_id': 'a',
+      'existing': true,
+    });
+    expect(gateway.streams, <String>['watch:guild:1:2:10']);
+  });
+}

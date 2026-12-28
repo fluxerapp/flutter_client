@@ -6334,6 +6334,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       'Ezt az klienst frissíteni kell a titkosított hívásba való belépés előtt.';
 
   @override
+  String get voiceEngineUnsupportedError =>
+      'This call uses Fluxer\'s new voice system, which isn\'t available in this app yet.';
+
+  @override
+  String get voiceEngineUnavailableError =>
+      'The new voice system is unavailable right now. Try again shortly.';
+
+  @override
+  String get voiceUdpBlockedError =>
+      'Your network blocks the connection voice needs (UDP).';
+
+  @override
+  String get voiceOverLimitError =>
+      'You left the call because your camera or screen share kept using more than its limit.';
+
+  @override
   String get voiceMicPublishFailedStayConnected =>
       'Nem sikerült elindítani a mikrofont. Továbbra is a hívásban vagy.';
 

@@ -1,0 +1,203 @@
+import 'package:flutter/foundation.dart';
+
+enum EngineConnectionState { connecting, connected, reconnecting, closed }
+
+enum EngineCloseReason {
+  requested,
+  rejoin,
+  removed,
+  callEnded,
+  sessionExpired,
+  overLimit,
+  mediaUnreachable,
+  ingressFull,
+  qosLimit,
+  encryptionUnsupported,
+  rejected,
+  rateLimited,
+  internal,
+}
+
+enum EngineAudioSource { microphone, screenAudio }
+
+enum EngineAudioFault { microphone, microphonePermission, playout }
+
+final RegExp _wordStart = RegExp('_([a-z])');
+
+@immutable
+sealed class EngineEvent {
+  const EngineEvent();
+
+  static EngineEvent? parse(Map<String, Object?> json) {
+    final int connection = json['connection'] as int? ?? 0;
+    final String sessionId = json['session_id'] as String? ?? '';
+    final String userId = json['user_id'] as String? ?? '';
+    return switch (json['type']) {
+      'state' => EngineStateEvent(
+        connection: connection,
+        state: _enumValue(EngineConnectionState.values, json['state']),
+        reason: json['reason'] == null
+            ? null
+            : _enumValue(EngineCloseReason.values, json['reason']),
+      ),
+      'participant_joined' => EngineParticipantJoinedEvent(
+        connection: connection,
+        userId: userId,
+        sessionId: sessionId,
+        existing: json['existing'] == true,
+      ),
+      'participant_left' => EngineParticipantLeftEvent(
+        connection: connection,
+        sessionId: sessionId,
+      ),
+      'speaking' => EngineSpeakingEvent(
+        connection: connection,
+        sessionId: sessionId,
+        source: _enumValue(EngineAudioSource.values, json['source']),
+        speaking: json['speaking'] == true,
+      ),
+      'local_speaking' => EngineLocalSpeakingEvent(
+        speaking: json['speaking'] == true,
+      ),
+      'participant_video' => EngineParticipantVideoEvent(
+        connection: connection,
+        userId: userId,
+        sessionId: sessionId,
+        active: json['active'] == true,
+      ),
+      'encrypted' => EngineEncryptedEvent(
+        connection: connection,
+        code: json['code'] as String?,
+      ),
+      'audio_fault' => EngineAudioFaultEvent(
+        fault: _enumValue(EngineAudioFault.values, json['fault']),
+      ),
+      'view_size' => EngineViewSizeEvent(
+        viewId: json['view']! as int,
+        width: json['width']! as int,
+        height: json['height']! as int,
+      ),
+      'stats' => EngineStatsEvent(
+        connection: connection,
+        roundTripMs: json['rtt_ms']! as int,
+      ),
+      _ => null,
+    };
+  }
+}
+
+T _enumValue<T extends Enum>(List<T> values, Object? name) {
+  final String camel = (name! as String).replaceAllMapped(
+    _wordStart,
+    (Match match) => match.group(1)!.toUpperCase(),
+  );
+  return values.byName(camel);
+}
+
+sealed class EngineConnectionEvent extends EngineEvent {
+  const EngineConnectionEvent({required this.connection});
+
+  final int connection;
+}
+
+class EngineStateEvent extends EngineConnectionEvent {
+  const EngineStateEvent({
+    required super.connection,
+    required this.state,
+    this.reason,
+  });
+
+  final EngineConnectionState state;
+  final EngineCloseReason? reason;
+}
+
+class EngineParticipantJoinedEvent extends EngineConnectionEvent {
+  const EngineParticipantJoinedEvent({
+    required super.connection,
+    required this.userId,
+    required this.sessionId,
+    required this.existing,
+  });
+
+  final String userId;
+  final String sessionId;
+  final bool existing;
+}
+
+class EngineParticipantLeftEvent extends EngineConnectionEvent {
+  const EngineParticipantLeftEvent({
+    required super.connection,
+    required this.sessionId,
+  });
+
+  final String sessionId;
+}
+
+class EngineSpeakingEvent extends EngineConnectionEvent {
+  const EngineSpeakingEvent({
+    required super.connection,
+    required this.sessionId,
+    required this.source,
+    required this.speaking,
+  });
+
+  final String sessionId;
+  final EngineAudioSource source;
+  final bool speaking;
+}
+
+class EngineParticipantVideoEvent extends EngineConnectionEvent {
+  const EngineParticipantVideoEvent({
+    required super.connection,
+    required this.userId,
+    required this.sessionId,
+    required this.active,
+  });
+
+  final String userId;
+  final String sessionId;
+  final bool active;
+}
+
+class EngineEncryptedEvent extends EngineConnectionEvent {
+  const EngineEncryptedEvent({required super.connection, required this.code});
+
+  final String? code;
+}
+
+class EngineStatsEvent extends EngineConnectionEvent {
+  const EngineStatsEvent({
+    required super.connection,
+    required this.roundTripMs,
+  });
+
+  final int roundTripMs;
+}
+
+class EngineCaptureEndedEvent extends EngineConnectionEvent {
+  const EngineCaptureEndedEvent({required super.connection});
+}
+
+class EngineViewSizeEvent extends EngineEvent {
+  const EngineViewSizeEvent({
+    required this.viewId,
+    required this.width,
+    required this.height,
+  });
+
+  final int viewId;
+  final int width;
+  final int height;
+}
+
+class EngineLocalSpeakingEvent extends EngineEvent {
+  const EngineLocalSpeakingEvent({required this.speaking});
+
+  final bool speaking;
+}
+
+class EngineAudioFaultEvent extends EngineEvent {
+  const EngineAudioFaultEvent({required this.fault});
+
+  final EngineAudioFault fault;
+}

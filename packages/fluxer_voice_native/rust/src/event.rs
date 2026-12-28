@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::collections::VecDeque;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use fluxer_voice_client_core::PeerConnection;
+use parking_lot::Mutex;
+use serde::Serialize;
+
+use crate::command::{AudioSourceName, ConnectionHandle};
+
+const EVENTS_QUEUED_MAX: usize = 4_096;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ConnectionState {
+    Connecting,
+    Connected,
+    Reconnecting,
+    Closed,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CloseReason {
+    Requested,
+    Rejoin,
+    Removed,
+    CallEnded,
+    SessionExpired,
+    OverLimit,
+    MediaUnreachable,
+    IngressFull,
+    QosLimit,
+    EncryptionUnsupported,
+    Rejected,
+    RateLimited,
+    Internal,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
+pub struct ParticipantKey {
+    pub user_id: String,
+    pub session_id: String,
+}
+
+impl From<PeerConnection> for ParticipantKey {
+    fn from(peer: PeerConnection) -> Self {
+        Self {
+            user_id: peer.user_id.to_string(),
+            session_id: peer.session_id.as_str().to_owned(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AudioFault {
+    Microphone,
+    MicrophonePermission,
+    Playout,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum Event {
+    State {
+        connection: ConnectionHandle,
+        state: ConnectionState,
+        reason: Option<CloseReason>,
+    },
+    ParticipantJoined {
+        connection: ConnectionHandle,
+        #[serde(flatten)]
+        participant: ParticipantKey,
+        existing: bool,
+    },
+    ParticipantLeft {
+        connection: ConnectionHandle,
+        #[serde(flatten)]
+        participant: ParticipantKey,
+    },
+    Speaking {
+        connection: ConnectionHandle,
+        #[serde(flatten)]
+        participant: ParticipantKey,
+        source: AudioSourceName,
+        speaking: bool,
+    },
+    LocalSpeaking {
+        speaking: bool,
+    },
+    ParticipantVideo {
+        connection: ConnectionHandle,
+        #[serde(flatten)]
+        participant: ParticipantKey,
+        active: bool,
+    },
+    Encrypted {
+        connection: ConnectionHandle,
+        code: Option<String>,
+    },
+    AudioFault {
+        fault: AudioFault,
+    },
+    Stats {
+        connection: ConnectionHandle,
+        rtt_ms: u64,
+    },
+    #[cfg(feature = "desktop-video")]
+    ViewSize {
+        view: i64,
+        width: u32,
+        height: u32,
+    },
+}
+
+#[repr(C)]
+pub struct DartMessage {
+    kind: i32,
+    value: [u64; 5],
+}
+
+pub type PostToDart = extern "C" fn(port: i64, message: *mut DartMessage) -> i8;
+
+#[derive(Clone, Copy)]
+pub struct Wake {
+    pub port: i64,
+    pub post: PostToDart,
+}
+
+impl Wake {
+    fn send(self) {
+        const NULL: i32 = 0;
+        let mut message = DartMessage {
+            kind: NULL,
+            value: [0; 5],
+        };
+        (self.post)(self.port, &raw mut message);
+    }
+}
+
+struct Shared {
+    queue: Mutex<VecDeque<Event>>,
+    woken: AtomicBool,
+    wake: Mutex<Option<Wake>>,
+}
+
+#[derive(Clone)]
+pub struct EventSink(Arc<Shared>);
+
+impl EventSink {
+    pub fn new(wake: Option<Wake>) -> Self {
+        Self(Arc::new(Shared {
+            queue: Mutex::new(VecDeque::new()),
+            woken: AtomicBool::new(false),
+            wake: Mutex::new(wake),
+        }))
+    }
+
+    pub fn post(&self, event: Event) {
+        {
+            let mut queue = self.0.queue.lock();
+            if queue.len() >= EVENTS_QUEUED_MAX {
+                let droppable = queue.iter().position(|event| {
+                    matches!(event, Event::Stats { .. } | Event::Speaking { .. })
+                });
+                queue.remove(droppable.unwrap_or(0));
+            }
+            queue.push_back(event);
+        }
+        if !self.0.woken.swap(true, Ordering::AcqRel)
+            && let Some(wake) = *self.0.wake.lock()
+        {
+            wake.send();
+        }
+    }
+
+    pub fn drain(&self) -> Vec<Event> {
+        self.0.woken.store(false, Ordering::Release);
+        self.0.queue.lock().drain(..).collect()
+    }
+
+    pub fn detach(&self) {
+        *self.0.wake.lock() = None;
+    }
+}

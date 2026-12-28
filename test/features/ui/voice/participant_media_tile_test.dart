@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/ui/voice/participant_media_tile.dart';
 import 'package:fluxer_app/features/ui/voice/stream_preview_image.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_app/features/voice/utils/media/video_subscription.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -355,13 +356,16 @@ class _FakeParticipant extends ChangeNotifier implements VoiceMediaParticipant {
   bool get hasCamera => true;
 
   @override
-  VideoTrack? get cameraTrack => null;
+  VoiceVideo? get cameraTrack => null;
 
   @override
   bool get hasScreenShare => false;
 
   @override
-  VideoTrack? get screenShareTrack => null;
+  VoiceVideo? get screenShareTrack => null;
+
+  @override
+  bool get hasSeparateScreenShareAudio => false;
 
   @override
   bool get hasScreenShareAudio => false;

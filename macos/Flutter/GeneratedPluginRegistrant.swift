@@ -25,6 +25,7 @@ import fluxer_clipboard
 import fluxer_handoff
 import fluxer_macos
 import fluxer_voice
+import fluxer_voice_native
 import gal
 import in_app_purchase_storekit
 import livekit_client
@@ -67,6 +68,7 @@ func RegisterGeneratedPlugins(registry: FlutterPluginRegistry) {
   FluxerHandoffPlugin.register(with: registry.registrar(forPlugin: "FluxerHandoffPlugin"))
   FluxerMacosPlugin.register(with: registry.registrar(forPlugin: "FluxerMacosPlugin"))
   FluxerVoicePlugin.register(with: registry.registrar(forPlugin: "FluxerVoicePlugin"))
+  FluxerVoiceNativePlugin.register(with: registry.registrar(forPlugin: "FluxerVoiceNativePlugin"))
   GalPlugin.register(with: registry.registrar(forPlugin: "GalPlugin"))
   InAppPurchasePlugin.register(with: registry.registrar(forPlugin: "InAppPurchasePlugin"))
   LiveKitPlugin.register(with: registry.registrar(forPlugin: "LiveKitPlugin"))

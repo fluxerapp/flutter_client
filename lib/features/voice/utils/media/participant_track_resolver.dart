@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_app/features/voice/utils/audio/participant_volume_utils.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -225,9 +226,9 @@ class VoiceLiveKitParticipant implements VoiceMediaParticipant {
   bool get hasCamera => _cameraPublication(participant) != null;
 
   @override
-  VideoTrack? get cameraTrack {
+  VoiceVideo? get cameraTrack {
     final Track? track = _cameraPublication(participant)?.track;
-    return track is VideoTrack ? track : null;
+    return track is VideoTrack ? WebRtcVoiceVideo(track) : null;
   }
 
   @override
@@ -243,13 +244,16 @@ class VoiceLiveKitParticipant implements VoiceMediaParticipant {
   }
 
   @override
-  VideoTrack? get screenShareTrack {
+  VoiceVideo? get screenShareTrack {
     final Track? track = _sourcePublication(
       participant,
       TrackSource.screenShareVideo,
     )?.track;
-    return track is VideoTrack ? track : null;
+    return track is VideoTrack ? WebRtcVoiceVideo(track) : null;
   }
+
+  @override
+  bool get hasSeparateScreenShareAudio => false;
 
   @override
   bool get hasScreenShareAudio =>
@@ -339,18 +343,26 @@ String? buildViewerStreamKey({
     return null;
   }
   final String? channelId = voice.channelId;
-  final String? guildId = voice.guildId;
-  if (channelId != null &&
-      channelId.isNotEmpty &&
-      guildId != null &&
-      guildId.isNotEmpty) {
-    return '$guildId:$channelId:$connectionId';
+  if (channelId == null || channelId.isEmpty) {
+    return 'stream:$connectionId';
   }
-  if (channelId != null && channelId.isNotEmpty) {
-    return 'dm:$channelId:$connectionId';
-  }
-  return 'stream:$connectionId';
+  return viewerStreamKey(
+    guildId: voice.guildId,
+    channelId: channelId,
+    connectionId: connectionId,
+  );
 }
+
+String viewerStreamKey({
+  required String? guildId,
+  required String channelId,
+  required String connectionId,
+}) => guildId == null || guildId.isEmpty
+    ? 'dm:$channelId:$connectionId'
+    : '$guildId:$channelId:$connectionId';
+
+String viewerStreamConnectionId(String viewerStreamKey) =>
+    viewerStreamKey.split(':').last;
 
 String? buildViewerStreamPreviewUrl({
   required String? baseUrl,

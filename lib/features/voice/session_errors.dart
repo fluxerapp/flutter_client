@@ -45,6 +45,23 @@ const String kVoiceSessionErrorStageClientUnsupported =
 
 const String kVoiceSessionErrorStageUnavailable = 'VOICE_ERR_STAGE_UNAVAILABLE';
 
+const String kVoiceSessionErrorEngineUnsupported =
+    'VOICE_ERR_ENGINE_UNSUPPORTED';
+
+const String kVoiceSessionErrorEngineUnavailable =
+    'VOICE_ERR_ENGINE_UNAVAILABLE';
+
+const String kVoiceSessionErrorUdpBlocked = 'VOICE_ERR_UDP_BLOCKED';
+
+const String kVoiceSessionErrorOverLimit = 'VOICE_ERR_OVER_LIMIT';
+
+String? resolveVoiceGatewayJoinError(String code, {required bool fluxerVoice}) {
+  if (fluxerVoice && code == GatewayErrorCodes.voiceE2eeRequired) {
+    return kVoiceSessionErrorEngineUnsupported;
+  }
+  return kVoiceGatewayJoinErrors[code];
+}
+
 const Map<String, String> kVoiceGatewayJoinErrors = <String, String>{
   GatewayErrorCodes.stageFull: kVoiceSessionErrorStageFull,
   GatewayErrorCodes.stageClientUnsupported:
@@ -52,6 +69,7 @@ const Map<String, String> kVoiceGatewayJoinErrors = <String, String>{
   GatewayErrorCodes.stageChannelsUnavailable:
       kVoiceSessionErrorStageUnavailable,
   GatewayErrorCodes.voiceE2eeRequired: kVoiceSessionErrorE2eeRequired,
+  GatewayErrorCodes.voiceEngineUnavailable: kVoiceSessionErrorEngineUnavailable,
   GatewayErrorCodes.voiceP2pConsentRequired:
       kVoiceSessionErrorP2pConsentRequired,
   GatewayErrorCodes.voiceP2pUnavailable: kVoiceSessionErrorP2pUnavailable,
@@ -101,6 +119,14 @@ String resolveVoiceSessionErrorMessage(
       return l10n.voiceErrorScreenShareUnsupported;
     case kVoiceSessionErrorE2eeRequired:
       return l10n.voiceE2eeUpdateRequired;
+    case kVoiceSessionErrorEngineUnsupported:
+      return l10n.voiceEngineUnsupportedError;
+    case kVoiceSessionErrorEngineUnavailable:
+      return l10n.voiceEngineUnavailableError;
+    case kVoiceSessionErrorUdpBlocked:
+      return l10n.voiceUdpBlockedError;
+    case kVoiceSessionErrorOverLimit:
+      return l10n.voiceOverLimitError;
     case kVoiceSessionErrorP2pConsentRequired:
       return l10n.voiceP2pConsentRequiredError;
     case kVoiceSessionErrorP2pUnavailable:

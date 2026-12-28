@@ -761,27 +761,18 @@ internal class VoiceAudioSession(
 
     private fun requestFocus(retry: Boolean) {
         val result = try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val request = focusRequest ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-                    .setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                            .build(),
-                    )
-                    .setAcceptsDelayedFocusGain(true)
-                    .setOnAudioFocusChangeListener(focusListener, handler)
-                    .build()
-                    .also { focusRequest = it }
-                audioManager.requestAudioFocus(request)
-            } else {
-                @Suppress("DEPRECATION")
-                audioManager.requestAudioFocus(
-                    focusListener,
-                    AudioManager.STREAM_VOICE_CALL,
-                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
+            val request = focusRequest ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build(),
                 )
-            }
+                .setAcceptsDelayedFocusGain(true)
+                .setOnAudioFocusChangeListener(focusListener, handler)
+                .build()
+                .also { focusRequest = it }
+            audioManager.requestAudioFocus(request)
         } catch (_: SecurityException) {
             AudioManager.AUDIOFOCUS_REQUEST_FAILED
         }
@@ -801,12 +792,7 @@ internal class VoiceAudioSession(
 
     private fun abandonFocus() {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                focusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
-            } else {
-                @Suppress("DEPRECATION")
-                audioManager.abandonAudioFocus(focusListener)
-            }
+            focusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
         } catch (_: RuntimeException) {
         }
         focusState = "none"

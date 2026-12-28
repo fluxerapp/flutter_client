@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
-import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -46,8 +46,8 @@ class VoiceActiveSpeakersState {
 class VoiceActiveSpeakers extends _$VoiceActiveSpeakers {
   EventsListener<RoomEvent>? _listener;
   Room? _attachedRoom;
-  VoiceMeshTransport? _attachedMesh;
-  VoidCallback? _meshListener;
+  VoiceTransport? _attachedTransport;
+  VoidCallback? _transportListener;
   final Map<String, Timer> _holdTimers = <String, Timer>{};
   Set<String> _speakingKeys = <String>{};
   final Set<String> _recentlySpokeKeys = <String>{};
@@ -58,26 +58,27 @@ class VoiceActiveSpeakers extends _$VoiceActiveSpeakers {
 
   @override
   VoiceActiveSpeakersState build() {
-    final (Room? room, VoiceMeshTransport? mesh) = ref.watch(
+    final (Room? room, VoiceTransport? transport) = ref.watch(
       voiceSessionProvider.select(
-        (VoiceSessionState s) => (s.liveKitRoom, s.mesh),
+        (VoiceSessionState s) => (s.liveKitRoom, s.transport),
       ),
     );
     ref.onDispose(_detachForDispose);
-    _attachTo(room, mesh);
+    _attachTo(room, transport);
     return const VoiceActiveSpeakersState();
   }
 
-  void _attachTo(Room? room, VoiceMeshTransport? mesh) {
-    if (identical(_attachedRoom, room) && identical(_attachedMesh, mesh)) {
+  void _attachTo(Room? room, VoiceTransport? transport) {
+    if (identical(_attachedRoom, room) &&
+        identical(_attachedTransport, transport)) {
       return;
     }
     _detach();
-    if (mesh != null) {
-      _attachedMesh = mesh;
-      void listener() => _handleSpeakingKeys(mesh.speakingKeys);
-      _meshListener = listener;
-      mesh.addListener(listener);
+    if (transport != null) {
+      _attachedTransport = transport;
+      void listener() => _handleSpeakingKeys(transport.speakingKeys);
+      _transportListener = listener;
+      transport.addListener(listener);
       listener();
       return;
     }
@@ -188,12 +189,12 @@ class VoiceActiveSpeakers extends _$VoiceActiveSpeakers {
     if (listener != null) {
       unawaited(listener.dispose());
     }
-    final VoidCallback? meshListener = _meshListener;
-    _meshListener = null;
-    if (meshListener != null) {
-      _attachedMesh?.removeListener(meshListener);
+    final VoidCallback? transportListener = _transportListener;
+    _transportListener = null;
+    if (transportListener != null) {
+      _attachedTransport?.removeListener(transportListener);
     }
-    _attachedMesh = null;
+    _attachedTransport = null;
     if (emitState) {
       _emit();
       return;

@@ -1,0 +1,476 @@
+import 'dart:async';
+
+import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
+import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
+import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/voice/domain/output_route.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
+import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/providers/stream_audio_provider.dart';
+import 'package:fluxer_app/features/voice/services/engine/transport.dart';
+import 'package:fluxer_app/features/voice/services/session/context.dart';
+import 'package:fluxer_app/features/voice/session_errors.dart';
+import 'package:fluxer_app/features/voice/utils/audio/participant_volume_utils.dart';
+import 'package:fluxer_app/features/voice/utils/audio/stream_audio_utils.dart';
+import 'package:fluxer_app/features/voice/utils/connection/connection_voice_state.dart';
+import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
+import 'package:fluxer_app/features/voice/utils/stage/role.dart';
+import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+class EngineLink {
+  EngineLink(this._ctx);
+
+  final SessionContext _ctx;
+
+  VoiceSessionState get state => _ctx.state;
+
+  set state(VoiceSessionState value) => _ctx.state = value;
+
+  Ref get ref => _ctx.ref;
+
+  String? _pendingToken;
+
+  bool get isConnecting => _pendingToken != null;
+
+  bool holdsGrant(String token) =>
+      token == _pendingToken || token == state.engine?.call.grant.token;
+
+  Future<void> connect({
+    required VoiceServerFluxerUpdateEvent event,
+    required String endpoint,
+    required String resolvedChannelId,
+    required int attempt,
+  }) async {
+    _pendingToken = event.token;
+    try {
+      await _connect(
+        event: event,
+        endpoint: endpoint,
+        resolvedChannelId: resolvedChannelId,
+        attempt: attempt,
+        isCurrent: _ctx.transports.claim(attempt),
+      );
+    } finally {
+      if (_pendingToken == event.token) {
+        _pendingToken = null;
+      }
+    }
+  }
+
+  Future<void> _connect({
+    required VoiceServerFluxerUpdateEvent event,
+    required String endpoint,
+    required String resolvedChannelId,
+    required int attempt,
+    required bool Function() isCurrent,
+  }) async {
+    final EngineClient? client = await _openClient();
+    final String? userId = ref.read(currentUserIdProvider);
+    if (!isCurrent()) {
+      return;
+    }
+    if (client == null || userId == null) {
+      await _fail(
+        attempt,
+        kVoiceSessionErrorTransportFailed,
+        reason: 'engine_unavailable',
+      );
+      return;
+    }
+    final VoiceTransport? previous = state.transport;
+    if (previous != null &&
+        previous.isCameraOn &&
+        previous.channelId == resolvedChannelId) {
+      _ctx.startWithVideoAfterConnect = true;
+    }
+    final Set<String> watched = switch (previous) {
+      final EngineTransport engine => engine.watchedSessionIds,
+      _ => const <String>{},
+    };
+    final bool replaced = await _ctx.transports.replaceCurrent(
+      connectionId: event.connectionId,
+      channelId: resolvedChannelId,
+      isCurrent: isCurrent,
+    );
+    if (!replaced) {
+      return;
+    }
+    final String? guildId =
+        normalizeVoiceGuildId(event.guildId) ?? _ctx.expectedGuildId;
+    final _SessionObserver observer = _SessionObserver(this, attempt);
+    final EngineTransport transport = EngineTransport(
+      client: client,
+      grant: _grantFor(
+        event,
+        endpoint: endpoint,
+        guildId: guildId,
+        channelId: resolvedChannelId,
+        userId: userId,
+      ),
+      observer: observer,
+      streamGateway: _StreamGateway(
+        ref.read(gatewayConnectionProvider),
+        guildId: guildId,
+        channelId: resolvedChannelId,
+      ),
+    )..streams.addListener(applyStreamVolumes);
+    observer.transport = transport;
+    transport.watchStreams(watched);
+    final bool attached = await _ctx.transports.attach(
+      transport,
+      attempt: attempt,
+      guildId: guildId,
+      endpoint: endpoint,
+    );
+    if (attached) {
+      transport.call.connect(
+        speaker:
+            ref.read(voiceSettingsProvider).outputRoute ==
+            VoiceOutputRoute.speaker,
+      );
+    }
+  }
+
+  Future<EngineClient?> _openClient() async {
+    EngineClient? client;
+    try {
+      client = await ref.read(engineClientProvider.future);
+    } on Object catch (error, stackTrace) {
+      talker.error('[Voice][Engine] Could not start', error, stackTrace);
+    }
+    if (client == null && ref.mounted) {
+      ref.invalidate(engineClientProvider);
+    }
+    return client;
+  }
+
+  EngineGrant _grantFor(
+    VoiceServerFluxerUpdateEvent event, {
+    required String endpoint,
+    required String? guildId,
+    required String channelId,
+    required String userId,
+  }) {
+    final String account = readAccountUserId(ref);
+    final bool stage = ref
+        .read(stageChannelIndexProvider(account))
+        .isStage(channelId);
+    final VoiceState? own = resolveSelfConnectionVoiceState(
+      voiceStates: ref.read(voiceStatesMapProvider(account)),
+      activeConnectionId: event.connectionId,
+      userId: userId,
+      channelId: channelId,
+    );
+    return EngineGrant(
+      kind: EngineConnectionKind.voice,
+      endpoint: endpoint,
+      token: event.token,
+      serverId: guildId ?? channelId,
+      channelId: channelId,
+      userId: userId,
+      sessionId: event.connectionId,
+      stage: stage,
+      receiveOnly: stage && !isStageSpeakerState(own),
+    );
+  }
+
+  bool _isCurrent(EngineTransport transport, int attempt) =>
+      ref.mounted &&
+      attempt == _ctx.connectGeneration &&
+      identical(state.transport, transport);
+
+  void _onConnected(EngineTransport transport, int attempt) {
+    if (!_isCurrent(transport, attempt)) {
+      return;
+    }
+    _ctx.transports.onConnected(transport, attempt: attempt);
+  }
+
+  void _onReconnected(EngineTransport transport, int attempt) {
+    if (_isCurrent(transport, attempt)) {
+      _ctx.transports.onReconnected(attempt: attempt);
+    }
+  }
+
+  void _onReconnecting(EngineTransport transport, int attempt) {
+    if (_isCurrent(transport, attempt)) {
+      state = state.copyWith(isReconnecting: true);
+    }
+  }
+
+  void _onClosed(
+    EngineTransport transport,
+    int attempt,
+    EngineCloseReason reason,
+  ) {
+    if (!_isCurrent(transport, attempt)) {
+      return;
+    }
+    talker.warning('[Voice][Engine] Connection closed: ${reason.name}');
+    switch (reason) {
+      case EngineCloseReason.requested:
+        return;
+      case EngineCloseReason.rejoin:
+      case EngineCloseReason.sessionExpired:
+      case EngineCloseReason.internal:
+      case EngineCloseReason.removed when !_isGatewayConnected:
+        final String? channelId = state.channelId;
+        if (transport.call.everConnected && channelId != null) {
+          _ctx.recovery.recoverTransport(channelId: channelId);
+        } else {
+          unawaited(
+            _fail(
+              attempt,
+              kVoiceSessionErrorTransportFailed,
+              reason: 'engine_${reason.name}',
+            ),
+          );
+        }
+      case EngineCloseReason.removed:
+      case EngineCloseReason.callEnded:
+        _leave(null);
+      case EngineCloseReason.overLimit:
+        _leave(kVoiceSessionErrorOverLimit);
+      case EngineCloseReason.mediaUnreachable:
+        unawaited(
+          _fail(
+            attempt,
+            kVoiceSessionErrorUdpBlocked,
+            reason: 'engine_${reason.name}',
+          ),
+        );
+      case EngineCloseReason.encryptionUnsupported:
+      case EngineCloseReason.rejected:
+      case EngineCloseReason.rateLimited:
+      case EngineCloseReason.ingressFull:
+      case EngineCloseReason.qosLimit:
+        unawaited(
+          _fail(
+            attempt,
+            kVoiceSessionErrorTransportFailed,
+            reason: 'engine_${reason.name}',
+          ),
+        );
+    }
+  }
+
+  bool get _isGatewayConnected =>
+      ref.read(gatewayConnectionProvider).state == GatewayState.connected;
+
+  void _leave(String? errorMessage) {
+    _ctx.connection.runVoiceAsync(() async {
+      await _ctx.teardown.leaveVoice(endCall: false);
+      if (errorMessage != null) {
+        state = state.copyWith(errorMessage: errorMessage);
+      }
+    }, label: 'leave after the voice engine closed');
+  }
+
+  Future<void> _fail(
+    int attempt,
+    String errorMessage, {
+    required String reason,
+  }) {
+    return _ctx.connection.handleLiveKitConnectFailure(
+      generation: attempt,
+      errorMessage: errorMessage,
+      reason: reason,
+    );
+  }
+
+  void _onAudioFault(EngineTransport transport, EngineAudioFault fault) {
+    if (!identical(state.transport, transport)) {
+      return;
+    }
+    talker.warning('[Voice][Engine] Audio fault: ${fault.name}');
+    switch (fault) {
+      case EngineAudioFault.microphonePermission:
+        state = state.copyWith(errorMessage: kVoiceSessionErrorMicPermission);
+      case EngineAudioFault.microphone:
+        state = state.copyWith(errorMessage: kVoiceSessionErrorMicPublish);
+      case EngineAudioFault.playout:
+        break;
+    }
+  }
+
+  void _onParticipantJoined(
+    EngineTransport transport,
+    EngineParticipant participant, {
+    required bool existing,
+  }) {
+    if (!identical(state.transport, transport)) {
+      return;
+    }
+    transport.refreshWatched();
+    applyParticipantVolumes(transport, <String>[participant.userId]);
+    if (!existing && !transport.call.grant.stage) {
+      _ctx.transports.playSound(FluxerSfxClip.userJoin);
+    }
+  }
+
+  void _onParticipantLeft(EngineTransport transport) {
+    if (identical(state.transport, transport) && !transport.call.grant.stage) {
+      _ctx.transports.playSound(FluxerSfxClip.userLeave);
+    }
+  }
+
+  void onSelfVoiceState(VoiceState voiceState) {
+    final EngineCall? call = state.engine?.call;
+    if (call != null && call.grant.stage) {
+      call.setReceiveOnly(receiveOnly: !isStageSpeakerState(voiceState));
+    }
+  }
+
+  void onStreamCreate(StreamCreateEvent event) => state.engine?.streams
+      .onCreated(streamKey: event.streamKey, rtcChannelId: event.rtcChannelId);
+
+  void onStreamServerUpdate(StreamServerUpdateEvent event) =>
+      state.engine?.streams.onServerUpdate(
+        streamKey: event.streamKey,
+        token: event.token,
+        endpoint: event.endpoint,
+      );
+
+  void onStreamDelete(StreamDeleteEvent event) =>
+      state.engine?.streams.onDeleted(
+        streamKey: event.streamKey,
+        reason: event.reason,
+        unavailable: event.unavailable,
+      );
+
+  void watchStreams(EngineTransport engine, List<String> viewerStreamKeys) =>
+      engine.watchStreams(viewerStreamKeys.map(viewerStreamConnectionId));
+
+  void applyParticipantVolumes(
+    EngineTransport engine,
+    Iterable<String> userIds,
+  ) {
+    final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+    final Map<String, bool> localMutes = effectiveParticipantLocalMutes(
+      participantLocalMutes: settings.participantLocalMutes,
+      blockedUserIds: ref.read(blockedUserIdsProvider),
+    );
+    for (final String userId in userIds) {
+      engine.call.setVolume(
+        userId,
+        resolveParticipantTrackVolume(
+          participantVolumePercent: defaultParticipantVolumeForUser(
+            participantVolumes: settings.participantVolumes,
+            userId: userId,
+          ),
+          outputVolumePercent: settings.outputVolume,
+          locallyMuted: localMutes[userId] ?? false,
+        ),
+      );
+    }
+  }
+
+  void applyAllVolumes(EngineTransport engine) {
+    applyParticipantVolumes(engine, <String>{
+      for (final EngineParticipant participant in engine.call.remote.values)
+        participant.userId,
+    });
+    applyStreamVolumes();
+  }
+
+  void applyStreamVolumes() {
+    final EngineTransport? engine = state.engine;
+    if (engine == null) {
+      return;
+    }
+    final VoiceStreamAudioPrefsState preferences = ref.read(
+      voiceStreamAudioProvider,
+    );
+    final int outputVolume = ref.read(voiceSettingsProvider).outputVolume;
+    for (final EngineParticipant participant in engine.call.remote.values) {
+      if (engine.streams.streamOf(participant.userId) != null) {
+        final String key = viewerStreamKey(
+          guildId: state.guildId,
+          channelId: engine.channelId,
+          connectionId: participant.sessionId,
+        );
+        engine.call.setVolume(
+          participant.userId,
+          preferences.isMuted(key)
+              ? 0
+              : resolveStreamTrackVolume(
+                  streamVolumePercent: preferences.volumeFor(key),
+                  outputVolumePercent: outputVolume,
+                ),
+          source: EngineAudioSource.screenAudio,
+        );
+      }
+    }
+  }
+}
+
+class _SessionObserver implements EngineCallObserver {
+  _SessionObserver(this._link, this._attempt);
+
+  final EngineLink _link;
+  final int _attempt;
+  late final EngineTransport transport;
+
+  @override
+  void onConnected() => _link._onConnected(transport, _attempt);
+
+  @override
+  void onReconnecting() => _link._onReconnecting(transport, _attempt);
+
+  @override
+  void onReconnected() => _link._onReconnected(transport, _attempt);
+
+  @override
+  void onClosed(EngineCloseReason reason) =>
+      _link._onClosed(transport, _attempt, reason);
+
+  @override
+  void onAudioFault(EngineAudioFault fault) =>
+      _link._onAudioFault(transport, fault);
+
+  @override
+  void onParticipantJoined(
+    EngineParticipant participant, {
+    required bool existing,
+  }) => _link._onParticipantJoined(transport, participant, existing: existing);
+
+  @override
+  void onParticipantLeft(EngineParticipant participant) =>
+      _link._onParticipantLeft(transport);
+}
+
+class _StreamGateway implements EngineStreamGateway {
+  const _StreamGateway(
+    this._gateway, {
+    required this._guildId,
+    required this._channelId,
+  });
+
+  final GatewayConnection _gateway;
+  final String? _guildId;
+  final String _channelId;
+
+  @override
+  bool create() =>
+      _gateway.createStream(guildId: _guildId, channelId: _channelId);
+
+  @override
+  void delete(String streamKey) => _gateway.deleteStream(streamKey);
+
+  @override
+  bool watch(String streamKey) => _gateway.watchStream(streamKey);
+
+  @override
+  bool ping(String streamKey) => _gateway.pingStream(streamKey);
+}

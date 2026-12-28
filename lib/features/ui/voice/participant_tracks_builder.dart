@@ -1,4 +1,5 @@
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:livekit_client/livekit_client.dart';
 
@@ -14,7 +15,7 @@ class VoiceParticipantTracksBuilder extends StatefulWidget {
   final bool isScreenShare;
   final Widget Function(
     BuildContext context,
-    VideoTrack? track,
+    VoiceVideo? track,
     AudioTrack? audioTrack,
   )
   builder;
@@ -26,8 +27,9 @@ class VoiceParticipantTracksBuilder extends StatefulWidget {
 
 class _VoiceParticipantTracksBuilderState
     extends State<VoiceParticipantTracksBuilder> {
-  VideoTrack? _track;
+  VoiceVideo? _track;
   AudioTrack? _audioTrack;
+  bool _hasScreenShare = false;
 
   @override
   void initState() {
@@ -55,13 +57,17 @@ class _VoiceParticipantTracksBuilderState
   void _readTracks() {
     _track = _currentTrack();
     _audioTrack = _currentAudioTrack();
+    _hasScreenShare = _currentHasScreenShare();
   }
 
-  VideoTrack? _currentTrack() {
+  VoiceVideo? _currentTrack() {
     return widget.isScreenShare
         ? widget.participant.screenShareTrack
         : widget.participant.cameraTrack;
   }
+
+  bool _currentHasScreenShare() =>
+      widget.isScreenShare && widget.participant.hasScreenShare;
 
   AudioTrack? _currentAudioTrack() {
     return widget.isScreenShare
@@ -70,7 +76,8 @@ class _VoiceParticipantTracksBuilderState
   }
 
   void _onParticipantChanged() {
-    if (identical(_currentTrack(), _track) &&
+    if (_currentTrack() == _track &&
+        _currentHasScreenShare() == _hasScreenShare &&
         identical(_currentAudioTrack(), _audioTrack)) {
       return;
     }

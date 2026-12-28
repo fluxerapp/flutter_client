@@ -1,0 +1,240 @@
+name: Voice engine
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - canary
+    paths:
+      - "ios/BroadcastExtension/**"
+      - "lib/features/voice/**"
+      - "packages/fluxer_voice/**"
+      - "packages/fluxer_voice_native/**"
+      - ".github/workflows/voice-engine.yml"
+      - "fluxer"
+  pull_request:
+    branches:
+      - canary
+    paths:
+      - "ios/BroadcastExtension/**"
+      - "lib/features/voice/**"
+      - "packages/fluxer_voice/**"
+      - "packages/fluxer_voice_native/**"
+      - ".github/workflows/voice-engine.yml"
+      - "fluxer"
+
+permissions:
+  contents: read
+
+env:
+  ENGINE: ../packages/fluxer_voice_native/rust/Cargo.toml
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+
+      - name: Set up Flutter
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+
+      - name: Restore cargo cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ${{ runner.os }}-voice-engine-${{ hashFiles('packages/fluxer_voice_native/rust/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-voice-engine-
+
+      - name: Set up Rust
+        run: |
+          if ! command -v cargo >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+              | sh -s -- -y --profile minimal --default-toolchain stable
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            . "$HOME/.cargo/env"
+          fi
+          cd fluxer
+          rustup toolchain install
+          rustup component add clippy rustfmt
+
+      - name: Install voice engine build tools
+        run: |
+          bash tool/install_voice_engine_tools.sh
+          sudo apt-get install -y --no-install-recommends libssl-dev
+
+      - name: Check the crate
+        working-directory: fluxer
+        run: |
+          cargo fmt --manifest-path "$ENGINE" --check
+          cargo clippy --manifest-path "$ENGINE" --locked --all-targets --features virtual-audio,desktop-video -- -D warnings
+
+      - name: Build the voice server
+        working-directory: fluxer
+        run: cargo build --locked -p fluxer-voice-server
+
+      - name: Run Rust tests
+        working-directory: fluxer
+        env:
+          FLUXER_VOICE_SERVER_BIN: ${{ github.workspace }}/fluxer/target/debug/fluxer-voice
+        run: cargo test --manifest-path "$ENGINE" --locked --lib --features virtual-audio,desktop-video
+
+      - name: Enable native asset build hooks
+        run: flutter config --enable-native-assets
+
+      - name: Run package tests
+        working-directory: packages/fluxer_voice_native
+        run: |
+          flutter pub get
+          bash ../../tool/flutter_test_ci.sh
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+
+      - name: Install voice engine build tools
+        run: bash tool/install_voice_engine_tools.sh
+
+      - name: Set up Rust
+        run: |
+          if ! command -v cargo >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+              | sh -s -- -y --profile minimal --default-toolchain stable
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            . "$HOME/.cargo/env"
+          fi
+          (cd fluxer && rustup toolchain install && rustup target add aarch64-linux-android)
+          flutter config --enable-native-assets
+
+      - name: Prepare the app
+        run: |
+          dart tool/configure_build.dart --profile=oss
+          flutter pub get
+          dart run build_runner build
+
+      - name: Build the app
+        run: |
+          flutter build apk --debug --target-platform android-arm64 \
+            --flavor canaryUnifiedpush \
+            --dart-define-from-file=tool/dart_defines/canary.json \
+            --dart-define=PUSH_PROVIDER=unifiedpush
+
+      - name: Run Kotlin tests
+        working-directory: android
+        run: ./gradlew :fluxer_voice_native:testDebugUnitTest
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+
+      - name: Set up Flutter
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+
+      - name: Install voice engine build tools
+        run: bash tool/install_voice_engine_tools.sh
+
+      - name: Set up Rust
+        run: |
+          if ! command -v cargo >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+              | sh -s -- -y --profile minimal --default-toolchain stable
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+            . "$HOME/.cargo/env"
+          fi
+          (cd fluxer && rustup toolchain install && rustup target add aarch64-apple-ios-sim x86_64-apple-ios)
+          flutter config --enable-native-assets --enable-swift-package-manager
+
+      - name: Prepare the app
+        run: |
+          dart tool/configure_build.dart --profile=dev
+          flutter pub get
+          dart run build_runner build
+
+      - name: Build the app
+        run: |
+          flutter build ios --simulator --debug --flavor canary \
+            --dart-define-from-file=tool/dart_defines/canary.json
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+
+      - name: Set up Flutter
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+
+      - name: Set up Rust
+        run: |
+          rustup show active-toolchain || rustup toolchain install stable
+          rustup target add x86_64-pc-windows-msvc
+          (cd fluxer && rustup toolchain install && rustup target add x86_64-pc-windows-msvc)
+          flutter config --enable-native-assets
+
+      - name: Install voice engine build tools
+        run: bash tool/install_voice_engine_tools.sh
+
+      - name: Run package tests
+        working-directory: packages/fluxer_voice_native
+        run: |
+          flutter pub get
+          bash ../../tool/flutter_test_ci.sh
+
+      - name: Run Windows video tests
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/voice
+          FLUXER_VOICE_DAVE_STATIC: "1"
+        run: |
+          OPENSSL_ROOT_DIR="$(cygpath -m "$(ls -d "$PWD"/packages/fluxer_voice_native/.dart_tool/hooks_runner/shared/fluxer_voice_native/build/openssl-x86_64-pc-windows-msvc-*/)")"
+          export OPENSSL_ROOT_DIR
+          cd fluxer
+          cargo test --manifest-path "$ENGINE" --locked --lib --features desktop-video desktop:: -- --nocapture
+
+      - name: Prepare the app
+        run: |
+          dart tool/configure_build.dart --profile=oss
+          flutter pub get
+          bash tool/prefetch_native_rust_toolchains.sh
+          dart run build_runner build
+
+      - name: Build the app
+        run: flutter build windows --debug --dart-define-from-file=tool/dart_defines/canary.json

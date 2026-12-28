@@ -31,8 +31,7 @@ internal class VoicePipController(
     private var sink: PigeonEventSink<NativePipEvent>? = null
 
     private val modeListener = Consumer<PictureInPictureModeChangedInfo> { info ->
-        val newConfig = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) info.newConfig else null
-        onModeChanged(info.isInPictureInPictureMode, newConfig)
+        onModeChanged(info.isInPictureInPictureMode, info.newConfig)
     }
 
     private val eventStream = object : VoicePipEventsStreamHandler() {
@@ -75,7 +74,7 @@ internal class VoicePipController(
     }
 
     fun onUserLeaveHint() {
-        if (Build.VERSION.SDK_INT !in Build.VERSION_CODES.O until Build.VERSION_CODES.S) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             return
         }
         val activity = activity ?: return
@@ -88,8 +87,7 @@ internal class VoicePipController(
     }
 
     override fun isSupported(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+        return context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
     }
 
     override fun arm(config: NativePipConfig) {
@@ -104,15 +102,12 @@ internal class VoicePipController(
 
     override fun stop() {
         val activity = activity ?: return
-        if (isInPictureInPicture(activity)) {
+        if (activity.isInPictureInPictureMode) {
             activity.moveTaskToBack(false)
         }
     }
 
     private fun applyParams() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            return
-        }
         val activity = activity ?: return
         val next = AppliedSpec(VoicePipParams.spec(config, density()))
         if (next == applied) {
@@ -133,7 +128,6 @@ internal class VoicePipController(
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     private fun buildParams(spec: VoicePipSpec): PictureInPictureParams {
         val builder = PictureInPictureParams.Builder()
             .setAspectRatio(Rational(spec.aspectWidth, spec.aspectHeight))
@@ -163,10 +157,6 @@ internal class VoicePipController(
                 height = height?.toDouble(),
             ),
         )
-    }
-
-    private fun isInPictureInPicture(activity: Activity): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && activity.isInPictureInPictureMode
     }
 
     private fun density(): Float = context.resources.displayMetrics.density

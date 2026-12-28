@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 
 abstract interface class VoiceVideoSurface {
   Rect? get globalRect;
@@ -20,6 +21,8 @@ class VoiceVideoSurfaceRegistry {
 
   static final VoiceVideoSurfaceRegistry instance =
       VoiceVideoSurfaceRegistry._();
+
+  bool enabled = isFluxerNativeMobileOs;
 
   final Map<String, Set<VoiceVideoSurface>> _surfaces =
       <String, Set<VoiceVideoSurface>>{};
@@ -79,6 +82,7 @@ class VoiceVideoSurfaceRegistry {
 
   @visibleForTesting
   void debugClear() {
+    enabled = isFluxerNativeMobileOs;
     _surfaces.clear();
     _listeners.clear();
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
 
@@ -9,13 +10,15 @@ abstract interface class VoiceMediaParticipant implements Listenable {
 
   bool get hasCamera;
 
-  VideoTrack? get cameraTrack;
+  VoiceVideo? get cameraTrack;
 
   bool get hasScreenShare;
 
-  VideoTrack? get screenShareTrack;
+  VoiceVideo? get screenShareTrack;
 
   bool get hasScreenShareAudio;
+
+  bool get hasSeparateScreenShareAudio;
 
   AudioTrack? get screenShareAudioTrack;
 

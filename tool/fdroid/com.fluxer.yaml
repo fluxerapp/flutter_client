@@ -19,6 +19,9 @@ Builds:
     versionCode: 3095
     commit: v2026.11.400
     submodules: true
+    sudo:
+      - apt-get update
+      - apt-get install -y clang cmake libclang-dev make perl
     output: build/app/outputs/flutter-apk/app-stableunifiedpush-release.apk
     srclibs:
       - flutter@stable

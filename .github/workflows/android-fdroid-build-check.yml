@@ -56,6 +56,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
+      - name: Install voice engine build tools
+        run: bash tool/install_voice_engine_tools.sh
+
       - name: Install Rust
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \

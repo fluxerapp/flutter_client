@@ -6061,6 +6061,22 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get voiceE2eeUpdateRequired => '이 암호화된 통화에 참여하려면 이 클라이언트를 업데이트해야 합니다.';
 
   @override
+  String get voiceEngineUnsupportedError =>
+      'This call uses Fluxer\'s new voice system, which isn\'t available in this app yet.';
+
+  @override
+  String get voiceEngineUnavailableError =>
+      'The new voice system is unavailable right now. Try again shortly.';
+
+  @override
+  String get voiceUdpBlockedError =>
+      'Your network blocks the connection voice needs (UDP).';
+
+  @override
+  String get voiceOverLimitError =>
+      'You left the call because your camera or screen share kept using more than its limit.';
+
+  @override
   String get voiceMicPublishFailedStayConnected =>
       '마이크를 시작할 수 없습니다. 통화에는 계속 연결되어 있습니다.';
 

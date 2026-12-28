@@ -5,10 +5,10 @@ import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/providers/active_screen_share_source_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_live_counts_provider.dart';
-import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/utils/connection/channel_permissions.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_share_background.dart';
@@ -72,9 +72,9 @@ class PublishPermissions {
   }
 
   bool _hasLocalScreenShareCapture() {
-    final VoiceMeshTransport? mesh = state.mesh;
-    if (mesh != null) {
-      return mesh.hasScreenShare;
+    final VoiceTransport? transport = state.transport;
+    if (transport != null) {
+      return transport.hasScreenShare;
     }
     return state.liveKitRoom?.localParticipant?.getTrackPublicationBySource(
           TrackSource.screenShareVideo,
@@ -83,9 +83,9 @@ class PublishPermissions {
   }
 
   bool _hasLocalCameraCapture() {
-    final VoiceMeshTransport? mesh = state.mesh;
-    if (mesh != null) {
-      return mesh.local.hasCamera;
+    final VoiceTransport? transport = state.transport;
+    if (transport != null) {
+      return transport.local.hasCamera;
     }
     return state.liveKitRoom?.localParticipant?.getTrackPublicationBySource(
           TrackSource.camera,

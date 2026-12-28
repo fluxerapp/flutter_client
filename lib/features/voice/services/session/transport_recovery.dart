@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
@@ -87,6 +88,10 @@ class TransportRecovery {
       );
       return;
     }
+    recoverTransport(channelId: channelId, reason: reason);
+  }
+
+  void recoverTransport({required String channelId, DisconnectReason? reason}) {
     _ctx.connection.runVoiceAsync(
       () => _recoverLiveKitTransport(channelId: channelId, reason: reason),
       label: 'recover voice transport',
@@ -149,8 +154,10 @@ class TransportRecovery {
     _ctx.media.detachLocalParticipantListener();
     final Room? room = _ctx.managedLiveKitRoom ?? state.liveKitRoom;
     _ctx.managedLiveKitRoom = null;
+    final VoiceTransport? transport = _ctx.managedTransport;
+    _ctx.managedTransport = null;
     clearE2eeSyncCache();
-    if (room != null) {
+    if (room != null || transport != null) {
       _ctx.screenShare.resetForReplacedTransport();
     }
     state = state.copyWith(
@@ -162,9 +169,12 @@ class TransportRecovery {
       clearActiveConnectionId: true,
     );
     completeTransportRecoveryAttempt(success: false);
-    if (room != null) {
+    if (room != null || transport != null) {
       await waitForVoiceMediaWidgetsToRelease();
       await drainVoiceMediaHandoffs(ref);
+    }
+    await transport?.close();
+    if (room != null) {
       await _ctx.teardown.disconnectAndDisposeRoom(room, reason: reason);
     }
   }
@@ -193,6 +203,7 @@ class TransportRecovery {
     _ctx.startWithVideoAfterConnect =
         self?.selfVideo ??
         state.liveKitRoom?.localParticipant?.isCameraEnabled() ??
+        state.transport?.isCameraOn ??
         false;
     _ctx.connection.syncPendingSelfAudioFlags(
       selfMute: selfMute,
@@ -253,7 +264,7 @@ class TransportRecovery {
       );
       if (!recovered &&
           isCurrent() &&
-          _ctx.connectLiveKitInFlight != null &&
+          (_ctx.connectLiveKitInFlight != null || state.transport != null) &&
           !attempt.isCompleted) {
         recovered = await attempt.future.timeout(
           kLiveKitConnectWatchdogDuration,
@@ -266,7 +277,8 @@ class TransportRecovery {
       if (!isCurrent()) {
         return;
       }
-      if (_ctx.connectLiveKitInFlight != null || state.liveKitRoom != null) {
+      if (_ctx.connectLiveKitInFlight != null ||
+          _ctx.connection.hasTransport()) {
         await resetRecoveryConnectAttempt(reason: 'transport_recovery_retry');
       }
     }

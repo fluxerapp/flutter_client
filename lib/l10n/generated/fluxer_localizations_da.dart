@@ -6295,6 +6295,22 @@ class FluxerLocalizationsDa extends FluxerLocalizations {
       'Denne klient skal opdateres, før du kan deltage i dette krypterede opkald.';
 
   @override
+  String get voiceEngineUnsupportedError =>
+      'This call uses Fluxer\'s new voice system, which isn\'t available in this app yet.';
+
+  @override
+  String get voiceEngineUnavailableError =>
+      'The new voice system is unavailable right now. Try again shortly.';
+
+  @override
+  String get voiceUdpBlockedError =>
+      'Your network blocks the connection voice needs (UDP).';
+
+  @override
+  String get voiceOverLimitError =>
+      'You left the call because your camera or screen share kept using more than its limit.';
+
+  @override
   String get voiceMicPublishFailedStayConnected =>
       'Kunne ikke starte din mikrofon. Du er stadig i opkaldet.';
 

@@ -98,7 +98,7 @@ class GatewayEvents {
     );
     final bool selfVideo =
         s.liveKitRoom?.localParticipant?.isCameraEnabled() ??
-        s.mesh?.local.hasCamera ??
+        s.transport?.local.hasCamera ??
         false;
     ref
         .read(gatewayConnectionProvider)
@@ -135,6 +135,7 @@ class GatewayEvents {
       return;
     }
     _ctx.recovery.cancelDeferredServerDisconnect();
+    _ctx.engine.onSelfVoiceState(voiceState);
     _ctx.connection.syncPendingSelfAudioFlags(
       selfMute: voiceState.selfMute,
       selfDeaf: voiceState.selfDeaf,
@@ -331,7 +332,10 @@ class GatewayEvents {
       _ctx.recovery.rejoinUnderCurrentSession();
       return;
     }
-    final String? errorMessage = kVoiceGatewayJoinErrors[event.code];
+    final String? errorMessage = resolveVoiceGatewayJoinError(
+      event.code,
+      fluxerVoice: event.fluxerVoice,
+    );
     if (errorMessage == null) {
       return;
     }
@@ -385,7 +389,7 @@ class GatewayEvents {
         !_ctx.localAudio.shouldPublishMicrophone()) {
       return;
     }
-    if (state.mesh != null) {
+    if (state.transport != null) {
       await _ctx.localAudio.setSessionMicrophoneEnabled(enabled: true);
       return;
     }

@@ -1,4 +1,5 @@
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_layout_config.dart';
 import 'package:fluxer_app/features/voice/utils/media/stream_info.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -30,14 +31,19 @@ class _VoiceTouchTileAspectHostState extends State<VoiceTouchTileAspectHost> {
   late final VoiceStreamStatsSubscription _stats = VoiceStreamStatsSubscription(
     _refresh,
   );
-  VideoTrack? _observedTrack;
+  (VoiceVideo?, VideoDimensions?)? _observed;
+
+  (VoiceVideo?, VideoDimensions?) get _screenShare => (
+    widget.participant?.screenShareTrack,
+    widget.participant?.screenShareDimensions,
+  );
 
   bool get _followsStream => widget.enabled && widget.useStreamAspectRatio;
 
   @override
   void initState() {
     super.initState();
-    _observedTrack = widget.participant?.screenShareTrack;
+    _observed = _screenShare;
     widget.participant?.addListener(_onParticipantChanged);
     _sync();
   }
@@ -48,7 +54,7 @@ class _VoiceTouchTileAspectHostState extends State<VoiceTouchTileAspectHost> {
     if (oldWidget.participant != widget.participant) {
       oldWidget.participant?.removeListener(_onParticipantChanged);
       widget.participant?.addListener(_onParticipantChanged);
-      _observedTrack = widget.participant?.screenShareTrack;
+      _observed = _screenShare;
       _sync();
       return;
     }
@@ -67,18 +73,18 @@ class _VoiceTouchTileAspectHostState extends State<VoiceTouchTileAspectHost> {
   }
 
   void _onParticipantChanged() {
-    final VideoTrack? track = widget.participant?.screenShareTrack;
-    if (identical(track, _observedTrack)) {
+    final (VoiceVideo?, VideoDimensions?) screenShare = _screenShare;
+    if (screenShare == _observed) {
       return;
     }
-    _observedTrack = track;
+    _observed = screenShare;
     _sync();
   }
 
   void _sync() {
     _stats.sync(
       _followsStream && widget.refreshStats
-          ? widget.participant?.screenShareTrack
+          ? widget.participant?.screenShareTrack?.webRtcTrack
           : null,
     );
     _refresh();

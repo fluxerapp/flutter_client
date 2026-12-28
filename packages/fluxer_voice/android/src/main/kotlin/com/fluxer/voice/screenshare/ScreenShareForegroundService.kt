@@ -94,10 +94,8 @@ class ScreenShareForegroundService : Service() {
     }
 
     private fun deleteLegacyChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            getSystemService(NotificationManager::class.java)
-                .deleteNotificationChannel(LEGACY_NOTIFICATION_CHANNEL_ID)
-        }
+        getSystemService(NotificationManager::class.java)
+            .deleteNotificationChannel(LEGACY_NOTIFICATION_CHANNEL_ID)
     }
 
     @SuppressLint("WakelockTimeout")
@@ -118,15 +116,13 @@ class ScreenShareForegroundService : Service() {
     }
 
     private fun buildNotification(intent: Intent?): Notification {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(
-                    NOTIFICATION_CHANNEL_ID,
-                    NOTIFICATION_CHANNEL_NAME,
-                    NotificationManager.IMPORTANCE_LOW,
-                ),
-            )
-        }
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(
+                NOTIFICATION_CHANNEL_ID,
+                NOTIFICATION_CHANNEL_NAME,
+                NotificationManager.IMPORTANCE_LOW,
+            ),
+        )
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(notificationIcon())
             .setContentTitle(intent?.getStringExtra(EXTRA_TITLE).orEmpty())

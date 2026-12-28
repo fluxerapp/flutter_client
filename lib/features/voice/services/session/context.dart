@@ -1,12 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
-import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/session/audio_route_recovery.dart';
 import 'package:fluxer_app/features/voice/services/session/connect_watchdogs.dart';
 import 'package:fluxer_app/features/voice/services/session/connection.dart';
 import 'package:fluxer_app/features/voice/services/session/e2ee_sync.dart';
+import 'package:fluxer_app/features/voice/services/session/engine_link.dart';
 import 'package:fluxer_app/features/voice/services/session/gateway_events.dart';
 import 'package:fluxer_app/features/voice/services/session/livekit_connect.dart';
 import 'package:fluxer_app/features/voice/services/session/local_audio.dart';
@@ -18,6 +19,7 @@ import 'package:fluxer_app/features/voice/services/session/room_events.dart';
 import 'package:fluxer_app/features/voice/services/session/screen_share.dart';
 import 'package:fluxer_app/features/voice/services/session/self_media.dart';
 import 'package:fluxer_app/features/voice/services/session/teardown.dart';
+import 'package:fluxer_app/features/voice/services/session/transport_link.dart';
 import 'package:fluxer_app/features/voice/services/session/transport_recovery.dart';
 import 'package:fluxer_app/features/voice/utils/connection/join_timing.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -66,7 +68,7 @@ class SessionContext {
 
   Room? managedLiveKitRoom;
 
-  VoiceMeshTransport? managedMesh;
+  VoiceTransport? managedTransport;
 
   String? voiceMovePreviousChannelId;
 
@@ -111,6 +113,8 @@ class SessionContext {
   late final VoiceConnection connection = VoiceConnection(this);
   late final ConnectWatchdogs watchdogs = ConnectWatchdogs(this);
   late final MeshLink mesh = MeshLink(this);
+  late final EngineLink engine = EngineLink(this);
+  late final TransportLink transports = TransportLink(this);
   late final GatewayEvents events = GatewayEvents(this);
   late final E2eeSync e2ee = E2eeSync(this);
   late final LiveKitConnect livekit = LiveKitConnect(this);

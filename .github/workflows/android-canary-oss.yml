@@ -74,6 +74,9 @@ jobs:
       - name: Configure OSS build tree
         run: dart tool/configure_build.dart --profile=oss
 
+      - name: Install voice engine build tools
+        run: bash tool/install_voice_engine_tools.sh
+
       - name: Set up Rust for the native markdown parser
         run: |
           if ! command -v cargo >/dev/null 2>&1; then

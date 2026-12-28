@@ -27,6 +27,7 @@ migrate_working_dir/
 *.g.dart
 !packages/fluxer_voice/lib/src/messages.g.dart
 !packages/fluxer_voice/lib/src/noise_filter.g.dart
+!packages/fluxer_voice_native/lib/src/host_api.g.dart
 !packages/fluxer_clipboard/lib/src/messages.g.dart
 !packages/fluxer_macos/lib/src/messages.g.dart
 !packages/passkeys_android_fdroid/lib/messages.g.dart
@@ -82,6 +83,7 @@ ios/build/
 /lib/features/settings/services/premium_store_purchase_client.dart
 packages/fluxer_billing/build/
 packages/fluxer_billing/pubspec.lock
+packages/fluxer_voice_native/pubspec.lock
 packages/fluxer_voice/android/.cxx/
 # Widget Preview related
 .widget_preview/

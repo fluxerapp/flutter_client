@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_dart/constants.dart';
 
 void main() {
   late FluxerLocalizations l10n;
@@ -11,6 +12,30 @@ void main() {
   });
 
   group('resolveVoiceSessionErrorMessage', () {
+    test('maps voice engine codes', () {
+      final Map<String, String> messages = <String, String>{
+        kVoiceSessionErrorEngineUnsupported: l10n.voiceEngineUnsupportedError,
+        kVoiceSessionErrorEngineUnavailable: l10n.voiceEngineUnavailableError,
+        kVoiceSessionErrorUdpBlocked: l10n.voiceUdpBlockedError,
+        kVoiceSessionErrorOverLimit: l10n.voiceOverLimitError,
+      };
+      for (final MapEntry<String, String> entry in messages.entries) {
+        expect(resolveVoiceSessionErrorMessage(entry.key, l10n), entry.value);
+      }
+    });
+
+    test('a call on the engine explains why older clients are refused', () {
+      const String code = GatewayErrorCodes.voiceE2eeRequired;
+      expect(
+        resolveVoiceGatewayJoinError(code, fluxerVoice: true),
+        kVoiceSessionErrorEngineUnsupported,
+      );
+      expect(
+        resolveVoiceGatewayJoinError(code, fluxerVoice: false),
+        kVoiceSessionErrorE2eeRequired,
+      );
+    });
+
     test('maps transport failure code', () {
       expect(
         resolveVoiceSessionErrorMessage(

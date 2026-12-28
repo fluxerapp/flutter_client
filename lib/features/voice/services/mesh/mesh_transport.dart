@@ -6,7 +6,9 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
-import 'package:fluxer_app/features/voice/services/mesh/capture_queue.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
+import 'package:fluxer_app/features/voice/services/capture_queue.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_peer.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_signal.dart';
 import 'package:fluxer_app/features/voice/utils/audio/device_selection.dart';
@@ -168,7 +170,7 @@ List<RTCRtpCodecCapability> _rankedH264Codecs(
   return <RTCRtpCodecCapability>[for (final int i in order) h264[i]];
 }
 
-class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
+class VoiceMeshTransport extends ChangeNotifier implements VoiceTransport {
   VoiceMeshTransport({
     required this.connectionId,
     required this.userId,
@@ -184,13 +186,16 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     local = VoiceMeshLocalParticipant._(this);
   }
 
+  @override
   final String connectionId;
   final String? userId;
   final String? guildId;
+  @override
   final String channelId;
   final List<Map<String, Object?>> iceServers;
   final VoiceMeshSignalSink _sendSignal;
   final void Function(String userId) _onRemoteAudioTrack;
+  @override
   late final VoiceMeshLocalParticipant local;
 
   final Map<String, VoiceMeshPeer> _peers = <String, VoiceMeshPeer>{};
@@ -223,12 +228,25 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
 
   Iterable<VoiceMeshPeer> get peers => _peers.values;
 
+  @override
   int get participantCount => _peers.length + 1;
 
+  @override
+  bool get isConnected => !_closed;
+
+  @override
+  bool get isReconnecting => false;
+
+  @override
   bool get isCameraOn => _cameraOptions != null;
 
+  @override
   Set<String> get speakingKeys => Set<String>.unmodifiable(_speaking);
 
+  @override
+  bool get serverAnnouncesScreenShare => false;
+
+  @override
   bool get hasScreenShare =>
       _localTracks.containsKey(VoiceMeshSource.screenShare);
 
@@ -594,6 +612,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     }
   }
 
+  @override
   void setDeafened({required bool deafened}) {
     _deafened = deafened;
     for (final VoiceMeshPeer peer in _peers.values) {
@@ -603,7 +622,8 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
 
   bool _micGateOpen = true;
 
-  void setMicrophoneGate({required bool open}) {
+  @override
+  void setMicrophoneGate({required bool open, required bool manual}) {
     _micGateOpen = open;
     if (_micWanted) {
       _applyMicrophoneEnabled();
@@ -615,6 +635,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
         _micWanted && _micGateOpen;
   }
 
+  @override
   Future<void> setMicrophoneEnabled({
     required bool enabled,
     required AudioCaptureOptions options,
@@ -643,6 +664,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     _publishLocalChange();
   }
 
+  @override
   Future<void> refreshMicrophone({
     required AudioCaptureOptions options,
     required double inputGain,
@@ -656,6 +678,10 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     });
   }
 
+  @override
+  Future<void> selectOutput(String deviceId) async {}
+
+  @override
   Future<void> applyInputGain(double inputGain) async {
     final LocalTrack? track = _localTracks[VoiceMeshSource.microphone];
     if (track == null) {
@@ -711,6 +737,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     clearSpeaking(connectionId);
   }
 
+  @override
   Future<void> setCamera(CameraCaptureOptions? options) async {
     if (options == null) {
       _cameraOptions = null;
@@ -729,6 +756,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     });
   }
 
+  @override
   Future<void> applyCameraOptions(CameraCaptureOptions options) {
     return _cameraQueue.run(
       (bool Function() isWanted) => _applyCameraOptions(options, isWanted),
@@ -765,6 +793,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     await _openCamera(options, isWanted);
   }
 
+  @override
   Future<void> restartCamera(CameraCaptureOptions options) {
     return _cameraQueue.run((bool Function() isWanted) async {
       if (_localTracks.containsKey(VoiceMeshSource.camera)) {
@@ -802,9 +831,12 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     _publishLocalChange();
   }
 
-  Future<void> setScreenShare(
+  @override
+  Future<bool> setScreenShare(
     ScreenShareCaptureOptions? options, {
     ScreenShareTargetResolver? target,
+    bool shareAudio = false,
+    void Function(Object? error)? onBroadcastSettled,
   }) async {
     if (options == null) {
       _screenShareOptions = null;
@@ -812,11 +844,12 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
       _screenShareSource = null;
       await _screenShareQueue.stop(() => _replaceScreenShareTracks(null, null));
       _publishLocalChange();
-      return;
+      return false;
     }
     await _screenShareQueue.run(
       (bool Function() isWanted) => _openScreenShare(options, target, isWanted),
     );
+    return false;
   }
 
   Future<void> _replaceScreenShareTracks(
@@ -876,6 +909,10 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     _publishLocalChange();
   }
 
+  @override
+  Future<bool> requestScreenCapture() => Helper.requestCapturePermission();
+
+  @override
   Future<void> applyScreenShareTarget({
     required ScreenShareCaptureOptions options,
     required ScreenShareTargetResolver target,
@@ -940,6 +977,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     }
   }
 
+  @override
   Future<int?> roundTripMs() async {
     int? worst;
     for (final VoiceMeshPeer peer in _peers.values.toList()) {
@@ -955,6 +993,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceMediaRoom {
     return worst;
   }
 
+  @override
   Future<void> close() async {
     if (_closed) {
       return;
@@ -1005,13 +1044,18 @@ class VoiceMeshLocalParticipant extends ChangeNotifier
   bool get hasCamera => cameraTrack != null;
 
   @override
-  VideoTrack? get cameraTrack => _videoTrack(VoiceMeshSource.camera);
+  VoiceVideo? get cameraTrack =>
+      WebRtcVoiceVideo.of(_videoTrack(VoiceMeshSource.camera));
 
   @override
   bool get hasScreenShare => screenShareTrack != null;
 
   @override
-  VideoTrack? get screenShareTrack => _videoTrack(VoiceMeshSource.screenShare);
+  VoiceVideo? get screenShareTrack =>
+      WebRtcVoiceVideo.of(_videoTrack(VoiceMeshSource.screenShare));
+
+  @override
+  bool get hasSeparateScreenShareAudio => false;
 
   @override
   bool get hasScreenShareAudio => screenShareAudioTrack != null;

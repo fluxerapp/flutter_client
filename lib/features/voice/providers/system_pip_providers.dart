@@ -7,6 +7,7 @@ import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
@@ -29,16 +30,18 @@ class VoiceSystemPipTarget {
     required this.tileId,
     required this.participant,
     required this.isScreenShare,
+    required this.isSharing,
   });
 
   final String tileId;
   final VoiceMediaParticipant participant;
   final bool isScreenShare;
+  final bool isSharing;
 
   TrackSource get trackSource =>
       isScreenShare ? TrackSource.screenShareVideo : TrackSource.camera;
 
-  VideoTrack? get track =>
+  VoiceVideo? get video =>
       isScreenShare ? participant.screenShareTrack : participant.cameraTrack;
 
   @override
@@ -46,12 +49,17 @@ class VoiceSystemPipTarget {
     return other is VoiceSystemPipTarget &&
         other.tileId == tileId &&
         identical(other.participant, participant) &&
-        other.isScreenShare == isScreenShare;
+        other.isScreenShare == isScreenShare &&
+        other.isSharing == isSharing;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(tileId, identityHashCode(participant), isScreenShare);
+  int get hashCode => Object.hash(
+    tileId,
+    identityHashCode(participant),
+    isScreenShare,
+    isSharing,
+  );
 }
 
 VideoQuality voiceSystemPipQuality({
@@ -159,14 +167,19 @@ final voiceSystemPipTargetProvider = Provider<VoiceSystemPipTarget?>((Ref ref) {
       currentUserId: currentUserId,
       localConnectionId: session.connectionId,
     );
-    return media == null
-        ? null
-        : VoiceSystemPipTarget(
-            tileId: tileId,
-            participant: media,
-            isScreenShare:
-                parsed.source == VoiceParticipantTileSource.screenShare,
-          );
+    if (media == null) {
+      return null;
+    }
+    final bool isScreenShare =
+        parsed.source == VoiceParticipantTileSource.screenShare;
+    return VoiceSystemPipTarget(
+      tileId: tileId,
+      participant: media,
+      isScreenShare: isScreenShare,
+      isSharing: isScreenShare
+          ? participant.voice.selfStream
+          : participant.voice.selfVideo,
+    );
   }
   return null;
 });

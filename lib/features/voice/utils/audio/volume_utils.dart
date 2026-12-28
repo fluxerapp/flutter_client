@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 
 const int _unityGainPercent = 100;
-const double _quietRangeExponent = 1.2;
+const int _quietRangeExponent = 3;
+const double _legacyQuietRangeDecades = 1.2;
 const double kMaxVoiceTrackVolume = 3;
 
 double inputVoiceVolumePercentToGain(int value) {
@@ -17,11 +18,7 @@ double boostedVoiceVolumePercentToTrackVolume(int value) {
   }
   if (clamped <= _unityGainPercent) {
     return math
-        .pow(
-          10,
-          ((clamped - _unityGainPercent) / _unityGainPercent) *
-              _quietRangeExponent,
-        )
+        .pow(clamped / _unityGainPercent, _quietRangeExponent)
         .toDouble();
   }
   return math
@@ -31,6 +28,17 @@ double boostedVoiceVolumePercentToTrackVolume(int value) {
             (kMaxVoiceVolumePercent - _unityGainPercent),
       )
       .toDouble();
+}
+
+int cubicVoiceVolumePercent(int legacy) {
+  if (legacy <= 0 || legacy >= _unityGainPercent) {
+    return legacy;
+  }
+  final double decades =
+      ((legacy - _unityGainPercent) / _unityGainPercent) *
+      _legacyQuietRangeDecades;
+  return (_unityGainPercent * math.pow(10, decades / _quietRangeExponent))
+      .round();
 }
 
 int composeVoiceVolumePercent(Iterable<int> volumeParts) {
