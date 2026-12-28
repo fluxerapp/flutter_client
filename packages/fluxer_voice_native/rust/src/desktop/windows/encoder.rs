@@ -32,6 +32,7 @@ const START_CODE: [u8; 3] = [0, 0, 1];
 const NAL_SEQUENCE_PARAMETERS: u8 = 7;
 const GOP_FRAMES: u32 = 36_000;
 const TICKS_PER_MICRO: i64 = 10;
+const TICKS_PER_SECOND: i64 = 10_000_000;
 const INPUT_TIMEOUT: Duration = Duration::from_millis(500);
 const OUTPUT_WAIT: Duration = Duration::from_millis(40);
 const POLL: Duration = Duration::from_micros(500);
@@ -43,6 +44,7 @@ pub struct HardwareEncoder {
     controls: ICodecAPI,
     events: Option<IMFMediaEventGenerator>,
     size: (usize, usize),
+    frame_time: i64,
     inputs_wanted: usize,
     outputs_ready: usize,
     captured: VecDeque<u64>,
@@ -145,6 +147,7 @@ impl HardwareEncoder {
                 controls,
                 events,
                 size: (shape.width as usize, shape.height as usize),
+                frame_time: TICKS_PER_SECOND / i64::from(effective_framerate(shape.framerate)),
                 inputs_wanted: 0,
                 outputs_ready: 0,
                 captured: VecDeque::new(),
@@ -173,16 +176,16 @@ impl HardwareEncoder {
         let (width, height) = self.size;
         let pixels = width * height;
         let time = i64::try_from(captured_us).unwrap_or(0) * TICKS_PER_MICRO;
-        let sample = self
-            .foundation
-            .sample(pixels + pixels / 2, time, |buffer| {
-                let (luma, chroma) = buffer.split_at_mut(pixels);
-                luma.copy_from_slice(&frame.y[..pixels]);
-                let (pairs, _) = chroma.as_chunks_mut::<2>();
-                for ((pair, blue), red) in pairs.iter_mut().zip(&frame.u).zip(&frame.v) {
-                    *pair = [*blue, *red];
-                }
-            })?;
+        let sample =
+            self.foundation
+                .sample(pixels + pixels / 2, time, self.frame_time, |buffer| {
+                    let (luma, chroma) = buffer.split_at_mut(pixels);
+                    luma.copy_from_slice(&frame.y[..pixels]);
+                    let (pairs, _) = chroma.as_chunks_mut::<2>();
+                    for ((pair, blue), red) in pairs.iter_mut().zip(&frame.u).zip(&frame.v) {
+                        *pair = [*blue, *red];
+                    }
+                })?;
         if keyframe {
             let value = VARIANT::from(1_u32);
             unsafe {

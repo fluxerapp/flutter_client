@@ -74,11 +74,11 @@ impl HardwareDecoder {
     }
 
     pub fn decode(&mut self, access_unit: &[u8]) -> Result<Option<DecodedTexture>> {
-        let sample = self
-            .foundation
-            .sample(access_unit.len(), self.time, |buffer| {
-                buffer.copy_from_slice(access_unit);
-            })?;
+        let sample =
+            self.foundation
+                .sample(access_unit.len(), self.time, FRAME_TIME, |buffer| {
+                    buffer.copy_from_slice(access_unit);
+                })?;
         self.time += FRAME_TIME;
         let mut latest = None;
         unsafe {

@@ -82,7 +82,13 @@ impl Foundation {
         Ok(sample)
     }
 
-    pub fn sample(&self, len: usize, time: i64, fill: impl FnOnce(&mut [u8])) -> Result<IMFSample> {
+    pub fn sample(
+        &self,
+        len: usize,
+        time: i64,
+        duration: i64,
+        fill: impl FnOnce(&mut [u8]),
+    ) -> Result<IMFSample> {
         let len = u32::try_from(len).map_err(|_| Error::from(E_NOTIMPL))?;
         let sample: IMFSample = created(|out| unsafe { (self.create_sample)(out) })?;
         let buffer = self.buffer(len)?;
@@ -94,6 +100,7 @@ impl Foundation {
             buffer.SetCurrentLength(len)?;
             sample.AddBuffer(&buffer)?;
             sample.SetSampleTime(time)?;
+            sample.SetSampleDuration(duration)?;
         }
         Ok(sample)
     }

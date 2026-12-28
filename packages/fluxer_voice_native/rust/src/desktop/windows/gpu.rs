@@ -365,10 +365,3 @@ impl Gpu {
         &self.context
     }
 }
-
-impl SharedTexture {
-    #[cfg(test)]
-    pub fn texture(&self) -> &ID3D11Texture2D {
-        &self.texture.0
-    }
-}
