@@ -19,9 +19,8 @@ enum NotificationEmojiDecoder {
 
   static func decode(body: String) -> NotificationEmojiDecodeResult {
     var imageUrls: [URL] = []
-    let wireDecoded = replaceCustomEmojiWireTokens(in: body, imageUrls: &imageUrls)
-    let shortcodeDecoded = resolveUnicodeShortcodes(in: wireDecoded)
-    return NotificationEmojiDecodeResult(body: shortcodeDecoded, imageUrls: imageUrls)
+    let decoded = decodeEmoji(in: body, imageUrls: &imageUrls)
+    return NotificationEmojiDecodeResult(body: decoded, imageUrls: imageUrls)
   }
 
   static func customEmojiImageUrl(id: String) -> URL? {
@@ -36,12 +35,12 @@ enum NotificationEmojiDecoder {
     return components.url
   }
 
-  private static func replaceCustomEmojiWireTokens(
+  private static func decodeEmoji(
     in body: String,
     imageUrls: inout [URL]
   ) -> String {
     guard let regex = try? NSRegularExpression(pattern: customEmojiWirePattern) else {
-      return body
+      return resolveUnicodeShortcodes(in: body)
     }
     let nsRange = NSRange(body.startIndex..<body.endIndex, in: body)
     var result = ""
@@ -50,7 +49,7 @@ enum NotificationEmojiDecoder {
       guard let match, let matchRange = Range(match.range, in: body) else {
         return
       }
-      result += body[lastIndex..<matchRange.lowerBound]
+      result += resolveUnicodeShortcodes(in: String(body[lastIndex..<matchRange.lowerBound]))
       let nameRange = Range(match.range(at: 2), in: body)
       let idRange = Range(match.range(at: 3), in: body)
       guard let nameRange, let idRange else {
@@ -66,7 +65,7 @@ enum NotificationEmojiDecoder {
       }
       lastIndex = matchRange.upperBound
     }
-    result += body[lastIndex...]
+    result += resolveUnicodeShortcodes(in: String(body[lastIndex...]))
     return result
   }
 
