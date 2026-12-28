@@ -112,7 +112,7 @@ Future<void> _buildOnWindows(
   final String options = <String>[
     ..._configuration(target),
     ..._options,
-    '"--prefix=${p.fromUri(prefix)}"',
+    '"--prefix=${p.normalize(p.fromUri(prefix))}"',
     '--libdir=lib',
   ].join(' ');
   final List<String> commands = <String>[
