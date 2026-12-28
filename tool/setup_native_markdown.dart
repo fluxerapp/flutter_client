@@ -18,8 +18,8 @@ Future<void> main() async {
   final Map<String, String> environment = _environmentWithCargo();
   try {
     await _ensureNativeAssets(environment);
-    await _ensureRustTargets(environment);
     await _ensureCrate(root, environment);
+    await _ensureRustTargets(root, environment);
   } on ProcessException catch (error) {
     stderr.writeln('Could not run ${error.executable}: ${error.message}');
     exit(1);
@@ -37,12 +37,17 @@ Future<void> _ensureNativeAssets(Map<String, String> environment) async {
   ], environment);
 }
 
-Future<void> _ensureRustTargets(Map<String, String> environment) async {
-  final ProcessResult listed = await Process.run('rustup', <String>[
-    'target',
-    'list',
-    '--installed',
-  ], environment: environment);
+Future<void> _ensureRustTargets(
+  Directory root,
+  Map<String, String> environment,
+) async {
+  final String fluxer = '${root.path}/fluxer';
+  final ProcessResult listed = await Process.run(
+    'rustup',
+    <String>['target', 'list', '--installed'],
+    environment: environment,
+    workingDirectory: fluxer,
+  );
   if (listed.exitCode != 0) {
     stderr.write(listed.stderr);
     exit(listed.exitCode);
@@ -59,7 +64,12 @@ Future<void> _ensureRustTargets(Map<String, String> environment) async {
   if (missing.isEmpty) {
     return;
   }
-  await _run('rustup', <String>['target', 'add', ...missing], environment);
+  await _run(
+    'rustup',
+    <String>['target', 'add', ...missing],
+    environment,
+    workingDirectory: fluxer,
+  );
 }
 
 Future<void> _ensureCrate(
