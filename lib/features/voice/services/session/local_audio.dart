@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/features/voice/utils/audio/device_selection.dart';
 import 'package:fluxer_app/features/voice/utils/audio/effective_audio_state.dart';
+import 'package:fluxer_app/features/voice/utils/audio/microphone_mute_tone.dart';
 import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/features/voice/utils/audio/publish_options.dart';
 import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
@@ -92,7 +93,7 @@ class LocalAudio {
       return;
     }
     if (enabled) {
-      await _prepareNoiseFilter();
+      await _prepareCapture();
       if (!ref.mounted || !_microphoneWanted) {
         return;
       }
@@ -130,8 +131,12 @@ class LocalAudio {
     }
   }
 
-  Future<void> _prepareNoiseFilter() =>
-      ref.read(voiceNoiseFilterProvider.notifier).prepareCapture();
+  Future<void> _prepareCapture() async {
+    await silenceSystemMuteTone();
+    if (ref.mounted) {
+      await ref.read(voiceNoiseFilterProvider.notifier).prepareCapture();
+    }
+  }
 
   void applyMicrophoneGate({required bool open}) {
     final VoiceTransport? transport = state.transport;
@@ -219,7 +224,7 @@ class LocalAudio {
         previous.voiceProcessingMode != next.voiceProcessingMode ||
         previous.noiseSuppressionBackend != next.noiseSuppressionBackend;
     if (processingChanged) {
-      await _prepareNoiseFilter();
+      await _prepareCapture();
       if (!ref.mounted || !state.isInVoice) {
         return;
       }
