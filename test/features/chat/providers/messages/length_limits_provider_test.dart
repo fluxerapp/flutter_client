@@ -110,6 +110,7 @@ WellKnownFluxerResponse _wellKnownWithMessageLength(int length) {
         themeColor: null,
         statusPageUrl: null,
         statusPageInstatus: false,
+        statusPageFormat: null,
         statusPageIncidentHistoryUrl: null,
         premiumProductName: 'Plutonium',
         premiumInfoUrl: null,
