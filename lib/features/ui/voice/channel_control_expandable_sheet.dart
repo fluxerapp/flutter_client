@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
 import 'package:fluxer_app/features/ui/voice/call_system_ui_sync.dart';
 import 'package:fluxer_app/features/ui/voice/channel_control_bar.dart';
 import 'package:fluxer_app/features/ui/voice/channel_control_panel_settings.dart';
@@ -545,6 +546,7 @@ class _VoiceChannelControlExpandableSheetState
         : ref.watch(stageSelfRoleProvider(stage.guildId, stage.channelId));
     final int buttonCount = voiceChannelControlButtonCount(
       canScreenShare: _canScreenShare,
+      hasSoundboard: ref.watch(soundboardCallProvider) != null,
       stageRole: stageRole,
       canManageSpeakers:
           stage != null &&

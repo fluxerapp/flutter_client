@@ -1,15 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/core/instance/runtime_config.dart';
 import 'package:fluxer_app/core/media/fluxer_media_url.dart';
-import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/members/domain/member.dart';
 import 'package:fluxer_app/features/settings/domain/guild/audit_log_constants.dart';
 import 'package:fluxer_app/features/settings/domain/guild/audit_log_state.dart';
 import 'package:fluxer_app/features/settings/providers/guild/audit_log_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/soundboard/providers/guild_active_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -34,9 +33,7 @@ class GuildAuditLogFilterRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool soundboardEnabled = ref.watch(
-      instanceRuntimeConfigProvider.select(
-        (InstanceRuntimeConfig config) => config.soundboardEnabled,
-      ),
+      guildHasSoundboardProvider(guildId),
     );
     final List<FluxerSelectItem<String>> userItems = <FluxerSelectItem<String>>[
       FluxerSelectItem<String>(

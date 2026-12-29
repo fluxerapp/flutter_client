@@ -76,6 +76,7 @@ sealed class EngineEvent {
         connection: connection,
         direct: _direct(json),
       ),
+      'sound_ended' => EngineSoundEndedEvent(sound: json['sound']! as int),
       'audio_fault' => EngineAudioFaultEvent(
         fault: _enumValue(EngineAudioFault.values, json['fault']),
       ),
@@ -229,6 +230,12 @@ class EngineLocalSpeakingEvent extends EngineEvent {
   const EngineLocalSpeakingEvent({required this.speaking});
 
   final bool speaking;
+}
+
+class EngineSoundEndedEvent extends EngineEvent {
+  const EngineSoundEndedEvent({required this.sound});
+
+  final int sound;
 }
 
 class EngineAudioFaultEvent extends EngineEvent {

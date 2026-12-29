@@ -24589,4 +24589,286 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   @override
   String get inboxMentionsHidden =>
       'This account\'s own mention filters hide some mentions here.';
+
+  @override
+  String get soundboardTitle => 'Soundboard';
+
+  @override
+  String get soundboardDefaultSounds => 'Default sounds';
+
+  @override
+  String get soundboardPreview => 'Preview';
+
+  @override
+  String soundboardPreviewSound(String name) {
+    return 'Preview: $name';
+  }
+
+  @override
+  String get soundboardPlayHint => 'Play for everyone in the call';
+
+  @override
+  String get soundboardHoldHint =>
+      'Tap to play for everyone. Hold to hear it just for you.';
+
+  @override
+  String get soundboardNoPermission =>
+      'You don\'t have permission to use the soundboard here.';
+
+  @override
+  String get soundboardVoiceBlocked =>
+      'You can\'t play sounds while you\'re deafened or muted by a moderator.';
+
+  @override
+  String get soundboardEmpty => 'There are no sounds here yet.';
+
+  @override
+  String get soundboardSearch => 'Search sounds';
+
+  @override
+  String get soundboardNoResults => 'No sounds match your search.';
+
+  @override
+  String get soundboardSendFailed => 'Couldn\'t play that sound.';
+
+  @override
+  String get soundboardUnavailable => 'This sound can\'t be played here.';
+
+  @override
+  String get soundboardMuteUser => 'Mute soundboard';
+
+  @override
+  String get soundboardVolume => 'Soundboard volume';
+
+  @override
+  String get soundboardSlots => 'Soundboard sounds';
+
+  @override
+  String get soundboardUpload => 'Upload sound';
+
+  @override
+  String get soundboardUploadRequirements =>
+      'Sounds can be up to 5.2 seconds long. Longer files can be trimmed before upload, and every sound is saved as a small Ogg file.';
+
+  @override
+  String get soundboardNoSlotsTitle => 'No sound slots available';
+
+  @override
+  String get soundboardNoSlotsDescription =>
+      'You can\'t add more sounds. Delete a sound to make room.';
+
+  @override
+  String get soundboardLoadFailed =>
+      'Couldn\'t load the sounds. Try again later.';
+
+  @override
+  String get soundboardGuildEmpty => 'This community has no sounds yet.';
+
+  @override
+  String soundboardAddedBy(String username) {
+    return 'Added by $username';
+  }
+
+  @override
+  String get soundboardOverSlots =>
+      'Not available with the current number of slots';
+
+  @override
+  String soundboardEditSoundLabel(String name) {
+    return 'Edit: $name';
+  }
+
+  @override
+  String soundboardDeleteSoundLabel(String name) {
+    return 'Delete: $name';
+  }
+
+  @override
+  String get soundboardDeleteTitle => 'Delete sound';
+
+  @override
+  String soundboardDeleteDescription(String name) {
+    return 'Delete $name? It will stop playing for everyone and anyone using it as an entrance sound loses it.';
+  }
+
+  @override
+  String soundboardDeleteFailed(String detail) {
+    return 'Couldn\'t delete the sound. $detail';
+  }
+
+  @override
+  String get soundboardAddTitle => 'Add sound';
+
+  @override
+  String get soundboardEditTitle => 'Edit sound';
+
+  @override
+  String get soundboardNameLabel => 'Name';
+
+  @override
+  String get soundboardEmojiLabel => 'Emoji';
+
+  @override
+  String get soundboardPickEmoji => 'Pick an emoji';
+
+  @override
+  String get soundboardRemoveEmoji => 'Remove';
+
+  @override
+  String get soundboardVolumeLabel => 'Volume';
+
+  @override
+  String get soundboardUploadAction => 'Upload';
+
+  @override
+  String soundboardSaveFailed(String detail) {
+    return 'Couldn\'t save the sound. $detail';
+  }
+
+  @override
+  String get soundboardTrimTitle => 'Trim sound';
+
+  @override
+  String get soundboardTrimHelp =>
+      'Drag the handles to choose up to 5.2 seconds of audio. The selected region is what gets uploaded.';
+
+  @override
+  String get soundboardTrimUse => 'Use selection';
+
+  @override
+  String get soundboardTrimPlay => 'Play selection';
+
+  @override
+  String soundboardTrimSelection(String length, String limit) {
+    return 'Selection: $length (max $limit)';
+  }
+
+  @override
+  String soundboardTrimRange(String start, String end) {
+    return '$start → $end';
+  }
+
+  @override
+  String soundboardTrimSeconds(String seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String soundboardTrimTooLarge(String limit) {
+    return 'Trimmed clip is over the $limit size limit. Try a shorter selection.';
+  }
+
+  @override
+  String get soundboardTrimDecodeFailed => 'Could not decode this audio file.';
+
+  @override
+  String get soundboardTrimStart => 'Selection start';
+
+  @override
+  String get soundboardTrimEnd => 'Selection end';
+
+  @override
+  String get permissionUseSoundboard => 'Use soundboard';
+
+  @override
+  String get permissionUseSoundboardDescription =>
+      'Play sounds from the soundboard in voice channels.';
+
+  @override
+  String get permissionUseSoundboardChannelDescription =>
+      'Play sounds from the soundboard in this voice channel.';
+
+  @override
+  String get permissionUseExternalSounds => 'Use external sounds';
+
+  @override
+  String get permissionUseExternalSoundsDescription =>
+      'Play soundboard sounds from other communities in voice channels.';
+
+  @override
+  String get permissionUseExternalSoundsChannelDescription =>
+      'Play soundboard sounds from other communities in this voice channel.';
+
+  @override
+  String get premiumPagePerkSoundboard =>
+      'Use soundboard sounds from your communities in any voice channel or call';
+
+  @override
+  String get joinSoundPlayOthers => 'Play other people\'s entrance sounds';
+
+  @override
+  String get joinSoundPlayOthersDescription =>
+      'When this is off, you hear only the regular join sound.';
+
+  @override
+  String get joinSoundLabel => 'Sound';
+
+  @override
+  String get joinSoundNone => 'None';
+
+  @override
+  String get joinSoundMissing => 'Sound not available';
+
+  @override
+  String get joinSoundDefault => 'Default sound';
+
+  @override
+  String get joinSoundEarlier => 'Your earlier entrance sound';
+
+  @override
+  String get joinSoundAllHint =>
+      'Plays when you join a voice channel in a community that has no entrance sound of its own.';
+
+  @override
+  String get joinSoundGuildHint =>
+      'Plays when you join a voice channel in this community.';
+
+  @override
+  String get joinSoundInheritedHint =>
+      'This community uses your entrance sound for all communities.';
+
+  @override
+  String get joinSoundEarlierTitle => 'Your earlier entrance sounds';
+
+  @override
+  String get joinSoundEarlierHint =>
+      'Only you can use these, and only as your entrance sound.';
+
+  @override
+  String get joinSoundUse => 'Use';
+
+  @override
+  String joinSoundUseLabel(String name) {
+    return 'Use: $name';
+  }
+
+  @override
+  String joinSoundDeleteDescription(String name) {
+    return 'Delete $name? This can\'t be undone, and earlier entrance sounds can\'t be added again.';
+  }
+
+  @override
+  String get joinSoundSaved => 'Entrance sound saved';
+
+  @override
+  String get joinSoundSaveFailed => 'Couldn\'t save your entrance sound.';
+
+  @override
+  String get joinSoundDeleted => 'Sound deleted';
+
+  @override
+  String get joinSoundDeleteFailed => 'Couldn\'t delete that sound.';
+
+  @override
+  String joinSoundPremiumTitle(String premiumProductName) {
+    return 'Entrance sounds with $premiumProductName';
+  }
+
+  @override
+  String get joinSoundPremiumDescription =>
+      'Pick a soundboard sound that plays for everyone when you join a voice channel.';
+
+  @override
+  String get joinSoundDisabled =>
+      'Entrance sounds are not enabled on this instance.';
 }

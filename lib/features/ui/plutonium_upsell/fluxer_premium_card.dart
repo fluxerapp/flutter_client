@@ -4,8 +4,8 @@ import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/icons/plutonium_product_icon.dart';
 import 'package:fluxer_app/material_ui.dart';
 
-class VoiceScreenSharePremiumCard extends StatelessWidget {
-  const VoiceScreenSharePremiumCard({
+class FluxerPremiumCard extends StatelessWidget {
+  const FluxerPremiumCard({
     required this.title,
     required this.description,
     required this.buttonLabel,

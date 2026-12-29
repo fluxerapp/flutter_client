@@ -11,6 +11,21 @@ Future<void> showVoiceHudMenu(
   WidgetRef ref, {
   required VoiceHudMenuBuilder builder,
   FluxerDesktopPlacement placement = FluxerDesktopPlacement.aboveStart,
+}) => showVoiceHudPopout(
+  anchor,
+  ref,
+  placement: placement,
+  builder: (VoidCallback close) => FluxerDesktopMenuPanel(
+    width: VoiceStreamQualitySubmenu.kMenuWidth,
+    child: SingleChildScrollView(child: builder(close)),
+  ),
+);
+
+Future<void> showVoiceHudPopout(
+  BuildContext anchor,
+  WidgetRef ref, {
+  required VoiceHudMenuBuilder builder,
+  required FluxerDesktopPlacement placement,
 }) async {
   final RenderObject? renderObject = anchor.findRenderObject();
   if (renderObject is! RenderBox || !renderObject.hasSize) {
@@ -26,12 +41,7 @@ Future<void> showVoiceHudMenu(
       position: anchorRect.topLeft,
       anchorRect: anchorRect,
       placement: placement,
-      builder: (BuildContext menuContext, VoidCallback close) {
-        return FluxerDesktopMenuPanel(
-          width: VoiceStreamQualitySubmenu.kMenuWidth,
-          child: SingleChildScrollView(child: builder(close)),
-        );
-      },
+      builder: (BuildContext menuContext, VoidCallback close) => builder(close),
     );
   } finally {
     overlay.setMenuPinned(value: false);

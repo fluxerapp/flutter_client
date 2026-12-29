@@ -16,6 +16,7 @@ const Map<String, String> _guildSettingsScreenNames = {
   'roles': RouteNames.guildSettingsRoles,
   'emoji': RouteNames.guildSettingsEmoji,
   'stickers': RouteNames.guildSettingsStickers,
+  'soundboard': RouteNames.guildSettingsSoundboard,
 };
 
 const Map<String, String> _channelSettingsScreenNames = {

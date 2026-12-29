@@ -4,6 +4,8 @@ use fluxer_voice_client_core::{AudioSource, VideoTrack};
 use serde::Deserialize;
 use zeroize::Zeroizing;
 
+use crate::sound::SoundId;
+
 pub type ConnectionHandle = u32;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -155,6 +157,13 @@ pub enum Command {
         user_id: String,
         source: AudioSourceName,
         volume: f32,
+    },
+    SetSoundGain {
+        sound: SoundId,
+        gain: f32,
+    },
+    StopSound {
+        sound: SoundId,
     },
     SetReceiveOnly {
         connection: ConnectionHandle,

@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/settings/domain/guild/roles/permission_spec.
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/permissions/overwrite_category.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/permissions/permission_state_buttons.dart';
 import 'package:fluxer_app/features/settings/providers/guild/permission_layout_provider.dart';
+import 'package:fluxer_app/features/soundboard/providers/guild_active_provider.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
@@ -99,6 +100,9 @@ class _ChannelPermissionEditorPanelState
               .contains(widget.channel.guildId),
           stages: ref.read(stageGuildEnabledProvider(widget.channel.guildId)),
           polls: ref.read(pollsActiveProvider(widget.channel.guildId)),
+          soundboard: ref.read(
+            guildHasSoundboardProvider(widget.channel.guildId),
+          ),
         );
     for (final GuildPermissionCategorySpec spec in specs) {
       for (final GuildPermissionEntry permission in spec.permissions) {
@@ -238,6 +242,9 @@ class _ChannelPermissionEditorPanelState
         threads: threads,
         stages: ref.watch(stageGuildEnabledProvider(widget.channel.guildId)),
         polls: ref.watch(pollsActiveProvider(widget.channel.guildId)),
+        soundboard: ref.watch(
+          guildHasSoundboardProvider(widget.channel.guildId),
+        ),
       ),
       query: _searchQuery,
     );

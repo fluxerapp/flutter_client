@@ -164,6 +164,8 @@ typedef StageCountsCallback =
 typedef StageAudienceListUpdateCallback =
     void Function(StageAudienceListUpdateEvent event);
 
+typedef SoundboardEventCallback = void Function(GatewayEvent event);
+
 typedef VoiceJoinQueuedCallback = void Function(VoiceJoinQueuedEvent event);
 
 typedef StageVoiceStatesSyncCallback =

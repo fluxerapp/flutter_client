@@ -24,6 +24,7 @@ List<PremiumPerkRow> premiumPerkRows({
   required bool ios,
   required bool uniqueUsernames,
   required bool selfHosted,
+  required bool soundboard,
 }) {
   final String locale = l10n.localeName;
   String number(int value) => formatPremiumCount(value, locale);
@@ -136,6 +137,13 @@ List<PremiumPerkRow> premiumPerkRows({
       l10n.storePlutoniumCompareCustomEmoji,
       LimitKeys.featureGlobalExpressions,
     ),
+    if (soundboard)
+      ?feature(
+        PremiumPerk.soundboard,
+        PhosphorIconsBold.waveform,
+        l10n.premiumPagePerkSoundboard,
+        LimitKeys.featureGlobalExpressions,
+      ),
     ?feature(
       PremiumPerk.animatedProfile,
       PhosphorIconsFill.gif,

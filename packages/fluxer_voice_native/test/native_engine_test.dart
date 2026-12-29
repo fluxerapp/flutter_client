@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:fluxer_voice_native/src/backend.dart';
@@ -24,8 +26,13 @@ class _StrictBackend implements EngineBackend {
   }
 
   @override
+  bool playSound(int sound, SoundClip clip, double gain) => true;
+
+  @override
   void dispose() {}
 }
+
+SoundClip _tone() => SoundClip(samples: Int16List(480), channels: 1);
 
 void main() {
   late NativeVoiceEngine engine;
@@ -101,6 +108,8 @@ void main() {
         EngineVideoWant(userId: '10', sessionId: 'a', quality: 50),
       ])
       ..setVideoPublished(connection, published: true)
+      ..playSound(_tone(), gain: 0.5)!.setGain(1)
+      ..playSound(_tone(), gain: 0.5)!.stop()
       ..disconnect(connection);
     await pumpEventQueue();
     expect(backend.accepted, <String>{
@@ -114,6 +123,8 @@ void main() {
       'set_receive_only',
       'set_video_wants',
       'set_video_published',
+      'set_sound_gain',
+      'stop_sound',
       'disconnect',
     });
     await client.dispose();

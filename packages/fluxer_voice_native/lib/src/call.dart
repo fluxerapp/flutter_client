@@ -253,7 +253,9 @@ class EngineCall extends ChangeNotifier {
         _observer.onAudioFault(event.fault);
       case final EngineParticipantVideoEvent event:
         _onVideo(event);
-      case EngineCaptureEndedEvent() || EngineViewSizeEvent():
+      case EngineCaptureEndedEvent() ||
+          EngineViewSizeEvent() ||
+          EngineSoundEndedEvent():
         break;
     }
   }

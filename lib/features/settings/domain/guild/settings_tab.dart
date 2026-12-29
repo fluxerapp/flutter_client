@@ -3,6 +3,7 @@ import 'package:fluxer_app/core/router/route_names.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/presentation/widgets/guild_menu_data.dart';
 import 'package:fluxer_app/features/guilds/utils/guild_features.dart';
+import 'package:fluxer_app/features/soundboard/providers/guild_active_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -14,6 +15,7 @@ enum GuildSettingsTab {
   auditLog,
   emoji,
   stickers,
+  soundboard,
   webhooks,
   discovery,
   vanityUrl,
@@ -28,6 +30,7 @@ GuildAction guildSettingsTabToAction(GuildSettingsTab tab) {
     GuildSettingsTab.roles => GuildAction.settingsRoles,
     GuildSettingsTab.emoji => GuildAction.settingsEmoji,
     GuildSettingsTab.stickers => GuildAction.settingsStickers,
+    GuildSettingsTab.soundboard => GuildAction.settingsSoundboard,
     GuildSettingsTab.moderation => GuildAction.settingsSafetyModeration,
     GuildSettingsTab.auditLog => GuildAction.settingsActivityLog,
     GuildSettingsTab.webhooks => GuildAction.settingsWebhooks,
@@ -45,7 +48,11 @@ bool isGuildSettingsTabVisible({
   required int permissions,
   required Guild? guild,
   required bool isTouchPrimary,
+  required bool hasSoundboard,
 }) {
+  if (tab == GuildSettingsTab.soundboard && !hasSoundboard) {
+    return false;
+  }
   if (tab == GuildSettingsTab.channels && !isTouchPrimary) {
     return false;
   }
@@ -73,7 +80,8 @@ String? guildSettingsTabCategoryLabel(
 ) {
   return switch (tab) {
     GuildSettingsTab.emoji ||
-    GuildSettingsTab.stickers => l10n.guildSettingsCategoryExpressions,
+    GuildSettingsTab.stickers ||
+    GuildSettingsTab.soundboard => l10n.guildSettingsCategoryExpressions,
     GuildSettingsTab.discovery ||
     GuildSettingsTab.vanityUrl => l10n.guildSettingsCategoryCommunity,
     GuildSettingsTab.webhooks => l10n.guildSettingsCategoryIntegrations,
@@ -91,6 +99,7 @@ String guildSettingsTabQuery(GuildSettingsTab tab) {
     GuildSettingsTab.channels => 'channels',
     GuildSettingsTab.emoji => 'emoji',
     GuildSettingsTab.stickers => 'stickers',
+    GuildSettingsTab.soundboard => 'soundboard',
     GuildSettingsTab.moderation => 'moderation',
     GuildSettingsTab.auditLog => 'audit-log',
     GuildSettingsTab.webhooks => 'webhooks',
@@ -108,6 +117,7 @@ GuildSettingsTab guildSettingsTabFromQuery(String? tabQuery) {
     'channels' => GuildSettingsTab.channels,
     'emoji' => GuildSettingsTab.emoji,
     'stickers' => GuildSettingsTab.stickers,
+    'soundboard' => GuildSettingsTab.soundboard,
     'moderation' => GuildSettingsTab.moderation,
     'audit-log' => GuildSettingsTab.auditLog,
     'webhooks' => GuildSettingsTab.webhooks,
@@ -127,6 +137,7 @@ GuildSettingsTab? guildSettingsTabForAction(GuildAction action) {
     GuildAction.settingsChannels => GuildSettingsTab.channels,
     GuildAction.settingsEmoji => GuildSettingsTab.emoji,
     GuildAction.settingsStickers => GuildSettingsTab.stickers,
+    GuildAction.settingsSoundboard => GuildSettingsTab.soundboard,
     GuildAction.settingsSafetyModeration => GuildSettingsTab.moderation,
     GuildAction.settingsActivityLog => GuildSettingsTab.auditLog,
     GuildAction.settingsWebhooks => GuildSettingsTab.webhooks,
@@ -144,6 +155,9 @@ String guildSettingsTabPath(String guildId, GuildSettingsTab tab) {
     GuildSettingsTab.roles => RoutePaths.guildSettingsRolesPath(guildId),
     GuildSettingsTab.emoji => RoutePaths.guildSettingsEmojiPath(guildId),
     GuildSettingsTab.stickers => RoutePaths.guildSettingsStickersPath(guildId),
+    GuildSettingsTab.soundboard => RoutePaths.guildSettingsSoundboardPath(
+      guildId,
+    ),
     GuildSettingsTab.moderation => RoutePaths.guildSettingsModerationPath(
       guildId,
     ),
@@ -166,6 +180,7 @@ String guildSettingsTabPathFromQuery(String guildId, String tabQuery) {
     'roles' => RoutePaths.guildSettingsRolesPath(guildId),
     'emoji' => RoutePaths.guildSettingsEmojiPath(guildId),
     'stickers' => RoutePaths.guildSettingsStickersPath(guildId),
+    'soundboard' => RoutePaths.guildSettingsSoundboardPath(guildId),
     'moderation' => RoutePaths.guildSettingsModerationPath(guildId),
     'audit-log' => RoutePaths.guildSettingsAuditLogPath(guildId),
     'webhooks' => RoutePaths.guildSettingsWebhooksPath(guildId),
@@ -182,6 +197,7 @@ List<GuildSettingsTab> visibleGuildSettingsTabs({
   required int permissions,
   required Guild? guild,
   required bool isTouchPrimary,
+  bool hasSoundboard = false,
 }) {
   return GuildSettingsTab.values
       .where(
@@ -190,6 +206,7 @@ List<GuildSettingsTab> visibleGuildSettingsTabs({
           permissions: permissions,
           guild: guild,
           isTouchPrimary: isTouchPrimary,
+          hasSoundboard: hasSoundboard,
         ),
       )
       .toList();
@@ -204,6 +221,7 @@ List<GuildSettingsTab> visibleGuildSettingsTabsForRef({
     permissions: permissions,
     guild: guild,
     isTouchPrimary: isTouchPrimaryInput(ref),
+    hasSoundboard: ref.watch(guildHasSoundboardProvider(guild?.id)),
   );
 }
 

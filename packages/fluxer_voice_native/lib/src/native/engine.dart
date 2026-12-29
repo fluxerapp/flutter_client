@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:ffi/ffi.dart';
 import 'package:fluxer_voice_native/src/backend.dart';
 import 'package:fluxer_voice_native/src/native/bindings.dart';
+import 'package:fluxer_voice_native/src/sound.dart';
 
 final class NativeVoiceEngine implements EngineBackend {
   NativeVoiceEngine._(this._bindings) {
@@ -69,6 +70,21 @@ final class NativeVoiceEngine implements EngineBackend {
       malloc.free(data);
     }
   }
+
+  @override
+  bool playSound(int sound, SoundClip clip, double gain) =>
+      _engine != nullptr &&
+      withNativeSamples(
+        clip.samples,
+        (Pointer<Int16> samples) => _bindings.playSound(
+          _engine,
+          sound,
+          samples,
+          clip.samples.length,
+          clip.channels,
+          gain,
+        ),
+      );
 
   void _drain() {
     if (_engine == nullptr) {

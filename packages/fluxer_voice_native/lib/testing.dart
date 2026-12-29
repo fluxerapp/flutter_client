@@ -22,6 +22,17 @@ class FakeBackend implements EngineBackend {
     return true;
   }
 
+  bool playsSounds = true;
+  final List<(int, SoundClip, double)> sounds = <(int, SoundClip, double)>[];
+
+  @override
+  bool playSound(int sound, SoundClip clip, double gain) {
+    if (playsSounds) {
+      sounds.add((sound, clip, gain));
+    }
+    return playsSounds;
+  }
+
   void emit(String type, [Map<String, Object?> body = const {}]) =>
       _events.add(<String, Object?>{'type': type, 'connection': 1, ...body});
 

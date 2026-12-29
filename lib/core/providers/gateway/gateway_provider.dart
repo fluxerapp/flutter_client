@@ -70,6 +70,7 @@ import 'package:fluxer_app/features/settings/providers/view_models/connections_v
 import 'package:fluxer_app/features/settings/providers/view_models/webauthn_credentials_view_model.dart';
 import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
+import 'package:fluxer_app/features/soundboard/services/gateway.dart';
 import 'package:fluxer_app/features/threads/providers/thread_member_list_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
@@ -926,6 +927,8 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
           .read(webhookLiveRefreshProvider.notifier)
           .markUpdated(guildId: guildId, channelId: channelId);
     }),
+    onSoundboardEvent: (event) =>
+        ifMounted(() => handleSoundboardEvent(ref.container, event)),
     onEntranceSoundPlay: (event) => ifMounted(() {
       ref.read(voiceSessionProvider.notifier).handleEntranceSoundPlay(event);
     }),

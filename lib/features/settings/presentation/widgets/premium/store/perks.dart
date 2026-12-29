@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/premium/store/
 import 'package:fluxer_app/features/settings/providers/commerce/premium_page_info_provider.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/premium_formatting.dart';
 import 'package:fluxer_app/features/settings/utils/commerce/premium_perk_rows.dart';
+import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
 import 'package:fluxer_app/features/voice/domain/video_quality_caps.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -64,6 +65,7 @@ class _PremiumStorePerksState extends ConsumerState<PremiumStorePerks> {
       ios: ios,
       uniqueUsernames: info.uniqueUsernames,
       selfHosted: info.selfHosted,
+      soundboard: ref.watch(soundboardEnabledProvider),
     );
     final Map<PremiumPerk, PremiumPerkRow> byPerk = {
       for (final PremiumPerkRow row in rows) row.perk: row,

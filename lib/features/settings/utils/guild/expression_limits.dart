@@ -11,12 +11,14 @@ class GuildExpressionLimits {
   const GuildExpressionLimits({
     required this.maxEmojis,
     required this.maxStickers,
+    required this.maxSounds,
     required this.emojiMaxSizeBytes,
     required this.stickerMaxSizeBytes,
   });
 
   final int maxEmojis;
   final int maxStickers;
+  final int maxSounds;
   final int emojiMaxSizeBytes;
   final int stickerMaxSizeBytes;
 
@@ -52,6 +54,20 @@ GuildExpressionLimits resolveGuildExpressionLimits({
           key: LimitKeys.maxGuildStickers,
           fallback: StockLimitDefaults.maxGuildStickers,
         );
+  final bool moreSounds = hasGuildFeature(
+    guild.features,
+    GuildFeatures.moreSoundboard,
+  );
+  final int maxSounds = _resolveGuildLimit(
+    evaluator: evaluator,
+    context: context,
+    key: moreSounds
+        ? LimitKeys.maxGuildSoundboardSoundsMore
+        : LimitKeys.maxGuildSoundboardSounds,
+    fallback: moreSounds
+        ? StockLimitDefaults.maxGuildSoundboardSoundsMore
+        : StockLimitDefaults.maxGuildSoundboardSounds,
+  );
   final int emojiMaxSizeBytes = _resolveGuildLimit(
     evaluator: evaluator,
     context: context,
@@ -67,6 +83,7 @@ GuildExpressionLimits resolveGuildExpressionLimits({
   return GuildExpressionLimits(
     maxEmojis: maxEmojis,
     maxStickers: maxStickers,
+    maxSounds: maxSounds,
     emojiMaxSizeBytes: emojiMaxSizeBytes,
     stickerMaxSizeBytes: stickerMaxSizeBytes,
   );

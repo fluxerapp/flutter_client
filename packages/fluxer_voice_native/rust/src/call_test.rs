@@ -3,6 +3,7 @@
 use std::ffi::c_void;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener as StdListener, UdpSocket};
+use std::path::PathBuf;
 use std::process::{Child, Command as Process, Stdio};
 use std::ptr;
 use std::slice;
@@ -30,6 +31,7 @@ use crate::event::{
 };
 use crate::media::MediaCommand;
 use crate::screen_audio::{SCREEN_AUDIO_SAMPLE_RATE_HZ, ScreenAudioPcm};
+use crate::sound::Clip;
 use crate::video::{EncodedFrame, VideoCallbacks};
 
 const SERVER_ENV: &str = "FLUXER_VOICE_SERVER_BIN";
@@ -60,10 +62,26 @@ fn install_virtual_audio() {
             "channels": 1,
             "default": true,
         }],
-        "outputs": [{"id": "speaker", "default": true}],
+        "outputs": [{"id": "speaker", "default": true, "record": speaker_recording()}],
     });
     std::fs::write(&config, devices.to_string()).expect("the virtual device list");
     unsafe { std::env::set_var(VIRTUAL_AUDIO_ENV, config) };
+}
+
+fn speaker_recording() -> PathBuf {
+    std::env::temp_dir()
+        .join(format!("fluxer-voice-{}", std::process::id()))
+        .join("speaker.f32")
+}
+
+fn heard_from_speaker() -> Vec<f32> {
+    std::fs::read(speaker_recording())
+        .unwrap_or_default()
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .map(|frame| f32::from_le_bytes([frame[0], frame[1], frame[2], frame[3]]))
+        .collect()
 }
 
 static ONE_CALL_AT_A_TIME: Mutex<()> = Mutex::new(());
@@ -1019,6 +1037,48 @@ fn two_members_share_a_code_and_hear_each_other() {
     alice.wait_for("the leave", |event| {
         matches!(event, Event::ParticipantLeft { participant, .. } if participant.user_id == "202")
     });
+}
+
+#[test]
+fn a_soundboard_sound_plays_through_the_call() {
+    const PITCH: usize = 1_000;
+    const SECONDS: usize = 1;
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let earlier = heard_from_speaker().len();
+    let mut alice = Client::join(server.http, &Room::voice("315"), "201", "alice");
+    alice.wait_connected();
+    let samples = (0..48_000 * SECONDS)
+        .map(|index| {
+            let turn = (index * PITCH) as f32 / 48_000.0 * std::f32::consts::TAU;
+            (turn.sin() * 16_000.0) as i16
+        })
+        .collect();
+    let clip = Clip::new(1, samples).expect("a clip");
+    let started = Instant::now();
+    while !alice.engine.play_sound(7, clip.clone(), 1.0) {
+        assert!(started.elapsed() < WAIT, "the call never took the sound");
+        thread::sleep(Duration::from_millis(20));
+    }
+    alice.wait_for("the end of the sound", |event| {
+        matches!(event, Event::SoundEnded { sound: 7 })
+    });
+    thread::sleep(Duration::from_millis(1_300));
+    let heard = heard_from_speaker().split_off(earlier);
+    let start = heard.iter().position(|sample| *sample > 0.3);
+    let end = heard.iter().rposition(|sample| *sample > 0.3);
+    let (start, end) = (start.expect("sound"), end.expect("sound"));
+    assert!(
+        (end - start).abs_diff(48_000 * SECONDS) < 480,
+        "{}",
+        end - start
+    );
+    let turns = heard[start..end]
+        .windows(2)
+        .filter(|pair| pair[0] < 0.0 && pair[1] >= 0.0)
+        .count();
+    assert!(turns.abs_diff(PITCH * SECONDS) < 10, "{turns}");
 }
 
 #[test]

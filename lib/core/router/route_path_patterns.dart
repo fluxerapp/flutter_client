@@ -11,6 +11,7 @@ const Set<String> kGuildSettingsPathSegments = {
   'roles',
   'emoji',
   'stickers',
+  'soundboard',
 };
 
 const Set<String> kChannelSettingsPathSegments = {

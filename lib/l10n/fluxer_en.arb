@@ -30002,5 +30002,409 @@
   "inboxMentionsHidden": "This account's own mention filters hide some mentions here.",
   "@inboxMentionsHidden": {
     "description": "Shown in the inbox under another account when that account filters out @everyone, role or community mentions that this inbox would show."
+  },
+  "soundboardTitle": "Soundboard",
+  "@soundboardTitle": {
+    "description": "Title of the soundboard that plays short sounds for everyone in the voice channel."
+  },
+  "soundboardDefaultSounds": "Default sounds",
+  "@soundboardDefaultSounds": {
+    "description": "Heading of the soundboard section with the sounds every user can play."
+  },
+  "soundboardPreview": "Preview",
+  "@soundboardPreview": {
+    "description": "Button that plays a soundboard sound only for you, without sending it to the channel."
+  },
+  "soundboardPreviewSound": "Preview: {name}",
+  "@soundboardPreviewSound": {
+    "description": "Screen reader label of the button that plays a soundboard sound only for you.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Horn"
+      }
+    }
+  },
+  "soundboardPlayHint": "Play for everyone in the call",
+  "@soundboardPlayHint": {
+    "description": "Screen reader hint of a sound in the soundboard that plays when it is activated."
+  },
+  "soundboardHoldHint": "Tap to play for everyone. Hold to hear it just for you.",
+  "@soundboardHoldHint": {
+    "description": "Short explanation at the top of the soundboard on phones and tablets."
+  },
+  "soundboardNoPermission": "You don't have permission to use the soundboard here.",
+  "@soundboardNoPermission": {
+    "description": "Notice in the soundboard when the user cannot play sounds in this voice channel."
+  },
+  "soundboardVoiceBlocked": "You can't play sounds while you're deafened or muted by a moderator.",
+  "@soundboardVoiceBlocked": {
+    "description": "Notice in the soundboard when the user is deafened, server muted or suppressed and so cannot play sounds."
+  },
+  "soundboardEmpty": "There are no sounds here yet.",
+  "@soundboardEmpty": {
+    "description": "Empty state of the soundboard when no community or default sounds are available."
+  },
+  "soundboardSearch": "Search sounds",
+  "@soundboardSearch": {
+    "description": "Placeholder of the search field in the soundboard."
+  },
+  "soundboardNoResults": "No sounds match your search.",
+  "@soundboardNoResults": {
+    "description": "Shown in the soundboard when no sound name matches the search text."
+  },
+  "soundboardSendFailed": "Couldn't play that sound.",
+  "@soundboardSendFailed": {
+    "description": "Error toast when sending a soundboard sound to the voice channel fails."
+  },
+  "soundboardUnavailable": "This sound can't be played here.",
+  "@soundboardUnavailable": {
+    "description": "Shown for a greyed-out soundboard sound that the user cannot play in the current voice channel."
+  },
+  "soundboardMuteUser": "Mute soundboard",
+  "@soundboardMuteUser": {
+    "description": "Voice menu checkbox label that locally silences a user's soundboard and entrance sounds."
+  },
+  "soundboardVolume": "Soundboard volume",
+  "@soundboardVolume": {
+    "description": "Slider label for how loud soundboard and entrance sounds play for you."
+  },
+  "soundboardSlots": "Soundboard sounds",
+  "@soundboardSlots": {
+    "description": "Heading of the slot counter in the community soundboard settings."
+  },
+  "soundboardUpload": "Upload sound",
+  "@soundboardUpload": {
+    "description": "Button that uploads a new sound in the community soundboard settings."
+  },
+  "soundboardUploadRequirements": "Sounds can be up to 5.2 seconds long. Longer files can be trimmed before upload, and every sound is saved as a small Ogg file.",
+  "@soundboardUploadRequirements": {
+    "description": "Description of the upload limits in the community soundboard settings."
+  },
+  "soundboardNoSlotsTitle": "No sound slots available",
+  "@soundboardNoSlotsTitle": {
+    "description": "Title of the error shown when the community has no free soundboard slots."
+  },
+  "soundboardNoSlotsDescription": "You can't add more sounds. Delete a sound to make room.",
+  "@soundboardNoSlotsDescription": {
+    "description": "Body of the error shown when the community has no free soundboard slots. Do not suggest upgrades."
+  },
+  "soundboardLoadFailed": "Couldn't load the sounds. Try again later.",
+  "@soundboardLoadFailed": {
+    "description": "Error text in the community soundboard settings when the sound list fails to load."
+  },
+  "soundboardGuildEmpty": "This community has no sounds yet.",
+  "@soundboardGuildEmpty": {
+    "description": "Empty state of the community soundboard settings."
+  },
+  "soundboardAddedBy": "Added by {username}",
+  "@soundboardAddedBy": {
+    "description": "Secondary text under a soundboard sound name showing the person who uploaded it.",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "robin"
+      }
+    }
+  },
+  "soundboardOverSlots": "Not available with the current number of slots",
+  "@soundboardOverSlots": {
+    "description": "Secondary text for a soundboard sound past the slot limit of the community, so it cannot be played."
+  },
+  "soundboardEditSoundLabel": "Edit: {name}",
+  "@soundboardEditSoundLabel": {
+    "description": "Screen reader label of the button that edits a soundboard sound.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Horn"
+      }
+    }
+  },
+  "soundboardDeleteSoundLabel": "Delete: {name}",
+  "@soundboardDeleteSoundLabel": {
+    "description": "Screen reader label of the button that deletes a soundboard sound.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Horn"
+      }
+    }
+  },
+  "soundboardDeleteTitle": "Delete sound",
+  "@soundboardDeleteTitle": {
+    "description": "Title of the confirmation for deleting a sound."
+  },
+  "soundboardDeleteDescription": "Delete {name}? It will stop playing for everyone and anyone using it as an entrance sound loses it.",
+  "@soundboardDeleteDescription": {
+    "description": "Body of the confirmation for deleting a community soundboard sound. {name} is the sound name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Horn"
+      }
+    }
+  },
+  "soundboardDeleteFailed": "Couldn't delete the sound. {detail}",
+  "@soundboardDeleteFailed": {
+    "description": "Error toast when deleting a community soundboard sound fails. {detail} is the reason from the server.",
+    "placeholders": {
+      "detail": {
+        "type": "String",
+        "example": "Missing permissions"
+      }
+    }
+  },
+  "soundboardAddTitle": "Add sound",
+  "@soundboardAddTitle": {
+    "description": "Title of the form that uploads a new soundboard sound for a community and sets its name."
+  },
+  "soundboardEditTitle": "Edit sound",
+  "@soundboardEditTitle": {
+    "description": "Title of the form that edits an existing soundboard sound of a community."
+  },
+  "soundboardNameLabel": "Name",
+  "@soundboardNameLabel": {
+    "description": "Label of the soundboard sound name field."
+  },
+  "soundboardEmojiLabel": "Emoji",
+  "@soundboardEmojiLabel": {
+    "description": "Label of the soundboard sound emoji picker."
+  },
+  "soundboardPickEmoji": "Pick an emoji",
+  "@soundboardPickEmoji": {
+    "description": "Screen reader label of the button that opens the emoji picker for a soundboard sound."
+  },
+  "soundboardRemoveEmoji": "Remove",
+  "@soundboardRemoveEmoji": {
+    "description": "Button that clears the emoji of a soundboard sound."
+  },
+  "soundboardVolumeLabel": "Volume",
+  "@soundboardVolumeLabel": {
+    "description": "Label of the slider that sets how loud a soundboard sound plays for everyone."
+  },
+  "soundboardUploadAction": "Upload",
+  "@soundboardUploadAction": {
+    "description": "Primary button that uploads a new soundboard sound."
+  },
+  "soundboardSaveFailed": "Couldn't save the sound. {detail}",
+  "@soundboardSaveFailed": {
+    "description": "Error toast when creating or editing a soundboard sound fails. {detail} is the reason from the server.",
+    "placeholders": {
+      "detail": {
+        "type": "String",
+        "example": "Missing permissions"
+      }
+    }
+  },
+  "soundboardTrimTitle": "Trim sound",
+  "@soundboardTrimTitle": {
+    "description": "Title of the form that crops an audio file down to the soundboard sound length limit."
+  },
+  "soundboardTrimHelp": "Drag the handles to choose up to 5.2 seconds of audio. The selected region is what gets uploaded.",
+  "@soundboardTrimHelp": {
+    "description": "Help text in the soundboard sound trimmer."
+  },
+  "soundboardTrimUse": "Use selection",
+  "@soundboardTrimUse": {
+    "description": "Primary button that accepts the selected part of the audio in the soundboard sound trimmer."
+  },
+  "soundboardTrimPlay": "Play selection",
+  "@soundboardTrimPlay": {
+    "description": "Button that plays the selected part of the audio in the soundboard sound trimmer."
+  },
+  "soundboardTrimSelection": "Selection: {length} (max {limit})",
+  "@soundboardTrimSelection": {
+    "description": "Length of the selected part of the audio in the soundboard sound trimmer. Both values are durations such as 2.50s.",
+    "placeholders": {
+      "length": {
+        "type": "String",
+        "example": "2.50s"
+      },
+      "limit": {
+        "type": "String",
+        "example": "5.20s"
+      }
+    }
+  },
+  "soundboardTrimRange": "{start} → {end}",
+  "@soundboardTrimRange": {
+    "description": "Start and end of the selected part of the audio in the soundboard sound trimmer. Both values are durations such as 2.50s.",
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "0.00s"
+      },
+      "end": {
+        "type": "String",
+        "example": "5.20s"
+      }
+    }
+  },
+  "soundboardTrimSeconds": "{seconds}s",
+  "@soundboardTrimSeconds": {
+    "description": "A duration in seconds, written as short as possible. {seconds} is a formatted number such as 2.50.",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "2.50"
+      }
+    }
+  },
+  "soundboardTrimTooLarge": "Trimmed clip is over the {limit} size limit. Try a shorter selection.",
+  "@soundboardTrimTooLarge": {
+    "description": "Error in the soundboard sound trimmer when the converted sound is too large. {limit} is a file size.",
+    "placeholders": {
+      "limit": {
+        "type": "String",
+        "example": "512.0 KB"
+      }
+    }
+  },
+  "soundboardTrimDecodeFailed": "Could not decode this audio file.",
+  "@soundboardTrimDecodeFailed": {
+    "description": "Error in the soundboard sound trimmer when the chosen file is not readable audio."
+  },
+  "soundboardTrimStart": "Selection start",
+  "@soundboardTrimStart": {
+    "description": "Screen reader label for the draggable start handle in the audio waveform."
+  },
+  "soundboardTrimEnd": "Selection end",
+  "@soundboardTrimEnd": {
+    "description": "Screen reader label for the draggable end handle in the audio waveform."
+  },
+  "permissionUseSoundboard": "Use soundboard",
+  "@permissionUseSoundboard": {
+    "description": "Permission name: allows playing soundboard sounds in voice channels."
+  },
+  "permissionUseSoundboardDescription": "Play sounds from the soundboard in voice channels.",
+  "@permissionUseSoundboardDescription": {
+    "description": "Permission description for Use soundboard at community scope."
+  },
+  "permissionUseSoundboardChannelDescription": "Play sounds from the soundboard in this voice channel.",
+  "@permissionUseSoundboardChannelDescription": {
+    "description": "Permission description for Use soundboard at channel scope."
+  },
+  "permissionUseExternalSounds": "Use external sounds",
+  "@permissionUseExternalSounds": {
+    "description": "Permission name: allows playing soundboard sounds from other communities."
+  },
+  "permissionUseExternalSoundsDescription": "Play soundboard sounds from other communities in voice channels.",
+  "@permissionUseExternalSoundsDescription": {
+    "description": "Permission description for Use external sounds at community scope."
+  },
+  "permissionUseExternalSoundsChannelDescription": "Play soundboard sounds from other communities in this voice channel.",
+  "@permissionUseExternalSoundsChannelDescription": {
+    "description": "Permission description for Use external sounds at channel scope."
+  },
+  "premiumPagePerkSoundboard": "Use soundboard sounds from your communities in any voice channel or call",
+  "@premiumPagePerkSoundboard": {
+    "description": "Premium perk about soundboard sounds."
+  },
+  "joinSoundPlayOthers": "Play other people's entrance sounds",
+  "@joinSoundPlayOthers": {
+    "description": "Switch label in the entrance sound settings. Turns custom entrance sounds of other people in your voice channel on or off."
+  },
+  "joinSoundPlayOthersDescription": "When this is off, you hear only the regular join sound.",
+  "@joinSoundPlayOthersDescription": {
+    "description": "Description of the switch for other people's entrance sounds."
+  },
+  "joinSoundLabel": "Sound",
+  "@joinSoundLabel": {
+    "description": "Label of the select that chooses your entrance sound."
+  },
+  "joinSoundNone": "None",
+  "@joinSoundNone": {
+    "description": "Option that turns the entrance sound off."
+  },
+  "joinSoundMissing": "Sound not available",
+  "@joinSoundMissing": {
+    "description": "Option shown when the chosen entrance sound no longer exists."
+  },
+  "joinSoundDefault": "Default sound",
+  "@joinSoundDefault": {
+    "description": "Description of an entrance sound option every user can use."
+  },
+  "joinSoundEarlier": "Your earlier entrance sound",
+  "@joinSoundEarlier": {
+    "description": "Description of an entrance sound option uploaded before entrance sounds moved to the soundboard."
+  },
+  "joinSoundAllHint": "Plays when you join a voice channel in a community that has no entrance sound of its own.",
+  "@joinSoundAllHint": {
+    "description": "Hint under the entrance sound for all communities."
+  },
+  "joinSoundGuildHint": "Plays when you join a voice channel in this community.",
+  "@joinSoundGuildHint": {
+    "description": "Hint under the entrance sound of one community."
+  },
+  "joinSoundInheritedHint": "This community uses your entrance sound for all communities.",
+  "@joinSoundInheritedHint": {
+    "description": "Hint when the selected community has no entrance sound of its own and the one for all communities applies."
+  },
+  "joinSoundEarlierTitle": "Your earlier entrance sounds",
+  "@joinSoundEarlierTitle": {
+    "description": "Heading of the list of entrance sounds uploaded before entrance sounds moved to the soundboard."
+  },
+  "joinSoundEarlierHint": "Only you can use these, and only as your entrance sound.",
+  "@joinSoundEarlierHint": {
+    "description": "Hint under the heading of the earlier entrance sounds."
+  },
+  "joinSoundUse": "Use",
+  "@joinSoundUse": {
+    "description": "Button that makes an earlier entrance sound your entrance sound."
+  },
+  "joinSoundUseLabel": "Use: {name}",
+  "@joinSoundUseLabel": {
+    "description": "Screen reader label of the button that makes an earlier entrance sound your entrance sound.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Horn"
+      }
+    }
+  },
+  "joinSoundDeleteDescription": "Delete {name}? This can't be undone, and earlier entrance sounds can't be added again.",
+  "@joinSoundDeleteDescription": {
+    "description": "Body of the confirmation for deleting an earlier entrance sound.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Horn"
+      }
+    }
+  },
+  "joinSoundSaved": "Entrance sound saved",
+  "@joinSoundSaved": {
+    "description": "Toast after choosing an entrance sound."
+  },
+  "joinSoundSaveFailed": "Couldn't save your entrance sound.",
+  "@joinSoundSaveFailed": {
+    "description": "Error toast when choosing an entrance sound fails."
+  },
+  "joinSoundDeleted": "Sound deleted",
+  "@joinSoundDeleted": {
+    "description": "Toast after deleting an earlier entrance sound."
+  },
+  "joinSoundDeleteFailed": "Couldn't delete that sound.",
+  "@joinSoundDeleteFailed": {
+    "description": "Error toast when deleting an earlier entrance sound fails."
+  },
+  "joinSoundPremiumTitle": "Entrance sounds with {premiumProductName}",
+  "@joinSoundPremiumTitle": {
+    "description": "Title of the card that explains entrance sounds need the premium plan. {premiumProductName} is the plan name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String",
+        "example": "Plutonium"
+      }
+    }
+  },
+  "joinSoundPremiumDescription": "Pick a soundboard sound that plays for everyone when you join a voice channel.",
+  "@joinSoundPremiumDescription": {
+    "description": "Body of the card that explains entrance sounds need the premium plan."
+  },
+  "joinSoundDisabled": "Entrance sounds are not enabled on this instance.",
+  "@joinSoundDisabled": {
+    "description": "Shown in the entrance sound settings when the instance has no entrance sounds."
   }
 }

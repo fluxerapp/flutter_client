@@ -33,6 +33,7 @@ class VoiceDesktopTile extends StatefulWidget {
     this.onWatch,
     this.streamBadge,
     this.overlay,
+    this.effect,
     this.extraDeviceCount = 0,
     this.expandedDeviceCount = 0,
     this.onToggleDevices,
@@ -55,6 +56,7 @@ class VoiceDesktopTile extends StatefulWidget {
   final VoidCallback? onWatch;
   final Widget? streamBadge;
   final Widget? overlay;
+  final Widget? effect;
   final int extraDeviceCount;
   final int expandedDeviceCount;
   final VoidCallback? onToggleDevices;
@@ -151,6 +153,7 @@ class _VoiceDesktopTileState extends State<VoiceDesktopTile> {
                 : kVoiceDesktopTileSpeakingWidth,
           ),
         ?widget.overlay,
+        ?widget.effect,
         if (widget.onWatch != null)
           VoiceDesktopTileWatchOverlay(onWatch: widget.onWatch!),
         if (_isGrid && widget.streamBadge != null)

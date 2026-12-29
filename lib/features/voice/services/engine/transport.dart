@@ -282,6 +282,9 @@ class EngineTransport implements VoiceTransport {
     await track?.dispose();
   }
 
+  EngineSound? playSound(SoundClip clip, {required double gain}) =>
+      _client.playSound(clip, gain: gain);
+
   Set<String> get watchedSessionIds => _watched;
 
   void watchStreams(Iterable<String> sessionIds) {

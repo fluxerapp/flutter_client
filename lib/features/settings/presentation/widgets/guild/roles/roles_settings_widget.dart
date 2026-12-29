@@ -25,6 +25,7 @@ import 'package:fluxer_app/features/settings/providers/guild/role_settings_repos
 import 'package:fluxer_app/features/settings/providers/guild/settings_tab_providers.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/soundboard/providers/guild_active_provider.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/modal/fluxer_modal.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_settings_sheet.dart';
@@ -209,6 +210,7 @@ class _GuildRolesSettingsWidgetState
               l10n,
               stages: ref.watch(stageGuildEnabledProvider(widget.guildId)),
               polls: ref.watch(pollsActiveProvider(widget.guildId)),
+              soundboard: ref.watch(guildHasSoundboardProvider(widget.guildId)),
             );
         final List<GuildPermissionCategorySpec> filteredPermissionSpecs =
             filterGuildPermissionSpec(

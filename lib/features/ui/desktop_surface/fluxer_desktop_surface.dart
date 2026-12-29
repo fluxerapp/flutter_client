@@ -47,6 +47,7 @@ const double kFluxerDesktopSurfaceEdgePadding = 12;
 const double _kEdgePadding = kFluxerDesktopSurfaceEdgePadding;
 const double _kAnchorGap = 4;
 const double _kPopoutAnchorGap = 8;
+const double _kPopoutAboveGap = 12;
 const double _kPopoutSideGap = 8;
 const double _kAnchorMaxWidth = 420;
 const double _kAnchorMaxHeight = 160;
@@ -58,6 +59,7 @@ enum FluxerDesktopPlacement {
   belowCenter,
   belowEnd,
   aboveStart,
+  aboveCenter,
   aboveEnd,
   rightStart,
   leftStart,

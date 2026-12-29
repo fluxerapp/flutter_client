@@ -12,6 +12,16 @@ final class VoiceBuffer extends Struct {
   external int len;
 }
 
+final class VoiceSoundBuffer extends Struct {
+  external Pointer<Int16> data;
+
+  @Size()
+  external int len;
+
+  @Uint32()
+  external int channels;
+}
+
 abstract interface class VoiceBindings {
   factory VoiceBindings.load() {
     if (Platform.isMacOS &&
@@ -34,6 +44,26 @@ abstract interface class VoiceBindings {
   int videoAddress(Pointer<NativeEngine> engine);
 
   void free(VoiceBuffer buffer);
+
+  VoiceSoundBuffer decodeSound(
+    Pointer<Uint8> data,
+    int len,
+    int maxSeconds,
+    int maxChannels,
+  );
+
+  void freeSound(VoiceSoundBuffer buffer);
+
+  VoiceBuffer encodeSound(Pointer<Int16> samples, int len, int channels);
+
+  bool playSound(
+    Pointer<NativeEngine> engine,
+    int sound,
+    Pointer<Int16> samples,
+    int len,
+    int channels,
+    double gain,
+  );
 }
 
 final class _AssetBindings implements VoiceBindings {
@@ -64,6 +94,31 @@ final class _AssetBindings implements VoiceBindings {
 
   @override
   void free(VoiceBuffer buffer) => _bufferFree(buffer);
+
+  @override
+  VoiceSoundBuffer decodeSound(
+    Pointer<Uint8> data,
+    int len,
+    int maxSeconds,
+    int maxChannels,
+  ) => _decodeSound(data, len, maxSeconds, maxChannels);
+
+  @override
+  void freeSound(VoiceSoundBuffer buffer) => _soundFree(buffer);
+
+  @override
+  VoiceBuffer encodeSound(Pointer<Int16> samples, int len, int channels) =>
+      _encodeSound(samples, len, channels);
+
+  @override
+  bool playSound(
+    Pointer<NativeEngine> engine,
+    int sound,
+    Pointer<Int16> samples,
+    int len,
+    int channels,
+    double gain,
+  ) => _playSound(engine, sound, samples, len, channels, gain);
 }
 
 final class _BundledBindings implements VoiceBindings {
@@ -95,7 +150,41 @@ final class _BundledBindings implements VoiceBindings {
           .lookupFunction<
             Void Function(VoiceBuffer),
             void Function(VoiceBuffer)
-          >('fluxer_voice_buffer_free');
+          >('fluxer_voice_buffer_free'),
+      _decodeSound = library
+          .lookupFunction<
+            VoiceSoundBuffer Function(Pointer<Uint8>, Size, Uint32, Uint32),
+            VoiceSoundBuffer Function(Pointer<Uint8>, int, int, int)
+          >('fluxer_voice_decode_sound'),
+      _freeSound = library
+          .lookupFunction<
+            Void Function(VoiceSoundBuffer),
+            void Function(VoiceSoundBuffer)
+          >('fluxer_voice_sound_free'),
+      _encodeSound = library
+          .lookupFunction<
+            VoiceBuffer Function(Pointer<Int16>, Size, Uint32),
+            VoiceBuffer Function(Pointer<Int16>, int, int)
+          >('fluxer_voice_encode_sound'),
+      _playSound = library
+          .lookupFunction<
+            Bool Function(
+              Pointer<NativeEngine>,
+              Uint32,
+              Pointer<Int16>,
+              Size,
+              Uint32,
+              Float,
+            ),
+            bool Function(
+              Pointer<NativeEngine>,
+              int,
+              Pointer<Int16>,
+              int,
+              int,
+              double,
+            )
+          >('fluxer_voice_play_sound');
 
   final int Function() _abiVersion;
   final Pointer<NativeEngine> Function(int, Pointer<Void>) _create;
@@ -103,6 +192,18 @@ final class _BundledBindings implements VoiceBindings {
   final bool Function(Pointer<NativeEngine>, Pointer<Uint8>, int) _command;
   final VoiceBuffer Function(Pointer<NativeEngine>) _takeEvents;
   final void Function(VoiceBuffer) _free;
+  final VoiceSoundBuffer Function(Pointer<Uint8>, int, int, int) _decodeSound;
+  final void Function(VoiceSoundBuffer) _freeSound;
+  final VoiceBuffer Function(Pointer<Int16>, int, int) _encodeSound;
+  final bool Function(
+    Pointer<NativeEngine>,
+    int,
+    Pointer<Int16>,
+    int,
+    int,
+    double,
+  )
+  _playSound;
 
   @override
   int abiVersion() => _abiVersion();
@@ -126,6 +227,31 @@ final class _BundledBindings implements VoiceBindings {
 
   @override
   void free(VoiceBuffer buffer) => _free(buffer);
+
+  @override
+  VoiceSoundBuffer decodeSound(
+    Pointer<Uint8> data,
+    int len,
+    int maxSeconds,
+    int maxChannels,
+  ) => _decodeSound(data, len, maxSeconds, maxChannels);
+
+  @override
+  void freeSound(VoiceSoundBuffer buffer) => _freeSound(buffer);
+
+  @override
+  VoiceBuffer encodeSound(Pointer<Int16> samples, int len, int channels) =>
+      _encodeSound(samples, len, channels);
+
+  @override
+  bool playSound(
+    Pointer<NativeEngine> engine,
+    int sound,
+    Pointer<Int16> samples,
+    int len,
+    int channels,
+    double gain,
+  ) => _playSound(engine, sound, samples, len, channels, gain);
 }
 
 String _frameworkPath() {
@@ -166,3 +292,44 @@ external Pointer<Void> _videoApi(Pointer<NativeEngine> engine);
 
 @Native<Void Function(VoiceBuffer)>(symbol: 'fluxer_voice_buffer_free')
 external void _bufferFree(VoiceBuffer buffer);
+
+@Native<VoiceSoundBuffer Function(Pointer<Uint8>, Size, Uint32, Uint32)>(
+  symbol: 'fluxer_voice_decode_sound',
+)
+external VoiceSoundBuffer _decodeSound(
+  Pointer<Uint8> data,
+  int len,
+  int maxSeconds,
+  int maxChannels,
+);
+
+@Native<Void Function(VoiceSoundBuffer)>(symbol: 'fluxer_voice_sound_free')
+external void _soundFree(VoiceSoundBuffer buffer);
+
+@Native<VoiceBuffer Function(Pointer<Int16>, Size, Uint32)>(
+  symbol: 'fluxer_voice_encode_sound',
+)
+external VoiceBuffer _encodeSound(
+  Pointer<Int16> samples,
+  int len,
+  int channels,
+);
+
+@Native<
+  Bool Function(
+    Pointer<NativeEngine>,
+    Uint32,
+    Pointer<Int16>,
+    Size,
+    Uint32,
+    Float,
+  )
+>(symbol: 'fluxer_voice_play_sound')
+external bool _playSound(
+  Pointer<NativeEngine> engine,
+  int sound,
+  Pointer<Int16> samples,
+  int len,
+  int channels,
+  double gain,
+);

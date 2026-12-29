@@ -32,6 +32,7 @@ abstract final class RouteNames {
   static const guildSettingsRoles = 'guild-settings-roles';
   static const guildSettingsEmoji = 'guild-settings-emoji';
   static const guildSettingsStickers = 'guild-settings-stickers';
+  static const guildSettingsSoundboard = 'guild-settings-soundboard';
   static const guildSettingsModeration = 'guild-settings-moderation';
   static const guildSettingsAuditLog = 'guild-settings-audit-log';
   static const guildSettingsWebhooks = 'guild-settings-webhooks';
@@ -97,6 +98,8 @@ abstract final class RoutePaths {
       '/settings/guild/$guildId/emoji';
   static String guildSettingsStickersPath(String guildId) =>
       '/settings/guild/$guildId/stickers';
+  static String guildSettingsSoundboardPath(String guildId) =>
+      '/settings/guild/$guildId/soundboard';
   static String guildSettingsModerationPath(String guildId) =>
       '/settings/guild/$guildId/moderation';
   static String guildSettingsAuditLogPath(String guildId) =>

@@ -3,8 +3,8 @@ import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
-class GiftSheetFooter extends StatelessWidget {
-  const GiftSheetFooter({required this.actions, super.key});
+class FluxerSheetActions extends StatelessWidget {
+  const FluxerSheetActions({required this.actions, super.key});
 
   final List<Widget> actions;
 

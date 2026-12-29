@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/database/fluxer_database.dart' as database;
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/tile_effect.dart';
 import 'package:fluxer_app/features/voice/domain/desktop_tile_presentation.dart';
 import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
@@ -207,6 +208,13 @@ class VoiceParticipantCard extends ConsumerWidget {
             channelId: call.channelId,
           )
         : null;
+    final Widget? effect = data.isScreenShare
+        ? null
+        : PositionedDirectional(
+            top: SoundboardTileEffect.kInset,
+            end: SoundboardTileEffect.kInset,
+            child: SoundboardTileEffect(userId: tile.data.userId),
+          );
     final VoiceDesktopTilePresentation? desktop = slot.desktopPresentation;
     if (desktop == null) {
       return VoiceTouchTile(
@@ -215,6 +223,7 @@ class VoiceParticipantCard extends ConsumerWidget {
         media: media,
         surfaceColor: surfaceColor,
         overlay: overlay,
+        effect: effect,
       );
     }
     return VoiceDesktopTile(
@@ -245,6 +254,7 @@ class VoiceParticipantCard extends ConsumerWidget {
             )
           : null,
       overlay: overlay,
+      effect: effect,
       extraDeviceCount: tile.extraDeviceCount,
       expandedDeviceCount: tile.expandedDeviceCount,
       onToggleDevices: () => actions.toggleDevices(tile),

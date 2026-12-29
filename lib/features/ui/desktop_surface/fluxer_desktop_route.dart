@@ -29,9 +29,11 @@ class FluxerDesktopAnchoredLayoutDelegate extends SingleChildLayoutDelegate {
     double x;
     double y;
     if (anchorRect != null) {
-      final double gap = placement == FluxerDesktopPlacement.belowCenter
-          ? _kPopoutAnchorGap
-          : _kAnchorGap;
+      final double gap = switch (placement) {
+        FluxerDesktopPlacement.belowCenter => _kPopoutAnchorGap,
+        FluxerDesktopPlacement.aboveCenter => _kPopoutAboveGap,
+        _ => _kAnchorGap,
+      };
       final double above = anchorRect.top - gap - childSize.height;
       final double below = anchorRect.bottom + gap;
       switch (placement) {
@@ -49,6 +51,9 @@ class FluxerDesktopAnchoredLayoutDelegate extends SingleChildLayoutDelegate {
           y = anchorRect.top - _kAnchorGap;
         case FluxerDesktopPlacement.aboveStart:
           x = anchorRect.left;
+          y = above >= edge ? above : below;
+        case FluxerDesktopPlacement.aboveCenter:
+          x = anchorRect.center.dx - childSize.width / 2;
           y = above >= edge ? above : below;
         case FluxerDesktopPlacement.aboveEnd:
           x = anchorRect.right - childSize.width;

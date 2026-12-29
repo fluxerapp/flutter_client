@@ -8,6 +8,8 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/channels/providers/unread_provider.dart';
+import 'package:fluxer_app/features/soundboard/presentation/sheets/picker_sheet.dart';
+import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_variant.dart';
@@ -99,11 +101,12 @@ double voiceChannelControlMorphingCollapsedWidth({
 
 int voiceChannelControlButtonCount({
   required bool canScreenShare,
+  bool hasSoundboard = false,
   StageRole? stageRole,
   bool canManageSpeakers = false,
 }) {
   return switch (stageRole) {
-    null => canScreenShare ? 5 : 4,
+    null => 4 + (canScreenShare ? 1 : 0) + (hasSoundboard ? 1 : 0),
     StageRole.speaker => canScreenShare ? 6 : 5,
     final StageRole role =>
       showsStageHandControl(role: role, canManageSpeakers: canManageSpeakers)
@@ -262,8 +265,10 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
     final Channel? stageChannel = stage == null
         ? null
         : ref.watch(channelByIdProvider(stage.channelId)).value;
+    final bool hasSoundboard = ref.watch(soundboardCallProvider) != null;
     final int buttonCount = voiceChannelControlButtonCount(
       canScreenShare: canScreenShare,
+      hasSoundboard: hasSoundboard,
       stageRole: stageRole,
       canManageSpeakers:
           stage != null &&
@@ -380,6 +385,14 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
             }
           : null,
     );
+    final Widget soundboardButton = _VoiceControlCircle(
+      size: buttonSize,
+      color: context.colors.backgroundTertiary,
+      tooltip: l10n.soundboardTitle,
+      icon: PhosphorIconsBold.waveform,
+      onPressed: () =>
+          onControlPressed(() => unawaited(showSoundboardSheet(context))),
+    );
     List<Widget> buttons(double spacing) {
       final SizedBox gap = SizedBox(width: spacing);
       if (stage == null) {
@@ -390,6 +403,7 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
           gap,
           videoButton,
           if (canScreenShare) ...<Widget>[gap, screenShareButton],
+          if (hasSoundboard) ...<Widget>[gap, soundboardButton],
           gap,
           disconnectButton,
         ];

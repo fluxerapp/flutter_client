@@ -9,6 +9,7 @@ List<GuildPermissionCategorySpec> generateChannelPermissionSpec(
   required bool threads,
   bool stages = false,
   bool polls = false,
+  bool soundboard = false,
 }) {
   if (channelType == ChannelType.guildStageVoice) {
     return _stageChannelPermissionSpec(l10n, polls: polls);
@@ -96,6 +97,10 @@ List<GuildPermissionCategorySpec> generateChannelPermissionSpec(
           _channelEntry(l10n, PermissionBits.connect),
           _channelEntry(l10n, PermissionBits.speak),
           _channelEntry(l10n, PermissionBits.stream),
+          if (soundboard) ...<GuildPermissionEntry>[
+            _channelEntry(l10n, PermissionBits.useSoundboard),
+            _channelEntry(l10n, PermissionBits.useExternalSounds),
+          ],
           _channelEntry(l10n, PermissionBits.useVad),
           _channelEntry(l10n, PermissionBits.prioritySpeaker),
           _channelEntry(l10n, PermissionBits.muteMembers),
@@ -196,6 +201,10 @@ String? channelPermissionDescription(FluxerLocalizations l10n, int permission) {
       l10n.permissionRequestToSpeakChannelDescription,
     PermissionBits.moderateStage =>
       l10n.permissionModerateStageChannelDescription,
+    PermissionBits.useSoundboard =>
+      l10n.permissionUseSoundboardChannelDescription,
+    PermissionBits.useExternalSounds =>
+      l10n.permissionUseExternalSoundsChannelDescription,
     PermissionBits.sendPolls => l10n.permissionCreatePollsChannelDescription,
     PermissionBits.seeVotesOnAnonymousPolls =>
       l10n.permissionSeeVotesOnAnonymousPollsChannelDescription,

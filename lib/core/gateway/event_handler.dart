@@ -114,6 +114,7 @@ class GatewayEventHandler {
     this.onGuildBanRemove,
     this.onWebhooksUpdate,
     this.onEntranceSoundPlay,
+    this.onSoundboardEvent,
     this.resolveParentThreadActor,
     this.openChannelIds,
     this.onThreadMemberListUpdate,
@@ -326,6 +327,8 @@ class GatewayEventHandler {
   final WebhooksUpdateCallback? onWebhooksUpdate;
 
   final EntranceSoundPlayCallback? onEntranceSoundPlay;
+
+  final SoundboardEventCallback? onSoundboardEvent;
 
   final ThreadActor? Function(String guildId, String parentId)?
   resolveParentThreadActor;
@@ -992,7 +995,11 @@ class GatewayEventHandler {
       case final GatewayErrorEvent e:
         talker.warning('[Gateway] Error: [${e.code}] ${e.message}');
         _ctx.emit(() => onGatewayError?.call(e));
-      case SavedMessageCreateEvent() ||
+      case GuildSoundboardSoundUpsertEvent() ||
+          GuildSoundboardSoundDeleteEvent() ||
+          SoundboardSoundsEvent() ||
+          VoiceChannelEffectSendEvent() ||
+          SavedMessageCreateEvent() ||
           SavedMessageDeleteEvent() ||
           FavoriteMemeCreateEvent() ||
           FavoriteMemeUpdateEvent() ||
@@ -1009,6 +1016,7 @@ class GatewayEventHandler {
           );
         }
     }
+    _ctx.emit(() => onSoundboardEvent?.call(event));
   }
 
   late final HandlerContext _ctx = HandlerContext(this);

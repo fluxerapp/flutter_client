@@ -57,6 +57,7 @@ import 'package:fluxer_app/features/settings/presentation/pages/guild/moderation
 import 'package:fluxer_app/features/settings/presentation/pages/guild/nav_page.dart';
 import 'package:fluxer_app/features/settings/presentation/pages/guild/overview_page.dart';
 import 'package:fluxer_app/features/settings/presentation/pages/guild/roles_page.dart';
+import 'package:fluxer_app/features/settings/presentation/pages/guild/soundboard_page.dart';
 import 'package:fluxer_app/features/settings/presentation/pages/guild/stickers_page.dart';
 import 'package:fluxer_app/features/settings/presentation/pages/guild/webhooks_page.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/guild/open_gate.dart';
@@ -565,6 +566,18 @@ GoRouter fluxerRouter(Ref ref) {
           context: context,
           key: state.pageKey,
           child: SettingsStickersPage(
+            guildId: state.pathParameters['guildId'] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/settings/guild/:guildId/soundboard',
+        name: RouteNames.guildSettingsSoundboard,
+        parentNavigatorKey: navigatorKeys.root,
+        pageBuilder: (context, state) => shellMobileRootPushPage(
+          context: context,
+          key: state.pageKey,
+          child: SettingsSoundboardPage(
             guildId: state.pathParameters['guildId'] ?? '',
           ),
         ),

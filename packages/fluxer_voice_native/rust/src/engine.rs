@@ -17,6 +17,7 @@ use crate::event::{CloseReason, ConnectionState, Event, EventSink, Wake};
 use crate::media::hub::AudioHub;
 use crate::media::{MediaCommand, MediaHandle};
 use crate::signalling::{Control, Session, SessionConfig};
+use crate::sound::{Clip, SoundId};
 use crate::video::{DecodeReport, EncodedFrame, VideoSink};
 
 const VOLUME_MAX: f32 = 8.0;
@@ -152,11 +153,7 @@ impl Engine {
                     return;
                 };
                 let source = AudioSource::from(source);
-                let gain = if volume.is_finite() {
-                    volume.clamp(0.0, VOLUME_MAX)
-                } else {
-                    0.0
-                };
+                let gain = clamped_gain(volume);
                 let mut state = self.routes.0.lock();
                 state.volumes.insert((user_id, source), gain);
                 for connection in state.calls() {
@@ -167,6 +164,10 @@ impl Engine {
                     });
                 }
             }
+            Command::SetSoundGain { sound, gain } => {
+                self.hub.set_sound_gain(sound, clamped_gain(gain));
+            }
+            Command::StopSound { sound } => self.hub.stop_sound(sound),
             Command::SetReceiveOnly {
                 connection,
                 receive_only,
@@ -191,6 +192,10 @@ impl Engine {
                 published,
             } => self.send(connection, |track| Control::Publish(track, published)),
         }
+    }
+
+    pub fn play_sound(&self, sound: SoundId, clip: Clip, gain: f32) -> bool {
+        self.hub.play_sound(sound, clip, clamped_gain(gain))
     }
 
     fn connect(&self, mut request: ConnectRequest) {
@@ -285,6 +290,14 @@ impl Engine {
 
     pub fn video(&self) -> &VideoSink {
         &self.video
+    }
+}
+
+fn clamped_gain(volume: f32) -> f32 {
+    if volume.is_finite() {
+        volume.clamp(0.0, VOLUME_MAX)
+    } else {
+        0.0
     }
 }
 

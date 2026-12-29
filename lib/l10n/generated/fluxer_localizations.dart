@@ -38623,6 +38623,474 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'This account\'s own mention filters hide some mentions here.'**
   String get inboxMentionsHidden;
+
+  /// Title of the soundboard that plays short sounds for everyone in the voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Soundboard'**
+  String get soundboardTitle;
+
+  /// Heading of the soundboard section with the sounds every user can play.
+  ///
+  /// In en, this message translates to:
+  /// **'Default sounds'**
+  String get soundboardDefaultSounds;
+
+  /// Button that plays a soundboard sound only for you, without sending it to the channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get soundboardPreview;
+
+  /// Screen reader label of the button that plays a soundboard sound only for you.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview: {name}'**
+  String soundboardPreviewSound(String name);
+
+  /// Screen reader hint of a sound in the soundboard that plays when it is activated.
+  ///
+  /// In en, this message translates to:
+  /// **'Play for everyone in the call'**
+  String get soundboardPlayHint;
+
+  /// Short explanation at the top of the soundboard on phones and tablets.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to play for everyone. Hold to hear it just for you.'**
+  String get soundboardHoldHint;
+
+  /// Notice in the soundboard when the user cannot play sounds in this voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to use the soundboard here.'**
+  String get soundboardNoPermission;
+
+  /// Notice in the soundboard when the user is deafened, server muted or suppressed and so cannot play sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t play sounds while you\'re deafened or muted by a moderator.'**
+  String get soundboardVoiceBlocked;
+
+  /// Empty state of the soundboard when no community or default sounds are available.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no sounds here yet.'**
+  String get soundboardEmpty;
+
+  /// Placeholder of the search field in the soundboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Search sounds'**
+  String get soundboardSearch;
+
+  /// Shown in the soundboard when no sound name matches the search text.
+  ///
+  /// In en, this message translates to:
+  /// **'No sounds match your search.'**
+  String get soundboardNoResults;
+
+  /// Error toast when sending a soundboard sound to the voice channel fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t play that sound.'**
+  String get soundboardSendFailed;
+
+  /// Shown for a greyed-out soundboard sound that the user cannot play in the current voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'This sound can\'t be played here.'**
+  String get soundboardUnavailable;
+
+  /// Voice menu checkbox label that locally silences a user's soundboard and entrance sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute soundboard'**
+  String get soundboardMuteUser;
+
+  /// Slider label for how loud soundboard and entrance sounds play for you.
+  ///
+  /// In en, this message translates to:
+  /// **'Soundboard volume'**
+  String get soundboardVolume;
+
+  /// Heading of the slot counter in the community soundboard settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Soundboard sounds'**
+  String get soundboardSlots;
+
+  /// Button that uploads a new sound in the community soundboard settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload sound'**
+  String get soundboardUpload;
+
+  /// Description of the upload limits in the community soundboard settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds can be up to 5.2 seconds long. Longer files can be trimmed before upload, and every sound is saved as a small Ogg file.'**
+  String get soundboardUploadRequirements;
+
+  /// Title of the error shown when the community has no free soundboard slots.
+  ///
+  /// In en, this message translates to:
+  /// **'No sound slots available'**
+  String get soundboardNoSlotsTitle;
+
+  /// Body of the error shown when the community has no free soundboard slots. Do not suggest upgrades.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t add more sounds. Delete a sound to make room.'**
+  String get soundboardNoSlotsDescription;
+
+  /// Error text in the community soundboard settings when the sound list fails to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the sounds. Try again later.'**
+  String get soundboardLoadFailed;
+
+  /// Empty state of the community soundboard settings.
+  ///
+  /// In en, this message translates to:
+  /// **'This community has no sounds yet.'**
+  String get soundboardGuildEmpty;
+
+  /// Secondary text under a soundboard sound name showing the person who uploaded it.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by {username}'**
+  String soundboardAddedBy(String username);
+
+  /// Secondary text for a soundboard sound past the slot limit of the community, so it cannot be played.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available with the current number of slots'**
+  String get soundboardOverSlots;
+
+  /// Screen reader label of the button that edits a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit: {name}'**
+  String soundboardEditSoundLabel(String name);
+
+  /// Screen reader label of the button that deletes a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete: {name}'**
+  String soundboardDeleteSoundLabel(String name);
+
+  /// Title of the confirmation for deleting a sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete sound'**
+  String get soundboardDeleteTitle;
+
+  /// Body of the confirmation for deleting a community soundboard sound. {name} is the sound name.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? It will stop playing for everyone and anyone using it as an entrance sound loses it.'**
+  String soundboardDeleteDescription(String name);
+
+  /// Error toast when deleting a community soundboard sound fails. {detail} is the reason from the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the sound. {detail}'**
+  String soundboardDeleteFailed(String detail);
+
+  /// Title of the form that uploads a new soundboard sound for a community and sets its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sound'**
+  String get soundboardAddTitle;
+
+  /// Title of the form that edits an existing soundboard sound of a community.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit sound'**
+  String get soundboardEditTitle;
+
+  /// Label of the soundboard sound name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get soundboardNameLabel;
+
+  /// Label of the soundboard sound emoji picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get soundboardEmojiLabel;
+
+  /// Screen reader label of the button that opens the emoji picker for a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an emoji'**
+  String get soundboardPickEmoji;
+
+  /// Button that clears the emoji of a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get soundboardRemoveEmoji;
+
+  /// Label of the slider that sets how loud a soundboard sound plays for everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get soundboardVolumeLabel;
+
+  /// Primary button that uploads a new soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get soundboardUploadAction;
+
+  /// Error toast when creating or editing a soundboard sound fails. {detail} is the reason from the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the sound. {detail}'**
+  String soundboardSaveFailed(String detail);
+
+  /// Title of the form that crops an audio file down to the soundboard sound length limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim sound'**
+  String get soundboardTrimTitle;
+
+  /// Help text in the soundboard sound trimmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the handles to choose up to 5.2 seconds of audio. The selected region is what gets uploaded.'**
+  String get soundboardTrimHelp;
+
+  /// Primary button that accepts the selected part of the audio in the soundboard sound trimmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Use selection'**
+  String get soundboardTrimUse;
+
+  /// Button that plays the selected part of the audio in the soundboard sound trimmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Play selection'**
+  String get soundboardTrimPlay;
+
+  /// Length of the selected part of the audio in the soundboard sound trimmer. Both values are durations such as 2.50s.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection: {length} (max {limit})'**
+  String soundboardTrimSelection(String length, String limit);
+
+  /// Start and end of the selected part of the audio in the soundboard sound trimmer. Both values are durations such as 2.50s.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} → {end}'**
+  String soundboardTrimRange(String start, String end);
+
+  /// A duration in seconds, written as short as possible. {seconds} is a formatted number such as 2.50.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String soundboardTrimSeconds(String seconds);
+
+  /// Error in the soundboard sound trimmer when the converted sound is too large. {limit} is a file size.
+  ///
+  /// In en, this message translates to:
+  /// **'Trimmed clip is over the {limit} size limit. Try a shorter selection.'**
+  String soundboardTrimTooLarge(String limit);
+
+  /// Error in the soundboard sound trimmer when the chosen file is not readable audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not decode this audio file.'**
+  String get soundboardTrimDecodeFailed;
+
+  /// Screen reader label for the draggable start handle in the audio waveform.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection start'**
+  String get soundboardTrimStart;
+
+  /// Screen reader label for the draggable end handle in the audio waveform.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection end'**
+  String get soundboardTrimEnd;
+
+  /// Permission name: allows playing soundboard sounds in voice channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Use soundboard'**
+  String get permissionUseSoundboard;
+
+  /// Permission description for Use soundboard at community scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Play sounds from the soundboard in voice channels.'**
+  String get permissionUseSoundboardDescription;
+
+  /// Permission description for Use soundboard at channel scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Play sounds from the soundboard in this voice channel.'**
+  String get permissionUseSoundboardChannelDescription;
+
+  /// Permission name: allows playing soundboard sounds from other communities.
+  ///
+  /// In en, this message translates to:
+  /// **'Use external sounds'**
+  String get permissionUseExternalSounds;
+
+  /// Permission description for Use external sounds at community scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Play soundboard sounds from other communities in voice channels.'**
+  String get permissionUseExternalSoundsDescription;
+
+  /// Permission description for Use external sounds at channel scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Play soundboard sounds from other communities in this voice channel.'**
+  String get permissionUseExternalSoundsChannelDescription;
+
+  /// Premium perk about soundboard sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Use soundboard sounds from your communities in any voice channel or call'**
+  String get premiumPagePerkSoundboard;
+
+  /// Switch label in the entrance sound settings. Turns custom entrance sounds of other people in your voice channel on or off.
+  ///
+  /// In en, this message translates to:
+  /// **'Play other people\'s entrance sounds'**
+  String get joinSoundPlayOthers;
+
+  /// Description of the switch for other people's entrance sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'When this is off, you hear only the regular join sound.'**
+  String get joinSoundPlayOthersDescription;
+
+  /// Label of the select that chooses your entrance sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get joinSoundLabel;
+
+  /// Option that turns the entrance sound off.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get joinSoundNone;
+
+  /// Option shown when the chosen entrance sound no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound not available'**
+  String get joinSoundMissing;
+
+  /// Description of an entrance sound option every user can use.
+  ///
+  /// In en, this message translates to:
+  /// **'Default sound'**
+  String get joinSoundDefault;
+
+  /// Description of an entrance sound option uploaded before entrance sounds moved to the soundboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Your earlier entrance sound'**
+  String get joinSoundEarlier;
+
+  /// Hint under the entrance sound for all communities.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays when you join a voice channel in a community that has no entrance sound of its own.'**
+  String get joinSoundAllHint;
+
+  /// Hint under the entrance sound of one community.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays when you join a voice channel in this community.'**
+  String get joinSoundGuildHint;
+
+  /// Hint when the selected community has no entrance sound of its own and the one for all communities applies.
+  ///
+  /// In en, this message translates to:
+  /// **'This community uses your entrance sound for all communities.'**
+  String get joinSoundInheritedHint;
+
+  /// Heading of the list of entrance sounds uploaded before entrance sounds moved to the soundboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Your earlier entrance sounds'**
+  String get joinSoundEarlierTitle;
+
+  /// Hint under the heading of the earlier entrance sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can use these, and only as your entrance sound.'**
+  String get joinSoundEarlierHint;
+
+  /// Button that makes an earlier entrance sound your entrance sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get joinSoundUse;
+
+  /// Screen reader label of the button that makes an earlier entrance sound your entrance sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Use: {name}'**
+  String joinSoundUseLabel(String name);
+
+  /// Body of the confirmation for deleting an earlier entrance sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? This can\'t be undone, and earlier entrance sounds can\'t be added again.'**
+  String joinSoundDeleteDescription(String name);
+
+  /// Toast after choosing an entrance sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance sound saved'**
+  String get joinSoundSaved;
+
+  /// Error toast when choosing an entrance sound fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your entrance sound.'**
+  String get joinSoundSaveFailed;
+
+  /// Toast after deleting an earlier entrance sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound deleted'**
+  String get joinSoundDeleted;
+
+  /// Error toast when deleting an earlier entrance sound fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete that sound.'**
+  String get joinSoundDeleteFailed;
+
+  /// Title of the card that explains entrance sounds need the premium plan. {premiumProductName} is the plan name.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance sounds with {premiumProductName}'**
+  String joinSoundPremiumTitle(String premiumProductName);
+
+  /// Body of the card that explains entrance sounds need the premium plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a soundboard sound that plays for everyone when you join a voice channel.'**
+  String get joinSoundPremiumDescription;
+
+  /// Shown in the entrance sound settings when the instance has no entrance sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance sounds are not enabled on this instance.'**
+  String get joinSoundDisabled;
 }
 
 class _FluxerLocalizationsDelegate

@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/input/utils/custom_keybind_chips.dart';
 import 'package:fluxer_app/features/input/utils/keybind_action_labels.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/keybinds/options_button.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/keybinds/row_menus.dart';
+import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -24,9 +25,14 @@ const Set<KeybindAction> _kUnassignableActions = <KeybindAction>{
   KeybindAction.miscOpenContextMenu,
 };
 
-List<KeybindAction> assignableKeybindActions() => KeybindAction.values
-    .where((KeybindAction action) => !_kUnassignableActions.contains(action))
-    .toList(growable: false);
+List<KeybindAction> assignableKeybindActions({required bool soundboard}) =>
+    KeybindAction.values
+        .where(
+          (KeybindAction action) =>
+              !_kUnassignableActions.contains(action) &&
+              (soundboard || action != KeybindAction.voiceToggleSoundboard),
+        )
+        .toList(growable: false);
 
 bool _combosConflict(StoredKeybindCombo a, StoredKeybindCombo b) {
   if (!a.hasTriggerInput || !b.hasTriggerInput) {
@@ -232,7 +238,9 @@ class _CustomKeybindRow extends ConsumerWidget {
                     searchHint: l10n.keybindsSearchShortcuts,
                     items: [
                       for (final KeybindAction option
-                          in assignableKeybindActions())
+                          in assignableKeybindActions(
+                            soundboard: ref.watch(userSoundboardActiveProvider),
+                          ))
                         FluxerSelectItem<KeybindAction>(
                           value: option,
                           label: keybindActionLabel(l10n, option),

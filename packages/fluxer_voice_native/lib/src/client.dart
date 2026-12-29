@@ -7,6 +7,7 @@ import 'package:fluxer_voice_native/src/event.dart';
 import 'package:fluxer_voice_native/src/host.dart';
 import 'package:fluxer_voice_native/src/microphone.dart';
 import 'package:fluxer_voice_native/src/native/engine.dart';
+import 'package:fluxer_voice_native/src/sound.dart';
 import 'package:fluxer_voice_native/src/video.dart';
 
 enum EngineConnectionKind {
@@ -78,6 +79,23 @@ class EngineVideoWant {
   };
 }
 
+class EngineSound {
+  EngineSound._(this._client, this._id);
+
+  final EngineClient _client;
+  final int _id;
+  final Completer<void> _ended = Completer<void>();
+
+  Future<void> get ended => _ended.future;
+
+  void setGain(double gain) => _client._send(
+    'set_sound_gain',
+    <String, Object?>{'sound': _id, 'gain': gain},
+  );
+
+  void stop() => _client._send('stop_sound', <String, Object?>{'sound': _id});
+}
+
 class EngineClient implements EngineHostListener, EngineVideoViews {
   @visibleForTesting
   EngineClient(this._backend, this._host) {
@@ -86,6 +104,8 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
       final EngineEvent? event = EngineEvent.parse(json);
       if (event is EngineViewSizeEvent) {
         onViewSize(event.viewId, event.width, event.height);
+      } else if (event is EngineSoundEndedEvent) {
+        _sounds.remove(event.sound)?._ended.complete();
       } else if (event != null) {
         _events.add(event);
       }
@@ -129,7 +149,9 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
   final StreamController<EngineEvent> _events =
       StreamController<EngineEvent>.broadcast(sync: true);
   late final StreamSubscription<Map<String, Object?>> _subscription;
+  final Map<int, EngineSound> _sounds = <int, EngineSound>{};
   int _lastConnection = 0;
+  int _lastSound = 0;
 
   Stream<EngineEvent> get events => _events.stream;
 
@@ -258,6 +280,15 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
     });
   }
 
+  EngineSound? playSound(SoundClip clip, {required double gain}) {
+    final EngineSound sound = EngineSound._(this, ++_lastSound);
+    if (!_backend.playSound(sound._id, clip, gain)) {
+      return null;
+    }
+    _sounds[sound._id] = sound;
+    return sound;
+  }
+
   void setReceiveOnly(int connection, {required bool receiveOnly}) {
     _send('set_receive_only', <String, Object?>{
       'connection': connection,
@@ -327,6 +358,10 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
     await _subscription.cancel();
     _host.setListener(null);
     _views.clear();
+    for (final EngineSound sound in _sounds.values) {
+      sound._ended.complete();
+    }
+    _sounds.clear();
     await _host.detach();
     _backend.dispose();
     await _events.close();

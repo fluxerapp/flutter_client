@@ -2,7 +2,8 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
-use std::time::Duration;
+use std::thread;
+use std::time::{Duration, Instant};
 
 use crate::audio::io::{EchoCanceller, InputChannels, RemotePacket};
 use fluxer_voice_client_core::playout::PlayoutStreamConfig;
@@ -13,6 +14,11 @@ use crate::command::ConnectionHandle;
 use crate::event::{AudioFault, Event, EventSink};
 use crate::host::audio::{AudioDevices, AudioFailure, AudioProcessing, DeviceChoice, NativeAudio};
 use crate::host::capture::DeviceFrame;
+use crate::sound::{Clip, Mixer, SAMPLE_RATE, SoundId};
+
+const SOUND_BLOCK_FRAMES: usize = SAMPLE_RATE as usize / 100;
+const SOUND_LEAD: Duration = Duration::from_millis(60);
+const SOUND_POLL: Duration = Duration::from_millis(5);
 
 pub struct AudioHub {
     state: Mutex<HubState>,
@@ -35,6 +41,8 @@ struct HubState {
     next_stream: u32,
     capturer: Option<ConnectionHandle>,
     suspended: bool,
+    sounds: Mixer,
+    sounds_running: bool,
 }
 
 impl AudioHub {
@@ -51,6 +59,8 @@ impl AudioHub {
                 next_stream: 0,
                 capturer: None,
                 suspended: false,
+                sounds: Mixer::default(),
+                sounds_running: false,
             }),
             events,
         })
@@ -118,6 +128,52 @@ impl AudioHub {
             self.events.post(Event::AudioFault { fault });
         }
         state.audio.echo_canceller()
+    }
+
+    pub fn play_sound(self: &Arc<Self>, id: SoundId, clip: Clip, gain: f32) -> bool {
+        let mut state = self.state.lock();
+        if !state.can_play() {
+            return false;
+        }
+        if !state.sounds_running {
+            let hub = Arc::clone(self);
+            let feeder = thread::Builder::new()
+                .name("fluxer-voice-sounds".to_owned())
+                .spawn(move || hub.feed_sounds());
+            if feeder.is_err() {
+                return false;
+            }
+            state.sounds_running = true;
+        }
+        state.sounds.play(id, clip, gain);
+        true
+    }
+
+    pub fn set_sound_gain(&self, id: SoundId, gain: f32) {
+        self.state.lock().sounds.set_gain(id, gain);
+    }
+
+    pub fn stop_sound(&self, id: SoundId) {
+        self.state.lock().sounds.stop(id);
+    }
+
+    fn feed_sounds(&self) {
+        let mut clock = SoundClock::start();
+        let mut running = true;
+        while running {
+            self.poll();
+            let ended = {
+                let mut state = self.state.lock();
+                running = state.feed_sounds(&mut clock);
+                state.sounds.take_ended()
+            };
+            for sound in ended {
+                self.events.post(Event::SoundEnded { sound });
+            }
+            if running {
+                thread::sleep(SOUND_POLL);
+            }
+        }
     }
 
     pub fn drain_capture(&self, connection: ConnectionHandle, frame: &mut DeviceFrame) -> bool {
@@ -242,7 +298,53 @@ impl AudioHub {
     }
 }
 
+struct SoundClock {
+    started: Instant,
+    pushed: Duration,
+    block: Option<Vec<i16>>,
+}
+
+impl SoundClock {
+    fn start() -> Self {
+        Self {
+            started: Instant::now(),
+            pushed: Duration::ZERO,
+            block: None,
+        }
+    }
+}
+
 impl HubState {
+    fn can_play(&self) -> bool {
+        !self.suspended && !self.users.is_empty()
+    }
+
+    fn feed_sounds(&mut self, clock: &mut SoundClock) -> bool {
+        if !self.can_play() {
+            self.sounds.clear();
+        }
+        let elapsed = clock.started.elapsed();
+        clock.pushed = clock.pushed.max(elapsed);
+        while clock.pushed < elapsed + SOUND_LEAD {
+            let block = match clock.block.take() {
+                Some(block) => block,
+                None if self.sounds.is_idle() => break,
+                None => {
+                    let mut block = vec![0; SOUND_BLOCK_FRAMES * 2];
+                    self.sounds.render(&mut block);
+                    block
+                }
+            };
+            if !self.audio.push_local(2, &block) {
+                clock.block = Some(block);
+                break;
+            }
+            clock.pushed += Duration::from_millis(10);
+        }
+        self.sounds_running = self.can_play() && (clock.block.is_some() || !self.sounds.is_idle());
+        self.sounds_running
+    }
+
     fn collect(&mut self) {
         self.edges.clear();
         self.stats.clear();

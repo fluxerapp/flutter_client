@@ -18,6 +18,8 @@ import 'package:fluxer_app/features/profile/presentation/menus/items/sheet_heade
 import 'package:fluxer_app/features/profile/utils/menu_capabilities.dart';
 import 'package:fluxer_app/features/profile/utils/user_menu_state.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/mute_item.dart';
+import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/participant_menu_surface.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/camera_preview/modal.dart';
@@ -278,7 +280,10 @@ List<Widget> buildVoiceParticipantMenuItems(
               .setMuted(userId, muted: !capabilities.isLocallyMuted),
         ),
       ),
-      voiceEntranceSoundSubmenuItem(l10n, ref, userId: userId),
+      if (ref.watch(soundboardCallProvider) == null)
+        voiceEntranceSoundSubmenuItem(l10n, ref, userId: userId)
+      else
+        soundboardMuteItem(l10n, ref, userId: userId),
     ],
     if (capabilities.canFocus)
       FluxerMenuItem(

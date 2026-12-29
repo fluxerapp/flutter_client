@@ -13,6 +13,7 @@ use crate::engine::Engine;
 use crate::event::{PostToDart, Wake};
 use crate::media::MediaCommand;
 use crate::screen_audio::{SCREEN_AUDIO_SAMPLE_RATE_HZ, ScreenAudioPcm};
+use crate::sound::{self, Clip, SoundId};
 use crate::video::{ControlCallback, DecodeReport, EncodedFrame, FrameCallback, VideoCallbacks};
 
 pub const ABI_VERSION: u32 = 1;
@@ -118,6 +119,91 @@ pub unsafe extern "C" fn fluxer_voice_buffer_free(buffer: Buffer) {
     if !buffer.data.is_null() {
         drop(unsafe { Box::from_raw(ptr::slice_from_raw_parts_mut(buffer.data, buffer.len)) });
     }
+}
+
+#[repr(C)]
+pub struct SoundBuffer {
+    data: *mut i16,
+    len: usize,
+    channels: u32,
+}
+
+impl SoundBuffer {
+    const EMPTY: Self = Self {
+        data: ptr::null_mut(),
+        len: 0,
+        channels: 0,
+    };
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fluxer_voice_decode_sound(
+    data: *const u8,
+    len: usize,
+    seconds_max: u32,
+    channels_max: u32,
+) -> SoundBuffer {
+    if data.is_null() {
+        return SoundBuffer::EMPTY;
+    }
+    guarded(SoundBuffer::EMPTY, || {
+        let bytes = unsafe { slice::from_raw_parts(data, len) }.to_vec();
+        sound::decode(bytes, seconds_max, channels_max).map_or(SoundBuffer::EMPTY, |clip| {
+            let samples = clip.samples.into_boxed_slice();
+            let len = samples.len();
+            SoundBuffer {
+                data: Box::into_raw(samples).cast(),
+                len,
+                channels: clip.channels as u32,
+            }
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fluxer_voice_sound_free(buffer: SoundBuffer) {
+    if !buffer.data.is_null() {
+        drop(unsafe { Box::from_raw(ptr::slice_from_raw_parts_mut(buffer.data, buffer.len)) });
+    }
+}
+
+unsafe fn clip_from(samples: *const i16, len: usize, channels: u32) -> Option<Clip> {
+    if samples.is_null() {
+        return None;
+    }
+    let samples = unsafe { slice::from_raw_parts(samples, len) }.to_vec();
+    Clip::new(channels as usize, samples)
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fluxer_voice_encode_sound(
+    samples: *const i16,
+    len: usize,
+    channels: u32,
+) -> Buffer {
+    guarded(Buffer::EMPTY, || {
+        unsafe { clip_from(samples, len, channels) }
+            .and_then(|clip| sound::encode(&clip))
+            .map_or(Buffer::EMPTY, Buffer::from_bytes)
+    })
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fluxer_voice_play_sound(
+    engine: *const Engine,
+    sound: SoundId,
+    samples: *const i16,
+    len: usize,
+    channels: u32,
+    gain: f32,
+) -> bool {
+    if engine.is_null() {
+        return false;
+    }
+    guarded(false, || {
+        unsafe { clip_from(samples, len, channels) }
+            .is_some_and(|clip| unsafe { &*engine }.play_sound(sound, clip, gain))
+    })
 }
 
 #[unsafe(no_mangle)]

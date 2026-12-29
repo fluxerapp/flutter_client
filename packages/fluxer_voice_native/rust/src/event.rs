@@ -9,6 +9,7 @@ use parking_lot::Mutex;
 use serde::Serialize;
 
 use crate::command::{AudioSourceName, ConnectionHandle};
+use crate::sound::SoundId;
 
 const EVENTS_QUEUED_MAX: usize = 4_096;
 
@@ -157,6 +158,9 @@ pub enum Event {
         connection: ConnectionHandle,
         #[serde(flatten)]
         snapshot: DirectSnapshot,
+    },
+    SoundEnded {
+        sound: SoundId,
     },
     AudioFault {
         fault: AudioFault,

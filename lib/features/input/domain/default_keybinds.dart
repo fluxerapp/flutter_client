@@ -48,6 +48,7 @@ const int kChatMarkChannelReadPriority = 10;
 List<DefaultKeybind> buildDefaultKeybinds({
   bool tabs = false,
   bool accounts = false,
+  bool soundboard = false,
 }) {
   return <DefaultKeybind>[
     DefaultKeybind(
@@ -464,11 +465,12 @@ List<DefaultKeybind> buildDefaultKeybinds({
       combo: startDmCallComboForLayout(),
       section: KeybindSection.voiceAndVideo,
     ),
-    const DefaultKeybind(
-      action: KeybindAction.voiceToggleSoundboard,
-      combo: KeybindCombo(key: 'b', ctrlOrMeta: true, shift: true),
-      section: KeybindSection.voiceAndVideo,
-    ),
+    if (soundboard)
+      const DefaultKeybind(
+        action: KeybindAction.voiceToggleSoundboard,
+        combo: KeybindCombo(key: 'b', ctrlOrMeta: true, shift: true),
+        section: KeybindSection.voiceAndVideo,
+      ),
     const DefaultKeybind(
       action: KeybindAction.voiceToggleCompactCallView,
       combo: KeybindCombo(

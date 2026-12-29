@@ -13,6 +13,9 @@ import 'package:fluxer_app/features/settings/presentation/widgets/voice_push_to_
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_prompts_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/settings/join_sound_section.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/settings/volume_slider.dart';
+import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
@@ -156,6 +159,7 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
     final VoicePromptsPreferences promptsNotifier = ref.read(
       voicePromptsPreferencesProvider.notifier,
     );
+    final bool soundboard = ref.watch(userSoundboardActiveProvider);
     final bool canSwitchSpeaker = AudioManager.instance.canSwitchSpeakerphone;
     final bool useNativeVoiceAudioRoutePicker =
         showNativeVoiceAudioRoutePicker();
@@ -253,6 +257,11 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
                   ),
                 ],
               ),
+              if (soundboard)
+                FluxerSettingsSubsection(
+                  title: l10n.soundboardVolume,
+                  children: const <Widget>[SoundboardVolumeSlider()],
+                ),
               if (!isTouchPrimaryInput(ref))
                 FluxerSettingsSubsection(
                   title: l10n.audioAndVideoInputModeTitle,
@@ -269,7 +278,12 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
               FluxerSettingsSubsection(
                 title: l10n.entranceSoundSectionTitle,
                 description: l10n.entranceSoundSectionDescription,
-                children: const <Widget>[VoiceEntranceSoundSection()],
+                children: <Widget>[
+                  if (soundboard)
+                    const JoinSoundSection()
+                  else
+                    const VoiceEntranceSoundSection(),
+                ],
               ),
             ],
           ),

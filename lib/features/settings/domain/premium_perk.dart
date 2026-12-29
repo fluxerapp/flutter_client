@@ -11,4 +11,5 @@ enum PremiumPerk {
   customTag,
   profileBadge,
   entranceSound,
+  soundboard,
 }
