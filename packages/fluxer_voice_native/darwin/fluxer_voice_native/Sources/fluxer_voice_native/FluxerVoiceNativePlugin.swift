@@ -17,6 +17,7 @@ public final class FluxerVoiceNativePlugin: NSObject, FlutterPlugin {
   private let streams = VideoStreams()
   private var views: [Int64: VideoView] = [:]
   private var captures: [Int64: ActiveCapture] = [:]
+  private var trackSnapshot: TrackSnapshot?
   #if os(iOS)
     private lazy var audioSession = CallAudioSession { [weak self] active in
       self?.events.onAudioActive(active: active) { _ in }
@@ -199,6 +200,30 @@ extension FluxerVoiceNativePlugin: EngineHostApi {
     let capture = captures.removeValue(forKey: connection)
     lock.unlock()
     capture?.stop()
+  }
+
+  func snapshotTrack(
+    trackId: String, maxLongEdge: Int64,
+    completion: @escaping (Result<VideoSnapshot?, Error>) -> Void
+  ) {
+    trackSnapshot?.cancel()
+    trackSnapshot = TrackSnapshot(trackId: trackId, maxLongEdge: Int(maxLongEdge)) {
+      [weak self] finished, snapshot in
+      if let self, self.trackSnapshot === finished {
+        self.trackSnapshot = nil
+      }
+      completion(.success(snapshot))
+    }
+    if trackSnapshot == nil {
+      completion(.success(nil))
+    }
+  }
+
+  func snapshotScreen(
+    connection: Int64, maxLongEdge: Int64,
+    completion: @escaping (Result<VideoSnapshot?, Error>) -> Void
+  ) {
+    completion(.success(nil))
   }
 
   private func attached() throws -> EngineLibrary {

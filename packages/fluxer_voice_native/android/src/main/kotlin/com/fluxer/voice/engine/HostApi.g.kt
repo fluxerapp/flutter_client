@@ -247,12 +247,66 @@ data class CaptureSettings (
     return "CaptureSettings(maxLongEdge=$maxLongEdge, maxFramerate=$maxFramerate, bitrate=$bitrate, shareAudio=$shareAudio, audioTrackId=$audioTrackId)"
   }
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class VideoSnapshot (
+  val width: Long,
+  val height: Long,
+  val rotation: Long,
+  val pixels: ByteArray
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): VideoSnapshot {
+      val width = pigeonVar_list[0] as Long
+      val height = pigeonVar_list[1] as Long
+      val rotation = pigeonVar_list[2] as Long
+      val pixels = pigeonVar_list[3] as ByteArray
+      return VideoSnapshot(width, height, rotation, pixels)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      width,
+      height,
+      rotation,
+      pixels,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as VideoSnapshot
+    return HostApiPigeonUtils.deepEquals(this.width, other.width) && HostApiPigeonUtils.deepEquals(this.height, other.height) && HostApiPigeonUtils.deepEquals(this.rotation, other.rotation) && HostApiPigeonUtils.deepEquals(this.pixels, other.pixels)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + HostApiPigeonUtils.deepHash(this.width)
+    result = 31 * result + HostApiPigeonUtils.deepHash(this.height)
+    result = 31 * result + HostApiPigeonUtils.deepHash(this.rotation)
+    result = 31 * result + HostApiPigeonUtils.deepHash(this.pixels)
+    return result
+  }
+  override fun toString(): String {
+    return "VideoSnapshot(width=$width, height=$height, rotation=$rotation, pixels=${pixels.contentToString()})"
+  }
+}
 private open class HostApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
       129.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           CaptureSettings.fromList(it)
+        }
+      }
+      130.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VideoSnapshot.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -262,6 +316,10 @@ private open class HostApiPigeonCodec : StandardMessageCodec() {
     when (value) {
       is CaptureSettings -> {
         stream.write(129)
+        writeValue(stream, value.toList())
+      }
+      is VideoSnapshot -> {
+        stream.write(130)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -285,6 +343,8 @@ interface EngineHostApi {
   fun updateCapture(connection: Long, settings: CaptureSettings)
   fun moveCapture(from: Long, to: Long)
   fun stopCapture(connection: Long)
+  fun snapshotTrack(trackId: String, maxLongEdge: Long, callback: (Result<VideoSnapshot?>) -> Unit)
+  fun snapshotScreen(connection: Long, maxLongEdge: Long, callback: (Result<VideoSnapshot?>) -> Unit)
 
   companion object {
     /** The codec used by EngineHostApi. */
@@ -525,6 +585,48 @@ interface EngineHostApi {
               HostApiPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.snapshotTrack$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val trackIdArg = args[0] as String
+            val maxLongEdgeArg = args[1] as Long
+            api.snapshotTrack(trackIdArg, maxLongEdgeArg) { result: Result<VideoSnapshot?> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(HostApiPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(HostApiPigeonUtils.wrapResult(data))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.snapshotScreen$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val connectionArg = args[0] as Long
+            val maxLongEdgeArg = args[1] as Long
+            api.snapshotScreen(connectionArg, maxLongEdgeArg) { result: Result<VideoSnapshot?> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(HostApiPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(HostApiPigeonUtils.wrapResult(data))
+              }
+            }
           }
         } else {
           channel.setMessageHandler(null)

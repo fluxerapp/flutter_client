@@ -461,6 +461,110 @@ size_t PigeonInternalDeepHash(const CaptureSettings& v) {
   return v.Hash();
 }
 
+// VideoSnapshot
+
+VideoSnapshot::VideoSnapshot(
+  int64_t width,
+  int64_t height,
+  int64_t rotation,
+  const std::vector<uint8_t>& pixels)
+ : width_(width),
+    height_(height),
+    rotation_(rotation),
+    pixels_(pixels) {}
+
+int64_t VideoSnapshot::width() const {
+  return width_;
+}
+
+void VideoSnapshot::set_width(int64_t value_arg) {
+  width_ = value_arg;
+}
+
+
+int64_t VideoSnapshot::height() const {
+  return height_;
+}
+
+void VideoSnapshot::set_height(int64_t value_arg) {
+  height_ = value_arg;
+}
+
+
+int64_t VideoSnapshot::rotation() const {
+  return rotation_;
+}
+
+void VideoSnapshot::set_rotation(int64_t value_arg) {
+  rotation_ = value_arg;
+}
+
+
+const std::vector<uint8_t>& VideoSnapshot::pixels() const {
+  return pixels_;
+}
+
+void VideoSnapshot::set_pixels(const std::vector<uint8_t>& value_arg) {
+  pixels_ = value_arg;
+}
+
+
+EncodableList VideoSnapshot::ToEncodableList() const {
+  EncodableList list;
+  list.reserve(4);
+  list.push_back(EncodableValue(width_));
+  list.push_back(EncodableValue(height_));
+  list.push_back(EncodableValue(rotation_));
+  list.push_back(EncodableValue(pixels_));
+  return list;
+}
+
+VideoSnapshot VideoSnapshot::FromEncodableList(const EncodableList& list) {
+  VideoSnapshot decoded(
+    std::get<int64_t>(list[0]),
+    std::get<int64_t>(list[1]),
+    std::get<int64_t>(list[2]),
+    std::get<std::vector<uint8_t>>(list[3]));
+  return decoded;
+}
+
+bool VideoSnapshot::operator==(const VideoSnapshot& other) const {
+  return PigeonInternalDeepEquals(width_, other.width_) && PigeonInternalDeepEquals(height_, other.height_) && PigeonInternalDeepEquals(rotation_, other.rotation_) && PigeonInternalDeepEquals(pixels_, other.pixels_);
+}
+
+bool VideoSnapshot::operator!=(const VideoSnapshot& other) const {
+  return !(*this == other);
+}
+
+size_t VideoSnapshot::Hash() const {
+  size_t result = 1;
+  result = result * 31 + PigeonInternalDeepHash(width_);
+  result = result * 31 + PigeonInternalDeepHash(height_);
+  result = result * 31 + PigeonInternalDeepHash(rotation_);
+  result = result * 31 + PigeonInternalDeepHash(pixels_);
+  return result;
+}
+
+std::ostream& operator<<(
+  std::ostream& os,
+  const VideoSnapshot& obj) {
+  os << "VideoSnapshot(";
+  os << "width: ";
+  os << PigeonInternalToString(obj.width_);
+  os << ", height: ";
+  os << PigeonInternalToString(obj.height_);
+  os << ", rotation: ";
+  os << PigeonInternalToString(obj.rotation_);
+  os << ", pixels: ";
+  os << PigeonInternalToString(obj.pixels_);
+  os << ")";
+  return os;
+}
+
+size_t PigeonInternalDeepHash(const VideoSnapshot& v) {
+  return v.Hash();
+}
+
 
 PigeonInternalCodecSerializer::PigeonInternalCodecSerializer() {}
 
@@ -470,6 +574,9 @@ EncodableValue PigeonInternalCodecSerializer::ReadValueOfType(
   switch (type) {
     case 129: {
         return CustomEncodableValue(CaptureSettings::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+      }
+    case 130: {
+        return CustomEncodableValue(VideoSnapshot::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     default:
       return ::flutter::StandardCodecSerializer::ReadValueOfType(type, stream);
@@ -483,6 +590,11 @@ void PigeonInternalCodecSerializer::WriteValue(
     if (custom_value->type() == typeid(CaptureSettings)) {
       stream->WriteByte(129);
       WriteValue(EncodableValue(std::any_cast<CaptureSettings>(*custom_value).ToEncodableList()), stream);
+      return;
+    }
+    if (custom_value->type() == typeid(VideoSnapshot)) {
+      stream->WriteByte(130);
+      WriteValue(EncodableValue(std::any_cast<VideoSnapshot>(*custom_value).ToEncodableList()), stream);
       return;
     }
   }
@@ -873,6 +985,86 @@ void EngineHostApi::SetUp(
           EncodableList wrapped;
           wrapped.push_back(EncodableValue());
           reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.snapshotTrack" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_track_id_arg = args.at(0);
+          if (encodable_track_id_arg.IsNull()) {
+            reply(WrapError("track_id_arg unexpectedly null."));
+            return;
+          }
+          const auto& track_id_arg = std::get<std::string>(encodable_track_id_arg);
+          const auto& encodable_max_long_edge_arg = args.at(1);
+          if (encodable_max_long_edge_arg.IsNull()) {
+            reply(WrapError("max_long_edge_arg unexpectedly null."));
+            return;
+          }
+          const int64_t max_long_edge_arg = encodable_max_long_edge_arg.LongValue();
+          api->SnapshotTrack(track_id_arg, max_long_edge_arg, [reply](ErrorOr<std::optional<VideoSnapshot>>&& output) {
+            if (output.has_error()) {
+              reply(WrapError(output.error()));
+              return;
+            }
+            EncodableList wrapped;
+            auto output_optional = std::move(output).TakeValue();
+            if (output_optional) {
+              wrapped.push_back(CustomEncodableValue(std::move(output_optional).value()));
+            } else {
+              wrapped.push_back(EncodableValue());
+            }
+            reply(EncodableValue(std::move(wrapped)));
+          });
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.snapshotScreen" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          const auto& args = std::get<EncodableList>(message);
+          const auto& encodable_connection_arg = args.at(0);
+          if (encodable_connection_arg.IsNull()) {
+            reply(WrapError("connection_arg unexpectedly null."));
+            return;
+          }
+          const int64_t connection_arg = encodable_connection_arg.LongValue();
+          const auto& encodable_max_long_edge_arg = args.at(1);
+          if (encodable_max_long_edge_arg.IsNull()) {
+            reply(WrapError("max_long_edge_arg unexpectedly null."));
+            return;
+          }
+          const int64_t max_long_edge_arg = encodable_max_long_edge_arg.LongValue();
+          api->SnapshotScreen(connection_arg, max_long_edge_arg, [reply](ErrorOr<std::optional<VideoSnapshot>>&& output) {
+            if (output.has_error()) {
+              reply(WrapError(output.error()));
+              return;
+            }
+            EncodableList wrapped;
+            auto output_optional = std::move(output).TakeValue();
+            if (output_optional) {
+              wrapped.push_back(CustomEncodableValue(std::move(output_optional).value()));
+            } else {
+              wrapped.push_back(EncodableValue());
+            }
+            reply(EncodableValue(std::move(wrapped)));
+          });
         } catch (const std::exception& exception) {
           reply(WrapError(exception.what()));
         }

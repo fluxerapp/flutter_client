@@ -110,6 +110,99 @@ guint fluxer_voice_native_capture_settings_hash(FluxerVoiceNativeCaptureSettings
  */
 gchar* fluxer_voice_native_capture_settings_to_string(FluxerVoiceNativeCaptureSettings* object);
 
+/**
+ * FluxerVoiceNativeVideoSnapshot:
+ *
+ */
+
+G_DECLARE_FINAL_TYPE(FluxerVoiceNativeVideoSnapshot, fluxer_voice_native_video_snapshot, FLUXER_VOICE_NATIVE, VIDEO_SNAPSHOT, GObject)
+
+/**
+ * fluxer_voice_native_video_snapshot_new:
+ * width: field in this object.
+ * height: field in this object.
+ * rotation: field in this object.
+ * pixels: field in this object.
+ * pixels_length: length of @pixels.
+ *
+ * Creates a new #VideoSnapshot object.
+ *
+ * Returns: a new #FluxerVoiceNativeVideoSnapshot
+ */
+FluxerVoiceNativeVideoSnapshot* fluxer_voice_native_video_snapshot_new(int64_t width, int64_t height, int64_t rotation, const uint8_t* pixels, size_t pixels_length);
+
+/**
+ * fluxer_voice_native_video_snapshot_get_width
+ * @object: a #FluxerVoiceNativeVideoSnapshot.
+ *
+ * Gets the value of the width field of @object.
+ *
+ * Returns: the field value.
+ */
+int64_t fluxer_voice_native_video_snapshot_get_width(FluxerVoiceNativeVideoSnapshot* object);
+
+/**
+ * fluxer_voice_native_video_snapshot_get_height
+ * @object: a #FluxerVoiceNativeVideoSnapshot.
+ *
+ * Gets the value of the height field of @object.
+ *
+ * Returns: the field value.
+ */
+int64_t fluxer_voice_native_video_snapshot_get_height(FluxerVoiceNativeVideoSnapshot* object);
+
+/**
+ * fluxer_voice_native_video_snapshot_get_rotation
+ * @object: a #FluxerVoiceNativeVideoSnapshot.
+ *
+ * Gets the value of the rotation field of @object.
+ *
+ * Returns: the field value.
+ */
+int64_t fluxer_voice_native_video_snapshot_get_rotation(FluxerVoiceNativeVideoSnapshot* object);
+
+/**
+ * fluxer_voice_native_video_snapshot_get_pixels
+ * @object: a #FluxerVoiceNativeVideoSnapshot.
+ * @length: location to write the length of this value.
+ *
+ * Gets the value of the pixels field of @object.
+ *
+ * Returns: the field value.
+ */
+const uint8_t* fluxer_voice_native_video_snapshot_get_pixels(FluxerVoiceNativeVideoSnapshot* object, size_t* length);
+
+/**
+ * fluxer_voice_native_video_snapshot_equals:
+ * @a: a #FluxerVoiceNativeVideoSnapshot.
+ * @b: another #FluxerVoiceNativeVideoSnapshot.
+ *
+ * Checks if two #FluxerVoiceNativeVideoSnapshot objects are equal.
+ *
+ * Returns: TRUE if @a and @b are equal.
+ */
+gboolean fluxer_voice_native_video_snapshot_equals(FluxerVoiceNativeVideoSnapshot* a, FluxerVoiceNativeVideoSnapshot* b);
+
+/**
+ * fluxer_voice_native_video_snapshot_hash:
+ * @object: a #FluxerVoiceNativeVideoSnapshot.
+ *
+ * Calculates a hash code for a #FluxerVoiceNativeVideoSnapshot object.
+ *
+ * Returns: the hash code.
+ */
+guint fluxer_voice_native_video_snapshot_hash(FluxerVoiceNativeVideoSnapshot* object);
+
+/**
+ * fluxer_voice_native_video_snapshot_to_string:
+ * @object: a #FluxerVoiceNativeVideoSnapshot.
+ *
+ * Returns a string representation of a #FluxerVoiceNativeVideoSnapshot object.
+ *
+ * Returns: (transfer full): a new string, free with g_free().
+ */
+gchar* fluxer_voice_native_video_snapshot_to_string(FluxerVoiceNativeVideoSnapshot* object);
+
 G_DECLARE_FINAL_TYPE(FluxerVoiceNativeMessageCodec, fluxer_voice_native_message_codec, FLUXER_VOICE_NATIVE, MESSAGE_CODEC, FlStandardMessageCodec)
 
 /**
@@ -120,6 +213,7 @@ G_DECLARE_FINAL_TYPE(FluxerVoiceNativeMessageCodec, fluxer_voice_native_message_
  * They may be used in custom object creation functions to identify the type.
  */
 extern const int fluxer_voice_native_capture_settings_type_id;
+extern const int fluxer_voice_native_video_snapshot_type_id;
 
 G_DECLARE_FINAL_TYPE(FluxerVoiceNativeEngineHostApi, fluxer_voice_native_engine_host_api, FLUXER_VOICE_NATIVE, ENGINE_HOST_API, GObject)
 
@@ -374,6 +468,8 @@ typedef struct {
   FluxerVoiceNativeEngineHostApiUpdateCaptureResponse* (*update_capture)(int64_t connection, FluxerVoiceNativeCaptureSettings* settings, gpointer user_data);
   FluxerVoiceNativeEngineHostApiMoveCaptureResponse* (*move_capture)(int64_t from, int64_t to, gpointer user_data);
   FluxerVoiceNativeEngineHostApiStopCaptureResponse* (*stop_capture)(int64_t connection, gpointer user_data);
+  void (*snapshot_track)(const gchar* track_id, int64_t max_long_edge, FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, gpointer user_data);
+  void (*snapshot_screen)(int64_t connection, int64_t max_long_edge, FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, gpointer user_data);
 } FluxerVoiceNativeEngineHostApiVTable;
 
 /**
@@ -457,6 +553,46 @@ void fluxer_voice_native_engine_host_api_respond_request_screen(FluxerVoiceNativ
  * Responds with an error to EngineHostApi.requestScreen. 
  */
 void fluxer_voice_native_engine_host_api_respond_error_request_screen(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details);
+
+/**
+ * fluxer_voice_native_engine_host_api_respond_snapshot_track:
+ * @response_handle: a #FluxerVoiceNativeEngineHostApiResponseHandle.
+ * @return_value: location to write the value returned by this method.
+ *
+ * Responds to EngineHostApi.snapshotTrack. 
+ */
+void fluxer_voice_native_engine_host_api_respond_snapshot_track(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, FluxerVoiceNativeVideoSnapshot* return_value);
+
+/**
+ * fluxer_voice_native_engine_host_api_respond_error_snapshot_track:
+ * @response_handle: a #FluxerVoiceNativeEngineHostApiResponseHandle.
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Responds with an error to EngineHostApi.snapshotTrack. 
+ */
+void fluxer_voice_native_engine_host_api_respond_error_snapshot_track(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details);
+
+/**
+ * fluxer_voice_native_engine_host_api_respond_snapshot_screen:
+ * @response_handle: a #FluxerVoiceNativeEngineHostApiResponseHandle.
+ * @return_value: location to write the value returned by this method.
+ *
+ * Responds to EngineHostApi.snapshotScreen. 
+ */
+void fluxer_voice_native_engine_host_api_respond_snapshot_screen(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, FluxerVoiceNativeVideoSnapshot* return_value);
+
+/**
+ * fluxer_voice_native_engine_host_api_respond_error_snapshot_screen:
+ * @response_handle: a #FluxerVoiceNativeEngineHostApiResponseHandle.
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Responds with an error to EngineHostApi.snapshotScreen. 
+ */
+void fluxer_voice_native_engine_host_api_respond_error_snapshot_screen(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details);
 
 G_DECLARE_FINAL_TYPE(FluxerVoiceNativeEngineFlutterApiOnViewSizeResponse, fluxer_voice_native_engine_flutter_api_on_view_size_response, FLUXER_VOICE_NATIVE, ENGINE_FLUTTER_API_ON_VIEW_SIZE_RESPONSE, GObject)
 

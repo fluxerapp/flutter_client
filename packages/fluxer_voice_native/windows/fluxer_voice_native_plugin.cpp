@@ -4,6 +4,7 @@
 #include <dxgi.h>
 #include <wrl/client.h>
 
+#include <atomic>
 #include <map>
 #include <memory>
 #include <optional>
@@ -12,12 +13,15 @@
 
 #include "host_api.g.h"
 #include "track_captures.h"
+#include "track_snapshot.h"
 #include "video_api.h"
 #include "video_view.h"
 #include "webrtc_instance.h"
 
 namespace fluxer_voice_native {
 namespace {
+
+constexpr wchar_t kSnapshotTaken[] = L"FluxerVoiceNativeSnapshotTaken";
 
 EncoderLimits LimitsOf(const CaptureSettings& settings) {
   EncoderLimits limits = {};
@@ -35,9 +39,21 @@ class FluxerVoiceNativePlugin : public ::flutter::Plugin, public EngineHostApi {
  public:
   explicit FluxerVoiceNativePlugin(
       ::flutter::PluginRegistrarWindows* registrar)
-      : registrar_(registrar) {}
+      : registrar_(registrar),
+        snapshot_taken_(RegisterWindowMessageW(kSnapshotTaken)),
+        snapshot_([this] { PostMessageW(window_, snapshot_taken_, 0, 0); }) {
+    window_messages_ = registrar_->RegisterTopLevelWindowProcDelegate(
+        [this](HWND, UINT message, WPARAM, LPARAM) -> std::optional<LRESULT> {
+          if (message == snapshot_taken_) {
+            snapshot_.Deliver();
+          }
+          return std::nullopt;
+        });
+  }
 
   ~FluxerVoiceNativePlugin() override {
+    registrar_->UnregisterTopLevelWindowProcDelegate(window_messages_);
+    snapshot_.Abandon();
     captures_.Abandon();
     Detach();
   }
@@ -143,8 +159,42 @@ class FluxerVoiceNativePlugin : public ::flutter::Plugin, public EngineHostApi {
     return std::nullopt;
   }
 
+  void SnapshotTrack(
+      const std::string& track_id, int64_t max_long_edge,
+      std::function<void(ErrorOr<std::optional<VideoSnapshot>> reply)> result)
+      override {
+    ::flutter::FlutterView* view = registrar_->GetView();
+    if (view == nullptr) {
+      result(std::optional<VideoSnapshot>());
+      return;
+    }
+    window_ = GetAncestor(view->GetNativeWindow(), GA_ROOT);
+    snapshot_.Take(FlutterWebRTCPluginSharedInstance(), track_id,
+                   static_cast<int>(max_long_edge),
+                   [result = std::move(result)](
+                       const SnapshotPicture* picture) {
+                     std::optional<VideoSnapshot> snapshot;
+                     if (picture != nullptr) {
+                       snapshot.emplace(picture->width, picture->height, 0,
+                                        picture->pixels);
+                     }
+                     result(std::move(snapshot));
+                   });
+  }
+
+  void SnapshotScreen(
+      int64_t connection, int64_t max_long_edge,
+      std::function<void(ErrorOr<std::optional<VideoSnapshot>> reply)> result)
+      override {
+    result(std::optional<VideoSnapshot>());
+  }
+
  private:
   ::flutter::PluginRegistrarWindows* registrar_;
+  const UINT snapshot_taken_;
+  std::atomic<HWND> window_ = nullptr;
+  TrackSnapshot snapshot_;
+  int window_messages_ = 0;
   std::optional<VideoApi> api_;
   std::map<int64_t, std::shared_ptr<VideoView>> views_;
   TrackCaptures captures_;

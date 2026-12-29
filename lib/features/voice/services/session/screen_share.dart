@@ -24,10 +24,12 @@ import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
+import 'package:fluxer_app/features/voice/utils/media/track_snapshot.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_share_background.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -448,6 +450,23 @@ class ScreenShare {
       return true;
     }
     return false;
+  }
+
+  Future<VideoSnapshot?> snapshotScreenShare({required int maxLongEdge}) async {
+    if (state.transport case final VoiceTransport transport) {
+      return await transport.snapshotScreenShare(maxLongEdge: maxLongEdge);
+    }
+    final LocalVideoTrack? track = state
+        .liveKitRoom
+        ?.localParticipant
+        ?.videoTrackPublications
+        .where(
+          (LocalTrackPublication<LocalVideoTrack> publication) =>
+              publication.isScreenShare && !publication.muted,
+        )
+        .firstOrNull
+        ?.track;
+    return await snapshotTrack(track, maxLongEdge: maxLongEdge);
   }
 
   Future<void> _waitForScreenSharePublication() async {

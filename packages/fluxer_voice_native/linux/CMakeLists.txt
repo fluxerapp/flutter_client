@@ -24,7 +24,10 @@ target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::GTK)
 target_link_libraries(${PLUGIN_NAME} PRIVATE flutter_webrtc_plugin)
 
 get_target_property(FLUTTER_WEBRTC_LINUX_DIR flutter_webrtc_plugin SOURCE_DIR)
-add_library(fluxer_voice_native_webrtc OBJECT "../desktop/track_captures.cc")
+add_library(fluxer_voice_native_webrtc OBJECT
+  "../desktop/track_captures.cc"
+  "../desktop/track_snapshot.cc"
+)
 apply_standard_settings(fluxer_voice_native_webrtc)
 set_target_properties(fluxer_voice_native_webrtc PROPERTIES
   CXX_STANDARD 17

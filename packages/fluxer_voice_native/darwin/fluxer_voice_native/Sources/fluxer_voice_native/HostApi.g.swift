@@ -243,11 +243,63 @@ struct CaptureSettings: Hashable, CustomStringConvertible {
   }
 }
 
+/// Generated class from Pigeon that represents data sent in messages.
+struct VideoSnapshot: Hashable, CustomStringConvertible {
+  var width: Int64
+  var height: Int64
+  var rotation: Int64
+  var pixels: FlutterStandardTypedData
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> VideoSnapshot? {
+    let width = pigeonVar_list[0] as! Int64
+    let height = pigeonVar_list[1] as! Int64
+    let rotation = pigeonVar_list[2] as! Int64
+    let pixels = pigeonVar_list[3] as! FlutterStandardTypedData
+
+    return VideoSnapshot(
+      width: width,
+      height: height,
+      rotation: rotation,
+      pixels: pixels
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      width,
+      height,
+      rotation,
+      pixels,
+    ]
+  }
+  static func == (lhs: VideoSnapshot, rhs: VideoSnapshot) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return HostApiPigeonInternal.deepEquals(lhs.width, rhs.width) && HostApiPigeonInternal.deepEquals(lhs.height, rhs.height) && HostApiPigeonInternal.deepEquals(lhs.rotation, rhs.rotation) && HostApiPigeonInternal.deepEquals(lhs.pixels, rhs.pixels)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("VideoSnapshot")
+    HostApiPigeonInternal.deepHash(value: width, hasher: &hasher)
+    HostApiPigeonInternal.deepHash(value: height, hasher: &hasher)
+    HostApiPigeonInternal.deepHash(value: rotation, hasher: &hasher)
+    HostApiPigeonInternal.deepHash(value: pixels, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "VideoSnapshot(width: \(String(describing: width)), height: \(String(describing: height)), rotation: \(String(describing: rotation)), pixels: \(String(describing: pixels)))"
+  }
+}
+
 private class HostApiPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
     case 129:
       return CaptureSettings.fromList(self.readValue() as! [Any?])
+    case 130:
+      return VideoSnapshot.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -258,6 +310,9 @@ private class HostApiPigeonCodecWriter: FlutterStandardWriter {
   override func writeValue(_ value: Any) {
     if let value = value as? CaptureSettings {
       super.writeByte(129)
+      super.writeValue(value.toList())
+    } else if let value = value as? VideoSnapshot {
+      super.writeByte(130)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -295,6 +350,8 @@ protocol EngineHostApi {
   func updateCapture(connection: Int64, settings: CaptureSettings) throws
   func moveCapture(from: Int64, to: Int64) throws
   func stopCapture(connection: Int64) throws
+  func snapshotTrack(trackId: String, maxLongEdge: Int64, completion: @escaping (Result<VideoSnapshot?, Error>) -> Void)
+  func snapshotScreen(connection: Int64, maxLongEdge: Int64, completion: @escaping (Result<VideoSnapshot?, Error>) -> Void)
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -501,6 +558,42 @@ class EngineHostApiSetup {
       }
     } else {
       stopCaptureChannel.setMessageHandler(nil)
+    }
+    let snapshotTrackChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.snapshotTrack\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      snapshotTrackChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let trackIdArg = args[0] as! String
+        let maxLongEdgeArg = args[1] as! Int64
+        api.snapshotTrack(trackId: trackIdArg, maxLongEdge: maxLongEdgeArg) { result in
+          switch result {
+          case .success(let res):
+            reply(wrapResult(res))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      snapshotTrackChannel.setMessageHandler(nil)
+    }
+    let snapshotScreenChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.snapshotScreen\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      snapshotScreenChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let connectionArg = args[0] as! Int64
+        let maxLongEdgeArg = args[1] as! Int64
+        api.snapshotScreen(connection: connectionArg, maxLongEdge: maxLongEdgeArg) { result in
+          switch result {
+          case .success(let res):
+            reply(wrapResult(res))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      snapshotScreenChannel.setMessageHandler(nil)
     }
   }
 }

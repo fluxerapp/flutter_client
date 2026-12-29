@@ -10,6 +10,7 @@ add_library(${PLUGIN_NAME} SHARED
   "host_api.g.h"
   "video_view.cpp"
   "../desktop/track_captures.cc"
+  "../desktop/track_snapshot.cc"
 )
 apply_standard_settings(${PLUGIN_NAME})
 set_target_properties(${PLUGIN_NAME} PROPERTIES CXX_VISIBILITY_PRESET hidden)

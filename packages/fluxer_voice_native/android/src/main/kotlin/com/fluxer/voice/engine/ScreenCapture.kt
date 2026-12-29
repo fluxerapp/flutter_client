@@ -27,6 +27,8 @@ internal class ScreenCapture(
     private val redraw = Runnable(::redrawStillScreen)
     private val encoder = VideoEncoder(video) { handler.post(::reopenLater) }
     private var virtualDisplay: VirtualDisplay? = null
+    private var surface: Surface? = null
+    private var snapshot: ScreenSnapshot? = null
     private var size: VideoSize? = null
     private var framerate = 0
     private var stopped = false
@@ -82,7 +84,7 @@ internal class ScreenCapture(
             if (active) {
                 reopen()
             } else {
-                virtualDisplay?.surface = null
+                draw(null)
                 encoder.close()
             }
         }
@@ -98,6 +100,37 @@ internal class ScreenCapture(
         }
     }
 
+    fun takeSnapshot(
+        maxLongEdge: Int,
+        finished: (VideoSnapshot?) -> Unit,
+    ) {
+        val posted =
+            handler.post {
+                val display = virtualDisplay
+                val current = size
+                if (stopped || snapshot != null || display == null || current == null) {
+                    finished(null)
+                    return@post
+                }
+                val next =
+                    ScreenSnapshot(
+                        size = current,
+                        maxLongEdge = maxLongEdge,
+                        handler = handler,
+                        released = {
+                            snapshot = null
+                            display.surface = surface
+                        },
+                        finished = finished,
+                    )
+                snapshot = next
+                display.surface = next.surface
+            }
+        if (!posted) {
+            finished(null)
+        }
+    }
+
     override fun stop() {
         handler.post {
             if (stopped) {
@@ -108,6 +141,7 @@ internal class ScreenCapture(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 shared?.stop()
             }
+            snapshot?.cancel()
             virtualDisplay?.release()
             encoder.release()
             handler.removeCallbacks(retry)
@@ -148,7 +182,7 @@ internal class ScreenCapture(
             return
         }
         size = null
-        virtualDisplay?.surface = null
+        draw(null)
         val surface = encoder.open(wanted, limits) ?: return reopenLater()
         size = wanted
         framerate = limits.maxFramerate
@@ -157,8 +191,14 @@ internal class ScreenCapture(
             start(wanted, metrics.densityDpi, surface)
         } else {
             display.resize(wanted.width, wanted.height, metrics.densityDpi)
-            display.surface = surface
+            draw(surface)
         }
+    }
+
+    private fun draw(next: Surface?) {
+        surface = next
+        snapshot?.cancel()
+        virtualDisplay?.surface = next
     }
 
     private fun start(
@@ -178,6 +218,7 @@ internal class ScreenCapture(
                     null,
                     handler,
                 )
+            this.surface = surface
         } catch (_: RuntimeException) {
             ended()
         }

@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/voice/utils/connection/call_switch_confirm.d
 import 'package:fluxer_app/features/voice/utils/media/track_renderer_cache.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_audio_session.dart';
 import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -335,6 +336,9 @@ class VoiceSession extends _$VoiceSession {
     screenShareNotificationText: screenShareNotificationText,
     source: source,
   );
+
+  Future<VideoSnapshot?> snapshotScreenShare({required int maxLongEdge}) =>
+      _ctx.screenShare.snapshotScreenShare(maxLongEdge: maxLongEdge);
 
   Future<void> handleChannelUpdated(String channelId) =>
       _ctx.events.handleChannelUpdated(channelId);

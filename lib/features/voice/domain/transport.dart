@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_target.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 abstract interface class VoiceTransport implements VoiceMediaRoom, Listenable {
@@ -63,6 +64,8 @@ abstract interface class VoiceTransport implements VoiceMediaRoom, Listenable {
     required ScreenShareCaptureOptions options,
     required ScreenShareTargetResolver target,
   });
+
+  Future<VideoSnapshot?> snapshotScreenShare({required int maxLongEdge});
 
   Future<int?> roundTripMs();
 

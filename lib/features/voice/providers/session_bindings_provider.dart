@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/voice/providers/stage_session_effects_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider.dart';
+import 'package:fluxer_app/features/voice/services/stream_preview_uploader.dart';
 import 'package:fluxer_app/features/voice/services/viewer_stream_coordinator.dart';
 
 final sessionBindingsProvider = Provider<void>((Ref ref) {
@@ -19,5 +20,6 @@ final sessionBindingsProvider = Provider<void>((Ref ref) {
         subscription.close();
       }
     })
-    ..read(viewerStreamCoordinatorProvider);
+    ..read(viewerStreamCoordinatorProvider)
+    ..read(streamPreviewUploaderProvider);
 });

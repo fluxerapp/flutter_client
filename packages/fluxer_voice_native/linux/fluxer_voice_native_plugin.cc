@@ -2,11 +2,13 @@
 
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 
 #include "host_api.g.h"
 #include "track_captures.h"
+#include "track_snapshot.h"
 #include "video_api.h"
 #include "video_view.h"
 #include "webrtc_instance.h"
@@ -14,7 +16,9 @@
 namespace {
 
 using fluxer_voice_native::EncoderLimits;
+using fluxer_voice_native::SnapshotPicture;
 using fluxer_voice_native::TrackCaptures;
+using fluxer_voice_native::TrackSnapshot;
 using fluxer_voice_native::VideoApi;
 
 constexpr char kNotAttached[] = "The voice engine is not attached";
@@ -22,10 +26,12 @@ constexpr char kNotAttached[] = "The voice engine is not attached";
 class Plugin {
  public:
   explicit Plugin(FlTextureRegistrar* registrar)
-      : textures(FL_TEXTURE_REGISTRAR(g_object_ref(registrar))) {}
+      : textures(FL_TEXTURE_REGISTRAR(g_object_ref(registrar))),
+        snapshot(std::make_shared<TrackSnapshot>([this] { WakeSnapshot(); })) {}
 
   ~Plugin() {
     captures.Abandon();
+    snapshot->Abandon();
     Detach();
     g_object_unref(textures);
   }
@@ -46,6 +52,25 @@ class Plugin {
   std::optional<VideoApi> api;
   std::map<int64_t, FluxerVoiceVideoView*> views;
   TrackCaptures captures;
+  const std::shared_ptr<TrackSnapshot> snapshot;
+
+ private:
+  void WakeSnapshot() {
+    g_idle_add_full(
+        G_PRIORITY_DEFAULT,
+        [](gpointer data) -> gboolean {
+          const auto waiting =
+              static_cast<std::weak_ptr<TrackSnapshot>*>(data)->lock();
+          if (waiting != nullptr) {
+            waiting->Deliver();
+          }
+          return G_SOURCE_REMOVE;
+        },
+        new std::weak_ptr<TrackSnapshot>(snapshot),
+        [](gpointer data) {
+          delete static_cast<std::weak_ptr<TrackSnapshot>*>(data);
+        });
+  }
 };
 
 Plugin* plugin_of(gpointer user_data) {
@@ -188,6 +213,36 @@ static FluxerVoiceNativeEngineHostApiStopCaptureResponse* handle_stop_capture(
   return fluxer_voice_native_engine_host_api_stop_capture_response_new();
 }
 
+static void handle_snapshot_track(
+    const gchar* track_id, int64_t max_long_edge,
+    FluxerVoiceNativeEngineHostApiResponseHandle* response,
+    gpointer user_data) {
+  g_object_ref(response);
+  plugin_of(user_data)->snapshot->Take(
+      flutter_webrtc_plugin_get_shared_instance(), track_id,
+      static_cast<int>(max_long_edge),
+      [response](const SnapshotPicture* picture) {
+        g_autoptr(FluxerVoiceNativeEngineHostApiResponseHandle) handle =
+            response;
+        g_autoptr(FluxerVoiceNativeVideoSnapshot) snapshot =
+            picture == nullptr
+                ? nullptr
+                : fluxer_voice_native_video_snapshot_new(
+                      picture->width, picture->height, 0,
+                      picture->pixels.data(), picture->pixels.size());
+        fluxer_voice_native_engine_host_api_respond_snapshot_track(handle,
+                                                                   snapshot);
+      });
+}
+
+static void handle_snapshot_screen(
+    int64_t connection, int64_t max_long_edge,
+    FluxerVoiceNativeEngineHostApiResponseHandle* response,
+    gpointer user_data) {
+  fluxer_voice_native_engine_host_api_respond_snapshot_screen(response,
+                                                              nullptr);
+}
+
 static FluxerVoiceNativeEngineHostApiVTable host_api_vtable = {
     .prepare = handle_prepare,
     .attach = handle_attach,
@@ -202,6 +257,8 @@ static FluxerVoiceNativeEngineHostApiVTable host_api_vtable = {
     .update_capture = handle_update_capture,
     .move_capture = handle_move_capture,
     .stop_capture = handle_stop_capture,
+    .snapshot_track = handle_snapshot_track,
+    .snapshot_screen = handle_snapshot_screen,
 };
 
 void fluxer_voice_native_plugin_register_with_registrar(

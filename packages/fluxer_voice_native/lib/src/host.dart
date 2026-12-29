@@ -3,7 +3,8 @@ import 'dart:io';
 
 import 'package:fluxer_voice_native/src/host_api.g.dart';
 
-export 'package:fluxer_voice_native/src/host_api.g.dart' show CaptureSettings;
+export 'package:fluxer_voice_native/src/host_api.g.dart'
+    show CaptureSettings, VideoSnapshot;
 
 abstract interface class EngineHostListener {
   void onViewSize(int viewId, int width, int height);
@@ -47,6 +48,11 @@ abstract interface class EngineHost {
   Future<void> moveCapture(int from, int to);
 
   Future<void> stopCapture(int connection);
+
+  Future<VideoSnapshot?> snapshotScreen(
+    int connection, {
+    required int maxLongEdge,
+  });
 }
 
 class NativeHost implements EngineHost, EngineFlutterApi {
@@ -108,6 +114,12 @@ class NativeHost implements EngineHost, EngineFlutterApi {
 
   @override
   Future<void> stopCapture(int connection) => _api.stopCapture(connection);
+
+  @override
+  Future<VideoSnapshot?> snapshotScreen(
+    int connection, {
+    required int maxLongEdge,
+  }) => _api.snapshotScreen(connection, maxLongEdge);
 
   @override
   void onViewSize(int viewId, int width, int height) =>

@@ -314,6 +314,11 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
 
   Future<void> stopCapture(int connection) => _host.stopCapture(connection);
 
+  Future<VideoSnapshot?> snapshotScreen(
+    int connection, {
+    required int maxLongEdge,
+  }) => _host.snapshotScreen(connection, maxLongEdge: maxLongEdge);
+
   void _send(String type, Map<String, Object?> body) {
     _backend.send(<String, Object?>{'type': type, ...body});
   }

@@ -113,6 +113,47 @@ class CaptureSettings {
 };
 
 
+// Generated class from Pigeon that represents data sent in messages.
+class VideoSnapshot {
+ public:
+  // Constructs an object setting all fields.
+  explicit VideoSnapshot(
+    int64_t width,
+    int64_t height,
+    int64_t rotation,
+    const std::vector<uint8_t>& pixels);
+
+  int64_t width() const;
+  void set_width(int64_t value_arg);
+
+  int64_t height() const;
+  void set_height(int64_t value_arg);
+
+  int64_t rotation() const;
+  void set_rotation(int64_t value_arg);
+
+  const std::vector<uint8_t>& pixels() const;
+  void set_pixels(const std::vector<uint8_t>& value_arg);
+
+  bool operator==(const VideoSnapshot& other) const;
+  bool operator!=(const VideoSnapshot& other) const;
+  /// Returns a hash code value for the object. This method is supported for the benefit of hash tables.
+  size_t Hash() const;
+  /// Stream output operator for formatted string representation.
+  friend std::ostream& operator<<(std::ostream& os, const VideoSnapshot& obj);
+ private:
+  static VideoSnapshot FromEncodableList(const ::flutter::EncodableList& list);
+  ::flutter::EncodableList ToEncodableList() const;
+  friend class EngineHostApi;
+  friend class EngineFlutterApi;
+  friend class PigeonInternalCodecSerializer;
+  int64_t width_;
+  int64_t height_;
+  int64_t rotation_;
+  std::vector<uint8_t> pixels_;
+};
+
+
 class PigeonInternalCodecSerializer : public ::flutter::StandardCodecSerializer {
  public:
   PigeonInternalCodecSerializer();
@@ -162,6 +203,14 @@ class EngineHostApi {
     int64_t from,
     int64_t to) = 0;
   virtual std::optional<FlutterError> StopCapture(int64_t connection) = 0;
+  virtual void SnapshotTrack(
+    const std::string& track_id,
+    int64_t max_long_edge,
+    std::function<void(ErrorOr<std::optional<VideoSnapshot>> reply)> result) = 0;
+  virtual void SnapshotScreen(
+    int64_t connection,
+    int64_t max_long_edge,
+    std::function<void(ErrorOr<std::optional<VideoSnapshot>> reply)> result) = 0;
 
   // The codec used by EngineHostApi.
   static const ::flutter::StandardMessageCodec& GetCodec();

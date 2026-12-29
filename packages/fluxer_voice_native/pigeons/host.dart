@@ -32,6 +32,20 @@ class CaptureSettings {
   String? audioTrackId;
 }
 
+class VideoSnapshot {
+  VideoSnapshot({
+    required this.width,
+    required this.height,
+    required this.rotation,
+    required this.pixels,
+  });
+
+  int width;
+  int height;
+  int rotation;
+  Uint8List pixels;
+}
+
 @HostApi()
 abstract class EngineHostApi {
   bool prepare();
@@ -62,6 +76,12 @@ abstract class EngineHostApi {
   void moveCapture(int from, int to);
 
   void stopCapture(int connection);
+
+  @async
+  VideoSnapshot? snapshotTrack(String trackId, int maxLongEdge);
+
+  @async
+  VideoSnapshot? snapshotScreen(int connection, int maxLongEdge);
 }
 
 @FlutterApi()

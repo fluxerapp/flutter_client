@@ -10,5 +10,6 @@ export 'src/event.dart'
 export 'src/host.dart' show CaptureSettings;
 export 'src/microphone.dart';
 export 'src/participant.dart';
+export 'src/snapshot.dart' show VideoSnapshot, snapshotLocalTrack;
 export 'src/streams.dart';
 export 'src/video.dart' show EngineVideo, EngineVideoView;

@@ -40,6 +40,7 @@ class FluxerVoiceNativePlugin :
     private lateinit var events: EngineFlutterApi
     private var activity: ActivityPluginBinding? = null
     private var library: EngineLibrary? = null
+    private var trackSnapshot: TrackSnapshot? = null
     private var screenConsent: Intent? = null
     private var consentCallback: ((Result<Boolean>) -> Unit)? = null
 
@@ -217,6 +218,40 @@ class FluxerVoiceNativePlugin :
 
     override fun stopCapture(connection: Long) {
         captures.remove(connection.toInt())?.capture?.stop()
+    }
+
+    override fun snapshotTrack(
+        trackId: String,
+        maxLongEdge: Long,
+        callback: (Result<VideoSnapshot?>) -> Unit,
+    ) {
+        trackSnapshot?.cancel()
+        trackSnapshot =
+            TrackSnapshot.take(trackId, maxLongEdge.toInt()) { finished, snapshot ->
+                main.post {
+                    finished.close()
+                    if (trackSnapshot === finished) {
+                        trackSnapshot = null
+                    }
+                    callback(Result.success(snapshot))
+                }
+            }
+        if (trackSnapshot == null) {
+            callback(Result.success(null))
+        }
+    }
+
+    override fun snapshotScreen(
+        connection: Long,
+        maxLongEdge: Long,
+        callback: (Result<VideoSnapshot?>) -> Unit,
+    ) {
+        val screen = captures[connection.toInt()]?.capture as? ScreenCapture
+        if (screen == null) {
+            callback(Result.success(null))
+            return
+        }
+        screen.takeSnapshot(maxLongEdge.toInt()) { main.post { callback(Result.success(it)) } }
     }
 
     override fun onFrame(

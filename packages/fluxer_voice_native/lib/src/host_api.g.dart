@@ -181,6 +181,70 @@ class CaptureSettings {
   }
 }
 
+class VideoSnapshot {
+  VideoSnapshot({
+    required this.width,
+    required this.height,
+    required this.rotation,
+    required this.pixels,
+  });
+
+  int width;
+
+  int height;
+
+  int rotation;
+
+  Uint8List pixels;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      width,
+      height,
+      rotation,
+      pixels,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static VideoSnapshot decode(Object result) {
+    result as List<Object?>;
+    return VideoSnapshot(
+      width: result[0]! as int,
+      height: result[1]! as int,
+      rotation: result[2]! as int,
+      pixels: result[3]! as Uint8List,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! VideoSnapshot || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(width, other.width) &&
+        _deepEquals(height, other.height) &&
+        _deepEquals(rotation, other.rotation) &&
+        _deepEquals(pixels, other.pixels);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'VideoSnapshot(width: $width, height: $height, rotation: $rotation, pixels: $pixels)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -190,6 +254,9 @@ class _PigeonCodec extends StandardMessageCodec {
       buffer.putInt64(value);
     } else if (value is CaptureSettings) {
       buffer.putUint8(129);
+      writeValue(buffer, value.encode());
+    } else if (value is VideoSnapshot) {
+      buffer.putUint8(130);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -201,6 +268,8 @@ class _PigeonCodec extends StandardMessageCodec {
     switch (type) {
       case 129:
         return CaptureSettings.decode(readValue(buffer)!);
+      case 130:
+        return VideoSnapshot.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -482,6 +551,48 @@ class EngineHostApi {
       pigeonVar_channelName,
       isNullValid: true,
     );
+  }
+
+  Future<VideoSnapshot?> snapshotTrack(String trackId, int maxLongEdge) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.snapshotTrack$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[trackId, maxLongEdge],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as VideoSnapshot?;
+  }
+
+  Future<VideoSnapshot?> snapshotScreen(int connection, int maxLongEdge) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.snapshotScreen$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[connection, maxLongEdge],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as VideoSnapshot?;
   }
 }
 

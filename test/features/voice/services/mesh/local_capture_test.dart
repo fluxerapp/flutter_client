@@ -7,6 +7,8 @@ import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
 
+import '../../../../helpers/track_snapshots.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -221,5 +223,13 @@ void main() {
     await setMicrophone(enabled: true);
     expect(enabled['audio1'], isTrue);
     expect(mesh.tracksSnapshot().tracks.single.muted, isFalse);
+  });
+
+  test('takes a picture of the shared screen', () async {
+    final List<String> requests = recordTrackSnapshots();
+    expect(await mesh.snapshotScreenShare(maxLongEdge: 640), isNull);
+    await mesh.setScreenShare(const ScreenShareCaptureOptions());
+    expect(await mesh.snapshotScreenShare(maxLongEdge: 640), isNotNull);
+    expect(requests, <String>['video1:640']);
   });
 }

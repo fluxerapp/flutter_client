@@ -16,10 +16,12 @@ import 'package:fluxer_app/features/voice/utils/audio/publish_options.dart';
 import 'package:fluxer_app/features/voice/utils/audio/visualizer_level.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_platform.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_resolution_presets.dart';
+import 'package:fluxer_app/features/voice/utils/media/track_snapshot.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_sender.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_target.dart';
 import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 const int _kInboxLimit = 64;
@@ -934,6 +936,13 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceTransport {
       _syncAllSenders();
     });
   }
+
+  @override
+  Future<VideoSnapshot?> snapshotScreenShare({required int maxLongEdge}) =>
+      snapshotTrack(
+        _localTracks[VoiceMeshSource.screenShare],
+        maxLongEdge: maxLongEdge,
+      );
 
   Future<void> _readScreenShareSource(LocalVideoTrack video) async {
     final VoiceMeshPeer? peer = _peers.values.firstOrNull;

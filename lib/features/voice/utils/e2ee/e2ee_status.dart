@@ -15,6 +15,9 @@ ChannelE2eeStatus computeChannelE2eeStatusFromStates({
     if (vs.channelId == null) {
       continue;
     }
+    if (vs.fluxerVoice) {
+      return ChannelE2eeStatus.none;
+    }
     total += 1;
     if (vs.e2eeCapable ?? false) {
       capable += 1;

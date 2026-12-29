@@ -11,6 +11,7 @@ import 'package:fluxer_app/features/voice/services/capture_queue.dart';
 import 'package:fluxer_app/features/voice/services/engine/participant.dart';
 import 'package:fluxer_app/features/voice/utils/audio/engine_device_names.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_resolution_presets.dart';
+import 'package:fluxer_app/features/voice/utils/media/track_snapshot.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/broadcast_request.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_target.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -358,6 +359,17 @@ class EngineTransport implements VoiceTransport {
         _captureSettings(target(null).videoParameters),
       );
     }
+  }
+
+  @override
+  Future<VideoSnapshot?> snapshotScreenShare({required int maxLongEdge}) async {
+    if (_screen?.track case final LocalVideoTrack track) {
+      return await snapshotTrack(track, maxLongEdge: maxLongEdge);
+    }
+    final int? connection = streams.streamOf(connectionId)?.connection;
+    return connection == null
+        ? null
+        : await _client.snapshotScreen(connection, maxLongEdge: maxLongEdge);
   }
 
   @override

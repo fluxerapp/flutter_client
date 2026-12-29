@@ -436,6 +436,159 @@ gchar* fluxer_voice_native_capture_settings_to_string(FluxerVoiceNativeCaptureSe
   return g_string_free(str, FALSE);
 }
 
+struct _FluxerVoiceNativeVideoSnapshot {
+  GObject parent_instance;
+
+  int64_t width;
+  int64_t height;
+  int64_t rotation;
+  uint8_t* pixels;
+  size_t pixels_length;
+};
+
+G_DEFINE_TYPE(FluxerVoiceNativeVideoSnapshot, fluxer_voice_native_video_snapshot, G_TYPE_OBJECT)
+
+static void fluxer_voice_native_video_snapshot_dispose(GObject* object) {
+  G_OBJECT_CLASS(fluxer_voice_native_video_snapshot_parent_class)->dispose(object);
+}
+
+static void fluxer_voice_native_video_snapshot_init(FluxerVoiceNativeVideoSnapshot* self) {
+}
+
+static void fluxer_voice_native_video_snapshot_class_init(FluxerVoiceNativeVideoSnapshotClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = fluxer_voice_native_video_snapshot_dispose;
+}
+
+FluxerVoiceNativeVideoSnapshot* fluxer_voice_native_video_snapshot_new(int64_t width, int64_t height, int64_t rotation, const uint8_t* pixels, size_t pixels_length) {
+  FluxerVoiceNativeVideoSnapshot* self = FLUXER_VOICE_NATIVE_VIDEO_SNAPSHOT(g_object_new(fluxer_voice_native_video_snapshot_get_type(), nullptr));
+  self->width = width;
+  self->height = height;
+  self->rotation = rotation;
+  self->pixels = static_cast<uint8_t*>(memcpy(malloc(pixels_length), pixels, pixels_length));
+  self->pixels_length = pixels_length;
+  return self;
+}
+
+int64_t fluxer_voice_native_video_snapshot_get_width(FluxerVoiceNativeVideoSnapshot* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_VIDEO_SNAPSHOT(self), 0);
+  return self->width;
+}
+
+int64_t fluxer_voice_native_video_snapshot_get_height(FluxerVoiceNativeVideoSnapshot* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_VIDEO_SNAPSHOT(self), 0);
+  return self->height;
+}
+
+int64_t fluxer_voice_native_video_snapshot_get_rotation(FluxerVoiceNativeVideoSnapshot* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_VIDEO_SNAPSHOT(self), 0);
+  return self->rotation;
+}
+
+const uint8_t* fluxer_voice_native_video_snapshot_get_pixels(FluxerVoiceNativeVideoSnapshot* self, size_t* length) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_VIDEO_SNAPSHOT(self), nullptr);
+  *length = self->pixels_length;
+  return self->pixels;
+}
+
+static FlValue* fluxer_voice_native_video_snapshot_to_list(FluxerVoiceNativeVideoSnapshot* self) {
+  FlValue* values = fl_value_new_list();
+  fl_value_append_take(values, fl_value_new_int(self->width));
+  fl_value_append_take(values, fl_value_new_int(self->height));
+  fl_value_append_take(values, fl_value_new_int(self->rotation));
+  fl_value_append_take(values, fl_value_new_uint8_list(self->pixels, self->pixels_length));
+  return values;
+}
+
+static FluxerVoiceNativeVideoSnapshot* fluxer_voice_native_video_snapshot_new_from_list(FlValue* values) {
+  FlValue* value0 = fl_value_get_list_value(values, 0);
+  int64_t width = fl_value_get_int(value0);
+  FlValue* value1 = fl_value_get_list_value(values, 1);
+  int64_t height = fl_value_get_int(value1);
+  FlValue* value2 = fl_value_get_list_value(values, 2);
+  int64_t rotation = fl_value_get_int(value2);
+  FlValue* value3 = fl_value_get_list_value(values, 3);
+  const uint8_t* pixels = fl_value_get_uint8_list(value3);
+  size_t pixels_length = fl_value_get_length(value3);
+  return fluxer_voice_native_video_snapshot_new(width, height, rotation, pixels, pixels_length);
+}
+
+gboolean fluxer_voice_native_video_snapshot_equals(FluxerVoiceNativeVideoSnapshot* a, FluxerVoiceNativeVideoSnapshot* b) {
+  if (a == b) {
+    return TRUE;
+  }
+  if (a == nullptr || b == nullptr) {
+    return FALSE;
+  }
+  if (a->width != b->width) {
+    return FALSE;
+  }
+  if (a->height != b->height) {
+    return FALSE;
+  }
+  if (a->rotation != b->rotation) {
+    return FALSE;
+  }
+  if (a->pixels != b->pixels) {
+    if (a->pixels == nullptr || b->pixels == nullptr) {
+      return FALSE;
+    }
+    if (a->pixels_length != b->pixels_length) {
+      return FALSE;
+    }
+    if (memcmp(a->pixels, b->pixels, a->pixels_length * sizeof(uint8_t)) != 0) {
+      return FALSE;
+    }
+  }
+  return TRUE;
+}
+
+guint fluxer_voice_native_video_snapshot_hash(FluxerVoiceNativeVideoSnapshot* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_VIDEO_SNAPSHOT(self), 0);
+  guint result = 0;
+  result = result * 31 + static_cast<guint>(self->width);
+  result = result * 31 + static_cast<guint>(self->height);
+  result = result * 31 + static_cast<guint>(self->rotation);
+  {
+    size_t len = self->pixels_length;
+    const uint8_t* data = self->pixels;
+    if (data != nullptr) {
+      for (size_t i = 0; i < len; i++) {
+        result = result * 31 + static_cast<guint>(data[i]);
+      }
+    }
+  }
+  return result;
+}
+
+gchar* fluxer_voice_native_video_snapshot_to_string(FluxerVoiceNativeVideoSnapshot* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_VIDEO_SNAPSHOT(self), NULL);
+  GString* str = g_string_new("VideoSnapshot(");
+  g_string_append(str, "width: ");
+  g_string_append_printf(str, "%" G_GINT64_FORMAT, self->width);
+  g_string_append(str, ", height: ");
+  g_string_append_printf(str, "%" G_GINT64_FORMAT, self->height);
+  g_string_append(str, ", rotation: ");
+  g_string_append_printf(str, "%" G_GINT64_FORMAT, self->rotation);
+  g_string_append(str, ", pixels: ");
+  if (self->pixels != nullptr) {
+    g_string_append(str, "[");
+    size_t len = self->pixels_length;
+    const uint8_t* data = self->pixels;
+    for (size_t i = 0; i < len; i++) {
+      if (i > 0) {
+        g_string_append(str, ", ");
+      }
+      g_string_append_printf(str, "%d", static_cast<int>(data[i]));
+    }
+    g_string_append(str, "]");
+  }
+  else {
+    g_string_append(str, "null");
+  }
+  g_string_append(str, ")");
+  return g_string_free(str, FALSE);
+}
+
 struct _FluxerVoiceNativeMessageCodec {
   FlStandardMessageCodec parent_instance;
 
@@ -444,6 +597,7 @@ struct _FluxerVoiceNativeMessageCodec {
 G_DEFINE_TYPE(FluxerVoiceNativeMessageCodec, fluxer_voice_native_message_codec, fl_standard_message_codec_get_type())
 
 const int fluxer_voice_native_capture_settings_type_id = 129;
+const int fluxer_voice_native_video_snapshot_type_id = 130;
 
 static gboolean fluxer_voice_native_message_codec_write_fluxer_voice_native_capture_settings(FlStandardMessageCodec* codec, GByteArray* buffer, FluxerVoiceNativeCaptureSettings* value, GError** error) {
   uint8_t type = fluxer_voice_native_capture_settings_type_id;
@@ -452,11 +606,20 @@ static gboolean fluxer_voice_native_message_codec_write_fluxer_voice_native_capt
   return fl_standard_message_codec_write_value(codec, buffer, values, error);
 }
 
+static gboolean fluxer_voice_native_message_codec_write_fluxer_voice_native_video_snapshot(FlStandardMessageCodec* codec, GByteArray* buffer, FluxerVoiceNativeVideoSnapshot* value, GError** error) {
+  uint8_t type = fluxer_voice_native_video_snapshot_type_id;
+  g_byte_array_append(buffer, &type, sizeof(uint8_t));
+  g_autoptr(FlValue) values = fluxer_voice_native_video_snapshot_to_list(value);
+  return fl_standard_message_codec_write_value(codec, buffer, values, error);
+}
+
 static gboolean fluxer_voice_native_message_codec_write_value(FlStandardMessageCodec* codec, GByteArray* buffer, FlValue* value, GError** error) {
   if (fl_value_get_type(value) == FL_VALUE_TYPE_CUSTOM) {
     switch (fl_value_get_custom_type(value)) {
       case fluxer_voice_native_capture_settings_type_id:
         return fluxer_voice_native_message_codec_write_fluxer_voice_native_capture_settings(codec, buffer, FLUXER_VOICE_NATIVE_CAPTURE_SETTINGS(fl_value_get_custom_value_object(value)), error);
+      case fluxer_voice_native_video_snapshot_type_id:
+        return fluxer_voice_native_message_codec_write_fluxer_voice_native_video_snapshot(codec, buffer, FLUXER_VOICE_NATIVE_VIDEO_SNAPSHOT(fl_value_get_custom_value_object(value)), error);
     }
   }
 
@@ -478,10 +641,27 @@ static FlValue* fluxer_voice_native_message_codec_read_fluxer_voice_native_captu
   return fl_value_new_custom_object(fluxer_voice_native_capture_settings_type_id, G_OBJECT(value));
 }
 
+static FlValue* fluxer_voice_native_message_codec_read_fluxer_voice_native_video_snapshot(FlStandardMessageCodec* codec, GBytes* buffer, size_t* offset, GError** error) {
+  g_autoptr(FlValue) values = fl_standard_message_codec_read_value(codec, buffer, offset, error);
+  if (values == nullptr) {
+    return nullptr;
+  }
+
+  g_autoptr(FluxerVoiceNativeVideoSnapshot) value = fluxer_voice_native_video_snapshot_new_from_list(values);
+  if (value == nullptr) {
+    g_set_error(error, FL_MESSAGE_CODEC_ERROR, FL_MESSAGE_CODEC_ERROR_FAILED, "Invalid data received for MessageData");
+    return nullptr;
+  }
+
+  return fl_value_new_custom_object(fluxer_voice_native_video_snapshot_type_id, G_OBJECT(value));
+}
+
 static FlValue* fluxer_voice_native_message_codec_read_value_of_type(FlStandardMessageCodec* codec, GBytes* buffer, size_t* offset, int type, GError** error) {
   switch (type) {
     case fluxer_voice_native_capture_settings_type_id:
       return fluxer_voice_native_message_codec_read_fluxer_voice_native_capture_settings(codec, buffer, offset, error);
+    case fluxer_voice_native_video_snapshot_type_id:
+      return fluxer_voice_native_message_codec_read_fluxer_voice_native_video_snapshot(codec, buffer, offset, error);
     default:
       return FL_STANDARD_MESSAGE_CODEC_CLASS(fluxer_voice_native_message_codec_parent_class)->read_value_of_type(codec, buffer, offset, type, error);
   }
@@ -1017,6 +1197,84 @@ FluxerVoiceNativeEngineHostApiStopCaptureResponse* fluxer_voice_native_engine_ho
   return self;
 }
 
+G_DECLARE_FINAL_TYPE(FluxerVoiceNativeEngineHostApiSnapshotTrackResponse, fluxer_voice_native_engine_host_api_snapshot_track_response, FLUXER_VOICE_NATIVE, ENGINE_HOST_API_SNAPSHOT_TRACK_RESPONSE, GObject)
+
+struct _FluxerVoiceNativeEngineHostApiSnapshotTrackResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(FluxerVoiceNativeEngineHostApiSnapshotTrackResponse, fluxer_voice_native_engine_host_api_snapshot_track_response, G_TYPE_OBJECT)
+
+static void fluxer_voice_native_engine_host_api_snapshot_track_response_dispose(GObject* object) {
+  FluxerVoiceNativeEngineHostApiSnapshotTrackResponse* self = FLUXER_VOICE_NATIVE_ENGINE_HOST_API_SNAPSHOT_TRACK_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(fluxer_voice_native_engine_host_api_snapshot_track_response_parent_class)->dispose(object);
+}
+
+static void fluxer_voice_native_engine_host_api_snapshot_track_response_init(FluxerVoiceNativeEngineHostApiSnapshotTrackResponse* self) {
+}
+
+static void fluxer_voice_native_engine_host_api_snapshot_track_response_class_init(FluxerVoiceNativeEngineHostApiSnapshotTrackResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = fluxer_voice_native_engine_host_api_snapshot_track_response_dispose;
+}
+
+static FluxerVoiceNativeEngineHostApiSnapshotTrackResponse* fluxer_voice_native_engine_host_api_snapshot_track_response_new(FluxerVoiceNativeVideoSnapshot* return_value) {
+  FluxerVoiceNativeEngineHostApiSnapshotTrackResponse* self = FLUXER_VOICE_NATIVE_ENGINE_HOST_API_SNAPSHOT_TRACK_RESPONSE(g_object_new(fluxer_voice_native_engine_host_api_snapshot_track_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, return_value != nullptr ? fl_value_new_custom_object(fluxer_voice_native_video_snapshot_type_id, G_OBJECT(return_value)) : fl_value_new_null());
+  return self;
+}
+
+static FluxerVoiceNativeEngineHostApiSnapshotTrackResponse* fluxer_voice_native_engine_host_api_snapshot_track_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  FluxerVoiceNativeEngineHostApiSnapshotTrackResponse* self = FLUXER_VOICE_NATIVE_ENGINE_HOST_API_SNAPSHOT_TRACK_RESPONSE(g_object_new(fluxer_voice_native_engine_host_api_snapshot_track_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
+  return self;
+}
+
+G_DECLARE_FINAL_TYPE(FluxerVoiceNativeEngineHostApiSnapshotScreenResponse, fluxer_voice_native_engine_host_api_snapshot_screen_response, FLUXER_VOICE_NATIVE, ENGINE_HOST_API_SNAPSHOT_SCREEN_RESPONSE, GObject)
+
+struct _FluxerVoiceNativeEngineHostApiSnapshotScreenResponse {
+  GObject parent_instance;
+
+  FlValue* value;
+};
+
+G_DEFINE_TYPE(FluxerVoiceNativeEngineHostApiSnapshotScreenResponse, fluxer_voice_native_engine_host_api_snapshot_screen_response, G_TYPE_OBJECT)
+
+static void fluxer_voice_native_engine_host_api_snapshot_screen_response_dispose(GObject* object) {
+  FluxerVoiceNativeEngineHostApiSnapshotScreenResponse* self = FLUXER_VOICE_NATIVE_ENGINE_HOST_API_SNAPSHOT_SCREEN_RESPONSE(object);
+  g_clear_pointer(&self->value, fl_value_unref);
+  G_OBJECT_CLASS(fluxer_voice_native_engine_host_api_snapshot_screen_response_parent_class)->dispose(object);
+}
+
+static void fluxer_voice_native_engine_host_api_snapshot_screen_response_init(FluxerVoiceNativeEngineHostApiSnapshotScreenResponse* self) {
+}
+
+static void fluxer_voice_native_engine_host_api_snapshot_screen_response_class_init(FluxerVoiceNativeEngineHostApiSnapshotScreenResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = fluxer_voice_native_engine_host_api_snapshot_screen_response_dispose;
+}
+
+static FluxerVoiceNativeEngineHostApiSnapshotScreenResponse* fluxer_voice_native_engine_host_api_snapshot_screen_response_new(FluxerVoiceNativeVideoSnapshot* return_value) {
+  FluxerVoiceNativeEngineHostApiSnapshotScreenResponse* self = FLUXER_VOICE_NATIVE_ENGINE_HOST_API_SNAPSHOT_SCREEN_RESPONSE(g_object_new(fluxer_voice_native_engine_host_api_snapshot_screen_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, return_value != nullptr ? fl_value_new_custom_object(fluxer_voice_native_video_snapshot_type_id, G_OBJECT(return_value)) : fl_value_new_null());
+  return self;
+}
+
+static FluxerVoiceNativeEngineHostApiSnapshotScreenResponse* fluxer_voice_native_engine_host_api_snapshot_screen_response_new_error(const gchar* code, const gchar* message, FlValue* details) {
+  FluxerVoiceNativeEngineHostApiSnapshotScreenResponse* self = FLUXER_VOICE_NATIVE_ENGINE_HOST_API_SNAPSHOT_SCREEN_RESPONSE(g_object_new(fluxer_voice_native_engine_host_api_snapshot_screen_response_get_type(), nullptr));
+  self->value = fl_value_new_list();
+  fl_value_append_take(self->value, fl_value_new_string(code));
+  fl_value_append_take(self->value, fl_value_new_string(message != nullptr ? message : ""));
+  fl_value_append_take(self->value, details != nullptr ? fl_value_ref(details) : fl_value_new_null());
+  return self;
+}
+
 struct _FluxerVoiceNativeEngineHostApi {
   GObject parent_instance;
 
@@ -1304,6 +1562,36 @@ static void fluxer_voice_native_engine_host_api_stop_capture_cb(FlBasicMessageCh
   }
 }
 
+static void fluxer_voice_native_engine_host_api_snapshot_track_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  FluxerVoiceNativeEngineHostApi* self = FLUXER_VOICE_NATIVE_ENGINE_HOST_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->snapshot_track == nullptr) {
+    return;
+  }
+
+  FlValue* value0 = fl_value_get_list_value(message_, 0);
+  const gchar* track_id = fl_value_get_string(value0);
+  FlValue* value1 = fl_value_get_list_value(message_, 1);
+  int64_t max_long_edge = fl_value_get_int(value1);
+  g_autoptr(FluxerVoiceNativeEngineHostApiResponseHandle) handle = fluxer_voice_native_engine_host_api_response_handle_new(channel, response_handle);
+  self->vtable->snapshot_track(track_id, max_long_edge, handle, self->user_data);
+}
+
+static void fluxer_voice_native_engine_host_api_snapshot_screen_cb(FlBasicMessageChannel* channel, FlValue* message_, FlBasicMessageChannelResponseHandle* response_handle, gpointer user_data) {
+  FluxerVoiceNativeEngineHostApi* self = FLUXER_VOICE_NATIVE_ENGINE_HOST_API(user_data);
+
+  if (self->vtable == nullptr || self->vtable->snapshot_screen == nullptr) {
+    return;
+  }
+
+  FlValue* value0 = fl_value_get_list_value(message_, 0);
+  int64_t connection = fl_value_get_int(value0);
+  FlValue* value1 = fl_value_get_list_value(message_, 1);
+  int64_t max_long_edge = fl_value_get_int(value1);
+  g_autoptr(FluxerVoiceNativeEngineHostApiResponseHandle) handle = fluxer_voice_native_engine_host_api_response_handle_new(channel, response_handle);
+  self->vtable->snapshot_screen(connection, max_long_edge, handle, self->user_data);
+}
+
 void fluxer_voice_native_engine_host_api_set_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix, const FluxerVoiceNativeEngineHostApiVTable* vtable, gpointer user_data, GDestroyNotify user_data_free_func) {
   g_autofree gchar* dot_suffix = suffix != nullptr ? g_strdup_printf(".%s", suffix) : g_strdup("");
   g_autoptr(FluxerVoiceNativeEngineHostApi) api_data = fluxer_voice_native_engine_host_api_new(vtable, user_data, user_data_free_func);
@@ -1348,6 +1636,12 @@ void fluxer_voice_native_engine_host_api_set_method_handlers(FlBinaryMessenger* 
   g_autofree gchar* stop_capture_channel_name = g_strdup_printf("dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.stopCapture%s", dot_suffix);
   g_autoptr(FlBasicMessageChannel) stop_capture_channel = fl_basic_message_channel_new(messenger, stop_capture_channel_name, FL_MESSAGE_CODEC(codec));
   fl_basic_message_channel_set_message_handler(stop_capture_channel, fluxer_voice_native_engine_host_api_stop_capture_cb, g_object_ref(api_data), g_object_unref);
+  g_autofree gchar* snapshot_track_channel_name = g_strdup_printf("dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.snapshotTrack%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) snapshot_track_channel = fl_basic_message_channel_new(messenger, snapshot_track_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(snapshot_track_channel, fluxer_voice_native_engine_host_api_snapshot_track_cb, g_object_ref(api_data), g_object_unref);
+  g_autofree gchar* snapshot_screen_channel_name = g_strdup_printf("dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.snapshotScreen%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) snapshot_screen_channel = fl_basic_message_channel_new(messenger, snapshot_screen_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(snapshot_screen_channel, fluxer_voice_native_engine_host_api_snapshot_screen_cb, g_object_ref(api_data), g_object_unref);
 }
 
 void fluxer_voice_native_engine_host_api_clear_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix) {
@@ -1393,6 +1687,12 @@ void fluxer_voice_native_engine_host_api_clear_method_handlers(FlBinaryMessenger
   g_autofree gchar* stop_capture_channel_name = g_strdup_printf("dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.stopCapture%s", dot_suffix);
   g_autoptr(FlBasicMessageChannel) stop_capture_channel = fl_basic_message_channel_new(messenger, stop_capture_channel_name, FL_MESSAGE_CODEC(codec));
   fl_basic_message_channel_set_message_handler(stop_capture_channel, nullptr, nullptr, nullptr);
+  g_autofree gchar* snapshot_track_channel_name = g_strdup_printf("dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.snapshotTrack%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) snapshot_track_channel = fl_basic_message_channel_new(messenger, snapshot_track_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(snapshot_track_channel, nullptr, nullptr, nullptr);
+  g_autofree gchar* snapshot_screen_channel_name = g_strdup_printf("dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.snapshotScreen%s", dot_suffix);
+  g_autoptr(FlBasicMessageChannel) snapshot_screen_channel = fl_basic_message_channel_new(messenger, snapshot_screen_channel_name, FL_MESSAGE_CODEC(codec));
+  fl_basic_message_channel_set_message_handler(snapshot_screen_channel, nullptr, nullptr, nullptr);
 }
 
 void fluxer_voice_native_engine_host_api_respond_start_audio(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, gboolean return_value) {
@@ -1440,6 +1740,38 @@ void fluxer_voice_native_engine_host_api_respond_error_request_screen(FluxerVoic
   g_autoptr(GError) error = nullptr;
   if (!fl_basic_message_channel_respond(response_handle->channel, response_handle->response_handle, response->value, &error)) {
     g_warning("Failed to send response to %s.%s: %s", "EngineHostApi", "requestScreen", error->message);
+  }
+}
+
+void fluxer_voice_native_engine_host_api_respond_snapshot_track(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, FluxerVoiceNativeVideoSnapshot* return_value) {
+  g_autoptr(FluxerVoiceNativeEngineHostApiSnapshotTrackResponse) response = fluxer_voice_native_engine_host_api_snapshot_track_response_new(return_value);
+  g_autoptr(GError) error = nullptr;
+  if (!fl_basic_message_channel_respond(response_handle->channel, response_handle->response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "EngineHostApi", "snapshotTrack", error->message);
+  }
+}
+
+void fluxer_voice_native_engine_host_api_respond_error_snapshot_track(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details) {
+  g_autoptr(FluxerVoiceNativeEngineHostApiSnapshotTrackResponse) response = fluxer_voice_native_engine_host_api_snapshot_track_response_new_error(code, message, details);
+  g_autoptr(GError) error = nullptr;
+  if (!fl_basic_message_channel_respond(response_handle->channel, response_handle->response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "EngineHostApi", "snapshotTrack", error->message);
+  }
+}
+
+void fluxer_voice_native_engine_host_api_respond_snapshot_screen(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, FluxerVoiceNativeVideoSnapshot* return_value) {
+  g_autoptr(FluxerVoiceNativeEngineHostApiSnapshotScreenResponse) response = fluxer_voice_native_engine_host_api_snapshot_screen_response_new(return_value);
+  g_autoptr(GError) error = nullptr;
+  if (!fl_basic_message_channel_respond(response_handle->channel, response_handle->response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "EngineHostApi", "snapshotScreen", error->message);
+  }
+}
+
+void fluxer_voice_native_engine_host_api_respond_error_snapshot_screen(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details) {
+  g_autoptr(FluxerVoiceNativeEngineHostApiSnapshotScreenResponse) response = fluxer_voice_native_engine_host_api_snapshot_screen_response_new_error(code, message, details);
+  g_autoptr(GError) error = nullptr;
+  if (!fl_basic_message_channel_respond(response_handle->channel, response_handle->response_handle, response->value, &error)) {
+    g_warning("Failed to send response to %s.%s: %s", "EngineHostApi", "snapshotScreen", error->message);
   }
 }
 

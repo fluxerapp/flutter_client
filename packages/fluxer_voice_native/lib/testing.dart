@@ -117,6 +117,17 @@ class FakeHost implements EngineHost {
   @override
   Future<void> stopCapture(int connection) async =>
       log.add('stopCapture:$connection');
+
+  VideoSnapshot? snapshot;
+
+  @override
+  Future<VideoSnapshot?> snapshotScreen(
+    int connection, {
+    required int maxLongEdge,
+  }) async {
+    log.add('snapshotScreen:$connection:$maxLongEdge');
+    return snapshot;
+  }
 }
 
 class FakeStreamGateway implements EngineStreamGateway {
