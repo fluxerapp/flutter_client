@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/voice_setting
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
 import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
 import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
@@ -76,10 +77,14 @@ class EngineLink {
     required bool Function() isCurrent,
   }) async {
     final EngineClient? client = await _openClient();
-    final String? userId = ref.read(currentUserIdProvider);
     if (!isCurrent()) {
       return;
     }
+    await ref.read(directConsentProvider.notifier).ready;
+    if (!isCurrent()) {
+      return;
+    }
+    final String? userId = ref.read(currentUserIdProvider);
     if (client == null || userId == null) {
       await _fail(
         attempt,
@@ -134,12 +139,28 @@ class EngineLink {
       endpoint: endpoint,
     );
     if (attached) {
+      _applyDirectConsent(transport);
       transport.call.connect(
         speaker:
             ref.read(voiceSettingsProvider).outputRoute ==
             VoiceOutputRoute.speaker,
       );
     }
+  }
+
+  void applyDirectConsent() {
+    if (state.engine case final EngineTransport engine) {
+      _applyDirectConsent(engine);
+    }
+  }
+
+  void _applyDirectConsent(EngineTransport engine) {
+    final DirectConsentState consent = ref.read(directConsentProvider);
+    engine.call.setDirectConsent((
+      consent: consent.isAgreed(engine.channelId),
+      relayOnly: consent.relayOnly,
+      sequence: consent.sequence,
+    ));
   }
 
   Future<EngineClient?> _openClient() async {
@@ -242,6 +263,10 @@ class EngineLink {
         _leave(null);
       case EngineCloseReason.overLimit:
         _leave(kVoiceSessionErrorOverLimit);
+      case EngineCloseReason.directUnavailable:
+        _leave(kVoiceSessionErrorDirectUnavailable);
+      case EngineCloseReason.directRequired:
+        _leave(kVoiceSessionErrorP2pNativeRequired);
       case EngineCloseReason.mediaUnreachable:
         unawaited(
           _fail(
@@ -394,7 +419,7 @@ class EngineLink {
     );
     final int outputVolume = ref.read(voiceSettingsProvider).outputVolume;
     for (final EngineParticipant participant in engine.call.remote.values) {
-      if (engine.streams.streamOf(participant.userId) != null) {
+      if (engine.streams.streamOf(participant.sessionId) != null) {
         final String key = viewerStreamKey(
           guildId: state.guildId,
           channelId: engine.channelId,

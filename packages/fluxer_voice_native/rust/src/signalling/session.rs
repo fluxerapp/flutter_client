@@ -4,11 +4,13 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use fluxer_voice_client_core::{
-    DaveOutbound, MediaSinkState, PeerConnection, SessionDescription, TransportEnd,
+    DaveOutbound, MediaSinkState, PeerConnection, SessionDescription, TransportEnd, VideoTrack,
 };
 use fluxer_voice_protocol::commit_welcome::commit_welcome_frames;
 use fluxer_voice_protocol::qos::MediaLimits;
-use fluxer_voice_protocol::signalling::{VOICE_DAVE_PROTOCOL_VERSION, VoiceOpcode};
+use fluxer_voice_protocol::signalling::{
+    VOICE_DAVE_PROTOCOL_VERSION, VOICE_FEATURE_DIRECT, VOICE_HELLO_FEATURES_FIELD, VoiceOpcode,
+};
 use futures_util::{SinkExt, StreamExt};
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
@@ -21,18 +23,20 @@ use tokio_tungstenite::tungstenite::protocol::frame::coding::CloseCode;
 use url::Url;
 
 use super::close::{close_reason, resumable};
+use super::direct::{self, Direct};
 use super::frame::{self, Decoded, Inbound, Payload};
 use super::outbox::{DaveSent, Outbox};
 use super::payload::{
     self, Client, Clients, Description, PrepareEpoch, Speaking, Transition, Video,
 };
 use super::ready::{self, Ready};
-use super::roster::{self, Roster};
+use super::roster::{self, Roster, SPEAKING_SOUNDSHARE, SPEAKING_VOICE};
 use super::socket::{self, Socket};
-use crate::command::{ConnectRequest, ConnectionKind, VideoWant};
+use crate::command::{ConnectRequest, ConnectionHandle, ConnectionKind, VideoWant};
 use crate::event::{CloseReason, ConnectionState, Event, EventSink};
 use crate::media::hub::AudioHub;
 use crate::media::{DaveMessage, MediaCommand, MediaHandle, MediaNotice, MediaThread};
+use crate::tracks::{PerTrack, TRACKS};
 use crate::video::VideoSink;
 
 const QUALITY_FULL: u8 = 100;
@@ -45,12 +49,16 @@ const CLOSE_TIMEOUT: Duration = Duration::from_millis(500);
 const RETRY_DELAYS_MS: [u64; 6] = [0, 500, 1_000, 2_000, 4_000, 5_000];
 const HEARTBEATS_MISSED_MAX: u32 = 2;
 const HEARTBEAT_INTERVAL_DEFAULT: Duration = Duration::from_millis(13_750);
-const SPEAKING_VOICE: u32 = 1;
-const SPEAKING_SOUNDSHARE: u32 = 2;
 
 pub enum Control {
-    Wants(Vec<VideoWant>),
-    Publish(bool),
+    Wants(VideoTrack, Vec<VideoWant>),
+    Publish(VideoTrack, bool),
+    Deafened(bool),
+    DirectConsent {
+        consent: bool,
+        relay_only: bool,
+        seq: u64,
+    },
     Close,
 }
 
@@ -60,6 +68,7 @@ pub struct SessionConfig {
     pub hub: Arc<AudioHub>,
     pub video: VideoSink,
     pub controls: UnboundedReceiver<Control>,
+    pub deafened: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -82,6 +91,7 @@ enum Wake {
     Notice(Option<MediaNotice>),
     Heartbeat,
     Deadline,
+    Consent,
 }
 
 struct Heartbeat {
@@ -125,10 +135,12 @@ pub struct Session {
     outbox: Outbox,
     resumes: usize,
     connected_since: Instant,
-    video_announced: bool,
-    speaking: bool,
-    published: bool,
-    wants: Vec<VideoWant>,
+    video_announced: PerTrack<bool>,
+    speaking: PerTrack<bool>,
+    published: PerTrack<bool>,
+    wants: PerTrack<Vec<VideoWant>>,
+    deafened: bool,
+    direct: Direct,
     listing: bool,
 }
 
@@ -140,6 +152,7 @@ impl Session {
             hub,
             video,
             controls,
+            deafened,
         } = config;
         let local =
             roster::peer(&request.user_id, &request.session_id).ok_or(CloseReason::Rejected)?;
@@ -152,6 +165,7 @@ impl Session {
         let (sender, notices) = unbounded_channel();
         let media = MediaThread::spawn(
             request.connection,
+            request.screen_connection,
             request.kind,
             sender,
             events.clone(),
@@ -178,10 +192,12 @@ impl Session {
             outbox: Outbox::default(),
             resumes: 0,
             connected_since: Instant::now(),
-            video_announced: false,
-            speaking: false,
-            published: false,
-            wants: Vec::new(),
+            video_announced: PerTrack::default(),
+            speaking: PerTrack::default(),
+            published: PerTrack::default(),
+            wants: PerTrack::default(),
+            deafened,
+            direct: Direct::new(direct_claim(&request)),
             listing: true,
             request,
         })
@@ -212,7 +228,7 @@ impl Session {
             Ok(None) => return CloseReason::Rejoin,
             Err(reason) => return reason,
         }
-        let identify = payload::identify(&self.request);
+        let identify = payload::identify(&self.request, self.direct.enabled());
         self.transmit(frame::text(VoiceOpcode::Identify, &identify))
             .await;
         loop {
@@ -222,7 +238,9 @@ impl Session {
                 Wake::Notice(notice) => self.on_notice(notice).await,
                 Wake::Heartbeat => self.on_heartbeat().await,
                 Wake::Deadline => self.on_deadline(),
+                Wake::Consent => Step::Continue,
             };
+            self.sync_direct().await;
             match step {
                 Step::Continue => {}
                 Step::Close(reason) => return reason,
@@ -250,14 +268,32 @@ impl Session {
                 control = self.controls.recv() => self.on_control(control).await,
                 notice = self.notices.recv() => self.on_notice(notice).await,
             };
+            self.sync_direct().await;
             if let Step::Close(reason) = step {
                 return Err(reason);
             }
         }
     }
 
+    async fn sync_direct(&mut self) {
+        for input in self.direct.take_inputs() {
+            self.media.send(MediaCommand::Direct(input));
+        }
+        let online = self.online();
+        for (op, payload) in self.direct.take_frames(online) {
+            self.transmit(frame::text(op, &payload)).await;
+        }
+        if let Some(snapshot) = self.direct.take_change() {
+            self.events.post(Event::Direct {
+                connection: self.request.connection,
+                snapshot,
+            });
+        }
+    }
+
     async fn wait(&mut self) -> Wake {
         let deadline = (self.phase != Phase::Established || self.resuming).then_some(self.deadline);
+        let consent = self.direct.deadline();
         let Some(socket) = self.socket.as_mut() else {
             return Wake::Frame(None);
         };
@@ -269,6 +305,9 @@ impl Session {
             () = sleep_until(self.heartbeat.next) => Wake::Heartbeat,
             () = sleep_until(deadline.unwrap_or(self.heartbeat.next)), if deadline.is_some() => {
                 Wake::Deadline
+            }
+            () = sleep_until(consent.unwrap_or(self.heartbeat.next)), if consent.is_some() => {
+                Wake::Consent
             }
         }
     }
@@ -337,7 +376,7 @@ impl Session {
             (VoiceOpcode::Resumed, _) => self.on_resumed().await,
             (VoiceOpcode::ClientsConnect, Payload::Json(d)) => self.on_clients(d),
             (op, Payload::Json(d)) => {
-                self.listing = false;
+                self.listing &= op.requires_direct_negotiation();
                 self.on_event(op, d).await
             }
             (op, Payload::Bytes(bytes)) => self.on_dave(op, bytes),
@@ -393,6 +432,7 @@ impl Session {
                     self.media.send(MediaCommand::SinkState(state));
                 }
             }
+            op if op.requires_direct_negotiation() => self.direct.on_frame(op, &d),
             _ => {}
         }
         Step::Continue
@@ -402,6 +442,11 @@ impl Session {
         if let Some(interval) = d.get("heartbeat_interval").and_then(Value::as_u64) {
             self.heartbeat.interval = Duration::from_millis(interval.clamp(1_000, 60_000));
         }
+        self.direct.set_negotiated(
+            d.get(VOICE_HELLO_FEATURES_FIELD)
+                .and_then(Value::as_array)
+                .is_some_and(|features| features.iter().any(|name| name == VOICE_FEATURE_DIRECT)),
+        );
         self.heartbeat.missed = 0;
         self.beat().await
     }
@@ -487,15 +532,44 @@ impl Session {
         self.phase = Phase::Established;
         self.connected_since = Instant::now();
         self.post_state(ConnectionState::Connected, None);
+        let shares_screen = self.sends(VideoTrack::Screen);
+        if let Some(connection) = self.request.screen_connection.filter(|_| shares_screen) {
+            self.events.post(Event::State {
+                connection,
+                state: ConnectionState::Connected,
+                reason: None,
+            });
+        }
+        self.direct.set_screen_on_link(shares_screen);
         self.announce().await;
         Step::Continue
     }
 
+    fn handle_of(&self, track: VideoTrack) -> Option<ConnectionHandle> {
+        if track == self.request.kind.track() {
+            Some(self.request.connection)
+        } else {
+            self.request.screen_connection
+        }
+    }
+
+    fn sends(&self, track: VideoTrack) -> bool {
+        self.request.kind != ConnectionKind::StreamWatch
+            && self
+                .ready
+                .as_ref()
+                .is_some_and(|ready| ready.carries(self.request.kind, track))
+    }
+
     async fn announce(&mut self) {
         self.flush().await;
-        self.send_speaking().await;
-        if self.published || self.video_announced {
-            self.send_video().await;
+        for track in TRACKS {
+            if track == self.request.kind.track() || *self.video_announced.get(track) {
+                self.send_speaking(track).await;
+            }
+            if *self.published.get(track) || *self.video_announced.get(track) {
+                self.send_video(track).await;
+            }
         }
         self.send_wants().await;
     }
@@ -505,6 +579,7 @@ impl Session {
         self.connected_since = Instant::now();
         self.post_state(ConnectionState::Connected, None);
         self.announce().await;
+        self.direct.resumed();
         Step::Continue
     }
 
@@ -609,6 +684,7 @@ impl Session {
         if let Some(peer) = parse::<Client>(d).and_then(|client| client.peer())
             && self.roster.leave(peer)
         {
+            self.direct.peer_left(peer.session_id.as_str());
             self.forget(peer);
         }
     }
@@ -620,7 +696,10 @@ impl Session {
         let Some(peer) = roster::peer(&speaking.user_id, &speaking.session_id) else {
             return;
         };
-        if self.roster.set_audio(peer, speaking.ssrc) {
+        if self
+            .roster
+            .set_audio(peer, speaking.ssrc, speaking.speaking)
+        {
             self.sync_ssrcs(peer);
         }
     }
@@ -632,45 +711,95 @@ impl Session {
         let Some(peer) = roster::peer(&video.user_id, &video.session_id) else {
             return false;
         };
+        let track = video.track(self.request.kind);
+        if peer == self.local {
+            self.on_own_video(track, video.refused.as_deref());
+            return false;
+        }
         if self.roster.member(&peer).is_none() {
             self.join(vec![peer]);
         }
-        if !self
-            .roster
-            .set_video(peer, video.audio_ssrc, video.video_ssrc, video.streams)
-        {
+        if !self.roster.set_video(
+            peer,
+            track,
+            video.audio_ssrc,
+            video.video_ssrc,
+            video.streams,
+        ) {
             return false;
         }
         self.sync_ssrcs(peer);
-        self.post_video(peer);
+        self.post_video(peer, track);
         true
     }
 
-    fn post_video(&self, peer: PeerConnection) {
-        let Some(member) = self.roster.member(&peer) else {
+    fn on_own_video(&mut self, track: VideoTrack, refused: Option<&str>) {
+        let Some(refused) = refused else {
             return;
         };
-        self.events.post(Event::ParticipantVideo {
-            connection: self.request.connection,
-            participant: peer.into(),
-            active: member.video_ssrc != 0 && member.layers.iter().any(|layer| layer.active),
-        });
+        if track != VideoTrack::Screen || !*self.published.get(track) {
+            return;
+        }
+        *self.published.get_mut(track) = false;
+        self.media.send(MediaCommand::VideoPublished(track, false));
+        if let Some(connection) = self.request.screen_connection {
+            self.events.post(Event::State {
+                connection,
+                state: ConnectionState::Closed,
+                reason: Some(match refused {
+                    "qos_limit" => CloseReason::QosLimit,
+                    _ => CloseReason::IngressFull,
+                }),
+            });
+        }
+    }
+
+    fn post_video(&self, peer: PeerConnection, track: VideoTrack) {
+        if let (Some(member), Some(connection)) = (self.roster.member(&peer), self.handle_of(track))
+        {
+            self.events.post(Event::ParticipantVideo {
+                connection,
+                participant: peer.into(),
+                active: member.get(track).is_live(),
+            });
+        }
     }
 
     fn wanted(&self) -> Vec<(u32, u8)> {
-        let watching = self.request.kind == ConnectionKind::StreamWatch;
-        self.wants
-            .iter()
-            .filter_map(|want| {
+        let mut wanted: Vec<(u32, u8)> = TRACKS
+            .into_iter()
+            .flat_map(|track| self.wants.get(track).iter().map(move |want| (track, want)))
+            .filter_map(|(track, want)| {
                 let peer = roster::peer(&want.user_id, &want.session_id)?;
-                Some((want.quality.min(QUALITY_FULL), self.roster.member(&peer)?))
+                let source = self.roster.member(&peer)?.get(track);
+                let audio_ssrc = match track {
+                    VideoTrack::Camera => 0,
+                    VideoTrack::Screen => source.audio_ssrc,
+                };
+                Some([
+                    (source.video_ssrc, want.quality.min(QUALITY_FULL)),
+                    (audio_ssrc, QUALITY_FULL),
+                ])
             })
-            .flat_map(|(quality, member)| {
-                let audio_ssrc = if watching { member.audio_ssrc } else { 0 };
-                [(member.video_ssrc, quality), (audio_ssrc, QUALITY_FULL)]
-            })
-            .filter(|(ssrc, _)| *ssrc != 0)
-            .collect()
+            .flatten()
+            .collect();
+        if self.request.kind == ConnectionKind::Voice {
+            for member in self.roster.members() {
+                let screen = member.get(VideoTrack::Screen);
+                for ssrc in [screen.video_ssrc, screen.audio_ssrc] {
+                    if wanted.iter().all(|(wanted, _)| *wanted != ssrc) {
+                        wanted.push((ssrc, 0));
+                    }
+                }
+            }
+        }
+        wanted.retain(|(ssrc, _)| *ssrc != 0);
+        wanted
+    }
+
+    fn sync_link_wants(&mut self) {
+        let wanted = self.wanted();
+        self.direct.set_wants(&wanted, self.deafened);
     }
 
     fn wants_frame(&self) -> Message {
@@ -683,7 +812,11 @@ impl Session {
     }
 
     async fn send_wants(&mut self) {
-        if !self.wants.is_empty() {
+        self.sync_link_wants();
+        let asked = TRACKS
+            .iter()
+            .any(|track| !self.wants.get(*track).is_empty());
+        if asked || !self.wanted().is_empty() {
             let frame = self.wants_frame();
             self.deliver(frame).await;
         }
@@ -720,16 +853,27 @@ impl Session {
     async fn on_control(&mut self, control: Option<Control>) -> Step {
         match control {
             None | Some(Control::Close) => return Step::Close(CloseReason::Requested),
-            Some(Control::Wants(wants)) => {
-                self.wants = wants;
+            Some(Control::Wants(track, wants)) => {
+                *self.wants.get_mut(track) = wants;
+                self.sync_link_wants();
                 let frame = self.wants_frame();
                 self.deliver(frame).await;
             }
-            Some(Control::Publish(published)) => {
-                self.published = published;
-                self.media.send(MediaCommand::VideoPublished(published));
-                self.send_video().await;
+            Some(Control::Publish(track, published)) => {
+                *self.published.get_mut(track) = published;
+                self.media
+                    .send(MediaCommand::VideoPublished(track, published));
+                self.send_video(track).await;
             }
+            Some(Control::Deafened(deafened)) => {
+                self.deafened = deafened;
+                self.sync_link_wants();
+            }
+            Some(Control::DirectConsent {
+                consent,
+                relay_only,
+                seq,
+            }) => self.direct.set_consent(consent, relay_only, seq),
         }
         Step::Continue
     }
@@ -740,10 +884,11 @@ impl Session {
             Some(MediaNotice::Connected) => return self.select_protocol().await,
             Some(MediaNotice::Ended(end)) => return self.on_media_ended(end).await,
             Some(MediaNotice::Dave(message)) => return self.send_dave(message).await,
-            Some(MediaNotice::Speaking(speaking)) => {
-                self.speaking = speaking;
-                self.send_speaking().await;
+            Some(MediaNotice::Speaking(track, speaking)) => {
+                *self.speaking.get_mut(track) = speaking;
+                self.send_speaking(track).await;
             }
+            Some(MediaNotice::Direct(output)) => self.direct.on_output(&output),
             Some(MediaNotice::LimitsAck(ack)) => {
                 let payload = payload::limits_ack(&ack);
                 self.deliver(frame::text(VoiceOpcode::MediaLimitsAck, &payload))
@@ -807,32 +952,36 @@ impl Session {
         Step::Continue
     }
 
-    async fn send_speaking(&mut self) {
-        if self.request.kind == ConnectionKind::StreamWatch {
+    async fn send_speaking(&mut self, track: VideoTrack) {
+        if !self.sends(track) {
             return;
         }
         let Some(ready) = &self.ready else {
             return;
         };
-        let flags = match (self.speaking, self.request.kind) {
+        let flags = match (*self.speaking.get(track), track) {
             (false, _) => 0,
-            (true, ConnectionKind::StreamPublish) => SPEAKING_SOUNDSHARE,
-            (true, _) => SPEAKING_VOICE,
+            (true, VideoTrack::Screen) => SPEAKING_SOUNDSHARE,
+            (true, VideoTrack::Camera) => SPEAKING_VOICE,
         };
-        let payload = json!({"speaking": flags, "ssrc": ready.ssrc});
+        let ssrc = ready.audio_ssrc(self.request.kind, track);
+        let payload = json!({"speaking": flags, "ssrc": ssrc});
         if self.online() {
             self.transmit(frame::text(VoiceOpcode::Speaking, &payload))
                 .await;
         }
     }
 
-    async fn send_video(&mut self) {
+    async fn send_video(&mut self, track: VideoTrack) {
+        if !self.sends(track) {
+            return;
+        }
         let Some(ready) = &self.ready else {
             return;
         };
-        let payload = payload::video(ready, self.published);
+        let payload = payload::video(ready, self.request.kind, track, *self.published.get(track));
         if self.online() {
-            self.video_announced = true;
+            *self.video_announced.get_mut(track) = true;
             self.transmit(frame::text(VoiceOpcode::Video, &payload))
                 .await;
         }
@@ -882,6 +1031,13 @@ impl Session {
             reason,
         });
     }
+}
+
+fn direct_claim(request: &ConnectRequest) -> Option<direct::Claim> {
+    if request.kind != ConnectionKind::Voice || request.stage {
+        return None;
+    }
+    parse(ready::token_claim(&request.token, "direct")?)
 }
 
 fn parse<T: DeserializeOwned>(value: Value) -> Option<T> {

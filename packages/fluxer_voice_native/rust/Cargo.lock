@@ -448,6 +448,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "crc32fast"
+version = "1.5.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fd9ae8fcb3ea71b0b26338b4ffb13006bb175de8fd07921089a906ce7e5e6945"
+dependencies = [
+ "cfg-if",
+]
+
+[[package]]
 name = "crossbeam-queue"
 version = "0.3.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -588,6 +597,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e0e367e4e7da84520dedcac1901e4da967309406d1e51017ae1abfb97adbd38"
 dependencies = [
  "bitflags",
+ "block2",
+ "libc",
  "objc2",
 ]
 
@@ -673,15 +684,24 @@ checksum = "f35b0b9b788e7109a8eb0607f5c8a13495edee3ef8e246f60f0664a7cd25b277"
 name = "fluxer-voice-client-core"
 version = "0.1.0"
 dependencies = [
+ "arc-swap",
  "biquad",
+ "block2",
  "bytes",
+ "crc32fast",
  "crossbeam-queue",
+ "dispatch2",
  "fluxer-voice-dave",
  "fluxer-voice-opus-sys",
  "fluxer-voice-protocol",
+ "hmac",
+ "libc",
+ "md-5",
  "nnnoiseless",
  "quinn",
  "rustls",
+ "serde_json",
+ "sha1",
  "socket2",
  "sonora",
  "sonora-aec3",
@@ -690,6 +710,7 @@ dependencies = [
  "sonora-fft",
  "sonora-ns",
  "sonora-simd",
+ "subtle",
  "thiserror 2.0.21",
  "tokio",
  "windows-sys 0.61.2",
@@ -1251,6 +1272,16 @@ name = "mach2"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dae608c151f68243f2b000364e1f7b186d9c29845f7d2d85bd31b9ad77ad552b"
+
+[[package]]
+name = "md-5"
+version = "0.11.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69b6441f590336821bb897fb28fc622898ccceb1d6cea3fde5ea86b090c4de98"
+dependencies = [
+ "cfg-if",
+ "digest",
+]
 
 [[package]]
 name = "memchr"

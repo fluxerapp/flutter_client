@@ -420,4 +420,67 @@ void main() {
     await next.close();
     expect(host.log.last, 'stopAudio');
   });
+
+  group('direct calls', () {
+    void direct(Map<String, Object?> body) => backend.emit('direct', body);
+
+    test('follow what the engine reports', () {
+      int changes = 0;
+      call.addListener(() => changes++);
+      expect(call.direct, isNull);
+      direct(<String, Object?>{
+        'mode': 'direct',
+        'relayed': false,
+        'notice': null,
+        'screen_hosted': false,
+        'consent': true,
+        'relay_only': false,
+        'links': const <Object?>[],
+      });
+      expect(changes, 1);
+      expect(call.direct!.mode, EngineDirectMode.direct);
+      expect(call.direct!.isConnected, isTrue);
+      direct(<String, Object?>{'mode': 'hosted', 'notice': 'third_member'});
+      expect(call.direct!.isConnected, isFalse);
+      expect(call.direct!.notice, EngineDirectNotice.thirdMember);
+    });
+
+    test('mark the members who cannot be reached', () {
+      join('10', 'a');
+      join('11', 'b');
+      void mesh(String state) => direct(<String, Object?>{
+        'mode': 'mesh',
+        'relayed': true,
+        'consent': true,
+        'links': <Object?>[
+          <String, Object?>{'user_id': '10', 'session_id': 'a', 'state': state},
+          <String, Object?>{'user_id': '11', 'session_id': 'b', 'state': 'up'},
+        ],
+      });
+      int changes = 0;
+      call.remote['a']!.addListener(() => changes++);
+      mesh('unreachable');
+      expect(call.remote['a']!.isUnreachable, isTrue);
+      expect(call.remote['b']!.isUnreachable, isFalse);
+      mesh('up');
+      expect(call.remote['a']!.isUnreachable, isFalse);
+      expect(changes, 2);
+    });
+
+    test('get the consent given before and during the call', () async {
+      await call.close();
+      call = EngineCall(client: client, grant: testGrant(), observer: observer)
+        ..setDirectConsent((consent: true, relayOnly: false, sequence: 1))
+        ..connect()
+        ..setDirectConsent((consent: true, relayOnly: false, sequence: 1))
+        ..setDirectConsent((consent: true, relayOnly: true, sequence: 2));
+      final List<Map<String, Object?>> sent = backend
+          .sent('set_direct_consent')
+          .toList();
+      expect(sent, hasLength(2));
+      expect(sent.first['connection'], 2);
+      expect(sent.last['relay_only'], isTrue);
+      expect(sent.last['seq'], 2);
+    });
+  });
 }

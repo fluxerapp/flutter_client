@@ -5,6 +5,7 @@ import flutter_webrtc
 final class TrackCapture: NSObject, RTCVideoRenderer {
   private let track: LocalVideoTrack
   private let encoder: VideoEncoder
+  private let pixels = FramePixels()
   #if os(iOS)
     private let rotator = PixelRotator()
   #endif
@@ -28,17 +29,18 @@ final class TrackCapture: NSObject, RTCVideoRenderer {
   func setSize(_ size: CGSize) {}
 
   func renderFrame(_ frame: RTCVideoFrame?) {
-    guard let frame, let buffer = frame.buffer as? RTCCVPixelBuffer else {
+    guard let frame else {
       return
     }
     let micros = UInt64(max(0, frame.timeStampNs)) / 1_000
     #if os(iOS)
-      let rotation = frame.rotation
-      encoder.encode(buffer.pixelBuffer, micros: micros) { [rotator] image in
-        rotator.upright(image, rotation: rotation)
+      encoder.encode(micros: micros) { [pixels, rotator] in
+        pixels.pixels(of: frame).flatMap { rotator.upright($0, rotation: frame.rotation) }
       }
     #else
-      encoder.encode(buffer.pixelBuffer, micros: micros)
+      encoder.encode(micros: micros) { [pixels] in
+        pixels.pixels(of: frame)
+      }
     #endif
   }
 }

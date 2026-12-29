@@ -13,6 +13,8 @@ void main() {
       'media_unreachable': EngineCloseReason.mediaUnreachable,
       'ingress_full': EngineCloseReason.ingressFull,
       'qos_limit': EngineCloseReason.qosLimit,
+      'direct_unavailable': EngineCloseReason.directUnavailable,
+      'direct_required': EngineCloseReason.directRequired,
       'encryption_unsupported': EngineCloseReason.encryptionUnsupported,
       'rejected': EngineCloseReason.rejected,
       'rate_limited': EngineCloseReason.rateLimited,

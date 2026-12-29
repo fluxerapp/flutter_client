@@ -259,16 +259,16 @@ impl Capture {
             self.state.lock().keyframe = true;
         }
         for output in encoded {
-            self.routes.send(
+            self.routes.send_video(
                 self.connection(),
-                MediaCommand::Video(EncodedFrame {
+                EncodedFrame {
                     data: output.data,
                     captured_us: output.captured_us,
                     width,
                     height,
                     framerate: effective_framerate(limits.max_framerate),
                     keyframe: output.keyframe,
-                }),
+                },
             );
         }
         true

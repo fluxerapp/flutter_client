@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 mod close;
+mod direct;
 mod frame;
 mod outbox;
 mod payload;

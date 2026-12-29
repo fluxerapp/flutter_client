@@ -6,7 +6,7 @@ import 'package:fluxer_voice_native/testing.dart';
 
 const String _ownKey = 'guild:1:2:3';
 const String _otherKey = 'guild:1:2:10';
-const String _me = '3';
+const Map<String, String> _watched = <String, String>{'owner': '10'};
 
 void main() {
   late FakeBackend backend;
@@ -49,13 +49,17 @@ void main() {
     },
   );
 
-  void video(int connection, {required bool active}) =>
-      backend.emit('participant_video', <String, Object?>{
-        'connection': connection,
-        'user_id': '10',
-        'session_id': 'owner',
-        'active': active,
-      });
+  void video(
+    int connection, {
+    required bool active,
+    String userId = '10',
+    String sessionId = 'owner',
+  }) => backend.emit('participant_video', <String, Object?>{
+    'connection': connection,
+    'user_id': userId,
+    'session_id': sessionId,
+    'active': active,
+  });
 
   test('publishes once the capture has started', () async {
     final FakeScreenCapture capture = FakeScreenCapture();
@@ -88,7 +92,7 @@ void main() {
       streams.publish(FakeScreenCapture()),
       throwsA(isA<EngineStreamException>()),
     );
-    expect(streams.streamOf(_me), isNull);
+    expect(streams.streamOf('self'), isNull);
   });
 
   test('fails when the server refuses the stream', () async {
@@ -106,7 +110,7 @@ void main() {
     await pumpEventQueue();
     streams.onDeleted(streamKey: _ownKey, reason: 'unauthorized');
     await expectation;
-    expect(streams.streamOf(_me), isNull);
+    expect(streams.streamOf('self'), isNull);
   });
 
   test('fails when the capture does not start', () async {
@@ -118,7 +122,7 @@ void main() {
     grant(_ownKey);
     state(1, 'connected');
     await expectation;
-    expect(streams.streamOf(_me), isNull);
+    expect(streams.streamOf('self'), isNull);
     expect(backend.sent('set_video_published'), isEmpty);
   });
 
@@ -160,7 +164,7 @@ void main() {
     host.listener!.onCaptureEnded(1);
     await tester.pump(const Duration(seconds: 2));
     expect(gateway.log.last, 'delete:$_ownKey');
-    expect(streams.streamOf(_me), isNull);
+    expect(streams.streamOf('self'), isNull);
   });
 
   test('a server that ends the stream also ends the capture', () async {
@@ -184,7 +188,7 @@ void main() {
     await pumpEventQueue();
     await streams.stopPublishing();
     await expectation;
-    expect(streams.streamOf(_me), isNull);
+    expect(streams.streamOf('self'), isNull);
   });
 
   test('a capture that starts after the stop is ended again', () async {
@@ -250,14 +254,14 @@ void main() {
   });
 
   test('watches a stream and shows its video and audio', () {
-    streams.setWatched(<String>{'10'});
+    streams.setWatched(_watched);
     expect(gateway.log, <String>['watch:$_otherKey']);
     grant(_otherKey);
     expect(backend.sent('connect').single['kind'], 'stream_watch');
     expect(backend.sent('connect').single['video_offers'], isEmpty);
     state(1, 'connected');
     video(1, active: true);
-    final EngineStream stream = streams.streamOf('10')!;
+    final EngineStream stream = streams.streamOf('owner')!;
     expect(stream.video, isNotNull);
     expect(stream.hasAudio, isFalse);
     expect(backend.sent('set_video_wants').single['wants'], <Object?>[
@@ -278,18 +282,18 @@ void main() {
   });
 
   test('stops watching a stream that is no longer wanted', () {
-    streams.setWatched(<String>{'10', '3'});
+    streams.setWatched(_watched);
     grant(_otherKey);
-    streams.setWatched(<String>{});
+    streams.setWatched(const <String, String>{});
     expect(gateway.log, <String>['watch:$_otherKey', 'delete:$_otherKey']);
     expect(backend.sent('disconnect').single['connection'], 1);
-    expect(streams.streamOf('10'), isNull);
+    expect(streams.streamOf('owner'), isNull);
   });
 
   testWidgets('asks for the server again when it goes away', (
     WidgetTester tester,
   ) async {
-    streams.setWatched(<String>{'10'});
+    streams.setWatched(_watched);
     grant(_otherKey, endpoint: null);
     expect(backend.sent('connect'), isEmpty);
     await tester.pump(const Duration(seconds: 2));
@@ -298,19 +302,19 @@ void main() {
     state(1, 'closed', 'rejoin');
     await tester.pump(const Duration(seconds: 2));
     expect(gateway.log.last, 'ping:$_otherKey');
-    expect(streams.streamOf('10'), isNotNull);
+    expect(streams.streamOf('owner'), isNotNull);
   });
 
   testWidgets('gives up on a stream that keeps failing', (
     WidgetTester tester,
   ) async {
-    streams.setWatched(<String>{'10'});
+    streams.setWatched(_watched);
     for (int attempt = 1; attempt <= 6; attempt++) {
       grant(_otherKey);
       state(attempt, 'closed', 'rejoin');
       await tester.pump(const Duration(seconds: 2));
     }
-    expect(streams.streamOf('10'), isNull);
+    expect(streams.streamOf('owner'), isNull);
     expect(gateway.log.last, 'delete:$_otherKey');
   });
 
@@ -338,7 +342,7 @@ void main() {
         sessionId: 'self',
       ),
       gateway: gateway,
-    )..setWatched(<String>{'10'});
+    )..setWatched(_watched);
     expect(gateway.log.last, 'watch:call:2:10');
     await calls.close();
   });
@@ -359,14 +363,14 @@ void main() {
   });
 
   test('watching again survives the reply to the stop before it', () {
-    streams.setWatched(<String>{'10'});
+    streams.setWatched(_watched);
     grant(_otherKey);
     streams
-      ..setWatched(<String>{})
-      ..setWatched(<String>{'10'})
+      ..setWatched(const <String, String>{})
+      ..setWatched(_watched)
       ..onDeleted(streamKey: _otherKey, reason: 'user_requested');
     grant(_otherKey);
-    expect(streams.streamOf('10')!.connection, 2);
+    expect(streams.streamOf('owner')!.connection, 2);
   });
 
   testWidgets('a watch waits for the gateway to come back', (
@@ -374,9 +378,9 @@ void main() {
   ) async {
     open();
     gateway.online = false;
-    streams.setWatched(<String>{'10'});
+    streams.setWatched(_watched);
     await tester.pump(const Duration(minutes: 2));
-    expect(streams.streamOf('10'), isNotNull);
+    expect(streams.streamOf('owner'), isNotNull);
     gateway
       ..online = true
       ..log.clear();
@@ -391,7 +395,7 @@ void main() {
     WidgetTester tester,
   ) async {
     open();
-    streams.setWatched(<String>{'10'});
+    streams.setWatched(_watched);
     grant(_otherKey);
     streams.onDeleted(
       streamKey: _otherKey,
@@ -401,7 +405,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(gateway.log.last, 'watch:$_otherKey');
     streams.onDeleted(streamKey: _otherKey, reason: 'stream_ended');
-    expect(streams.streamOf('10'), isNull);
+    expect(streams.streamOf('owner'), isNull);
   });
 
   testWidgets('a share ends when its new server never answers', (
@@ -428,15 +432,15 @@ void main() {
       for (final Map<String, Object?> sent in backend.sent('set_video_wants'))
         ((sent['wants']! as List<Object?>).single! as Map)['quality'],
     ];
-    streams.setWatched(<String>{'10'});
+    streams.setWatched(_watched);
     grant(_otherKey);
     state(1, 'connected');
     video(1, active: true);
     streams
-      ..setVideoShown('10', shown: true)
-      ..setVideoShown('10', shown: false)
-      ..setVideoShown('10', shown: false)
-      ..setVideoShown('10', shown: true);
+      ..setVideoShown('owner', shown: true)
+      ..setVideoShown('owner', shown: false)
+      ..setVideoShown('owner', shown: false)
+      ..setVideoShown('owner', shown: true);
     expect(qualities(), <Object?>[100, 0, 100]);
     expect(backend.sent('disconnect'), isEmpty);
   });
@@ -446,5 +450,176 @@ void main() {
     expect(gateway.log, <String>['delete:$_ownKey']);
     streams.onCreated(streamKey: _otherKey, rtcChannelId: '77');
     expect(gateway.log, hasLength(1));
+  });
+
+  group('your own stream on another device', () {
+    const Map<String, String> laptop = <String, String>{'laptop': '3'};
+
+    test('is watched without looking like a share from here', () async {
+      streams.setWatched(laptop);
+      expect(gateway.log, <String>['watch:$_ownKey']);
+      grant(_ownKey);
+      expect(backend.sent('connect').single['kind'], 'stream_watch');
+      state(1, 'connected');
+      video(1, active: true, userId: '3', sessionId: 'laptop');
+      expect(streams.streamOf('laptop')!.video, isNotNull);
+      expect(streams.streamOf('self'), isNull);
+      expect(streams.isPublishing, isFalse);
+
+      await streams.stopPublishing();
+      expect(streams.streamOf('laptop'), isNotNull);
+      expect(gateway.log, hasLength(1));
+    });
+
+    test('makes way for a share from here', () async {
+      streams.setWatched(laptop);
+      grant(_ownKey);
+      state(1, 'connected');
+      final Future<void> published = streams.publish(FakeScreenCapture());
+      await pumpEventQueue();
+      expect(gateway.log, <String>[
+        'watch:$_ownKey',
+        'delete:$_ownKey',
+        'create',
+      ]);
+      expect(backend.sent('disconnect').single['connection'], 1);
+      streams.onDeleted(streamKey: _ownKey, reason: 'user_requested');
+      grant(_ownKey);
+      state(2, 'connected');
+      await published;
+      expect(streams.isPublishing, isTrue);
+
+      streams.setWatched(laptop);
+      expect(streams.streamOf('laptop'), isNull);
+      expect(streams.isPublishing, isTrue);
+    });
+  });
+
+  test('only the sharing device of someone has their stream', () {
+    streams.setWatched(_watched);
+    grant(_otherKey);
+    state(1, 'connected');
+    video(1, active: true);
+    expect(streams.streamOf('owner'), isNotNull);
+    expect(streams.streamOf('their-phone'), isNull);
+
+    streams.setWatched(const <String, String>{'their-phone': '10'});
+    expect(gateway.log, <String>[
+      'watch:$_otherKey',
+      'delete:$_otherKey',
+      'watch:$_otherKey',
+    ]);
+    expect(streams.streamOf('owner'), isNull);
+    expect(streams.streamOf('their-phone'), isNotNull);
+  });
+
+  group('a screen on the voice connection', () {
+    final int lane = EngineClient.screenLaneOf(9);
+
+    setUp(() async {
+      await streams.close();
+      streams = EngineStreams(
+        client: client,
+        voice: testGrant(),
+        gateway: gateway,
+        voiceConnection: () => 9,
+      );
+    });
+
+    test('is shared without a connection of its own', () async {
+      state(lane, 'connected');
+      final FakeScreenCapture capture = FakeScreenCapture();
+      await streams.publish(capture);
+      expect(gateway.log, <String>['create']);
+      expect(capture.log, <String>['start:$lane']);
+      expect(streams.isPublishing, isTrue);
+
+      streams.onDeleted(streamKey: _ownKey, reason: 'user_requested');
+      grant(_ownKey);
+      expect(backend.sent('connect'), isEmpty);
+      expect(streams.isPublishing, isTrue);
+
+      await streams.stopPublishing();
+      expect(gateway.log.last, 'delete:$_ownKey');
+      expect(backend.sent('set_video_published').last, <String, Object?>{
+        'type': 'set_video_published',
+        'connection': lane,
+        'published': false,
+      });
+      expect(backend.sent('disconnect'), isEmpty);
+      expect(capture.log.last, 'stop');
+    });
+
+    test('ends when the server has no room for it', () async {
+      state(lane, 'connected');
+      await streams.publish(FakeScreenCapture());
+      state(lane, 'closed', 'ingress_full');
+      expect(streams.isPublishing, isFalse);
+      expect(gateway.log.last, 'delete:$_ownKey');
+    });
+
+    test('is watched on the voice connection', () {
+      state(lane, 'connected');
+      streams.setWatched(_watched);
+      grant(_otherKey);
+      expect(backend.sent('connect'), hasLength(1));
+      video(lane, active: true);
+      expect(backend.sent('disconnect').single['connection'], 1);
+      final EngineStream stream = streams.streamOf('owner')!;
+      expect(stream.video!.connection, lane);
+      expect(stream.isConnected, isTrue);
+      backend.emit('speaking', <String, Object?>{
+        'connection': lane,
+        'session_id': 'owner',
+        'source': 'screen_audio',
+        'speaking': true,
+      });
+      expect(stream.hasAudio, isTrue);
+      grant(_otherKey);
+      expect(backend.sent('connect'), hasLength(1));
+
+      streams.setWatched(const <String, String>{});
+      expect(backend.sent('set_video_wants').last['wants'], isEmpty);
+      expect(backend.sent('disconnect'), hasLength(1));
+    });
+
+    test('is shown at once to someone who starts watching later', () {
+      video(lane, active: true);
+      expect(streams.streamOf('owner'), isNull);
+      streams.setWatched(_watched);
+      expect(streams.streamOf('owner')!.video!.connection, lane);
+      expect(gateway.log, <String>['watch:$_otherKey']);
+    });
+
+    test('ends when its owner leaves the call', () {
+      streams.setWatched(_watched);
+      video(lane, active: true);
+      backend.emit('participant_left', <String, Object?>{
+        'connection': 9,
+        'user_id': '10',
+        'session_id': 'owner',
+      });
+      expect(streams.streamOf('owner')!.video, isNull);
+      expect(streams.streamOf('owner')!.isConnected, isFalse);
+    });
+
+    test('of others does not move a share from here onto it', () async {
+      video(lane, active: true);
+      final Future<void> published = streams.publish(FakeScreenCapture());
+      await pumpEventQueue();
+      grant(_ownKey);
+      expect(backend.sent('connect').single['kind'], 'stream_publish');
+      state(1, 'connected');
+      await published;
+      expect(streams.isPublishing, isTrue);
+    });
+
+    test('keeps every watched screen when one more is added', () {
+      state(lane, 'connected');
+      video(lane, active: true);
+      video(lane, active: true, userId: '11', sessionId: 'third');
+      streams.setWatched(const <String, String>{'owner': '10', 'third': '11'});
+      expect(backend.sent('set_video_wants').last['wants'], hasLength(2));
+    });
   });
 }

@@ -155,16 +155,16 @@ pub unsafe extern "C" fn fluxer_voice_push_video(
     }
     guarded((), || {
         let data = unsafe { slice::from_raw_parts(data, data_len) }.to_vec();
-        unsafe { &*engine }.send_media(
+        unsafe { &*engine }.routes().send_video(
             connection,
-            MediaCommand::Video(EncodedFrame {
+            EncodedFrame {
                 data,
                 captured_us,
                 width,
                 height,
                 framerate,
                 keyframe,
-            }),
+            },
         );
     });
 }
@@ -188,16 +188,16 @@ pub unsafe extern "C" fn fluxer_voice_report_decoded(
         let Ok(session) = std::str::from_utf8(session) else {
             return;
         };
-        unsafe { &*engine }.send_media(
+        unsafe { &*engine }.routes().send_decoded(
             connection,
-            MediaCommand::Decoded(DecodeReport {
+            DecodeReport {
                 session: session.to_owned(),
                 width,
                 height,
                 decode_us,
                 hardware: true,
                 needs_keyframe,
-            }),
+            },
         );
     });
 }
@@ -228,7 +228,9 @@ pub fn push_screen_audio(
     }
     guarded((), || {
         if let Some(pcm) = ScreenAudioPcm::new(samples, SCREEN_AUDIO_SAMPLE_RATE_HZ, channels) {
-            unsafe { &*engine }.send_media(connection, MediaCommand::ScreenAudio(pcm));
+            unsafe { &*engine }
+                .routes()
+                .send(connection, MediaCommand::ScreenAudio(pcm));
         }
     });
 }

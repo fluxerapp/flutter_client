@@ -4,8 +4,7 @@
 
   final class PixelRotator {
     private var session: VTPixelRotationSession?
-    private var pool: CVPixelBufferPool?
-    private var poolSize = (width: 0, height: 0)
+    private let pool = PixelPool()
 
     func upright(_ image: CVPixelBuffer, rotation: RTCVideoRotation) -> CVPixelBuffer? {
       let turn: CFString
@@ -19,7 +18,7 @@
       let width = sideways ? CVPixelBufferGetHeight(image) : CVPixelBufferGetWidth(image)
       let height = sideways ? CVPixelBufferGetWidth(image) : CVPixelBufferGetHeight(image)
       guard
-        let output = output(
+        let output = pool.buffer(
           width: width, height: height, format: CVPixelBufferGetPixelFormatType(image))
       else {
         return nil
@@ -32,26 +31,6 @@
       }
       VTSessionSetProperty(session, key: kVTPixelRotationPropertyKey_Rotation, value: turn)
       return VTPixelRotationSessionRotateImage(session, image, output) == noErr ? output : nil
-    }
-
-    private func output(width: Int, height: Int, format: OSType) -> CVPixelBuffer? {
-      if pool == nil || poolSize != (width, height) {
-        let attributes: [CFString: Any] = [
-          kCVPixelBufferPixelFormatTypeKey: format,
-          kCVPixelBufferWidthKey: width,
-          kCVPixelBufferHeightKey: height,
-          kCVPixelBufferIOSurfacePropertiesKey: [CFString: Any]()
-        ]
-        pool = nil
-        CVPixelBufferPoolCreate(nil, nil, attributes as CFDictionary, &pool)
-        poolSize = (width, height)
-      }
-      guard let pool else {
-        return nil
-      }
-      var output: CVPixelBuffer?
-      CVPixelBufferPoolCreatePixelBuffer(nil, pool, &output)
-      return output
     }
   }
 #endif

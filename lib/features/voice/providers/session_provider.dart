@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/voice_setting
 import 'package:fluxer_app/features/voice/domain/screen_share_source.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/callkit_engine_gate_provider.dart';
+import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stream_audio_provider.dart';
 import 'package:fluxer_app/features/voice/providers/track_handoff_provider.dart';
@@ -123,6 +124,10 @@ class VoiceSession extends _$VoiceSession {
       ..listen<VoiceStreamAudioPrefsState>(
         voiceStreamAudioProvider,
         (_, _) => _ctx.engine.applyStreamVolumes(),
+      )
+      ..listen<DirectConsentState>(
+        directConsentProvider,
+        (_, _) => _ctx.engine.applyDirectConsent(),
       )
       ..listen<bool>(
         voiceMicrophoneGateOpenProvider,

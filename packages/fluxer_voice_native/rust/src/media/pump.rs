@@ -7,6 +7,7 @@ use std::time::Duration;
 
 use fluxer_voice_client_core as core;
 use fluxer_voice_client_core::recv::budget::DecodeTiming;
+use fluxer_voice_client_core::session::direct::{DirectInput, DirectOutput};
 use fluxer_voice_client_core::transport::driver::DriverHost;
 use fluxer_voice_client_core::transport::quinn::QuinnTarget;
 use fluxer_voice_client_core::voice::OpusSettings;
@@ -29,6 +30,7 @@ use crate::host::capture::FrameWaker;
 use crate::screen_audio::{
     ScreenAudioEncode, ScreenAudioEncoder, ScreenAudioPacket, ScreenAudioPcm,
 };
+use crate::tracks::PerTrack;
 use crate::video::{DecodeReport, EncodedFrame, EncoderControl, VideoSink, rtp_timestamp};
 
 const PLAYOUT_REPORT_INTERVAL: Micros = Micros(500_000);
@@ -60,16 +62,17 @@ pub enum MediaCommand {
     SinkWants(Vec<SinkWant>),
     AudioDtx(bool),
     ReceiveOnly(bool),
-    VideoPublished(bool),
+    VideoPublished(VideoTrack, bool),
     Microphone(MicrophoneSettings),
     Volume {
         user_id: u64,
         source: AudioSource,
         gain: f32,
     },
-    Video(EncodedFrame),
-    Decoded(DecodeReport),
+    Video(VideoTrack, EncodedFrame),
+    Decoded(VideoTrack, DecodeReport),
     ScreenAudio(ScreenAudioPcm),
+    Direct(DirectInput),
     #[cfg(test)]
     Opus(Vec<u8>),
 }
@@ -78,7 +81,7 @@ impl MediaCommand {
     fn is_live_only(&self) -> bool {
         matches!(
             self,
-            Self::Video(_) | Self::Decoded(_) | Self::ScreenAudio(_)
+            Self::Video(..) | Self::Decoded(..) | Self::ScreenAudio(_)
         )
     }
 }
@@ -87,24 +90,30 @@ pub enum MediaNotice {
     Connected,
     Ended(TransportEnd),
     Dave(DaveOutbound),
-    Speaking(bool),
+    Speaking(VideoTrack, bool),
     LimitsAck(LimitsAck),
     ReceiveReports(Vec<ReceiveReport>),
     ReceiveBudget(MediaReceiveBudget),
+    Direct(DirectOutput),
+}
+
+struct Outgoing {
+    encoder: EncoderControl,
+    settings: Option<EncoderSettings>,
 }
 
 pub type Inputs = Arc<Mutex<VecDeque<MediaCommand>>>;
 
 pub struct Pump {
     connection: ConnectionHandle,
+    screen_connection: ConnectionHandle,
     kind: ConnectionKind,
     inputs: Inputs,
     notices: UnboundedSender<MediaNotice>,
     events: EventSink,
     hub: Arc<AudioHub>,
     video: VideoSink,
-    encoder: EncoderControl,
-    encoder_settings: Option<EncoderSettings>,
+    outgoing: PerTrack<Outgoing>,
     screen_audio: Option<ScreenAudioEncoder>,
     last_screen_audio: Option<Micros>,
     playout: Playout,
@@ -123,11 +132,13 @@ pub struct Pump {
     publish_generation: u64,
     next_report: Micros,
     round_trip_ms: Option<u64>,
+    direct_inputs: Vec<DirectInput>,
     ended: bool,
 }
 
 pub struct PumpConfig {
     pub connection: ConnectionHandle,
+    pub screen_connection: Option<ConnectionHandle>,
     pub kind: ConnectionKind,
     pub inputs: Inputs,
     pub notices: UnboundedSender<MediaNotice>,
@@ -142,6 +153,7 @@ impl Pump {
     pub fn new(config: PumpConfig) -> Self {
         let PumpConfig {
             connection,
+            screen_connection,
             kind,
             inputs,
             notices,
@@ -152,8 +164,10 @@ impl Pump {
             stop,
         } = config;
         hub.attach(connection);
+        let screen_connection = screen_connection.unwrap_or(connection);
         Self {
             connection,
+            screen_connection,
             kind,
             inputs,
             notices,
@@ -161,8 +175,13 @@ impl Pump {
             playout: Playout::new(Arc::clone(&hub), connection),
             hub,
             video,
-            encoder: EncoderControl::new(connection),
-            encoder_settings: None,
+            outgoing: PerTrack::new(|track| Outgoing {
+                encoder: EncoderControl::new(match track {
+                    VideoTrack::Camera => connection,
+                    VideoTrack::Screen => screen_connection,
+                }),
+                settings: None,
+            }),
             screen_audio: None,
             last_screen_audio: None,
             microphone: None,
@@ -180,6 +199,7 @@ impl Pump {
             publish_generation: 0,
             next_report: Micros::ZERO,
             round_trip_ms: None,
+            direct_inputs: Vec::new(),
             ended: false,
         }
     }
@@ -224,6 +244,9 @@ impl Pump {
             }
         }
         self.drain(session.as_deref_mut(), now);
+        if !self.direct_inputs.is_empty() {
+            (self.wake)();
+        }
         if self.publishes_voice() {
             let canceller = self.hub.poll();
             if let Some(microphone) = self.microphone.as_mut() {
@@ -337,14 +360,14 @@ impl Pump {
                     let _ = session.set_receive_only(receive_only, self.publish_generation);
                 }
             }
-            MediaCommand::VideoPublished(published) => {
-                let track = self.kind.track();
+            MediaCommand::VideoPublished(track, published) => {
                 let _ = session.set_video_published(track, published);
-                self.encoder_settings = None;
-                self.encoder.reset_bitrate();
+                let outgoing = self.outgoing.get_mut(track);
+                outgoing.settings = None;
+                outgoing.encoder.reset_bitrate();
                 if published {
-                    self.encoder.set_limits(session.encode_limits(track));
-                    self.request_keyframe();
+                    outgoing.encoder.set_limits(session.encode_limits(track));
+                    self.request_keyframe(track);
                 } else {
                     let _ = session.encoder_configured(track, 0, None, ResizeKeyframe::Forced);
                 }
@@ -359,8 +382,11 @@ impl Pump {
                 };
                 let _ = session.push_voice_frame(frame, now);
             }
-            MediaCommand::Video(frame) => self.push_video(&frame, session, now),
-            MediaCommand::Decoded(report) => self.report_decoded(&report, session, now),
+            MediaCommand::Video(track, frame) => self.push_video(track, &frame, session, now),
+            MediaCommand::Decoded(track, report) => {
+                self.report_decoded(track, &report, session, now);
+            }
+            MediaCommand::Direct(input) => self.direct_inputs.push(input),
             MediaCommand::ScreenAudio(pcm) => self.push_screen_audio(&pcm, session, now),
             MediaCommand::Connect(_)
             | MediaCommand::Microphone(_)
@@ -423,20 +449,33 @@ impl Pump {
         self.kind == ConnectionKind::Voice
     }
 
-    fn request_keyframe(&mut self) {
-        self.video.control(&self.encoder, true);
+    fn request_keyframe(&self, track: VideoTrack) {
+        self.video.control(&self.outgoing.get(track).encoder, true);
     }
 
-    fn push_video(&mut self, frame: &EncodedFrame, session: &mut ClientSession, now: Micros) {
-        let track = self.kind.track();
+    fn handle_of(&self, track: VideoTrack) -> ConnectionHandle {
+        match track {
+            VideoTrack::Camera => self.connection,
+            VideoTrack::Screen => self.screen_connection,
+        }
+    }
+
+    fn push_video(
+        &mut self,
+        track: VideoTrack,
+        frame: &EncodedFrame,
+        session: &mut ClientSession,
+        now: Micros,
+    ) {
+        let outgoing = self.outgoing.get_mut(track);
         let settings = EncoderSettings {
             width: frame.width,
             height: frame.height,
             framerate: frame.framerate,
-            bitrate_bps: self.encoder.bitrate_bps(),
+            bitrate_bps: outgoing.encoder.bitrate_bps(),
         };
-        if self.encoder_settings.map(shape) != Some(shape(settings)) {
-            self.encoder_settings = Some(settings);
+        if outgoing.settings.map(shape) != Some(shape(settings)) {
+            outgoing.settings = Some(settings);
             let _ = session.encoder_configured(track, 0, Some(settings), ResizeKeyframe::Request);
         }
         let _ = session.push_video_frame(
@@ -453,8 +492,13 @@ impl Pump {
         );
     }
 
-    fn report_decoded(&mut self, report: &DecodeReport, session: &mut ClientSession, now: Micros) {
-        let track = self.kind.track();
+    fn report_decoded(
+        &mut self,
+        track: VideoTrack,
+        report: &DecodeReport,
+        session: &mut ClientSession,
+        now: Micros,
+    ) {
         let Some(peer) = self.playout.member(&report.session) else {
             return;
         };
@@ -490,7 +534,7 @@ impl Pump {
         self.last_screen_audio = Some(now);
         if gap {
             let _ = session.resume_audio(AudioSource::ScreenAudio, now);
-            self.notify(MediaNotice::Speaking(true));
+            self.notify(MediaNotice::Speaking(VideoTrack::Screen, true));
         }
         if let Some(encoder) = self.screen_audio.as_mut() {
             let _ = encoder.push(pcm, false, &mut |packet| match packet {
@@ -511,7 +555,7 @@ impl Pump {
             .is_some_and(|last| now.0.saturating_sub(last.0) > SCREEN_AUDIO_GAP.0)
         {
             self.last_screen_audio = None;
-            self.notify(MediaNotice::Speaking(false));
+            self.notify(MediaNotice::Speaking(VideoTrack::Screen, false));
         }
     }
 
@@ -527,16 +571,19 @@ impl Pump {
         if self.speaking != speaking {
             self.speaking = speaking;
             self.events.post(Event::LocalSpeaking { speaking });
-            let _ = self.notices.send(MediaNotice::Speaking(speaking));
+            self.notify(MediaNotice::Speaking(VideoTrack::Camera, speaking));
         }
     }
 
     fn report_speaking(&mut self) {
-        let connection = self.connection;
+        let (connection, screen_connection) = (self.connection, self.screen_connection);
         let events = &self.events;
         self.playout.take_speaking(|(peer, source), speaking| {
             events.post(Event::Speaking {
-                connection,
+                connection: match source {
+                    AudioSource::Microphone => connection,
+                    AudioSource::ScreenAudio => screen_connection,
+                },
                 participant: peer.into(),
                 source: source.into(),
                 speaking,
@@ -615,25 +662,28 @@ impl DriverHost for Pump {
                 }
             }
             SessionEvent::TargetBitrate {
-                track: MediaTrack::Video { layer: 0, .. },
+                track: MediaTrack::Video { track, layer: 0 },
                 bps,
             } => {
-                let resumed = self.encoder.set_bitrate(bps);
-                self.video.control(&self.encoder, resumed);
+                let encoder = &mut self.outgoing.get_mut(track).encoder;
+                let resumed = encoder.set_bitrate(bps);
+                self.video.control(encoder, resumed);
             }
-            SessionEvent::EncodeLimits { limits, .. } => {
-                self.encoder.set_limits(limits);
-                self.video.control(&self.encoder, false);
+            SessionEvent::EncodeLimits { track, limits } => {
+                let encoder = &mut self.outgoing.get_mut(track).encoder;
+                encoder.set_limits(limits);
+                self.video.control(encoder, false);
             }
-            SessionEvent::KeyframeRequest { layer: 0, .. } => self.request_keyframe(),
+            SessionEvent::KeyframeRequest { track, layer: 0 } => self.request_keyframe(track),
             SessionEvent::VideoAccessUnit {
                 peer,
+                track,
                 codec,
                 data,
                 keyframe,
                 ..
             } => self.video.deliver(
-                self.connection,
+                self.handle_of(track),
                 peer.session_id.as_str(),
                 codec,
                 &data,
@@ -654,6 +704,14 @@ impl DriverHost for Pump {
             }
             _ => {}
         }
+    }
+
+    fn take_direct_inputs(&mut self, inputs: &mut Vec<DirectInput>) {
+        inputs.append(&mut self.direct_inputs);
+    }
+
+    fn on_direct_output(&mut self, output: DirectOutput) {
+        self.notify(MediaNotice::Direct(output));
     }
 }
 

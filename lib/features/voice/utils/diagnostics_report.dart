@@ -370,6 +370,9 @@ Map<String, Object?> _engineJson(EngineTransport engine) {
     'participantCount': engine.participantCount,
     'isCameraOn': engine.isCameraOn,
     'hasScreenShare': engine.hasScreenShare,
+    'directMode': engine.call.direct?.mode.name,
+    'directRelayed': engine.call.direct?.relayed,
+    'directNotice': engine.call.direct?.notice?.name,
   };
 }
 

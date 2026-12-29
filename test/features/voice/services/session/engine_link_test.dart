@@ -10,6 +10,8 @@ import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/providers/direct_connection_provider.dart';
+import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
 import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
@@ -20,6 +22,7 @@ import 'package:fluxer_dart/models/channel_response.dart';
 import 'package:fluxer_dart/models/channel_type.dart';
 import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:fluxer_voice_native/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/open_test_database.dart';
 
@@ -97,7 +100,10 @@ void main() {
 
   bool engineStarts = true;
 
-  setUp(() => engineStarts = true);
+  setUp(() {
+    engineStarts = true;
+    SharedPreferences.setMockInitialValues(const <String, Object>{});
+  });
 
   void open() {
     backend = FakeBackend();
@@ -501,5 +507,103 @@ void main() {
       'existing': true,
     });
     expect(gateway.streams, <String>['watch:guild:1:2:10']);
+  });
+
+  group('direct calls', () {
+    Map<String, Object?> consent() => backend.sent('set_direct_consent').last;
+
+    Future<void> joinDirectly() async {
+      await session.connectToVoiceChannel(
+        guildId: '1',
+        channelId: '2',
+        p2p: true,
+      );
+      await grant();
+    }
+
+    test('a P2P join agrees to connect directly', () async {
+      open();
+      await joinDirectly();
+      final GatewayVoiceStateUpdate join = gateway.updates.last;
+      expect(join.p2p, isTrue);
+      expect(consent()['consent'], isTrue);
+      expect(consent()['relay_only'], isFalse);
+      expect(consent()['seq'], join.p2pSequence);
+    });
+
+    test('a standard join does not', () async {
+      open();
+      container
+          .read(directConsentProvider.notifier)
+          .joinChannel('2', agreed: true);
+      await join();
+      expect(gateway.updates.last.p2p, isNull);
+      expect(consent()['consent'], isFalse);
+    });
+
+    test('trying a failed join again keeps the agreement', () async {
+      open();
+      await joinDirectly();
+      state('closed', 'media_unreachable');
+      await pumpEventQueue();
+      expect(session.current.connectFailedTarget?.channelId, '2');
+      await session.retryFailedVoiceConnection();
+      expect(gateway.updates.last.p2p, isTrue);
+      expect(container.read(directConsentProvider).isAgreed('2'), isTrue);
+    });
+
+    test('the choice can change during the call', () async {
+      open();
+      await joinDirectly();
+      final DirectConsent choice = container.read(
+        directConsentProvider.notifier,
+      )..setAgreed('2', agreed: false);
+      expect(consent()['consent'], isFalse);
+      choice.setAgreed('2', agreed: true);
+      await choice.setRelayOnly(relayOnly: true);
+      expect(consent()['consent'], isTrue);
+      expect(consent()['relay_only'], isTrue);
+    });
+
+    test('a hidden address stays hidden from the first connection', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        kDirectRelayOnlyKey: true,
+      });
+      open();
+      await joinDirectly();
+      expect(backend.sent('set_direct_consent'), hasLength(1));
+      expect(consent()['relay_only'], isTrue);
+      expect(container.read(directConsentProvider).relayOnly, isTrue);
+    });
+
+    for (final (String reason, String error) in <(String, String)>[
+      ('direct_unavailable', kVoiceSessionErrorDirectUnavailable),
+      ('direct_required', kVoiceSessionErrorP2pNativeRequired),
+    ]) {
+      test('$reason ends the call with its reason', () async {
+        open();
+        await joinDirectly();
+        state('connected');
+        state('closed', reason);
+        await pumpEventQueue();
+        expect(session.current.isInVoice, isFalse);
+        expect(session.current.errorMessage, error);
+      });
+    }
+
+    test('the state reaches the app', () async {
+      open();
+      final ProviderSubscription<EngineDirect?> direct = container.listen(
+        directConnectionProvider,
+        (_, _) {},
+      );
+      await joinDirectly();
+      expect(direct.read(), isNull);
+      backend.emit('direct', <String, Object?>{
+        'mode': 'direct',
+        'relayed': true,
+      });
+      expect(direct.read()!.isConnected, isTrue);
+    });
   });
 }

@@ -21,13 +21,6 @@ impl ConnectionKind {
             Self::StreamPublish | Self::StreamWatch => VideoTrack::Screen,
         }
     }
-
-    pub fn audio_source(self) -> AudioSource {
-        match self {
-            Self::Voice => AudioSource::Microphone,
-            Self::StreamPublish | Self::StreamWatch => AudioSource::ScreenAudio,
-        }
-    }
 }
 
 #[derive(
@@ -81,6 +74,10 @@ pub struct ConnectRequest {
     pub receive_only: bool,
     #[serde(default)]
     pub video_offers: Vec<VideoOffer>,
+    #[serde(default)]
+    pub screen_offers: Vec<VideoOffer>,
+    #[serde(default)]
+    pub screen_connection: Option<ConnectionHandle>,
     #[serde(default)]
     pub decodable_codecs: Vec<String>,
     #[serde(default)]
@@ -162,6 +159,12 @@ pub enum Command {
     SetReceiveOnly {
         connection: ConnectionHandle,
         receive_only: bool,
+    },
+    SetDirectConsent {
+        connection: ConnectionHandle,
+        consent: bool,
+        relay_only: bool,
+        seq: u64,
     },
     SetVideoWants {
         connection: ConnectionHandle,

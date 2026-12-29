@@ -223,6 +223,37 @@ void main() {
     });
   });
 
+  testWidgets('your own share from another device can be watched', (
+    WidgetTester tester,
+  ) async {
+    final FakeBackend backend = FakeBackend();
+    final EngineClient client = EngineClient(backend, FakeHost());
+    final FakeStreamGateway gateway = FakeStreamGateway();
+    final EngineTransport transport = EngineTransport(
+      client: client,
+      grant: testGrant(),
+      observer: RecordingObserver(),
+      streamGateway: gateway,
+    )..call.connect();
+    backend.emit('participant_joined', <String, Object?>{
+      'user_id': '3',
+      'session_id': 'sharer',
+    });
+    await _pumpEngineCall(tester, transport, sharerId: '3');
+
+    await tester.tap(find.text(testL10n.voiceWatchStream));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(gateway.log, <String>['watch:guild:1:2:3']);
+
+    await tester.pump(const Duration(seconds: 4));
+    await releaseTestWidgetTree(tester);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.runAsync(() async {
+      await transport.close();
+      await client.dispose();
+    });
+  });
+
   testWidgets('tablet grid centers for visible and hidden call controls', (
     WidgetTester tester,
   ) async {
@@ -609,8 +640,9 @@ Future<ProviderContainer> _pumpTabletGridCall(WidgetTester tester) async {
 
 Future<void> _pumpEngineCall(
   WidgetTester tester,
-  EngineTransport transport,
-) async {
+  EngineTransport transport, {
+  String sharerId = '10',
+}) async {
   tester.view.physicalSize = _phone;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -622,8 +654,8 @@ Future<void> _pumpEngineCall(
     channelId: _channelId,
     connectionId: 'self',
   );
-  const VoiceState sharer = VoiceState(
-    userId: '10',
+  final VoiceState sharer = VoiceState(
+    userId: sharerId,
     guildId: _guildId,
     channelId: _channelId,
     connectionId: 'sharer',
@@ -647,9 +679,9 @@ Future<void> _pumpEngineCall(
         participantKey,
       ).overrideWith((Ref ref) => 'self;sharer'),
       voiceChannelParticipantsProvider(participantKey).overrideWith(
-        (Ref ref) => const <VoiceChannelParticipantData>[
-          VoiceChannelParticipantData(userId: '3', voice: self),
-          VoiceChannelParticipantData(userId: '10', voice: sharer),
+        (Ref ref) => <VoiceChannelParticipantData>[
+          const VoiceChannelParticipantData(userId: '3', voice: self),
+          VoiceChannelParticipantData(userId: sharerId, voice: sharer),
         ],
       ),
     ],
@@ -657,7 +689,7 @@ Future<void> _pumpEngineCall(
   addTearDown(container.dispose);
   container
       .read(voiceStatesMapProvider(readAccountUserId(container)).notifier)
-      .updateBulk(const <VoiceState>[self, sharer]);
+      .updateBulk(<VoiceState>[self, sharer]);
   container.read(viewerStreamCoordinatorProvider);
   final FluxerColorTheme colorTheme = buildDarkColorTheme();
   await tester.pumpWidget(

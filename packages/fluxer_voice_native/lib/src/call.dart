@@ -3,6 +3,7 @@ import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_voice_native/src/client.dart';
+import 'package:fluxer_voice_native/src/direct.dart';
 import 'package:fluxer_voice_native/src/event.dart';
 import 'package:fluxer_voice_native/src/host.dart';
 import 'package:fluxer_voice_native/src/microphone.dart';
@@ -58,6 +59,10 @@ class EngineCall extends ChangeNotifier {
   bool _closed = false;
   String? _privacyCode;
   int? _roundTripMs;
+  EngineDirect? _direct;
+  EngineDirectConsent? _directConsent;
+
+  int? get connection => _connection;
 
   EngineConnectionState get state => _state;
 
@@ -66,6 +71,8 @@ class EngineCall extends ChangeNotifier {
   String? get privacyCode => _privacyCode;
 
   int? get roundTripMs => _roundTripMs;
+
+  EngineDirect? get direct => _direct;
 
   MicrophoneState get microphone => _microphone;
 
@@ -89,6 +96,19 @@ class EngineCall extends ChangeNotifier {
     final int connection = _connection = _client.connect(grant);
     if (_receiveOnly != grant.receiveOnly) {
       _client.setReceiveOnly(connection, receiveOnly: _receiveOnly);
+    }
+    if (_directConsent case final EngineDirectConsent consent) {
+      _client.setDirectConsent(connection, consent);
+    }
+  }
+
+  void setDirectConsent(EngineDirectConsent consent) {
+    if (_closed || grant.stage || consent == _directConsent) {
+      return;
+    }
+    _directConsent = consent;
+    if (_connection case final int connection) {
+      _client.setDirectConsent(connection, consent);
     }
   }
 
@@ -225,6 +245,8 @@ class EngineCall extends ChangeNotifier {
         _setSpeaking(local.sessionId, speaking: event.speaking);
       case final EngineEncryptedEvent event:
         _privacyCode = event.code;
+      case final EngineDirectEvent event:
+        _onDirect(event.direct);
       case final EngineStatsEvent event:
         _roundTripMs = event.roundTripMs;
       case final EngineAudioFaultEvent event:
@@ -253,6 +275,17 @@ class EngineCall extends ChangeNotifier {
       case EngineConnectionState.connecting:
         break;
     }
+  }
+
+  void _onDirect(EngineDirect direct) {
+    _direct = direct;
+    final Set<String> unreachable = <String>{
+      for (final EngineDirectLink link in direct.unreachable) link.sessionId,
+    };
+    for (final EngineParticipant participant in _known.values) {
+      participant.isUnreachable = unreachable.contains(participant.sessionId);
+    }
+    notifyListeners();
   }
 
   void _onVideo(EngineParticipantVideoEvent event) {

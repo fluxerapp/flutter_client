@@ -12,7 +12,23 @@ struct EncodedFrame {
 }
 
 final class VideoEncoder {
+  private struct Picture {
+    let image: () -> CVPixelBuffer?
+    let micros: UInt64
+    let shownAt = DispatchTime.now()
+
+    var microsNow: UInt64 {
+      micros + (DispatchTime.now().uptimeNanoseconds - shownAt.uptimeNanoseconds) / 1_000
+    }
+  }
+
   private static let retryInterval: DispatchTimeInterval = .seconds(1)
+  private static let repeatInterval: DispatchTimeInterval = .seconds(1)
+  private static let colourProperties = [
+    (kVTCompressionPropertyKey_YCbCrMatrix, kCVImageBufferYCbCrMatrixKey),
+    (kVTCompressionPropertyKey_ColorPrimaries, kCVImageBufferColorPrimariesKey),
+    (kVTCompressionPropertyKey_TransferFunction, kCVImageBufferTransferFunctionKey)
+  ]
 
   private let output: (EncodedFrame) -> Void
   private let queue = DispatchQueue(label: "com.fluxer.voice.encoder", qos: .userInteractive)
@@ -24,13 +40,21 @@ final class VideoEncoder {
   private var lastMicros: UInt64?
   private var retryAt = DispatchTime.now()
   private var pending = 0
+  private var picture: Picture?
+  private let repeatTimer: DispatchSourceTimer
 
   init(limits: EncoderLimits, output: @escaping (EncodedFrame) -> Void) {
     self.limits = limits
     self.output = output
+    repeatTimer = DispatchSource.makeTimerSource(queue: queue)
+    repeatTimer.setEventHandler { [weak self] in
+      self?.repeatPicture()
+    }
+    repeatTimer.activate()
   }
 
   deinit {
+    repeatTimer.cancel()
     if let session {
       VTCompressionSessionInvalidate(session)
     }
@@ -45,56 +69,71 @@ final class VideoEncoder {
         limits = next
         configureRates()
       }
+      if keyframeWanted {
+        repeatPicture()
+      }
     }
   }
 
   func requestKeyframe() {
     queue.async { [self] in
       keyframeWanted = true
+      repeatPicture()
     }
   }
 
-  func encode(
-    _ source: CVPixelBuffer, micros: UInt64,
-    upright: ((CVPixelBuffer) -> CVPixelBuffer?)? = nil
-  ) {
+  func encode(micros: UInt64, image: @escaping () -> CVPixelBuffer?) {
     queue.async { [self] in
-      guard active, pending < 3, isDue(micros),
-        let image = upright.map({ $0(source) }) ?? source
-      else {
+      let next = Picture(image: image, micros: micros)
+      picture = next
+      if active, pending < 3, isDue(micros) {
+        encode(next, micros: max(micros, lastMicros.map { $0 + 1 } ?? 0))
+      }
+    }
+  }
+
+  private func repeatPicture() {
+    if active, pending == 0, let picture {
+      encode(picture, micros: picture.microsNow)
+    }
+  }
+
+  private func encode(_ picture: Picture, micros: UInt64) {
+    repeatTimer.schedule(
+      deadline: .now() + Self.repeatInterval, repeating: Self.repeatInterval)
+    guard let image = picture.image() else {
+      return
+    }
+    let wanted = limits.size(
+      for: CVPixelBufferGetWidth(image), CVPixelBufferGetHeight(image))
+    if session == nil || wanted != size {
+      guard DispatchTime.now() >= retryAt else {
         return
       }
-      let wanted = limits.size(
-        for: CVPixelBufferGetWidth(image), CVPixelBufferGetHeight(image))
-      if session == nil || wanted != size {
-        guard DispatchTime.now() >= retryAt else {
-          return
-        }
-        open(wanted)
-      }
-      guard let session else {
-        retryAt = .now() + Self.retryInterval
-        return
-      }
-      lastMicros = micros
-      let forced = keyframeWanted
-      let properties: [CFString: Any]? =
-        forced ? [kVTEncodeFrameOptionKey_ForceKeyFrame: true] : nil
-      keyframeWanted = false
-      pending += 1
-      let status = VTCompressionSessionEncodeFrame(
-        session, imageBuffer: image,
-        presentationTimeStamp: CMTime(value: CMTimeValue(micros), timescale: 1_000_000),
-        duration: .invalid, frameProperties: properties as CFDictionary?, infoFlagsOut: nil
-      ) { [weak self] status, info, sample in
-        self?.finish(
-          session, status: status, retry: forced || !info.contains(.frameDropped),
-          sample: sample, micros: micros, size: wanted)
-      }
-      if status != noErr {
-        pending -= 1
-        close()
-      }
+      open(wanted, colours: image)
+    }
+    guard let session else {
+      retryAt = .now() + Self.retryInterval
+      return
+    }
+    lastMicros = micros
+    let forced = keyframeWanted
+    let properties: [CFString: Any]? =
+      forced ? [kVTEncodeFrameOptionKey_ForceKeyFrame: true] : nil
+    keyframeWanted = false
+    pending += 1
+    let status = VTCompressionSessionEncodeFrame(
+      session, imageBuffer: image,
+      presentationTimeStamp: CMTime(value: CMTimeValue(micros), timescale: 1_000_000),
+      duration: .invalid, frameProperties: properties as CFDictionary?, infoFlagsOut: nil
+    ) { [weak self] status, info, sample in
+      self?.finish(
+        session, status: status, retry: forced || !info.contains(.frameDropped),
+        sample: sample, micros: micros, size: wanted)
+    }
+    if status != noErr {
+      pending -= 1
+      close()
     }
   }
 
@@ -129,7 +168,7 @@ final class VideoEncoder {
     }
   }
 
-  private func open(_ wanted: (width: Int, height: Int)) {
+  private func open(_ wanted: (width: Int, height: Int), colours: CVPixelBuffer) {
     close()
     guard
       let next = Self.session(wanted, lowLatency: true)
@@ -145,6 +184,11 @@ final class VideoEncoder {
     set(
       kVTCompressionPropertyKey_ProfileLevel, kVTProfileLevel_H264_ConstrainedHigh_AutoLevel)
     set(kVTCompressionPropertyKey_MaxKeyFrameInterval, 3_600 as CFNumber)
+    for (property, attachment) in Self.colourProperties {
+      if let value = CVBufferCopyAttachment(colours, attachment, nil) {
+        set(property, value)
+      }
+    }
     configureRates()
     VTCompressionSessionPrepareToEncodeFrames(next)
   }

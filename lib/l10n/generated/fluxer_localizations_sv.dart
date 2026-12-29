@@ -17833,6 +17833,100 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
       'P2P-samtal är inte tillgängliga just nu.';
 
   @override
+  String get voiceDirectUnavailableError =>
+      'Calls that connect people directly are turned off right now, so you left this channel. You can join again once they are back on.';
+
+  @override
+  String get voiceDirectConnectedStatus => 'Direct';
+
+  @override
+  String get voiceDirectRelayStatus => 'Direct through relay';
+
+  @override
+  String get voiceDirectHostedStatus => 'On the voice server';
+
+  @override
+  String get voiceDirectNoticeUnsupported =>
+      'This app can\'t connect directly yet.';
+
+  @override
+  String get voiceDirectNoticePeerUnsupported =>
+      'The other person\'s app can\'t connect directly.';
+
+  @override
+  String get voiceDirectNoticeDisabled =>
+      'Direct calls are turned off right now.';
+
+  @override
+  String get voiceDirectNoticeThirdMember => 'Someone else is joining.';
+
+  @override
+  String get voiceDirectNoticeFailed =>
+      'A direct connection couldn\'t be made. The app will try again.';
+
+  @override
+  String get voiceDirectNoticeLost =>
+      'The direct connection dropped. The app will try again.';
+
+  @override
+  String get voiceDirectNoticeMoving =>
+      'The call is moving to another voice server.';
+
+  @override
+  String get voiceDirectNoticeConsent => 'Direct connection is off.';
+
+  @override
+  String get voiceDirectNoticeGrant =>
+      'A moderator setting keeps this call on the voice server.';
+
+  @override
+  String get voiceDirectScreenHosted =>
+      'Screen shares in this call go through the voice server.';
+
+  @override
+  String get voiceDirectMeshConsentOff =>
+      'You won\'t hear anyone in this channel until you turn direct connection back on or leave.';
+
+  @override
+  String voiceDirectUnreachable(String name) {
+    return 'Can\'t reach $name directly.';
+  }
+
+  @override
+  String get voiceDirectConnectionLabel => 'Direct connection';
+
+  @override
+  String get voiceDirectConnectionDescription =>
+      'The other person can see your IP address in a direct call unless you hide it.';
+
+  @override
+  String get voiceDirectRelayOnlyLabel => 'Hide my IP address in direct calls';
+
+  @override
+  String get voiceDirectRelayOnlyDescription =>
+      'Direct calls go through a relay server. This can add a little delay.';
+
+  @override
+  String get voiceDirectMeshOffTitle => 'You can\'t hear anyone right now';
+
+  @override
+  String get voiceDirectMeshOffDescription =>
+      'This channel connects people directly. With direct connections off, you stay in the channel but nobody can hear or see you, and you can\'t hear or see them, until you turn direct connections back on or leave.';
+
+  @override
+  String get voiceDirectMeshOffStay => 'Stay';
+
+  @override
+  String get voiceDirectMeshOffRestore => 'Turn direct connections back on';
+
+  @override
+  String get voiceDirectMeshOffLeave => 'Leave channel';
+
+  @override
+  String get voiceP2pNativeRequiredError =>
+      'This channel connects people directly, which this app can\'t do yet.';
+
+  @override
   String get voiceP2pConsentRequiredError =>
       'Det här samtalet är P2P och kräver ditt godkännande för att gå med.';
 

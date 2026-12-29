@@ -33,6 +33,8 @@ pub enum CloseReason {
     MediaUnreachable,
     IngressFull,
     QosLimit,
+    DirectUnavailable,
+    DirectRequired,
     EncryptionUnsupported,
     Rejected,
     RateLimited,
@@ -60,6 +62,56 @@ pub enum AudioFault {
     Microphone,
     MicrophonePermission,
     Playout,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DirectCallMode {
+    Hosted,
+    Direct,
+    Mesh,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DirectNotice {
+    Unsupported,
+    PeerWeb,
+    PeerUnsupported,
+    Disabled,
+    ThirdMember,
+    Failed,
+    Lost,
+    Moving,
+    Consent,
+    Grant,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DirectLinkState {
+    Connecting,
+    Up,
+    Unreachable,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DirectPeerLink {
+    pub user_id: String,
+    pub session_id: String,
+    pub state: DirectLinkState,
+    pub relayed: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DirectSnapshot {
+    pub mode: DirectCallMode,
+    pub relayed: Option<bool>,
+    pub notice: Option<DirectNotice>,
+    pub screen_hosted: bool,
+    pub consent: bool,
+    pub relay_only: bool,
+    pub links: Vec<DirectPeerLink>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -100,6 +152,11 @@ pub enum Event {
     Encrypted {
         connection: ConnectionHandle,
         code: Option<String>,
+    },
+    Direct {
+        connection: ConnectionHandle,
+        #[serde(flatten)]
+        snapshot: DirectSnapshot,
     },
     AudioFault {
         fault: AudioFault,

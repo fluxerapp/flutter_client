@@ -45,6 +45,8 @@
 	<string>$(PRODUCT_COPYRIGHT)</string>
 	<key>NSMainNibFile</key>
 	<string>MainMenu</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Fluxer uses your local network for calls between devices on the same network and to connect to a Fluxer instance running on your network.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Fluxer uses the microphone for voice channels and calls.</string>
 	<key>NSCameraUsageDescription</key>

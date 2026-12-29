@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/shell/providers/layout/sidebar_width_provide
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/direct_controls.dart';
 import 'package:fluxer_app/features/voice/providers/connection_stats_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -134,6 +135,7 @@ class _VoiceConnectionDetailsPopoutState
                 ),
               ],
             ),
+            const DirectControls(compact: true),
             SizedBox(height: layout.s3),
             Semantics(
               button: true,
@@ -267,6 +269,7 @@ class _VoiceConnectionDetailsPopoutState
                             ),
                           ],
                         ),
+                        const DirectControls(compact: true),
                         gap,
                         _DesktopAdvancedAccordion(
                           title: l10n.voiceConnectionAdvancedStats,

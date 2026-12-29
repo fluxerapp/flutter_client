@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/voice/domain/connect_failed_target.dart';
 import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/providers/callkit_engine_gate_provider.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
 import 'package:fluxer_app/features/voice/providers/join_eligibility_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
@@ -286,6 +287,7 @@ class VoiceConnection {
       channelId: target.channelId,
       forceJoin: true,
       skipChannelGate: true,
+      p2p: ref.read(directConsentProvider).isAgreed(target.channelId),
     );
   }
 
@@ -544,6 +546,9 @@ class VoiceConnection {
     _ctx.joinTiming?.mark('opcode');
     final bool selfMute = resolvedSelfMute;
     final bool selfDeaf = resolvedSelfDeaf;
+    ref
+        .read(directConsentProvider.notifier)
+        .joinChannel(channelId, agreed: p2p);
     final bool joinSent = gateway.updateVoiceState(
       GatewayVoiceStateUpdate(
         guildId: _ctx.expectedGuildId,
@@ -554,6 +559,7 @@ class VoiceConnection {
         selfStream: false,
         isMobile: isFluxerNativeMobileOs,
         p2p: p2p ? true : null,
+        p2pSequence: p2p ? ref.read(directConsentProvider).sequence : null,
       ),
     );
     talker.info(

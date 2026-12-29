@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use fluxer_voice_client_core::AudioSource;
+use fluxer_voice_client_core::{AudioSource, VideoTrack};
 use parking_lot::Mutex;
 use tokio::runtime::{Builder, Runtime};
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
@@ -17,11 +17,12 @@ use crate::event::{CloseReason, ConnectionState, Event, EventSink, Wake};
 use crate::media::hub::AudioHub;
 use crate::media::{MediaCommand, MediaHandle};
 use crate::signalling::{Control, Session, SessionConfig};
-use crate::video::VideoSink;
+use crate::video::{DecodeReport, EncodedFrame, VideoSink};
 
 const VOLUME_MAX: f32 = 8.0;
 
 struct Connection {
+    call: ConnectionHandle,
     kind: ConnectionKind,
     media: MediaHandle,
     controls: UnboundedSender<Control>,
@@ -32,6 +33,7 @@ struct State {
     connections: HashMap<ConnectionHandle, Connection>,
     microphone: MicrophoneSettings,
     volumes: HashMap<(u64, AudioSource), f32>,
+    deafened: bool,
 }
 
 #[derive(Clone, Default)]
@@ -41,6 +43,20 @@ impl Routes {
     pub fn send(&self, connection: ConnectionHandle, command: MediaCommand) {
         if let Some(connection) = self.0.lock().connections.get(&connection) {
             connection.media.send(command);
+        }
+    }
+
+    pub fn send_video(&self, connection: ConnectionHandle, frame: EncodedFrame) {
+        if let Some(connection) = self.0.lock().connections.get(&connection) {
+            let track = connection.kind.track();
+            connection.media.send(MediaCommand::Video(track, frame));
+        }
+    }
+
+    pub fn send_decoded(&self, connection: ConnectionHandle, report: DecodeReport) {
+        if let Some(connection) = self.0.lock().connections.get(&connection) {
+            let track = connection.kind.track();
+            connection.media.send(MediaCommand::Decoded(track, report));
         }
     }
 
@@ -101,8 +117,12 @@ impl Engine {
         match command {
             Command::Connect(request) => self.connect(*request),
             Command::Disconnect { connection } => {
-                if let Some(connection) = self.routes.0.lock().connections.remove(&connection) {
-                    let _ = connection.controls.send(Control::Close);
+                let mut state = self.routes.0.lock();
+                if let Some(ended) = state.connections.get(&connection)
+                    && ended.call == connection
+                {
+                    let _ = ended.controls.send(Control::Close);
+                    state.connections.retain(|_, open| open.call != connection);
                 }
             }
             Command::SetMicrophone(settings) => {
@@ -113,7 +133,14 @@ impl Engine {
                 }
             }
             Command::SetAudioActive { active } => self.hub.set_active(active),
-            Command::SetDeafened { deafened } => self.hub.set_deafened(deafened),
+            Command::SetDeafened { deafened } => {
+                self.hub.set_deafened(deafened);
+                let mut state = self.routes.0.lock();
+                state.deafened = deafened;
+                for connection in state.voice() {
+                    let _ = connection.controls.send(Control::Deafened(deafened));
+                }
+            }
             Command::SetInputDevice { device } => self.hub.set_input_device(device),
             Command::SetOutputDevice { device } => self.hub.set_output_device(device),
             Command::SetVolume {
@@ -132,7 +159,7 @@ impl Engine {
                 };
                 let mut state = self.routes.0.lock();
                 state.volumes.insert((user_id, source), gain);
-                for connection in state.connections.values() {
+                for connection in state.calls() {
                     connection.media.send(MediaCommand::Volume {
                         user_id,
                         source,
@@ -146,22 +173,37 @@ impl Engine {
             } => self
                 .routes
                 .send(connection, MediaCommand::ReceiveOnly(receive_only)),
+            Command::SetDirectConsent {
+                connection,
+                consent,
+                relay_only,
+                seq,
+            } => self.send(connection, |_| Control::DirectConsent {
+                consent,
+                relay_only,
+                seq,
+            }),
             Command::SetVideoWants { connection, wants } => {
-                self.send(connection, Control::Wants(wants));
+                self.send(connection, |track| Control::Wants(track, wants));
             }
             Command::SetVideoPublished {
                 connection,
                 published,
-            } => self.send(connection, Control::Publish(published)),
+            } => self.send(connection, |track| Control::Publish(track, published)),
         }
     }
 
-    fn connect(&self, request: ConnectRequest) {
+    fn connect(&self, mut request: ConnectRequest) {
         let Some(runtime) = &self.runtime else {
             return;
         };
         let connection = request.connection;
         let kind = request.kind;
+        if kind != ConnectionKind::Voice {
+            request.screen_connection = None;
+        }
+        let screen = request.screen_connection;
+        let deafened = self.routes.0.lock().deafened;
         let (controls, receiver) = unbounded_channel();
         let session = Session::start(SessionConfig {
             request,
@@ -169,6 +211,7 @@ impl Engine {
             hub: Arc::clone(&self.hub),
             video: self.video.clone(),
             controls: receiver,
+            deafened,
         });
         let session = match session {
             Ok(session) => session,
@@ -189,14 +232,21 @@ impl Engine {
                 gain: *gain,
             });
         }
-        state.connections.insert(
-            connection,
-            Connection {
-                kind,
-                media,
-                controls,
-            },
-        );
+        let lanes = [
+            Some((connection, kind)),
+            screen.map(|screen| (screen, ConnectionKind::StreamPublish)),
+        ];
+        for (handle, kind) in lanes.into_iter().flatten() {
+            state.connections.insert(
+                handle,
+                Connection {
+                    call: connection,
+                    kind,
+                    media: media.clone(),
+                    controls: controls.clone(),
+                },
+            );
+        }
         runtime.spawn(session.run());
     }
 
@@ -208,14 +258,14 @@ impl Engine {
         });
     }
 
-    fn send(&self, connection: ConnectionHandle, control: Control) {
+    fn send(&self, connection: ConnectionHandle, control: impl FnOnce(VideoTrack) -> Control) {
         if let Some(connection) = self.routes.0.lock().connections.get(&connection) {
-            let _ = connection.controls.send(control);
+            let _ = connection.controls.send(control(connection.kind.track()));
         }
     }
 
-    pub(crate) fn send_media(&self, connection: ConnectionHandle, command: MediaCommand) {
-        self.routes.send(connection, command);
+    pub(crate) fn routes(&self) -> &Routes {
+        &self.routes
     }
 
     #[cfg(feature = "desktop-video")]
@@ -239,6 +289,13 @@ impl Engine {
 }
 
 impl State {
+    fn calls(&self) -> impl Iterator<Item = &Connection> {
+        self.connections
+            .iter()
+            .filter(|(handle, connection)| connection.call == **handle)
+            .map(|(_, connection)| connection)
+    }
+
     fn voice(&self) -> impl Iterator<Item = &Connection> {
         self.connections
             .values()

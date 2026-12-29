@@ -59,6 +59,7 @@ pub struct MediaThread {
 impl MediaThread {
     pub fn spawn(
         connection: ConnectionHandle,
+        screen_connection: Option<ConnectionHandle>,
         kind: ConnectionKind,
         notices: UnboundedSender<MediaNotice>,
         events: EventSink,
@@ -75,6 +76,7 @@ impl MediaThread {
         let pump_wake = Arc::clone(&wake);
         let config = PumpConfig {
             connection,
+            screen_connection,
             kind,
             inputs: Arc::clone(&inputs),
             notices,

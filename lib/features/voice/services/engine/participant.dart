@@ -26,7 +26,7 @@ class EngineMediaParticipant implements VoiceMediaParticipant {
     _streams,
   ]);
 
-  EngineStream? get _stream => _streams.streamOf(userId);
+  EngineStream? get _stream => _streams.streamOf(identity);
 
   @override
   String get identity => _participant.sessionId;
@@ -75,7 +75,7 @@ class EngineMediaParticipant implements VoiceMediaParticipant {
   Iterable<AudioTrack> get voiceAudioTracks => const <AudioTrack>[];
 
   @override
-  bool get directConnectionFailed => false;
+  bool get directConnectionFailed => _participant.isUnreachable;
 
   @override
   bool get hasSeparateScreenShareAudio => true;
@@ -87,7 +87,7 @@ class EngineMediaParticipant implements VoiceMediaParticipant {
     VideoQuality? quality,
   }) async {
     if (source == TrackSource.screenShareVideo) {
-      _streams.setVideoShown(userId, shown: wanted);
+      _streams.setVideoShown(identity, shown: wanted);
     } else if (source == TrackSource.camera) {
       _onCameraWanted?.call(
         identity,

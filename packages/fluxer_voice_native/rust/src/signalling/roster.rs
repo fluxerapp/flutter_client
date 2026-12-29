@@ -9,7 +9,10 @@ use fluxer_voice_protocol::signalling::VOICE_CAMERA_BACKUP_RID;
 use serde::Deserialize;
 
 use crate::command::ConnectionKind;
+use crate::tracks::{PerTrack, TRACKS, audio_source, screen_audio_ssrc};
 
+pub const SPEAKING_VOICE: u32 = 1;
+pub const SPEAKING_SOUNDSHARE: u32 = 2;
 const CAMERA_BACKUP_LAYER: u8 = 3;
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -25,11 +28,19 @@ pub struct VideoLayer {
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Member {
+pub struct Source {
     pub audio_ssrc: u32,
     pub video_ssrc: u32,
     pub layers: Vec<VideoLayer>,
 }
+
+impl Source {
+    pub fn is_live(&self) -> bool {
+        self.video_ssrc != 0 && self.layers.iter().any(|layer| layer.active)
+    }
+}
+
+pub type Member = PerTrack<Source>;
 
 pub struct Roster {
     local: PeerConnection,
@@ -53,13 +64,9 @@ impl Roster {
             return false;
         }
         let audio_ssrc = self.early_audio.remove(&peer).unwrap_or(0);
-        self.members.insert(
-            peer,
-            Member {
-                audio_ssrc,
-                ..Member::default()
-            },
-        );
+        let mut member = Member::default();
+        member.get_mut(self.kind.track()).audio_ssrc = audio_ssrc;
+        self.members.insert(peer, member);
         true
     }
 
@@ -68,24 +75,37 @@ impl Roster {
         self.members.remove(&peer).is_some()
     }
 
-    pub fn set_audio(&mut self, peer: PeerConnection, ssrc: u32) -> bool {
+    pub fn set_audio(&mut self, peer: PeerConnection, ssrc: u32, speaking: u32) -> bool {
         if ssrc == 0 || peer == self.local {
+            return false;
+        }
+        let known = match self.members.get(&peer) {
+            Some(member) => member.get(self.kind.track()).audio_ssrc,
+            None => self.early_audio.get(&peer).copied().unwrap_or(0),
+        };
+        if known == ssrc || self.is_shared_audio(known, ssrc, speaking) {
             return false;
         }
         let Some(member) = self.members.get_mut(&peer) else {
             self.early_audio.insert(peer, ssrc);
             return false;
         };
-        if member.audio_ssrc == ssrc {
-            return false;
-        }
-        member.audio_ssrc = ssrc;
+        member.get_mut(self.kind.track()).audio_ssrc = ssrc;
         true
+    }
+
+    fn is_shared_audio(&self, microphone: u32, ssrc: u32, speaking: u32) -> bool {
+        self.kind == ConnectionKind::Voice
+            && (speaking & SPEAKING_SOUNDSHARE != 0
+                || (speaking & SPEAKING_VOICE == 0
+                    && microphone != 0
+                    && ssrc == screen_audio_ssrc(microphone)))
     }
 
     pub fn set_video(
         &mut self,
         peer: PeerConnection,
+        track: VideoTrack,
         audio_ssrc: u32,
         video_ssrc: u32,
         layers: Vec<VideoLayer>,
@@ -93,12 +113,17 @@ impl Roster {
         let Some(member) = self.members.get_mut(&peer) else {
             return false;
         };
-        if audio_ssrc != 0 {
-            member.audio_ssrc = audio_ssrc;
+        let source = member.get_mut(track);
+        if audio_ssrc != 0 || track != self.kind.track() {
+            source.audio_ssrc = audio_ssrc;
         }
-        member.video_ssrc = video_ssrc;
-        member.layers = if video_ssrc == 0 { Vec::new() } else { layers };
+        source.video_ssrc = video_ssrc;
+        source.layers = if video_ssrc == 0 { Vec::new() } else { layers };
         true
+    }
+
+    pub fn members(&self) -> impl Iterator<Item = &Member> {
+        self.members.values()
     }
 
     pub fn member(&self, peer: &PeerConnection) -> Option<&Member> {
@@ -109,14 +134,17 @@ impl Roster {
         let Some(member) = self.members.get(peer) else {
             return Vec::new();
         };
-        let mut assignments = Vec::with_capacity(1 + member.layers.len() * 2);
-        if member.audio_ssrc != 0 {
-            assignments.push(SsrcAssignment {
-                ssrc: member.audio_ssrc,
-                kind: SsrcKind::Audio(self.kind.audio_source()),
-            });
+        let mut assignments = Vec::new();
+        for track in TRACKS {
+            let source = member.get(track);
+            if source.audio_ssrc != 0 {
+                assignments.push(SsrcAssignment {
+                    ssrc: source.audio_ssrc,
+                    kind: SsrcKind::Audio(audio_source(track)),
+                });
+            }
+            assignments.extend(layer_assignments(track, &source.layers));
         }
-        assignments.extend(layer_assignments(self.kind.track(), &member.layers));
         assignments
     }
 }
@@ -192,7 +220,8 @@ mod tests {
     #[test]
     fn an_early_speaking_report_is_applied_on_join() {
         let (mut roster, remote) = roster();
-        assert!(!roster.set_audio(remote, 77));
+        assert!(!roster.set_audio(remote, 77, SPEAKING_VOICE));
+        assert!(!roster.set_audio(remote, 78, 0));
         roster.join(remote);
         assert_eq!(roster.assignments(&remote)[0].ssrc, 77);
     }
@@ -203,6 +232,7 @@ mod tests {
         roster.join(remote);
         roster.set_video(
             remote,
+            VideoTrack::Camera,
             5,
             30,
             vec![
@@ -220,5 +250,29 @@ mod tests {
             })
             .collect();
         assert_eq!(video, vec![(20, 0), (30, 1), (40, CAMERA_BACKUP_LAYER)]);
+    }
+
+    #[test]
+    fn a_shared_screen_keeps_its_own_audio() {
+        let (mut roster, remote) = roster();
+        roster.join(remote);
+        roster.set_audio(remote, 5, 0);
+        assert!(!roster.set_audio(remote, 6, SPEAKING_SOUNDSHARE));
+        assert!(!roster.set_audio(remote, 6, 0));
+        roster.set_video(
+            remote,
+            VideoTrack::Screen,
+            6,
+            40,
+            vec![layer("100", 100, 40)],
+        );
+        let member = roster.member(&remote).expect("the member");
+        assert_eq!(member.get(VideoTrack::Camera).audio_ssrc, 5);
+        assert!(!member.get(VideoTrack::Camera).is_live());
+        assert!(member.get(VideoTrack::Screen).is_live());
+        assert_eq!(roster.assignments(&remote).len(), 4);
+        roster.set_video(remote, VideoTrack::Screen, 0, 0, Vec::new());
+        assert_eq!(roster.assignments(&remote).len(), 1);
+        assert!(roster.set_audio(remote, 9, SPEAKING_VOICE));
     }
 }

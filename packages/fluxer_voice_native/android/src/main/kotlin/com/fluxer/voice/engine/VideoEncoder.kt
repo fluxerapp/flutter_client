@@ -38,6 +38,9 @@ internal class VideoEncoder(
     private var framerate = DEFAULT_FRAMERATE
     private var bitrate = DEFAULT_BITRATE
 
+    @Volatile var keyframes = 0
+        private set
+
     fun open(
         size: VideoSize,
         limits: EncoderLimits,
@@ -166,6 +169,9 @@ internal class VideoEncoder(
             return
         }
         val keyframe = info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0
+        if (keyframe) {
+            keyframes++
+        }
         val parameters = config.takeIf { keyframe }
         val whole =
             parameters?.let {

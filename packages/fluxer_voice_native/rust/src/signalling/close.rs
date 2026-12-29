@@ -34,6 +34,8 @@ pub fn close_reason(code: u16, reason: &str) -> CloseReason {
             "media_unreachable" => CloseReason::MediaUnreachable,
             "ingress_full" => CloseReason::IngressFull,
             "qos_limit" => CloseReason::QosLimit,
+            "direct_unavailable" => CloseReason::DirectUnavailable,
+            "direct_required" => CloseReason::DirectRequired,
             _ => CloseReason::Removed,
         },
         DAVE_REQUIRED => CloseReason::EncryptionUnsupported,
@@ -62,6 +64,10 @@ mod tests {
     fn close_reasons_follow_the_code_and_text() {
         assert_eq!(close_reason(4014, ""), CloseReason::Removed);
         assert_eq!(close_reason(4014, "over_limit"), CloseReason::OverLimit);
+        assert_eq!(
+            close_reason(4014, "direct_required"),
+            CloseReason::DirectRequired
+        );
         assert_eq!(
             close_reason(4022, "call_terminated"),
             CloseReason::CallEnded

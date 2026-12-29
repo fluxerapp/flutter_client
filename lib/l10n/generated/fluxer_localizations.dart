@@ -28767,6 +28767,162 @@ abstract class FluxerLocalizations {
   /// **'P2P calls are unavailable right now.'**
   String get voiceP2pUnavailableError;
 
+  /// Shown when the voice server ends a call in a channel that connects people directly because that kind of call was turned off.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls that connect people directly are turned off right now, so you left this channel. You can join again once they are back on.'**
+  String get voiceDirectUnavailableError;
+
+  /// Short status in a call whose sound and video go straight to the other people instead of through the voice server. Shown as a small badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get voiceDirectConnectedStatus;
+
+  /// Short status in a direct call that goes through a relay server hiding both IP addresses. Shown as a small badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct through relay'**
+  String get voiceDirectRelayStatus;
+
+  /// Short status in a call that could connect people directly but goes through the voice server right now. Shown as a small badge.
+  ///
+  /// In en, this message translates to:
+  /// **'On the voice server'**
+  String get voiceDirectHostedStatus;
+
+  /// Explains why a call goes through the voice server: direct calls are not available in this app.
+  ///
+  /// In en, this message translates to:
+  /// **'This app can\'t connect directly yet.'**
+  String get voiceDirectNoticeUnsupported;
+
+  /// Explains why a call goes through the voice server: the other person uses an app without direct calls.
+  ///
+  /// In en, this message translates to:
+  /// **'The other person\'s app can\'t connect directly.'**
+  String get voiceDirectNoticePeerUnsupported;
+
+  /// Explains why a call goes through the voice server: the service has turned direct calls off for now.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct calls are turned off right now.'**
+  String get voiceDirectNoticeDisabled;
+
+  /// Explains why a direct call moved back to the voice server: a third person is joining.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else is joining.'**
+  String get voiceDirectNoticeThirdMember;
+
+  /// Explains why a call goes through the voice server: connecting directly did not work.
+  ///
+  /// In en, this message translates to:
+  /// **'A direct connection couldn\'t be made. The app will try again.'**
+  String get voiceDirectNoticeFailed;
+
+  /// Explains why a call moved back to the voice server: the direct connection stopped working.
+  ///
+  /// In en, this message translates to:
+  /// **'The direct connection dropped. The app will try again.'**
+  String get voiceDirectNoticeLost;
+
+  /// Explains why a direct call goes through the voice server for a moment.
+  ///
+  /// In en, this message translates to:
+  /// **'The call is moving to another voice server.'**
+  String get voiceDirectNoticeMoving;
+
+  /// Explains why a call goes through the voice server: one of the people turned direct connection off.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct connection is off.'**
+  String get voiceDirectNoticeConsent;
+
+  /// Explains why a call goes through the voice server: a moderator muted, deafened or stopped the video of someone in it.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator setting keeps this call on the voice server.'**
+  String get voiceDirectNoticeGrant;
+
+  /// Shown in a direct call whose screen shares still go through the voice server.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen shares in this call go through the voice server.'**
+  String get voiceDirectScreenHosted;
+
+  /// Shown in a channel that connects everyone directly after you turned direct connection off.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t hear anyone in this channel until you turn direct connection back on or leave.'**
+  String get voiceDirectMeshConsentOff;
+
+  /// Shown when this app cannot connect to one person in a channel that connects everyone directly. The name is that person.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach {name} directly.'**
+  String voiceDirectUnreachable(String name);
+
+  /// Label of a switch in the call details. When on, sound and video go straight to the other people.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct connection'**
+  String get voiceDirectConnectionLabel;
+
+  /// Description under the direct connection switch.
+  ///
+  /// In en, this message translates to:
+  /// **'The other person can see your IP address in a direct call unless you hide it.'**
+  String get voiceDirectConnectionDescription;
+
+  /// Label of a switch in the call details. When on, direct calls go through a relay server.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide my IP address in direct calls'**
+  String get voiceDirectRelayOnlyLabel;
+
+  /// Description under the switch that hides your IP address in direct calls.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct calls go through a relay server. This can add a little delay.'**
+  String get voiceDirectRelayOnlyDescription;
+
+  /// Title of the sheet shown after turning direct connection off in a channel that connects everyone directly.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t hear anyone right now'**
+  String get voiceDirectMeshOffTitle;
+
+  /// Text of the sheet shown after turning direct connection off in a channel that connects everyone directly.
+  ///
+  /// In en, this message translates to:
+  /// **'This channel connects people directly. With direct connections off, you stay in the channel but nobody can hear or see you, and you can\'t hear or see them, until you turn direct connections back on or leave.'**
+  String get voiceDirectMeshOffDescription;
+
+  /// Button that keeps you in a channel without sound or video after turning direct connection off.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get voiceDirectMeshOffStay;
+
+  /// Button that turns direct connection on again so you can hear people.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn direct connections back on'**
+  String get voiceDirectMeshOffRestore;
+
+  /// Button that leaves the channel after turning direct connection off.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave channel'**
+  String get voiceDirectMeshOffLeave;
+
+  /// Shown when joining a voice channel fails because everyone in it connects directly to each other on the new voice system, which this app does not support yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This channel connects people directly, which this app can\'t do yet.'**
+  String get voiceP2pNativeRequiredError;
+
   /// Shown when the server rejects a join because P2P agreement is missing.
   ///
   /// In en, this message translates to:

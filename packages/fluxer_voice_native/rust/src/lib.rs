@@ -22,4 +22,5 @@ mod rt;
 #[path = "../../../../fluxer/fluxer_voice/desktop/src/screen_audio/mod.rs"]
 mod screen_audio;
 mod signalling;
+mod tracks;
 mod video;

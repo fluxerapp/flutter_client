@@ -24,12 +24,14 @@ internal class ScreenCapture(
     private val handler = Handler(thread.looper)
     private val displays = context.getSystemService(DisplayManager::class.java)
     private val retry = Runnable(::reopen)
+    private val redraw = Runnable(::redrawStillScreen)
     private val encoder = VideoEncoder(video) { handler.post(::reopenLater) }
     private var virtualDisplay: VirtualDisplay? = null
     private var size: VideoSize? = null
     private var framerate = 0
     private var stopped = false
     private var active = true
+    private var keyframesBefore: Int? = null
     private var shared: PlaybackAudio? = null
 
     private val projectionCallback =
@@ -87,7 +89,13 @@ internal class ScreenCapture(
     }
 
     override fun requestKeyframe() {
-        handler.post(encoder::requestKeyframe)
+        handler.post {
+            encoder.requestKeyframe()
+            if (keyframesBefore == null) {
+                keyframesBefore = encoder.keyframes
+                handler.postDelayed(redraw, STILL_SCREEN_MILLIS)
+            }
+        }
     }
 
     override fun stop() {
@@ -103,6 +111,7 @@ internal class ScreenCapture(
             virtualDisplay?.release()
             encoder.release()
             handler.removeCallbacks(retry)
+            handler.removeCallbacks(redraw)
             projection.unregisterCallback(projectionCallback)
             projection.stop()
             thread.quitSafely()
@@ -112,6 +121,14 @@ internal class ScreenCapture(
     private fun reopen() {
         size = null
         sync()
+    }
+
+    private fun redrawStillScreen() {
+        val before = keyframesBefore
+        keyframesBefore = null
+        if (active && before == encoder.keyframes) {
+            reopen()
+        }
     }
 
     private fun reopenLater() {
@@ -164,5 +181,9 @@ internal class ScreenCapture(
         } catch (_: RuntimeException) {
             ended()
         }
+    }
+
+    private companion object {
+        const val STILL_SCREEN_MILLIS = 700L
     }
 }

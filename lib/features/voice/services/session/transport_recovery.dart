@@ -4,6 +4,7 @@ import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/voice/domain/transport.dart';
+import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
@@ -239,6 +240,8 @@ class TransportRecovery {
       _transportRecoveryAttempt = attempt;
       _ctx.expectedGuildId = guildId;
       _ctx.expectedChannelId = channelId;
+      final DirectConsentState consent = ref.read(directConsentProvider);
+      final bool p2p = consent.isAgreed(channelId);
       final bool sent = gateway.updateVoiceState(
         GatewayVoiceStateUpdate(
           guildId: guildId,
@@ -248,6 +251,8 @@ class TransportRecovery {
           selfVideo: false,
           selfStream: false,
           isMobile: isFluxerNativeMobileOs,
+          p2p: p2p ? true : null,
+          p2pSequence: p2p ? consent.sequence : null,
         ),
       );
       if (!sent) {

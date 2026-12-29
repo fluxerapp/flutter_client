@@ -39,10 +39,16 @@ abstract interface class EngineScreenCapture {
 }
 
 class EngineStream {
-  EngineStream._(this.key, this.ownerId, {required this.publishing});
+  EngineStream._(
+    this.key, {
+    required this.ownerId,
+    required this.ownerSessionId,
+    required this.publishing,
+  });
 
   final String key;
   final String ownerId;
+  final String ownerSessionId;
   final bool publishing;
 
   int? _connection;
@@ -71,6 +77,7 @@ class EngineStreams extends ChangeNotifier {
     required this._client,
     required this._voice,
     required this._gateway,
+    this._voiceConnection,
   }) {
     _subscription = _client.events.listen(_onEvent);
   }
@@ -78,31 +85,73 @@ class EngineStreams extends ChangeNotifier {
   final EngineClient _client;
   final EngineGrant _voice;
   final EngineStreamGateway _gateway;
+  final int? Function()? _voiceConnection;
   late final StreamSubscription<EngineEvent> _subscription;
   final Map<String, EngineStream> _streams = <String, EngineStream>{};
   final Set<String> _hidden = <String>{};
+  final Set<String> _sharingOnLane = <String>{};
+  bool _sharesOnLane = false;
   EngineScreenCapture? _capture;
   Future<void> _captureStopped = Future<void>.value();
   Completer<void>? _publishing;
   bool _closed = false;
 
+  int? get _call => _voiceConnection?.call();
+
+  int? get _lane => switch (_call) {
+    final int connection => EngineClient.screenLaneOf(connection),
+    null => null,
+  };
+
+  bool _usesLane(EngineStream stream) => stream.publishing
+      ? _sharesOnLane
+      : _sharingOnLane.contains(stream.ownerSessionId);
+
+  void _joinLane(EngineStream stream) {
+    final int? lane = _lane;
+    if (lane == null || stream._connection == lane) {
+      return;
+    }
+    _disconnect(stream);
+    stream
+      .._connection = lane
+      .._online = lane;
+    if (stream.publishing) {
+      unawaited(_syncCapture(stream));
+    }
+  }
+
   String _keyFor(String ownerId) => _voice.serverId == _voice.channelId
       ? 'call:${_voice.channelId}:$ownerId'
       : 'guild:${_voice.serverId}:${_voice.channelId}:$ownerId';
 
-  EngineStream? streamOf(String ownerId) => _streams[_keyFor(ownerId)];
+  EngineStream? streamOf(String ownerSessionId) => _streams.values
+      .where((EngineStream stream) => stream.ownerSessionId == ownerSessionId)
+      .firstOrNull;
 
-  bool get isPublishing => streamOf(_voice.userId)?.isConnected ?? false;
+  EngineStream? get _own => streamOf(_voice.sessionId);
+
+  bool get isPublishing => _own?.isConnected ?? false;
 
   Future<void> publish(EngineScreenCapture capture) async {
     await stopPublishing();
     final String key = _keyFor(_voice.userId);
+    if (_streams[key] case final EngineStream otherDevice) {
+      _end(otherDevice);
+    }
     final Completer<void> publishing = Completer<void>();
     _capture = capture;
     _publishing = publishing;
-    _streams[key] = EngineStream._(key, _voice.userId, publishing: true);
+    _streams[key] = EngineStream._(
+      key,
+      ownerId: _voice.userId,
+      ownerSessionId: _voice.sessionId,
+      publishing: true,
+    );
     if (!_gateway.create()) {
       _failPublish('gateway');
+    } else if (_sharesOnLane) {
+      _joinLane(_streams[key]!);
     }
     try {
       await publishing.future.timeout(
@@ -117,10 +166,9 @@ class EngineStreams extends ChangeNotifier {
 
   Future<void> stopPublishing() async {
     _failPublish('stopped');
-    final EngineStream? stream = streamOf(_voice.userId);
+    final EngineStream? stream = _own;
     if (stream != null) {
-      _gateway.delete(stream.key);
-      _remove(stream);
+      _end(stream);
     }
     await _stopCapture();
   }
@@ -133,50 +181,67 @@ class EngineStreams extends ChangeNotifier {
     return _captureStopped;
   }
 
-  void setWatched(Set<String> ownerIds) {
+  void _end(EngineStream stream) {
+    _gateway.delete(stream.key);
+    _remove(stream);
+  }
+
+  void setWatched(Map<String, String> ownerIdsBySession) {
     if (_closed) {
       return;
     }
     for (final EngineStream stream in _streams.values.toList()) {
-      if (!stream.publishing && !ownerIds.contains(stream.ownerId)) {
-        _gateway.delete(stream.key);
-        _remove(stream);
+      if (!stream.publishing &&
+          !ownerIdsBySession.containsKey(stream.ownerSessionId)) {
+        _end(stream);
       }
     }
-    for (final String ownerId in ownerIds) {
-      final String key = _keyFor(ownerId);
-      if (ownerId != _voice.userId && !_streams.containsKey(key)) {
+    for (final MapEntry<String, String> owner in ownerIdsBySession.entries) {
+      final String key = _keyFor(owner.value);
+      if (!_streams.containsKey(key)) {
         final EngineStream stream = EngineStream._(
           key,
-          ownerId,
+          ownerId: owner.value,
+          ownerSessionId: owner.key,
           publishing: false,
         );
         _streams[key] = stream;
         _watch(stream);
+        if (_usesLane(stream)) {
+          _joinLane(stream);
+          _onVideo(stream, _lane!, stream.ownerSessionId, active: true);
+        }
       }
     }
   }
 
-  void setVideoShown(String ownerId, {required bool shown}) {
-    final bool changed = shown ? _hidden.remove(ownerId) : _hidden.add(ownerId);
+  void setVideoShown(String ownerSessionId, {required bool shown}) {
+    final bool changed = shown
+        ? _hidden.remove(ownerSessionId)
+        : _hidden.add(ownerSessionId);
     if (changed) {
-      _sendVideoWant(streamOf(ownerId));
+      _sendVideoWant(streamOf(ownerSessionId));
     }
   }
 
   void _sendVideoWant(EngineStream? stream) {
-    final EngineVideo? video = stream?._video;
-    if (stream == null || video == null) {
-      return;
+    if (stream?._video case final EngineVideo video) {
+      _sendVideoWants(video.connection);
     }
-    _client.setVideoWants(video.connection, <EngineVideoWant>[
-      EngineVideoWant(
-        userId: stream.ownerId,
-        sessionId: video.sessionId,
-        quality: _hidden.contains(stream.ownerId)
-            ? _kHiddenQuality
-            : _kShownQuality,
-      ),
+  }
+
+  void _sendVideoWants(int connection) {
+    _client.setVideoWants(connection, <EngineVideoWant>[
+      for (final EngineStream stream in _streams.values)
+        if (stream._video case final EngineVideo video
+            when video.connection == connection)
+          EngineVideoWant(
+            userId: stream.ownerId,
+            sessionId: video.sessionId,
+            quality: _hidden.contains(stream.ownerSessionId)
+                ? _kHiddenQuality
+                : _kShownQuality,
+          ),
     ]);
   }
 
@@ -195,7 +260,7 @@ class EngineStreams extends ChangeNotifier {
     required String? endpoint,
   }) {
     final EngineStream? stream = _streams[streamKey];
-    if (stream == null || _closed) {
+    if (stream == null || _closed || _usesLane(stream)) {
       return;
     }
     _disconnect(stream);
@@ -225,7 +290,7 @@ class EngineStreams extends ChangeNotifier {
     bool unavailable = false,
   }) {
     final EngineStream? stream = _streams[streamKey];
-    if (stream == null) {
+    if (stream == null || reason == _kUserRequested && _usesLane(stream)) {
       return;
     }
     if (reason == _kUserRequested || unavailable && !stream.publishing) {
@@ -249,9 +314,17 @@ class EngineStreams extends ChangeNotifier {
       return;
     }
     if (event is EngineCaptureEndedEvent) {
-      if (streamOf(_voice.userId)?._capturedFor == event.connection) {
+      if (_own?._capturedFor == event.connection) {
         unawaited(stopPublishing());
       }
+      return;
+    }
+    if (event.connection == _lane) {
+      _onLaneEvent(event);
+      return;
+    }
+    if (event is EngineParticipantLeftEvent && event.connection == _call) {
+      _onLaneVideo(event.sessionId, active: false);
       return;
     }
     final EngineStream? stream = _byConnection(event.connection);
@@ -272,17 +345,65 @@ class EngineStreams extends ChangeNotifier {
       ):
         _onConnectionClosed(stream, reason ?? EngineCloseReason.internal);
       case final EngineParticipantVideoEvent event when !stream.publishing:
-        _onVideo(stream, event);
+        _onVideo(
+          stream,
+          event.connection,
+          event.sessionId,
+          active: event.active,
+        );
       case EngineSpeakingEvent(
         source: EngineAudioSource.screenAudio,
         speaking: true,
       ):
-        if (!stream._hasAudio) {
-          stream._hasAudio = true;
-          _changed();
+        _onAudio(stream);
+      default:
+        break;
+    }
+  }
+
+  void _onLaneEvent(EngineConnectionEvent event) {
+    switch (event) {
+      case EngineStateEvent(state: EngineConnectionState.connected):
+        _sharesOnLane = true;
+        if (_own case final EngineStream own) {
+          _joinLane(own);
+        }
+      case EngineStateEvent(
+        state: EngineConnectionState.closed,
+        :final EngineCloseReason? reason,
+      ):
+        if (_own case final EngineStream own) {
+          _onConnectionClosed(own, reason ?? EngineCloseReason.internal);
+        }
+      case final EngineParticipantVideoEvent event:
+        _onLaneVideo(event.sessionId, active: event.active);
+      case EngineSpeakingEvent(:final String sessionId, speaking: true):
+        if (streamOf(sessionId) case final EngineStream stream) {
+          _onAudio(stream);
         }
       default:
         break;
+    }
+  }
+
+  void _onLaneVideo(String sessionId, {required bool active}) {
+    final bool changed = active
+        ? _sharingOnLane.add(sessionId)
+        : _sharingOnLane.remove(sessionId);
+    final EngineStream? stream = streamOf(sessionId);
+    if (!changed || stream == null || stream.publishing) {
+      return;
+    }
+    if (active) {
+      _joinLane(stream);
+    }
+    _onVideo(stream, _lane!, sessionId, active: active);
+  }
+
+  void _onAudio(EngineStream stream) {
+    if (!stream._hasAudio) {
+      stream._hasAudio = true;
+      _changed();
     }
   }
 
@@ -344,16 +465,21 @@ class EngineStreams extends ChangeNotifier {
         : _client.moveCapture(previous, target);
   }
 
-  void _onVideo(EngineStream stream, EngineParticipantVideoEvent event) {
-    if (!event.active) {
+  void _onVideo(
+    EngineStream stream,
+    int connection,
+    String sessionId, {
+    required bool active,
+  }) {
+    if (!active) {
       stream._video?.close();
       stream._video = null;
     } else if (stream._video == null) {
-      stream._video = _client.openVideo(event.connection, event.sessionId)
+      stream._video = _client.openVideo(connection, sessionId)
         ..addListener(_changed);
       _sendVideoWant(stream);
     }
-    stream._connected = event.active;
+    stream._connected = active;
     _changed();
   }
 
@@ -375,8 +501,7 @@ class EngineStreams extends ChangeNotifier {
     if (stream.publishing) {
       _failPublish(reason);
     }
-    _gateway.delete(stream.key);
-    _remove(stream);
+    _end(stream);
   }
 
   void _watch(EngineStream stream) {
@@ -422,8 +547,12 @@ class EngineStreams extends ChangeNotifier {
       .._connected = stream.publishing && stream._connected
       .._video?.close()
       .._video = null;
-    if (connection != null) {
+    if (connection != null && connection != _lane) {
       _client.disconnect(connection);
+    } else if (connection != null && stream.publishing) {
+      _client.setVideoPublished(connection, published: false);
+    } else if (connection != null) {
+      _sendVideoWants(connection);
     }
     _changed();
   }
@@ -456,10 +585,7 @@ class EngineStreams extends ChangeNotifier {
     }
     _closed = true;
     _failPublish('closed');
-    for (final EngineStream stream in _streams.values.toList()) {
-      _gateway.delete(stream.key);
-      _remove(stream);
-    }
+    _streams.values.toList().forEach(_end);
     await _subscription.cancel();
   }
 }

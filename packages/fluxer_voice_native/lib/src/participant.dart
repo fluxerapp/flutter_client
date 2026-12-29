@@ -9,6 +9,17 @@ class EngineParticipant extends ChangeNotifier {
 
   void changed() => notifyListeners();
 
+  bool _unreachable = false;
+
+  bool get isUnreachable => _unreachable;
+
+  set isUnreachable(bool unreachable) {
+    if (unreachable != _unreachable) {
+      _unreachable = unreachable;
+      notifyListeners();
+    }
+  }
+
   EngineVideo? _camera;
 
   EngineVideo? get camera => _camera;

@@ -25,6 +25,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/connection_status
 import 'package:fluxer_app/features/voice/presentation/widgets/connection_status/details_popout.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/connection_status/local_controls.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/connection_status/signal_strength_icon.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/direct_status_text.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/accept_invite_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/last_moderator_confirm.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/music/toggle.dart';
@@ -479,6 +480,8 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
                 ),
               ),
             ),
+          if (voice.isConnected)
+            DirectStatusText(padding: EdgeInsets.only(top: layout.s1)),
           if (showConnectionId) ...<Widget>[
             SizedBox(height: layout.s2),
             Row(

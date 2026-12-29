@@ -20,8 +20,9 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::roster::{VideoLayer, layer_assignments};
-use crate::command::ConnectRequest;
+use crate::command::{ConnectRequest, ConnectionKind};
 use crate::media::{MediaPlan, OwnedLimits};
+use crate::tracks::{TRACKS, audio_source, screen_audio_ssrc, source_name};
 
 const DAVE_IDENTITY: IdentityHandle = IdentityHandle(1);
 const QUALITY_MAX: u64 = 100;
@@ -60,12 +61,17 @@ pub struct Ready {
 
 impl Ready {
     pub fn plan(&self, request: &ConnectRequest, local: PeerConnection) -> Option<MediaPlan> {
-        let track = request.kind.track();
-        let mut ssrcs = vec![SsrcAssignment {
-            ssrc: self.ssrc,
-            kind: SsrcKind::Audio(request.kind.audio_source()),
-        }];
-        ssrcs.extend(self.layers(track));
+        let ssrcs: Vec<SsrcAssignment> = TRACKS
+            .into_iter()
+            .filter(|track| self.carries(request.kind, *track))
+            .flat_map(|track| {
+                let audio = SsrcAssignment {
+                    ssrc: self.audio_ssrc(request.kind, track),
+                    kind: SsrcKind::Audio(audio_source(track)),
+                };
+                std::iter::once(audio).chain(self.layers(track))
+            })
+            .collect();
         let grants: Vec<LayerGrant> = ssrcs
             .iter()
             .filter_map(|assignment| {
@@ -123,13 +129,28 @@ impl Ready {
             })
     }
 
+    pub fn carries(&self, kind: ConnectionKind, track: VideoTrack) -> bool {
+        track == kind.track()
+            || (kind == ConnectionKind::Voice && self.granted(track).next().is_some())
+    }
+
+    pub fn audio_ssrc(&self, kind: ConnectionKind, track: VideoTrack) -> u32 {
+        if track == kind.track() {
+            self.ssrc
+        } else {
+            screen_audio_ssrc(self.ssrc)
+        }
+    }
+
+    pub fn granted(&self, track: VideoTrack) -> impl Iterator<Item = &VideoLayer> {
+        self.streams
+            .iter()
+            .filter(move |grant| grant.source == source_name(track))
+            .map(|grant| &grant.layer)
+    }
+
     pub fn layers(&self, track: VideoTrack) -> Vec<SsrcAssignment> {
-        let source = match track {
-            VideoTrack::Camera => "camera",
-            VideoTrack::Screen => "screen",
-        };
-        let granted = self.streams.iter().filter(|grant| grant.source == source);
-        layer_assignments(track, granted.map(|grant| &grant.layer))
+        layer_assignments(track, self.granted(track))
     }
 
     pub fn own_sink_wants(&self, wants: &Value) -> Vec<SinkWant> {
@@ -150,7 +171,7 @@ impl Ready {
     }
 
     pub fn limits(&self, limits: &MediaLimits) -> OwnedLimits {
-        let slots: HashMap<u32, (VideoTrack, u8)> = [VideoTrack::Camera, VideoTrack::Screen]
+        let slots: HashMap<u32, (VideoTrack, u8)> = TRACKS
             .into_iter()
             .flat_map(|track| self.layers(track))
             .filter_map(|assignment| match assignment.kind {
@@ -241,13 +262,10 @@ fn audio_ceiling(bps: u32) -> Option<u32> {
     (bps != 0).then(|| bps.clamp(AUDIO_CEILING_MIN_BPS, AUDIO_CEILING_MAX_BPS))
 }
 
-pub fn token_has_quality_limits(token: &str) -> bool {
-    token
-        .split('.')
-        .nth(1)
-        .and_then(|claims| URL_SAFE_NO_PAD.decode(claims).ok())
-        .and_then(|claims| serde_json::from_slice::<Value>(&claims).ok())
-        .is_some_and(|claims| claims.get("qos").is_some_and(|qos| !qos.is_null()))
+pub fn token_claim(token: &str, name: &str) -> Option<Value> {
+    let claims = URL_SAFE_NO_PAD.decode(token.split('.').nth(1)?).ok()?;
+    let mut claims: Value = serde_json::from_slice(&claims).ok()?;
+    Some(claims.get_mut(name)?.take()).filter(|claim| !claim.is_null())
 }
 
 pub fn codecs(request: &ConnectRequest) -> Value {
@@ -360,6 +378,50 @@ mod tests {
         assert_eq!((wants[0].ssrc, wants[0].quality), (20, 0));
         assert_eq!(wants[0].pixel_count, Some(921_600));
         assert!(ready.own_sink_wants(&json!({"any": 1})).is_empty());
+    }
+
+    #[test]
+    fn a_screen_on_the_voice_connection_has_its_own_audio() {
+        let grant = |source: &str, ssrc: u32| {
+            json!({
+                "source": source,
+                "rid": "100",
+                "ssrc": ssrc,
+                "rtx_ssrc": ssrc + 1,
+                "quality": 100,
+                "max_bitrate": 1,
+                "max_framerate": 30,
+            })
+        };
+        let ready = |streams: Vec<Value>| -> Ready {
+            serde_json::from_value(json!({
+                "ssrc": 1,
+                "ip": "127.0.0.1",
+                "port": 1,
+                "media_capabilities": 0,
+                "connect_token": "",
+                "quic_tls_authentication": {"mode": "web_pki"},
+                "streams": streams,
+            }))
+            .expect("a valid ready")
+        };
+        let camera = ready(vec![grant("camera", 20)]);
+        assert!(camera.carries(ConnectionKind::Voice, VideoTrack::Camera));
+        assert!(!camera.carries(ConnectionKind::Voice, VideoTrack::Screen));
+        let both = ready(vec![grant("camera", 20), grant("screen", 30)]);
+        assert!(both.carries(ConnectionKind::Voice, VideoTrack::Screen));
+        assert_eq!(
+            both.audio_ssrc(ConnectionKind::Voice, VideoTrack::Screen),
+            2
+        );
+        assert_eq!(both.granted(VideoTrack::Screen).count(), 1);
+        let stream = ready(vec![grant("screen", 30)]);
+        assert!(!stream.carries(ConnectionKind::StreamPublish, VideoTrack::Camera));
+        assert_eq!(
+            stream.audio_ssrc(ConnectionKind::StreamPublish, VideoTrack::Screen),
+            1
+        );
+        assert_eq!(screen_audio_ssrc(u32::MAX), u32::MAX - 1);
     }
 
     #[test]

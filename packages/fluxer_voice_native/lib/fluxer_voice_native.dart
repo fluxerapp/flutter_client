@@ -1,5 +1,6 @@
 export 'src/call.dart';
 export 'src/client.dart';
+export 'src/direct.dart';
 export 'src/event.dart'
     show
         EngineAudioFault,

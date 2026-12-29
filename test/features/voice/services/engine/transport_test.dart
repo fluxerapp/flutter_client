@@ -212,6 +212,30 @@ void main() {
     expect(find('10', 'a')!.hasScreenShare, isFalse);
   });
 
+  test('your own share from another device plays on that device only', () {
+    join('3', 'laptop');
+    join('3', 'tablet');
+    transport.watchStreams(<String>{'laptop'});
+    expect(gateway.log, <String>['watch:guild:1:2:3']);
+    transport.streams.onServerUpdate(
+      streamKey: 'guild:1:2:3',
+      token: 'stream',
+      endpoint: 'wss://stream.example.com',
+    );
+    backend.emit('participant_video', <String, Object?>{
+      'connection': 2,
+      'user_id': '3',
+      'session_id': 'laptop',
+      'track': 'screen',
+      'active': true,
+      'paused': false,
+    });
+    expect(find('3', 'laptop')!.hasScreenShare, isTrue);
+    expect(find('3', 'tablet')!.hasScreenShare, isFalse);
+    expect(transport.local.hasScreenShare, isFalse);
+    expect(transport.hasScreenShare, isFalse);
+  });
+
   test('a shared screen brings its audio along', () async {
     final Future<bool> shared = transport.setScreenShare(
       const ScreenShareCaptureOptions(captureScreenAudio: true),

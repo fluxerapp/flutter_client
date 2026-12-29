@@ -13,7 +13,6 @@ use super::surface::Surface;
 use crate::command::ConnectionHandle;
 use crate::engine::Routes;
 use crate::event::{Event, EventSink};
-use crate::media::MediaCommand;
 use crate::rt::{PriorityProfile, RealtimePriorityGuard};
 use crate::video::DecodeReport;
 
@@ -217,7 +216,6 @@ impl View {
     }
 
     fn report(&self, report: DecodeReport) {
-        self.routes
-            .send(self.connection, MediaCommand::Decoded(report));
+        self.routes.send_decoded(self.connection, report);
     }
 }

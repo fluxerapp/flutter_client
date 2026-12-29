@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_voice_native/src/backend.dart';
+import 'package:fluxer_voice_native/src/direct.dart';
 import 'package:fluxer_voice_native/src/event.dart';
 import 'package:fluxer_voice_native/src/host.dart';
 import 'package:fluxer_voice_native/src/microphone.dart';
@@ -46,6 +47,7 @@ const int _kCameraBitrate = 2500000;
 const int _kCameraFramerate = 30;
 const int _kScreenBitrate = 9000000;
 const int _kScreenFramerate = 60;
+const int _kScreenLane = 1 << 30;
 
 @immutable
 class EngineVideoWant {
@@ -195,6 +197,8 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
     _send('set_audio_active', <String, Object?>{'active': active});
   }
 
+  static int screenLaneOf(int connection) => connection | _kScreenLane;
+
   int connect(EngineGrant grant) {
     final int connection = ++_lastConnection;
     _send('connect', <String, Object?>{
@@ -211,6 +215,10 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
       'decodable_codecs': const <String>['H264'],
       'encodable_codecs': const <String>['H264'],
       'video_offers': _offers(grant.kind),
+      if (grant.kind == EngineConnectionKind.voice) ...<String, Object?>{
+        'screen_connection': screenLaneOf(connection),
+        'screen_offers': _offers(EngineConnectionKind.streamPublish),
+      },
     });
     return connection;
   }
@@ -254,6 +262,15 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
     _send('set_receive_only', <String, Object?>{
       'connection': connection,
       'receive_only': receiveOnly,
+    });
+  }
+
+  void setDirectConsent(int connection, EngineDirectConsent consent) {
+    _send('set_direct_consent', <String, Object?>{
+      'connection': connection,
+      'consent': consent.consent,
+      'relay_only': consent.relayOnly,
+      'seq': consent.sequence,
     });
   }
 

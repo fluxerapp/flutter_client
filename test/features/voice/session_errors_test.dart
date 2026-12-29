@@ -36,6 +36,19 @@ void main() {
       );
     });
 
+    test('explains a channel where everyone connects directly', () {
+      expect(
+        resolveVoiceSessionErrorMessage(
+          resolveVoiceGatewayJoinError(
+            GatewayErrorCodes.voiceP2pNativeRequired,
+            fluxerVoice: true,
+          )!,
+          l10n,
+        ),
+        l10n.voiceP2pNativeRequiredError,
+      );
+    });
+
     test('maps transport failure code', () {
       expect(
         resolveVoiceSessionErrorMessage(
