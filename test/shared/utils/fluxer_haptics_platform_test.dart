@@ -26,8 +26,8 @@ void main() {
           .setMockMethodCallHandler(const MethodChannel('gaimon'), null);
     });
 
-    test('send does not call the gaimon channel on a desktop host', () async {
-      FluxerHaptics.send();
+    test('haptics skip the gaimon channel on desktop', () async {
+      FluxerHaptics.purr();
       FluxerHaptics.soft();
       FluxerHaptics.selection();
       await Future<void>.delayed(Duration.zero);

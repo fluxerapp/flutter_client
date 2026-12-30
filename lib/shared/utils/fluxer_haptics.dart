@@ -1,4 +1,3 @@
-import 'dart:async' show unawaited;
 import 'dart:io' show Platform;
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -8,7 +7,6 @@ import 'package:gaimon/gaimon.dart';
 /// Shared haptic feedback
 // ignore: avoid_classes_with_only_static_members
 abstract final class FluxerHaptics {
-  static const String _sendAhapAsset = 'assets/haptics/message_send.ahap';
   static const String _purrAhapAsset = 'assets/haptics/neko_purr.ahap';
 
   static final Map<String, String> _ahapCache = <String, String>{};
@@ -65,26 +63,11 @@ abstract final class FluxerHaptics {
     });
   }
 
-  static void send() {
-    if (Platform.isAndroid) {
-      light();
-      return;
-    }
-    _playAhap(_sendAhapAsset, onUnavailable: soft);
-  }
-
-  static Future<void> warmSend() {
-    if (Platform.isAndroid) {
-      return Future<void>.value();
-    }
-    return _warmAhap(_sendAhapAsset);
-  }
-
   static void purr() {
     if (!_purrGate.tryAcquire()) {
       return;
     }
-    _playAhap(_purrAhapAsset);
+    _playAhap(_purrAhapAsset).ignore();
   }
 
   static Future<void> warmPurr() => _warmAhap(_purrAhapAsset);
@@ -110,36 +93,12 @@ abstract final class FluxerHaptics {
     action();
   }
 
-  static void _playAhap(String asset, {void Function()? onUnavailable}) {
-    if (!enabled) {
+  static Future<void> _playAhap(String asset) async {
+    if (!enabled || !supportsExpressive) {
       return;
     }
-    if (!supportsExpressive) {
-      onUnavailable?.call();
-      return;
-    }
-    final String? cached = _ahapCache[asset];
-    if (cached != null) {
-      try {
-        Gaimon.patternFromData(cached);
-      } on Object {
-        onUnavailable?.call();
-      }
-      return;
-    }
-    unawaited(_playAhapAsync(asset, onUnavailable: onUnavailable));
-  }
-
-  static Future<void> _playAhapAsync(
-    String asset, {
-    void Function()? onUnavailable,
-  }) async {
-    try {
-      final String data = await _loadAhap(asset);
-      Gaimon.patternFromData(data);
-    } on Object {
-      onUnavailable?.call();
-    }
+    final String data = _ahapCache[asset] ?? await _loadAhap(asset);
+    Gaimon.patternFromData(data);
   }
 
   static Future<void> _warmAhap(String asset) {

@@ -59,7 +59,6 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
-import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 
 final RegExp _customEmojiIdPattern = RegExp(r'<a?:[^:]+:(\d+)>');
 
@@ -189,7 +188,6 @@ class _ChannelTextareaState extends ConsumerState<ChannelTextarea>
       onPrepareUi: _ctx.prepareVoiceRecordingUi,
     );
     _ctx.textSession.onChannelChanged();
-    unawaited(FluxerHaptics.warmSend());
   }
 
   @override
