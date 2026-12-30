@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/soundboard/domain/sound.dart';
@@ -12,14 +14,21 @@ Future<void> sendSound(
   WidgetRef ref,
   SoundboardSound sound,
 ) async {
-  final String failed = FluxerLocalizations.of(context).soundboardSendFailed;
+  final FluxerLocalizations l10n = FluxerLocalizations.of(context);
   final Toast toasts = ref.read(toastProvider.notifier);
+  void fail(String message) => toasts.show(
+    FluxerToast(message: message, variant: FluxerToastVariant.danger),
+  );
   try {
     await ref.read(soundboardActionsProvider).send(sound);
+  } on SoundCallBusyException catch (error) {
+    fail(
+      l10n.soundboardCallBusy(
+        math.max(1, (error.retryAfter.inMilliseconds / 1000).ceil()),
+      ),
+    );
   } on Object catch (error) {
     talker.warning('[Soundboard] Could not send sound ${sound.id}: $error');
-    toasts.show(
-      FluxerToast(message: failed, variant: FluxerToastVariant.danger),
-    );
+    fail(l10n.soundboardSendFailed);
   }
 }

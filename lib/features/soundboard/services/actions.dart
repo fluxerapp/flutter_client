@@ -6,11 +6,10 @@ import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
-import 'package:fluxer_app/features/soundboard/domain/cooldown.dart';
 import 'package:fluxer_app/features/soundboard/domain/sound.dart';
 import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
-import 'package:fluxer_app/features/soundboard/providers/cooldowns_provider.dart';
 import 'package:fluxer_app/features/soundboard/providers/join_sounds_provider.dart';
+import 'package:fluxer_app/features/soundboard/providers/send_tokens_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_dart/constants.dart';
@@ -18,6 +17,17 @@ import 'package:fluxer_dart/export.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 const int _kTooManyRequests = 429;
+const String _kRateLimitScopeHeader = 'x-ratelimit-scope';
+const String _kSharedScope = 'shared';
+
+class SoundCallBusyException implements Exception {
+  const SoundCallBusyException(this.retryAfter);
+
+  final Duration retryAfter;
+
+  @override
+  String toString() => 'Too many sounds in this call, wait $retryAfter';
+}
 
 final soundboardActionsProvider = Provider<SoundboardActions>(
   (Ref ref) => SoundboardActions(ref.container),
@@ -30,17 +40,20 @@ class SoundboardActions {
 
   Future<void> send(SoundboardSound sound) async {
     final String? channelId = _container.read(soundboardCallProvider);
-    if (channelId == null ||
-        _container.read(soundCooldownsProvider).containsKey(channelId)) {
+    if (channelId == null) {
       return;
     }
-    final SoundCooldowns cooldowns = _container.read(
-      soundCooldownsProvider.notifier,
+    final SoundSendTokens tokens = _container.read(
+      soundSendTokensProvider.notifier,
     );
-    final SoundCooldown cooldown = cooldowns.start(
-      channelId,
-      kSoundSendInterval,
-    );
+    final Duration busy = tokens.callBusyFor(channelId);
+    if (busy > Duration.zero) {
+      throw SoundCallBusyException(busy);
+    }
+    final int? epoch = tokens.take(channelId);
+    if (epoch == null) {
+      return;
+    }
     try {
       await _container
           .read(fluxerClientProvider)
@@ -56,14 +69,19 @@ class SoundboardActions {
           );
     } on DioException catch (error) {
       if (error.response?.statusCode != _kTooManyRequests) {
-        cooldowns.release(channelId, cooldown);
+        tokens.refund(channelId, epoch);
         rethrow;
       }
-      cooldowns.extend(
-        channelId,
-        cooldown,
-        Duration(milliseconds: retryAfterMsFromDioException(error) ?? 0),
+      final Duration retryAfter = Duration(
+        milliseconds: retryAfterMsFromDioException(error) ?? 0,
       );
+      if (error.response?.headers.value(_kRateLimitScopeHeader) !=
+          _kSharedScope) {
+        tokens.exhaust(channelId, epoch, retryAfter);
+        return;
+      }
+      tokens.markCallBusy(channelId, epoch, retryAfter);
+      throw SoundCallBusyException(retryAfter);
     }
   }
 

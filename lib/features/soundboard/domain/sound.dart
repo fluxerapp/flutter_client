@@ -7,7 +7,6 @@ const int kSoundNameMaxLength = 32;
 const int kSoundMaxBytes = 512 * 1024;
 const Duration kSoundMaxDuration = Duration(milliseconds: 5200);
 const Duration kSoundMinDuration = Duration(milliseconds: 100);
-const Duration kSoundSendInterval = Duration(seconds: 2);
 
 @immutable
 class SoundboardSound {

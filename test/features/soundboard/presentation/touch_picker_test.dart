@@ -4,9 +4,11 @@ import 'package:fluxer_app/features/soundboard/domain/cooldown.dart';
 import 'package:fluxer_app/features/soundboard/domain/picker_model.dart';
 import 'package:fluxer_app/features/soundboard/presentation/widgets/cooldown_sweep.dart';
 import 'package:fluxer_app/features/soundboard/presentation/widgets/touch_picker/guild_rail.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/touch_picker/sent_pop.dart';
 import 'package:fluxer_app/features/soundboard/presentation/widgets/touch_picker/sound_tile.dart';
 import 'package:fluxer_app/features/soundboard/presentation/widgets/touch_picker/touch_picker.dart';
 import 'package:fluxer_app/features/soundboard/providers/picker_model_provider.dart';
+import 'package:fluxer_app/features/soundboard/services/actions.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -104,6 +106,88 @@ void main() {
       testL10n.soundboardUnavailable,
     );
     await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('says why a sound was not played', (WidgetTester tester) async {
+    await open(tester);
+    Future<String> refused(Exception error) async {
+      harness.sendError = error;
+      await tester.tap(find.text('Boing'));
+      await tester.pump();
+      final String message = containerOf(
+        tester,
+        find.byType(SoundboardTouchPicker),
+      ).read(toastProvider).single.toast.message;
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      return message;
+    }
+
+    expect(
+      await refused(const SoundCallBusyException(Duration(milliseconds: 1250))),
+      testL10n.soundboardCallBusy(2),
+    );
+    expect(
+      await refused(const SoundCallBusyException(Duration.zero)),
+      testL10n.soundboardCallBusy(1),
+    );
+    expect(await refused(Exception()), testL10n.soundboardSendFailed);
+  });
+
+  testWidgets('only the sound you tapped pops, every time', (
+    WidgetTester tester,
+  ) async {
+    await open(tester);
+    int sendsOf(String name) => tester
+        .widget<SoundSentPop>(
+          find.descendant(
+            of: find.widgetWithText(SoundTile, name),
+            matching: find.byType(SoundSentPop),
+          ),
+        )
+        .sends;
+    int last = 0;
+    for (final String name in <String>['Boing', 'Boing', 'Airhorn', 'Boing']) {
+      await tester.tap(find.text(name));
+      await tester.pump();
+      expect(sendsOf(name), greaterThan(last));
+      expect(sendsOf(name == 'Boing' ? 'Airhorn' : 'Boing'), 0);
+      last = sendsOf(name);
+    }
+    await tester.tap(find.text('Locked'));
+    await tester.pump();
+    expect(sendsOf('Locked'), 0);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('every send pops, unless animations are off', (
+    WidgetTester tester,
+  ) async {
+    double scale() => tester
+        .widget<ScaleTransition>(
+          find.descendant(
+            of: find.byType(SoundSentPop),
+            matching: find.byType(ScaleTransition),
+          ),
+        )
+        .scale
+        .value;
+    Future<void> pump(int sends, {bool still = false}) => tester.pumpWidget(
+      MediaQuery(
+        data: MediaQueryData(disableAnimations: still),
+        child: SoundSentPop(sends: sends, child: const SizedBox()),
+      ),
+    );
+
+    await pump(1);
+    expect(scale(), 1);
+    for (final int sends in <int>[2, 3]) {
+      await pump(sends);
+      expect(scale(), greaterThan(1));
+      await tester.pumpAndSettle();
+      expect(scale(), 1);
+    }
+    await pump(4, still: true);
+    expect(scale(), 1);
   });
 
   testWidgets('says why sounds are blocked', (WidgetTester tester) async {

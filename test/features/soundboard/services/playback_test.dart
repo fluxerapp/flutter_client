@@ -220,6 +220,46 @@ void main() {
     });
   });
 
+  test("a person's new sound replaces the one they are playing", () {
+    within(open, (FakeAsync async, ProviderContainer container) {
+      receive(container, _effect());
+      async.elapse(const Duration(milliseconds: 500));
+      receive(container, _effect());
+      async.elapse(Duration.zero);
+      expect(played.map((_Playback playback) => playback.stopped), <bool>[
+        true,
+        false,
+      ]);
+      async.elapse(const Duration(milliseconds: 1000));
+      expect(container.read(soundEffectsProvider), contains('alice'));
+      async.elapse(const Duration(milliseconds: 100));
+      expect(container.read(soundEffectsProvider), isEmpty);
+    });
+  });
+
+  test('plays at most three sounds at once', () {
+    within(open, (FakeAsync async, ProviderContainer container) {
+      for (final String userId in <String>['alice', 'bob', 'carol', 'dave']) {
+        receive(container, _effect(userId: userId));
+        async.elapse(Duration.zero);
+      }
+      expect(played, hasLength(3));
+      expect(container.read(soundEffectsProvider).keys, <String>[
+        'alice',
+        'bob',
+        'carol',
+      ]);
+      receive(container, _effect(userId: 'bob'));
+      async.elapse(Duration.zero);
+      expect(played, hasLength(4));
+
+      async.elapse(const Duration(seconds: 2));
+      receive(container, _effect(userId: 'dave'));
+      async.elapse(Duration.zero);
+      expect(played, hasLength(5));
+    });
+  });
+
   test('leaving the call stops the sound', () {
     within(open, (FakeAsync async, ProviderContainer container) {
       receive(container, _effect());

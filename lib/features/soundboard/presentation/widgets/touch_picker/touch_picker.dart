@@ -57,6 +57,7 @@ class _SoundboardTouchPickerState extends ConsumerState<SoundboardTouchPicker> {
   final SoundGridCache _grid = SoundGridCache();
   String _query = '';
   String? _sent;
+  int _sends = 0;
   String? _previewing;
   SoundPlayback? _preview;
   int _holds = 0;
@@ -85,7 +86,10 @@ class _SoundboardTouchPickerState extends ConsumerState<SoundboardTouchPicker> {
   void _tap(SoundPickerEntry entry, SoundSendBlock? block) {
     FluxerHaptics.light();
     if (entry.sendable) {
-      setState(() => _sent = entry.sound.id);
+      setState(() {
+        _sent = entry.sound.id;
+        _sends++;
+      });
       unawaited(sendSound(context, ref, entry.sound));
     } else if (!entry.playable && block == null) {
       ref
@@ -281,7 +285,8 @@ class _SoundboardTouchPickerState extends ConsumerState<SoundboardTouchPicker> {
           entry: entry,
           previewing: _previewing == entry.sound.id,
           locked: !entry.playable && model.sendBlock == null,
-          sent: _sent == entry.sound.id ? cooldown : null,
+          cooldown: _sent == entry.sound.id ? cooldown : null,
+          sends: _sent == entry.sound.id ? _sends : 0,
           onTap: () => _tap(entry, model.sendBlock),
           onPreview: () => unawaited(_hold(entry.sound)),
         );

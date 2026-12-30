@@ -7,10 +7,11 @@ import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/soundboard/domain/cooldown.dart';
 import 'package:fluxer_app/features/soundboard/domain/picker_model.dart';
+import 'package:fluxer_app/features/soundboard/domain/send_bucket.dart';
 import 'package:fluxer_app/features/soundboard/domain/sound.dart';
 import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
-import 'package:fluxer_app/features/soundboard/providers/cooldowns_provider.dart';
 import 'package:fluxer_app/features/soundboard/providers/guild_sounds_provider.dart';
+import 'package:fluxer_app/features/soundboard/providers/send_tokens_provider.dart';
 import 'package:fluxer_app/features/soundboard/providers/shared_sounds_provider.dart';
 import 'package:fluxer_app/features/voice/providers/active_self_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
@@ -51,8 +52,8 @@ final soundPickerGuildsProvider = Provider<SoundGuildIds>(
 final activeSoundCooldownProvider = Provider<SoundCooldown?>((Ref ref) {
   final String? channelId = ref.watch(soundboardCallProvider);
   return ref.watch(
-    soundCooldownsProvider.select(
-      (Map<String, SoundCooldown> cooldowns) => cooldowns[channelId],
+    soundSendTokensProvider.select(
+      (Map<String, SoundSendBucket> buckets) => buckets[channelId]?.cooldown,
     ),
   );
 });

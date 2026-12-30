@@ -38930,6 +38930,12 @@ abstract class FluxerLocalizations {
   /// **'Couldn\'t play that sound.'**
   String get soundboardSendFailed;
 
+  /// Error toast when the voice call has played too many soundboard sounds recently. {seconds} is a whole number of seconds; the s after it is the abbreviation for seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many sounds in this call, try again in {seconds}s'**
+  String soundboardCallBusy(int seconds);
+
   /// Shown for a greyed-out soundboard sound that the user cannot play in the current voice channel.
   ///
   /// In en, this message translates to:

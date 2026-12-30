@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/soundboard/domain/cooldown.dart';
 import 'package:fluxer_app/features/soundboard/domain/picker_model.dart';
 import 'package:fluxer_app/features/soundboard/presentation/widgets/cooldown_sweep.dart';
 import 'package:fluxer_app/features/soundboard/presentation/widgets/glyph.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/touch_picker/sent_pop.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -28,8 +29,6 @@ class SoundTile extends StatelessWidget {
   static const double _kBlockedOpacity = 0.4;
   static const double _kWaitingOpacity = 0.65;
   static const double _kSentOpacity = 0.28;
-  static const double _kPopScale = 1.35;
-  static const Duration _kPopDuration = Duration(milliseconds: 420);
 
   static double heightOf(BuildContext context) =>
       _kTopInset +
@@ -44,16 +43,18 @@ class SoundTile extends StatelessWidget {
     required this.entry,
     required this.previewing,
     required this.locked,
+    required this.cooldown,
+    required this.sends,
     required this.onTap,
     required this.onPreview,
-    this.sent,
     super.key,
   });
 
   final SoundPickerEntry entry;
   final bool previewing;
   final bool locked;
-  final SoundCooldown? sent;
+  final SoundCooldown? cooldown;
+  final int sends;
   final VoidCallback onTap;
   final VoidCallback onPreview;
 
@@ -84,8 +85,8 @@ class SoundTile extends StatelessWidget {
   Widget _buildFace(BuildContext context) {
     final FluxerColorTheme colors = context.colors;
     final BorderRadius radius = BorderRadius.circular(_kRadius);
-    final SoundCooldown? sent = this.sent;
-    final bool lit = previewing || sent != null;
+    final SoundCooldown? cooldown = this.cooldown;
+    final bool lit = previewing || cooldown != null;
     return AnimatedContainer(
       duration: context.motion.normal,
       curve: context.motion.curve,
@@ -104,9 +105,9 @@ class SoundTile extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          if (sent != null)
+          if (cooldown != null)
             SoundCooldownSweep(
-              cooldown: sent,
+              cooldown: cooldown,
               color: colors.brandPrimaryLight.withValues(alpha: _kSentOpacity),
             ),
           AnimatedOpacity(
@@ -126,8 +127,8 @@ class SoundTile extends StatelessWidget {
               child: Column(
                 spacing: _kGlyphGap,
                 children: <Widget>[
-                  _pop(
-                    context,
+                  SoundSentPop(
+                    sends: sends,
                     child: SoundGlyph(
                       emojiId: entry.sound.emojiId,
                       emojiName: entry.sound.emojiName,
@@ -168,22 +169,6 @@ class SoundTile extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-
-  Widget _pop(BuildContext context, {required Widget child}) {
-    final SoundCooldown? sent = this.sent;
-    if (sent == null || MediaQuery.disableAnimationsOf(context)) {
-      return child;
-    }
-    return TweenAnimationBuilder<double>(
-      key: ObjectKey(sent),
-      tween: Tween<double>(begin: _kPopScale, end: 1),
-      duration: _kPopDuration,
-      curve: Curves.elasticOut,
-      builder: (BuildContext context, double scale, Widget? child) =>
-          Transform.scale(scale: scale, child: child),
-      child: child,
     );
   }
 }

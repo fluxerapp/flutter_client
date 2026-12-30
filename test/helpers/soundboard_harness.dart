@@ -76,13 +76,13 @@ class SoundboardHarness implements SoundboardActions {
   final List<String> previewed = <String>[];
   final List<(SoundClip, double)> played = <(SoundClip, double)>[];
   final List<FakeSoundPlayback> playbacks = <FakeSoundPlayback>[];
-  Object? sendError;
+  Exception? sendError;
 
   @override
   Future<void> send(SoundboardSound sound) async {
     sent.add(sound.name);
-    if (sendError case final Object error) {
-      throw Exception(error);
+    if (sendError case final Exception error) {
+      throw error;
     }
   }
 

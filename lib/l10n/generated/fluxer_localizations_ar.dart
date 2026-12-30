@@ -24499,6 +24499,11 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   String get soundboardSendFailed => 'Couldn\'t play that sound.';
 
   @override
+  String soundboardCallBusy(int seconds) {
+    return 'Too many sounds in this call, try again in ${seconds}s';
+  }
+
+  @override
   String get soundboardUnavailable => 'This sound can\'t be played here.';
 
   @override

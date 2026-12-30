@@ -26,6 +26,7 @@ import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:path_provider/path_provider.dart';
 
 const int _kCachedClips = 32;
+const int _kMaxConcurrentSounds = 3;
 const Duration _kEffectPadding = Duration(milliseconds: 80);
 const Duration _kDownloadTimeout = Duration(seconds: 15);
 
@@ -92,7 +93,7 @@ class SoundboardPlayback {
       LinkedHashMap<String, SoundClip>();
   final Map<String, Future<SoundClip?>> _downloads =
       <String, Future<SoundClip?>>{};
-  final Set<_Effect> _effects = <_Effect>{};
+  final Map<String, _Effect> _effects = <String, _Effect>{};
 
   Future<SoundPlayback?> preview(String soundId, double volume) async {
     final SoundClip? clip = await _load(soundId);
@@ -111,6 +112,10 @@ class SoundboardPlayback {
     if (clip == null || !_isAudible(event)) {
       return;
     }
+    _effects.remove(event.userId)?.stop();
+    if (_effects.length >= _kMaxConcurrentSounds) {
+      return;
+    }
     final SoundPlayback? playback = previewClip(clip, event.soundVolume);
     if (playback == null) {
       return;
@@ -121,22 +126,23 @@ class SoundboardPlayback {
       playback: playback,
       token: effects.show(event.userId, event.emoji),
     );
-    _effects.add(effect);
+    _effects[event.userId] = effect;
     await Future.any(<Future<void>>[
       Future<void>.delayed(clip.duration + _kEffectPadding),
       effect.stopped.future,
     ]);
-    _effects.remove(effect);
+    if (identical(_effects[event.userId], effect)) {
+      _effects.remove(event.userId);
+    }
     effects.clear(event.userId, effect.token);
   }
 
   void _refresh() {
-    for (final _Effect effect in _effects) {
+    for (final _Effect effect in _effects.values) {
       if (_isAudible(effect.event)) {
         effect.playback.setGain(_gain(effect.event.soundVolume));
-      } else if (!effect.stopped.isCompleted) {
-        effect.playback.stop();
-        effect.stopped.complete();
+      } else {
+        effect.stop();
       }
     }
   }
@@ -198,8 +204,8 @@ class SoundboardPlayback {
     for (final ProviderSubscription<Object?> subscription in _subscriptions) {
       subscription.close();
     }
-    for (final _Effect effect in _effects) {
-      effect.playback.stop();
+    for (final _Effect effect in _effects.values) {
+      effect.stop();
     }
   }
 }
@@ -211,6 +217,13 @@ class _Effect {
   final SoundPlayback playback;
   final int token;
   final Completer<void> stopped = Completer<void>();
+
+  void stop() {
+    if (!stopped.isCompleted) {
+      playback.stop();
+      stopped.complete();
+    }
+  }
 }
 
 class _EnginePlayback implements SoundPlayback {

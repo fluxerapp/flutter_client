@@ -9,10 +9,13 @@ import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/soundboard/domain/cooldown.dart';
+import 'package:fluxer_app/features/soundboard/domain/send_bucket.dart';
 import 'package:fluxer_app/features/soundboard/domain/sound.dart';
 import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
-import 'package:fluxer_app/features/soundboard/providers/cooldowns_provider.dart';
 import 'package:fluxer_app/features/soundboard/providers/join_sounds_provider.dart';
+import 'package:fluxer_app/features/soundboard/providers/picker_model_provider.dart';
+import 'package:fluxer_app/features/soundboard/providers/send_tokens_provider.dart';
 import 'package:fluxer_app/features/soundboard/services/actions.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
@@ -48,6 +51,7 @@ class _JoinSounds extends JoinSounds {
 class _Server implements HttpClientAdapter {
   final List<(String, Object?)> requests = <(String, Object?)>[];
   int status = 204;
+  String scope = 'user';
   Map<String, Object?> body = <String, Object?>{};
 
   @override
@@ -62,6 +66,7 @@ class _Server implements HttpClientAdapter {
       status,
       headers: <String, List<String>>{
         Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+        if (status == 429) 'x-ratelimit-scope': <String>[scope],
       },
     );
   }
@@ -104,50 +109,117 @@ void main() {
     return container;
   }
 
-  test('sends a sound once per cooldown', () {
-    fakeAsync((FakeAsync async) {
-      final ProviderContainer container = open();
-      final SoundboardActions actions = container.read(
-        soundboardActionsProvider,
-      );
-      actions.send(_own).ignore();
-      actions.send(_own).ignore();
-      async.elapse(const Duration(seconds: 1));
-      expect(server.requests, hasLength(1));
+  void within(
+    void Function(FakeAsync async, ProviderContainer container) body,
+  ) => fakeAsync((FakeAsync async) => body(async, open()));
+
+  Object? sendNow(FakeAsync async, ProviderContainer container) {
+    Object? failure;
+    container
+        .read(soundboardActionsProvider)
+        .send(_own)
+        .then<Object?>((_) => null, onError: (Object error) => failure = error);
+    async.elapse(Duration.zero);
+    return failure;
+  }
+
+  SoundCooldown? cooldownOf(ProviderContainer container) =>
+      container.read(activeSoundCooldownProvider);
+
+  test('sends the sound with the community it comes from', () {
+    within((FakeAsync async, ProviderContainer container) {
+      expect(sendNow(async, container), isNull);
       final (String path, Object? body) = server.requests.single;
       expect(path, '/channels/c1/send-soundboard-sound');
       expect(body, <String, Object?>{'sound_id': '7', 'source_guild_id': 'g1'});
 
-      async.elapse(const Duration(seconds: 2));
-      expect(container.read(soundCooldownsProvider), isEmpty);
-      actions.send(const SoundboardSound(id: '1', name: 'Quack')).ignore();
-      async.elapse(const Duration(seconds: 1));
+      container
+          .read(soundboardActionsProvider)
+          .send(const SoundboardSound(id: '1', name: 'Quack'))
+          .ignore();
+      async.elapse(Duration.zero);
       expect(server.requests.last.$2, <String, Object?>{'sound_id': '1'});
     });
   });
 
-  test('waits as long as the server asks', () {
-    fakeAsync((FakeAsync async) {
-      server
-        ..status = 429
-        ..body = <String, Object?>{'retry_after': 5};
-      final ProviderContainer container = open();
-      container.read(soundboardActionsProvider).send(_own).ignore();
-      async.elapse(const Duration(seconds: 4));
-      expect(container.read(soundCooldownsProvider), contains('c1'));
-      async.elapse(const Duration(seconds: 2));
-      expect(container.read(soundCooldownsProvider), isEmpty);
+  test('sends four sounds in a row and then one for every refill', () {
+    within((FakeAsync async, ProviderContainer container) {
+      for (int sent = 1; sent < kSoundSendBurst; sent++) {
+        sendNow(async, container);
+        expect(server.requests, hasLength(sent));
+        expect(cooldownOf(container), isNull);
+      }
+      sendNow(async, container);
+      expect(server.requests, hasLength(kSoundSendBurst));
+      expect(cooldownOf(container), isNotNull);
+      expect(sendNow(async, container), isNull);
+      expect(server.requests, hasLength(kSoundSendBurst));
+
+      async.elapse(kSoundSendRefill);
+      expect(cooldownOf(container), isNull);
+      sendNow(async, container);
+      sendNow(async, container);
+      expect(server.requests, hasLength(kSoundSendBurst + 1));
+
+      async.elapse(kSoundSendRefill * kSoundSendBurst);
+      expect(container.read(soundSendTokensProvider), isEmpty);
     });
   });
 
-  test('a failed send can be tried again right away', () async {
-    server.status = 403;
-    final ProviderContainer container = open();
-    await expectLater(
-      container.read(soundboardActionsProvider).send(_own),
-      throwsA(isA<DioException>()),
+  test('waits as long as the server asks', () {
+    within((FakeAsync async, ProviderContainer container) {
+      server
+        ..status = 429
+        ..body = <String, Object?>{'retry_after': 5};
+      expect(sendNow(async, container), isNull);
+      async.elapse(const Duration(seconds: 4));
+      expect(cooldownOf(container), isNotNull);
+      sendNow(async, container);
+      expect(server.requests, hasLength(1));
+      async.elapse(const Duration(seconds: 1));
+      expect(cooldownOf(container), isNull);
+    });
+  });
+
+  test('says when the call itself has had too many sounds', () {
+    Matcher busyFor(Duration wait) => isA<SoundCallBusyException>().having(
+      (SoundCallBusyException error) => error.retryAfter,
+      'retryAfter',
+      wait,
     );
-    expect(container.read(soundCooldownsProvider), isEmpty);
+    within((FakeAsync async, ProviderContainer container) {
+      server
+        ..status = 429
+        ..scope = 'shared'
+        ..body = <String, Object?>{'retry_after': 1.25};
+      expect(
+        sendNow(async, container),
+        busyFor(const Duration(milliseconds: 1250)),
+      );
+      expect(cooldownOf(container), isNull);
+      async.elapse(const Duration(seconds: 1));
+      expect(
+        sendNow(async, container),
+        busyFor(const Duration(milliseconds: 250)),
+      );
+      expect(server.requests, hasLength(1));
+
+      server.status = 204;
+      async.elapse(const Duration(milliseconds: 250));
+      expect(sendNow(async, container), isNull);
+      expect(server.requests, hasLength(2));
+    });
+  });
+
+  test('a failed send does not count', () {
+    within((FakeAsync async, ProviderContainer container) {
+      server.status = 403;
+      for (int sent = 0; sent <= kSoundSendBurst; sent++) {
+        expect(sendNow(async, container), isA<DioException>());
+      }
+      expect(server.requests, hasLength(kSoundSendBurst + 1));
+      expect(container.read(soundSendTokensProvider), isEmpty);
+    });
   });
 
   group('entrance sound', () {
