@@ -10614,6 +10614,12 @@ abstract class FluxerLocalizations {
   /// **'User volume'**
   String get voiceParticipantMenuUserVolume;
 
+  /// Slider in a voice participant's menu that sets the volume of one of their devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection volume'**
+  String get voiceParticipantMenuConnectionVolume;
+
   /// Voice participant context menu slider label for screen share audio volume.
   ///
   /// In en, this message translates to:

@@ -23,6 +23,7 @@ import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/providers/active_screen_share_source_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
+import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
 import 'package:fluxer_app/features/voice/providers/desktop_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_video_disabled_provider.dart';
 import 'package:fluxer_app/features/voice/providers/priority_speaker_provider.dart';
@@ -193,6 +194,7 @@ class SessionTeardown {
     ref.read(voiceCallDisplayPreferencesProvider.notifier).reset();
     ref.read(voiceLocalVideoDisabledProvider.notifier).clear();
     ref.read(voicePrioritySpeakerProvider.notifier).resetPrioritySpeakerState();
+    ref.read(connectionVolumesProvider.notifier).clear();
     _ctx.localAudio.lastSelfAudioKey = null;
     _ctx.localAudio.lastCanPublishAudio = null;
     _ctx.recovery.clearE2eeSyncCache();

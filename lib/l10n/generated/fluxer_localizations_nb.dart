@@ -6673,6 +6673,9 @@ class FluxerLocalizationsNb extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Brukervolum';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Strømmevolum';
 
   @override

@@ -9,9 +9,22 @@ String? parseUserIdFromParticipantIdentity(String identity) {
   return match?.group(1);
 }
 
+int connectionVolumeFor(String identity, Map<String, int> connectionVolumes) {
+  for (final MapEntry<String, int> entry in connectionVolumes.entries) {
+    final String id = entry.key;
+    if (identity == id ||
+        identity.endsWith('_$id') ||
+        identity.endsWith(':$id')) {
+      return entry.value;
+    }
+  }
+  return kDefaultVoiceVolumePercent;
+}
+
 double resolveParticipantTrackVolume({
   required int participantVolumePercent,
   required int outputVolumePercent,
+  int connectionVolumePercent = kDefaultVoiceVolumePercent,
   bool locallyMuted = false,
 }) {
   if (locallyMuted) {
@@ -19,6 +32,7 @@ double resolveParticipantTrackVolume({
   }
   return composedBoostedVoiceTrackVolume(<int>[
     participantVolumePercent,
+    connectionVolumePercent,
     outputVolumePercent,
   ]);
 }
@@ -27,11 +41,13 @@ Future<void> applyParticipantVolumeToTrack({
   required AudioTrack track,
   required int participantVolumePercent,
   required int outputVolumePercent,
+  int connectionVolumePercent = kDefaultVoiceVolumePercent,
   bool locallyMuted = false,
 }) async {
   final double volume = resolveParticipantTrackVolume(
     participantVolumePercent: participantVolumePercent,
     outputVolumePercent: outputVolumePercent,
+    connectionVolumePercent: connectionVolumePercent,
     locallyMuted: locallyMuted,
   );
   await Helper.setVolume(volume, track.mediaStreamTrack);
@@ -42,6 +58,7 @@ Future<void> applyParticipantVolumeToMedia({
   required String userId,
   required int participantVolumePercent,
   required int outputVolumePercent,
+  Map<String, int> connectionVolumes = const <String, int>{},
   bool locallyMuted = false,
 }) async {
   if (media == null || userId.isEmpty) {
@@ -56,6 +73,10 @@ Future<void> applyParticipantVolumeToMedia({
         track: track,
         participantVolumePercent: participantVolumePercent,
         outputVolumePercent: outputVolumePercent,
+        connectionVolumePercent: connectionVolumeFor(
+          participant.identity,
+          connectionVolumes,
+        ),
         locallyMuted: locallyMuted,
       );
     }
@@ -67,6 +88,7 @@ Future<void> applyAllParticipantVolumesToMedia({
   required Map<String, int> participantVolumes,
   required Map<String, bool> participantLocalMutes,
   required int outputVolumePercent,
+  Map<String, int> connectionVolumes = const <String, int>{},
 }) async {
   if (media == null) {
     return;
@@ -84,6 +106,10 @@ Future<void> applyAllParticipantVolumesToMedia({
           userId: userId,
         ),
         outputVolumePercent: outputVolumePercent,
+        connectionVolumePercent: connectionVolumeFor(
+          participant.identity,
+          connectionVolumes,
+        ),
         locallyMuted: participantLocalMutes[userId] ?? false,
       );
     }

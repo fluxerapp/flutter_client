@@ -6708,6 +6708,9 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Felhasználó hangereje';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Stream hangereje';
 
   @override

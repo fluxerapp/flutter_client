@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/engine/transport.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
@@ -37,6 +38,7 @@ class RemoteAudio {
         userId: userId,
       ),
       outputVolumePercent: settings.outputVolume,
+      connectionVolumes: ref.read(connectionVolumesProvider),
       locallyMuted: _effectiveLocalMutes(settings)[userId] ?? false,
     );
   }
@@ -52,6 +54,7 @@ class RemoteAudio {
       participantVolumes: settings.participantVolumes,
       participantLocalMutes: _effectiveLocalMutes(settings),
       outputVolumePercent: settings.outputVolume,
+      connectionVolumes: ref.read(connectionVolumesProvider),
     );
   }
 
@@ -85,6 +88,10 @@ class RemoteAudio {
           userId: userId,
         ),
         outputVolumePercent: settings.outputVolume,
+        connectionVolumePercent: connectionVolumeFor(
+          participant.identity,
+          ref.read(connectionVolumesProvider),
+        ),
         locallyMuted: _effectiveLocalMutes(settings)[userId] ?? false,
       );
     } on Object catch (error) {

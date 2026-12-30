@@ -6314,6 +6314,9 @@ class FluxerLocalizationsZh extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => '用户音量';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => '直播音量';
 
   @override

@@ -6684,6 +6684,9 @@ class FluxerLocalizationsSv extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Användarvolym';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Sändningsvolym';
 
   @override

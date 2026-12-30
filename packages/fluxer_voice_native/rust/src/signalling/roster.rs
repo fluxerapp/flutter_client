@@ -14,6 +14,7 @@ use crate::tracks::{PerTrack, TRACKS, audio_source, screen_audio_ssrc};
 
 pub const SPEAKING_VOICE: u32 = 1;
 pub const SPEAKING_SOUNDSHARE: u32 = 2;
+pub const SPEAKING_PRIORITY: u32 = 4;
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct VideoLayer {

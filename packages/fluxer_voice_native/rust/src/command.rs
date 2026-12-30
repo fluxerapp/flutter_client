@@ -91,6 +91,8 @@ pub struct MicrophoneSettings {
     pub muted: bool,
     pub push_to_talk: bool,
     pub push_to_talk_held: bool,
+    pub priority: bool,
+    pub activity_threshold: Option<f32>,
     pub music: bool,
     pub echo_cancellation: bool,
     pub auto_gain: bool,
@@ -106,6 +108,8 @@ impl Default for MicrophoneSettings {
             muted: false,
             push_to_talk: false,
             push_to_talk_held: false,
+            priority: false,
+            activity_threshold: None,
             music: false,
             echo_cancellation: true,
             auto_gain: true,
@@ -161,6 +165,9 @@ pub enum Command {
         token: Zeroizing<String>,
     },
     SetMicrophone(MicrophoneSettings),
+    SetInputMeter {
+        enabled: bool,
+    },
     SetAudioActive {
         active: bool,
     },
@@ -175,6 +182,8 @@ pub enum Command {
     },
     SetVolume {
         user_id: String,
+        #[serde(default)]
+        session_id: Option<String>,
         source: AudioSourceName,
         volume: f32,
     },

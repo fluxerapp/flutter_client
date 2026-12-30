@@ -6672,6 +6672,9 @@ class FluxerLocalizationsTr extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Kullanıcı ses düzeyi';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Yayın sesi';
 
   @override

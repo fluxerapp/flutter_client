@@ -149,16 +149,64 @@ void main() {
     expect(sent['noise_suppression'], 'rnnoise');
   });
 
+  test('the threshold and priority reach the microphone', () {
+    call
+      ..setMicrophone(call.microphone.copyWith(open: true, muted: false))
+      ..setMicrophone(
+        call.microphone.withGate(
+          open: true,
+          manual: false,
+          priority: true,
+          activityThreshold: 70,
+        ),
+      );
+    final Map<String, Object?> sent = backend.sent('set_microphone').last;
+    expect(sent['priority'], isTrue);
+    expect(sent['activity_threshold'], 70);
+    call.setMicrophone(call.microphone.copyWith(gain: 2));
+    expect(backend.sent('set_microphone').last['activity_threshold'], 70);
+  });
+
+  test('the input level is measured only while someone looks', () {
+    List<Object?> meter() => <Object?>[
+      for (final Map<String, Object?> sent in backend.sent('set_input_meter'))
+        sent['enabled'],
+    ];
+    void first() {}
+    void second() {}
+    expect(meter(), isEmpty);
+    call.inputLevel
+      ..addListener(first)
+      ..addListener(second);
+    expect(meter(), <Object?>[true]);
+    backend.emit('input_level', <String, Object?>{'level': 0.6});
+    expect(call.inputLevel.value, 0.6);
+    call.inputLevel
+      ..removeListener(first)
+      ..removeListener(second)
+      ..removeListener(second);
+    expect(meter(), <Object?>[true, false]);
+    backend.emit('input_level', <String, Object?>{'level': 0.6});
+    expect(call.inputLevel.value, 0);
+  });
+
   test('voice activity returns when a closed gate opens again', () {
     List<Object?> pushToTalk() => <Object?>[
       for (final Map<String, Object?> sent in backend.sent('set_microphone'))
         (sent['push_to_talk'], sent['push_to_talk_held']),
     ];
+    MicrophoneState gated({bool open = true, bool manual = false}) =>
+        call.microphone.withGate(
+          open: open,
+          manual: manual,
+          priority: false,
+          activityThreshold: null,
+        );
     call
       ..setMicrophone(call.microphone.copyWith(open: true, muted: false))
-      ..setMicrophone(call.microphone.copyWith(gateOpen: false))
-      ..setMicrophone(call.microphone.copyWith(gateOpen: true))
-      ..setMicrophone(call.microphone.copyWith(manualGate: true));
+      ..setMicrophone(gated(open: false))
+      ..setMicrophone(gated())
+      ..setMicrophone(gated(manual: true));
     expect(pushToTalk(), <Object?>[
       (false, true),
       (true, false),

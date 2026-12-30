@@ -37,7 +37,7 @@ use super::payload::{
 };
 use super::ready::{self, Ready};
 use super::recovery::Recovery;
-use super::roster::{self, Roster, SPEAKING_SOUNDSHARE, SPEAKING_VOICE};
+use super::roster::{self, Roster, SPEAKING_PRIORITY, SPEAKING_SOUNDSHARE, SPEAKING_VOICE};
 use super::socket::{self, Socket};
 use super::want::LayerWant;
 use crate::command::{ConnectRequest, ConnectionHandle, ConnectionKind, VideoWant};
@@ -162,7 +162,7 @@ pub struct Session {
     resumes: usize,
     connected_since: Instant,
     video_announced: PerTrack<bool>,
-    speaking: PerTrack<bool>,
+    speaking: PerTrack<u32>,
     published: PerTrack<bool>,
     wants: PerTrack<Vec<VideoWant>>,
     deafened: bool,
@@ -987,6 +987,8 @@ impl Session {
         if peer != self.local {
             let talking = speaking.speaking & SPEAKING_VOICE != 0;
             self.silence.set_talking(peer, talking);
+            let priority = talking && speaking.speaking & SPEAKING_PRIORITY != 0;
+            self.media.send(MediaCommand::Priority(peer, priority));
         }
         if self
             .roster
@@ -1216,8 +1218,17 @@ impl Session {
                 }
             }
             Some(MediaNotice::Dave(message)) => return self.send_dave(message).await,
-            Some(MediaNotice::Speaking(track, speaking)) => {
-                *self.speaking.get_mut(track) = speaking;
+            Some(MediaNotice::Speaking {
+                track,
+                speaking,
+                priority,
+            }) => {
+                *self.speaking.get_mut(track) = match (speaking, track) {
+                    (false, _) => 0,
+                    (true, VideoTrack::Screen) => SPEAKING_SOUNDSHARE,
+                    (true, VideoTrack::Camera) if priority => SPEAKING_VOICE | SPEAKING_PRIORITY,
+                    (true, VideoTrack::Camera) => SPEAKING_VOICE,
+                };
                 self.send_speaking(track).await;
             }
             Some(MediaNotice::Direct(output)) => self.direct.on_output(&output),
@@ -1295,11 +1306,7 @@ impl Session {
         let Some(ready) = &self.ready else {
             return;
         };
-        let flags = match (*self.speaking.get(track), track) {
-            (false, _) => 0,
-            (true, VideoTrack::Screen) => SPEAKING_SOUNDSHARE,
-            (true, VideoTrack::Camera) => SPEAKING_VOICE,
-        };
+        let flags = *self.speaking.get(track);
         let ssrc = ready.audio_ssrc(self.request.kind, track);
         let payload = json!({"speaking": flags, "ssrc": ssrc});
         if self.online() {

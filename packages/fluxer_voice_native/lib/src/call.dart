@@ -7,6 +7,7 @@ import 'package:fluxer_voice_native/src/codec.dart';
 import 'package:fluxer_voice_native/src/direct.dart';
 import 'package:fluxer_voice_native/src/event.dart';
 import 'package:fluxer_voice_native/src/host.dart';
+import 'package:fluxer_voice_native/src/input_level.dart';
 import 'package:fluxer_voice_native/src/microphone.dart';
 import 'package:fluxer_voice_native/src/participant.dart';
 import 'package:fluxer_voice_native/src/want.dart';
@@ -72,6 +73,16 @@ class EngineCall extends ChangeNotifier {
   bool _usesSystemProcessing = false;
 
   EngineGrant get grant => _grant;
+
+  late final EngineInputLevel _inputLevel = EngineInputLevel(_setInputMeter);
+
+  ValueListenable<double> get inputLevel => _inputLevel;
+
+  void _setInputMeter({required bool enabled}) {
+    if (!_closed) {
+      _client.setInputMeter(enabled: enabled);
+    }
+  }
 
   int? get connection => _connection;
 
@@ -168,9 +179,15 @@ class EngineCall extends ChangeNotifier {
     String userId,
     double volume, {
     EngineAudioSource source = EngineAudioSource.microphone,
+    String? sessionId,
   }) {
     if (!_closed) {
-      _client.setVolume(userId: userId, source: source, volume: volume);
+      _client.setVolume(
+        userId: userId,
+        sessionId: sessionId,
+        source: source,
+        volume: volume,
+      );
     }
   }
 
@@ -285,6 +302,8 @@ class EngineCall extends ChangeNotifier {
       case final EngineMutedSpeechEvent event:
         _isTalkingWhileMuted = event.speaking;
         notifyListeners();
+      case final EngineInputLevelEvent event:
+        _inputLevel.report(event.level);
       case final EngineSystemProcessingEvent event:
         _usesSystemProcessing = event.active;
         notifyListeners();
@@ -363,7 +382,9 @@ class EngineCall extends ChangeNotifier {
     if (_closed) {
       return;
     }
+    _setInputMeter(enabled: false);
     _closed = true;
+    _inputLevel.value = 0;
     _wantsTimer?.cancel();
     final int? connection = _connection;
     if (connection != null) {

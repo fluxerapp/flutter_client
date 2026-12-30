@@ -13,4 +13,5 @@ mod session;
 mod socket;
 mod want;
 
+pub use roster::peer;
 pub use session::{Control, Session, SessionConfig};

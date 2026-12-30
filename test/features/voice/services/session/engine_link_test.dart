@@ -6,19 +6,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/audio/fluxer_sfx.dart';
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
+import 'package:fluxer_app/core/permissions/channel_permission_cache_provider.dart';
+import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
 import 'package:fluxer_app/features/voice/providers/direct_connection_provider.dart';
 import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
 import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
+import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dart';
+import 'package:fluxer_app/features/voice/providers/priority_speaker_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/features/voice/utils/connection/transport_recovery.dart';
+import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_dart/models/channel_response.dart';
 import 'package:fluxer_dart/models/channel_type.dart';
@@ -80,6 +89,11 @@ class _RecordingSfx extends Fake implements FluxerSFX {
   }) async => played.add(clip);
 }
 
+class _Permissions extends ChannelPermissionCache {
+  void grant(int bits) =>
+      state = ChannelPermissionCaches(effective: <String, int>{'2': bits});
+}
+
 class _Session extends VoiceSession {
   VoiceSessionState get current => state;
 }
@@ -127,6 +141,9 @@ void main() {
         fluxerSfxProvider.overrideWithValue(sfx),
         fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
         voiceSessionProvider.overrideWith(_Session.new),
+        channelPermissionCacheProvider.overrideWith2(
+          (String _) => _Permissions(),
+        ),
         engineClientProvider.overrideWith(
           (Ref ref) =>
               Future<EngineClient?>.value(engineStarts ? client : null),
@@ -482,6 +499,98 @@ void main() {
         );
     expect(volume['user_id'], '10');
     expect(volume['volume'], greaterThan(0));
+  });
+
+  group('controls', () {
+    Map<String, Object?> microphone() => backend.sent('set_microphone').last;
+
+    test('a manual threshold runs in the engine', () async {
+      open();
+      await join();
+      state('connected');
+      final VoiceSettings settings = container.read(
+        voiceSettingsProvider.notifier,
+      );
+      await settings.setVoiceProcessingMode(VoiceProcessingMode.custom);
+      await settings.setVadAutoSensitivity(value: false);
+      await settings.setVadThreshold(80);
+      await pumpEventQueue();
+      expect(microphone()['activity_threshold'], 80);
+      expect(microphone()['push_to_talk'], isFalse);
+      expect(
+        container.read(voiceActivityGateControllerProvider).active,
+        isFalse,
+      );
+      await settings.setVadAutoSensitivity(value: true);
+      await pumpEventQueue();
+      expect(microphone()['activity_threshold'], isNull);
+    });
+
+    test('the priority key works for those allowed to use it', () async {
+      open();
+      final _Permissions permissions =
+          container.read(
+                channelPermissionCacheProvider(
+                  readAccountUserId(container),
+                ).notifier,
+              )
+              as _Permissions;
+      await join();
+      state('connected');
+      final VoicePrioritySpeaker key = container.read(
+        voicePrioritySpeakerProvider.notifier,
+      )..setPrioritySpeakerHeld(held: true);
+      bool isPriority() => backend
+          .sent('set_microphone')
+          .any((Map<String, Object?> sent) => sent['priority'] == true);
+      expect(isPriority(), isFalse);
+      permissions.grant(PermissionBits.speak | PermissionBits.prioritySpeaker);
+      await pumpEventQueue();
+      expect(microphone()['priority'], isTrue);
+      key.setPrioritySpeakerHeld(held: false);
+      expect(microphone()['priority'], isFalse);
+    });
+
+    test('one device of a member gets its own volume', () async {
+      open();
+      await join();
+      state('connected');
+      member('10', 'phone', existing: true);
+      member('10', 'laptop', existing: true);
+      backend.commands.clear();
+      container.read(connectionVolumesProvider.notifier).setVolume('phone', 50);
+      List<Object?> volumes() => <Object?>[
+        for (final Map<String, Object?> sent in backend.sent('set_volume'))
+          (sent['session_id'], sent['volume']),
+      ];
+      expect(volumes(), <Object?>[(null, 1.0), ('phone', 0.125)]);
+      backend.commands.clear();
+      await container
+          .read(voiceSettingsProvider.notifier)
+          .setParticipantLocalMuted('10', muted: true);
+      await pumpEventQueue();
+      expect(volumes(), <Object?>[(null, 0.0), ('phone', 0.0)]);
+    });
+
+    test('the filter choices follow the voice system of the call', () async {
+      open();
+      expect(
+        container.read(noiseSuppressionChoicesProvider),
+        contains(NoiseSuppressionBackend.gate),
+      );
+      await join();
+      state('connected');
+      final List<NoiseSuppressionBackend> choices = container.read(
+        noiseSuppressionChoicesProvider,
+      );
+      expect(choices, isNot(contains(NoiseSuppressionBackend.gate)));
+      expect(choices, isNot(contains(NoiseSuppressionBackend.standard)));
+      expect(choices, contains(NoiseSuppressionBackend.rnnoise));
+      await session.leaveVoice();
+      expect(container.read(expectsEngineProvider), isTrue);
+      final SharedPreferences stored = await SharedPreferences.getInstance();
+      expect(stored.getBool(kLastCallUsedEngineKey), isTrue);
+    });
   });
 
   for (final String reason in <String>['rejoin', 'session_expired']) {

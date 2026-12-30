@@ -49,6 +49,15 @@ class PublishPermissions {
     return hasPermission(bits, PermissionBits.speak);
   }
 
+  bool canPrioritySpeakInChannel() {
+    final String? channelId = state.channelId;
+    if (channelId == null || state.guildId == null) {
+      return false;
+    }
+    final int? bits = _channelPermissionBits(channelId);
+    return bits != null && hasPermission(bits, PermissionBits.prioritySpeaker);
+  }
+
   int? _channelPermissionBits(String channelId) => ref
       .read(channelPermissionCacheProvider(readAccountUserId(ref)).notifier)
       .getChannelBits(channelId);
@@ -143,6 +152,7 @@ class PublishPermissions {
     if (!state.isConnected || state.channelId == null) {
       return;
     }
+    _ctx.localAudio.refreshMicrophoneGate();
     await enforceStreamPermission(reason: 'permission_cache_changed');
     final bool canPublish = canPublishAudioInChannel();
     if (canPublish == _ctx.localAudio.lastCanPublishAudio) {

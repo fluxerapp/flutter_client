@@ -39,7 +39,7 @@ void main() {
       for (final (NoiseSuppressionBackend backend, String expected)
           in <(NoiseSuppressionBackend, String)>[
             (NoiseSuppressionBackend.none, 'off'),
-            (NoiseSuppressionBackend.gate, 'off'),
+            (NoiseSuppressionBackend.gate, 'rnnoise'),
             (NoiseSuppressionBackend.standard, 'rnnoise'),
             (NoiseSuppressionBackend.rnnoise, 'rnnoise'),
             (NoiseSuppressionBackend.apple, 'system'),

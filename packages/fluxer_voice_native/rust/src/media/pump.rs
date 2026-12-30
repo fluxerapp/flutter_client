@@ -79,6 +79,11 @@ pub enum MediaCommand {
         source: AudioSource,
         gain: f32,
     },
+    SessionVolume {
+        remote: RemoteKey,
+        gain: f32,
+    },
+    Priority(PeerConnection, bool),
     Video(VideoTrack, EncodedFrame),
     Decoded(VideoTrack, DecodeReport),
     ScreenAudio(ScreenAudioPcm),
@@ -112,7 +117,11 @@ pub enum MediaNotice {
     GroupKeyed,
     GroupLost(GroupFailure),
     Dave(DaveOutbound),
-    Speaking(VideoTrack, bool),
+    Speaking {
+        track: VideoTrack,
+        speaking: bool,
+        priority: bool,
+    },
     LimitsAck(LimitsAck),
     ReceiveReports(Vec<ReceiveReport>),
     ReceiveBudget(MediaReceiveBudget),
@@ -152,6 +161,7 @@ pub struct Pump {
     target_bitrate: Option<u32>,
     opus: OpusSettings,
     speaking: bool,
+    priority: bool,
     receive_only: bool,
     receive_only_wanted: Option<bool>,
     publish_generation: u64,
@@ -228,6 +238,7 @@ impl Pump {
             target_bitrate: None,
             opus: OpusSettings::default(),
             speaking: false,
+            priority: false,
             receive_only: false,
             receive_only_wanted: None,
             publish_generation: 0,
@@ -385,6 +396,7 @@ impl Pump {
                     | MediaCommand::Reset(_)
                     | MediaCommand::Microphone(_)
                     | MediaCommand::Volume { .. }
+                    | MediaCommand::SessionVolume { .. }
                     | MediaCommand::AudioDtx(_)
                     | MediaCommand::ReceiveOnly(_)
             )
@@ -412,6 +424,9 @@ impl Pump {
                 source,
                 gain,
             } => self.playout.set_gain(user_id, source, gain),
+            MediaCommand::SessionVolume { remote, gain } => {
+                self.playout.set_session_gain(remote, gain);
+            }
             MediaCommand::Codecs(codecs) => {
                 for track in TRACKS {
                     self.publishers.get_mut(track).set_codecs(codecs);
@@ -456,6 +471,9 @@ impl Pump {
                 }
                 let _ = session.peer_ssrcs(member, &ssrcs);
             }
+            MediaCommand::Priority(member, priority) => {
+                self.playout.set_priority(member, priority);
+            }
             MediaCommand::Dave(message) => session.on_dave(message.as_inbound(), now),
             MediaCommand::Limits(limits) => self.replace_limits(&limits, session),
             MediaCommand::SinkState(state) => {
@@ -493,6 +511,7 @@ impl Pump {
             | MediaCommand::ReceiveOnly(_)
             | MediaCommand::Microphone(_)
             | MediaCommand::Volume { .. }
+            | MediaCommand::SessionVolume { .. }
             | MediaCommand::Codecs(_)
             | MediaCommand::AudioDtx(_) => {}
         }
@@ -687,7 +706,7 @@ impl Pump {
         self.last_screen_audio = Some(now);
         if gap {
             let _ = session.resume_audio(AudioSource::ScreenAudio, now);
-            self.notify(MediaNotice::Speaking(VideoTrack::Screen, true));
+            self.notify_screen_audio(true);
         }
         if let Some(encoder) = self.screen_audio.as_mut() {
             let _ = encoder.push(pcm, false, &mut |packet| match packet {
@@ -708,7 +727,7 @@ impl Pump {
             .is_some_and(|last| now.0.saturating_sub(last.0) > SCREEN_AUDIO_GAP.0)
         {
             self.last_screen_audio = None;
-            self.notify(MediaNotice::Speaking(VideoTrack::Screen, false));
+            self.notify_screen_audio(false);
         }
     }
 
@@ -721,11 +740,32 @@ impl Pump {
     }
 
     fn set_speaking(&mut self, speaking: bool) {
-        if self.speaking != speaking {
-            self.speaking = speaking;
-            self.events.post(Event::LocalSpeaking { speaking });
-            self.notify(MediaNotice::Speaking(VideoTrack::Camera, speaking));
+        let priority = speaking
+            && self
+                .microphone
+                .as_ref()
+                .is_some_and(Microphone::has_priority);
+        if (self.speaking, self.priority) == (speaking, priority) {
+            return;
         }
+        if self.speaking != speaking {
+            self.events.post(Event::LocalSpeaking { speaking });
+        }
+        self.speaking = speaking;
+        self.priority = priority;
+        self.notify(MediaNotice::Speaking {
+            track: VideoTrack::Camera,
+            speaking,
+            priority,
+        });
+    }
+
+    fn notify_screen_audio(&self, speaking: bool) {
+        self.notify(MediaNotice::Speaking {
+            track: VideoTrack::Screen,
+            speaking,
+            priority: false,
+        });
     }
 
     fn report_speaking(&mut self) {

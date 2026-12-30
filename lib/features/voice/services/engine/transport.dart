@@ -149,10 +149,14 @@ class EngineTransport implements VoiceTransport {
       call.setDeafened(deafened: deafened);
 
   @override
-  void setMicrophoneGate({required bool open, required bool manual}) =>
-      call.setMicrophone(
-        call.microphone.copyWith(gateOpen: open, manualGate: manual),
-      );
+  void setMicrophoneGate(VoiceMicrophoneGate gate) => call.setMicrophone(
+    call.microphone.withGate(
+      open: gate.open,
+      manual: gate.pushToTalk,
+      priority: gate.priority,
+      activityThreshold: gate.activityThreshold,
+    ),
+  );
 
   @override
   Future<void> setMicrophoneEnabled({

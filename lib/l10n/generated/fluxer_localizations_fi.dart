@@ -6683,6 +6683,9 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Käyttäjän äänenvoimakkuus';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Striimin äänenvoimakkuus';
 
   @override

@@ -6742,6 +6742,9 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Ένταση χρήστη';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Ένταση ροής';
 
   @override

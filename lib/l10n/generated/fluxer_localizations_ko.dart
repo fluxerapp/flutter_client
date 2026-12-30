@@ -6431,6 +6431,9 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => '사용자 볼륨';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => '스트림 볼륨';
 
   @override

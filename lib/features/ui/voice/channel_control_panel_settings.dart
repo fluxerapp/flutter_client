@@ -18,6 +18,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/re
 import 'package:fluxer_app/features/voice/providers/call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/channel_text_chat_provider.dart';
+import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/p2p_mode_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
@@ -95,7 +96,10 @@ bool watchCanSwitchToStandardVoiceCall(
 }
 
 NoiseSuppressionBackend watchVoicePanelNoiseSuppression(WidgetRef ref) {
-  return requestedNoiseSuppressionBackend(ref.watch(voiceSettingsProvider));
+  final NoiseSuppressionBackend requested = requestedNoiseSuppressionBackend(
+    ref.watch(voiceSettingsProvider),
+  );
+  return ref.watch(expectsEngineProvider) ? requested.inEngine : requested;
 }
 
 class VoiceChannelControlPanelSettings extends ConsumerWidget {
@@ -325,8 +329,9 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
                     unawaited(setVoicePanelNoiseSuppression(ref, value));
                   },
                   items: <FluxerRadioItem<NoiseSuppressionBackend>>[
-                    for (final NoiseSuppressionBackend backend
-                        in NoiseSuppressionBackend.available)
+                    for (final NoiseSuppressionBackend backend in ref.watch(
+                      noiseSuppressionChoicesProvider,
+                    ))
                       FluxerRadioItem(
                         value: backend,
                         label: noiseSuppressionBackendLabel(l10n, backend),

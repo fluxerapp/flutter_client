@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart'
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/ui/warning_alert/fluxer_warning_alert.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/media_devices_provider.dart';
 import 'package:fluxer_app/features/voice/providers/microphone_mode_provider.dart';
 import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
@@ -111,6 +112,9 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
       voiceSettingsProvider.notifier,
     );
     final bool mobile = isMobileLayout(context);
+    final NoiseSuppressionBackend selected = selectedNoiseSuppressionBackend(
+      settings,
+    );
     return <Widget>[
       FluxerSettingsSwitchItem(
         label: l10n.audioAndVideoAutoActivityThresholdLabel,
@@ -144,10 +148,11 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
       FluxerSettingsSelectRow<NoiseSuppressionBackend>(
         label: l10n.audioAndVideoNoiseSuppressionSectionTitle,
         description: _fallbackMessage(context, ref, settings: settings),
-        value: selectedNoiseSuppressionBackend(settings),
+        value: ref.watch(expectsEngineProvider) ? selected.inEngine : selected,
         items: <FluxerSelectItem<NoiseSuppressionBackend>>[
-          for (final NoiseSuppressionBackend backend
-              in NoiseSuppressionBackend.available)
+          for (final NoiseSuppressionBackend backend in ref.watch(
+            noiseSuppressionChoicesProvider,
+          ))
             FluxerSelectItem<NoiseSuppressionBackend>(
               value: backend,
               label: noiseSuppressionBackendLabel(l10n, backend),
@@ -223,6 +228,7 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
       FluxerLocalizations.of(context),
       settings: settings,
       unavailableBackends: ref.watch(voiceNoiseFilterProvider),
+      inEngine: ref.watch(expectsEngineProvider),
     );
   }
 }

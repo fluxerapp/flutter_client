@@ -39,6 +39,8 @@ class MicrophoneState {
     this.muted = true,
     this.manualGate = false,
     this.gateOpen = true,
+    this.priority = false,
+    this.activityThreshold,
     this.processing = const MicrophoneProcessing(),
     this.gain = 1,
     this.bitrate = kDefaultMicrophoneBitrate,
@@ -48,6 +50,8 @@ class MicrophoneState {
   final bool muted;
   final bool manualGate;
   final bool gateOpen;
+  final bool priority;
+  final int? activityThreshold;
   final MicrophoneProcessing processing;
   final double gain;
   final int bitrate;
@@ -55,8 +59,6 @@ class MicrophoneState {
   MicrophoneState copyWith({
     bool? open,
     bool? muted,
-    bool? manualGate,
-    bool? gateOpen,
     MicrophoneProcessing? processing,
     double? gain,
     int? bitrate,
@@ -64,11 +66,32 @@ class MicrophoneState {
     return MicrophoneState(
       open: open ?? this.open,
       muted: muted ?? this.muted,
-      manualGate: manualGate ?? this.manualGate,
-      gateOpen: gateOpen ?? this.gateOpen,
+      manualGate: manualGate,
+      gateOpen: gateOpen,
+      priority: priority,
+      activityThreshold: activityThreshold,
       processing: processing ?? this.processing,
       gain: gain ?? this.gain,
       bitrate: bitrate ?? this.bitrate,
+    );
+  }
+
+  MicrophoneState withGate({
+    required bool open,
+    required bool manual,
+    required bool priority,
+    required int? activityThreshold,
+  }) {
+    return MicrophoneState(
+      open: this.open,
+      muted: muted,
+      manualGate: manual,
+      gateOpen: open,
+      priority: priority,
+      activityThreshold: activityThreshold,
+      processing: processing,
+      gain: gain,
+      bitrate: bitrate,
     );
   }
 
@@ -77,6 +100,8 @@ class MicrophoneState {
     'muted': muted,
     'push_to_talk': manualGate || !gateOpen,
     'push_to_talk_held': gateOpen,
+    'priority': priority,
+    'activity_threshold': activityThreshold,
     'music': !processing.isActive,
     'echo_cancellation': processing.echoCancellation,
     'auto_gain': processing.autoGain,
@@ -92,11 +117,22 @@ class MicrophoneState {
       other.muted == muted &&
       other.manualGate == manualGate &&
       other.gateOpen == gateOpen &&
+      other.priority == priority &&
+      other.activityThreshold == activityThreshold &&
       other.processing == processing &&
       other.gain == gain &&
       other.bitrate == bitrate;
 
   @override
-  int get hashCode =>
-      Object.hash(open, muted, manualGate, gateOpen, processing, gain, bitrate);
+  int get hashCode => Object.hash(
+    open,
+    muted,
+    manualGate,
+    gateOpen,
+    priority,
+    activityThreshold,
+    processing,
+    gain,
+    bitrate,
+  );
 }

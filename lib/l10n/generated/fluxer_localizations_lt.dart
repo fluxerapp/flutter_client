@@ -6754,6 +6754,9 @@ class FluxerLocalizationsLt extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Naudotojo garsumas';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Srauto garsumas';
 
   @override

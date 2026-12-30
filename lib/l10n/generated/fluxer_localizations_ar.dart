@@ -6658,6 +6658,9 @@ class FluxerLocalizationsAr extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'مستوى صوت المستخدم';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'مستوى صوت البث';
 
   @override

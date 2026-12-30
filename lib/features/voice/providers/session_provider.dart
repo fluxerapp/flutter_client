@@ -12,7 +12,9 @@ import 'package:fluxer_app/features/settings/providers/preferences/voice_setting
 import 'package:fluxer_app/features/voice/domain/screen_share_source.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/callkit_engine_gate_provider.dart';
+import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
 import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
+import 'package:fluxer_app/features/voice/providers/priority_speaker_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stream_audio_provider.dart';
 import 'package:fluxer_app/features/voice/providers/track_handoff_provider.dart';
@@ -133,6 +135,14 @@ class VoiceSession extends _$VoiceSession {
       ..listen<bool>(
         voiceMicrophoneGateOpenProvider,
         (_, bool open) => _ctx.localAudio.applyMicrophoneGate(open: open),
+      )
+      ..listen<bool>(
+        voicePrioritySpeakerProvider,
+        (_, _) => _ctx.localAudio.refreshMicrophoneGate(),
+      )
+      ..listen<Map<String, int>>(
+        connectionVolumesProvider,
+        (_, _) => unawaited(applyAllParticipantVolumes()),
       )
       ..listen<VoiceSettingsState>(voiceSettingsProvider, (
         VoiceSettingsState? previous,

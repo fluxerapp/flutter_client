@@ -40,6 +40,7 @@ String? noiseSuppressionFallbackMessage(
   FluxerLocalizations l10n, {
   required VoiceSettingsState settings,
   required Set<NoiseSuppressionBackend> unavailableBackends,
+  bool inEngine = false,
 }) {
   final NoiseSuppressionBackend requested = requestedNoiseSuppressionBackend(
     settings,
@@ -47,6 +48,9 @@ String? noiseSuppressionFallbackMessage(
   if (requested == NoiseSuppressionBackend.apple &&
       !resolveVoiceProcessing(settings: settings).echoCancellation) {
     return l10n.audioAndVideoNoiseSuppressionAppleNeedsEcho;
+  }
+  if (inEngine) {
+    return null;
   }
   final NoiseSuppressionBackend effective = resolveVoiceProcessing(
     settings: settings,

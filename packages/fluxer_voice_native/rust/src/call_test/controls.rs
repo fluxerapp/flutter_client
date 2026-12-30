@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::thread;
+use std::time::{Duration, Instant};
+
+use fluxer_voice_client_core::AudioSource;
+use serde_json::{Value, json};
+
+use super::{Client, Room, Server, WAIT, speech};
+use crate::event::Event;
+use crate::signalling::peer;
+
+fn microphone(changes: &Value) -> Value {
+    let mut settings = json!({
+        "type": "set_microphone",
+        "enabled": true,
+        "noise_suppression": "off",
+        "echo_cancellation": false,
+    });
+    for (key, value) in changes.as_object().into_iter().flatten() {
+        settings[key] = value.clone();
+    }
+    settings
+}
+
+impl Client {
+    fn hears_at(&self, other: &Client, gain: f32) {
+        let key = (
+            peer(other.user, other.session).expect("a member"),
+            AudioSource::Microphone,
+        );
+        let deadline = Instant::now() + WAIT;
+        while self.engine.hub().gain_of(key) != Some(gain) {
+            assert!(
+                Instant::now() < deadline,
+                "{} hears {} at {:?}, not {gain}",
+                self.user,
+                other.user,
+                self.engine.hub().gain_of(key)
+            );
+            thread::sleep(Duration::from_millis(10));
+        }
+    }
+
+    fn turn(&self, other: &Client, session: Option<&str>, volume: f32) {
+        self.command(json!({
+            "type": "set_volume",
+            "user_id": other.user,
+            "session_id": session,
+            "source": "microphone",
+            "volume": volume,
+        }));
+    }
+}
+
+#[test]
+fn a_priority_speaker_lowers_everyone_else() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let room = Room::voice("420");
+    let mut leader_room = Room::voice("420");
+    leader_room.grants["priority_speaker"] = json!(true);
+    let mut alice = Client::join(server.http, &leader_room, "201", "alice");
+    let mut bob = Client::join(server.http, &room, "202", "bob");
+    let mut carol = Client::join(server.http, &room, "203", "carol");
+    for client in [&mut alice, &mut bob, &mut carol] {
+        client.wait_connected();
+    }
+    let packets = speech(600);
+    carol.talk(&packets);
+    bob.wait_heard(&carol);
+    bob.hears_at(&carol, 1.0);
+    alice.command(microphone(&json!({"priority": true})));
+    bob.hears_at(&carol, 0.25);
+    bob.hears_at(&alice, 1.0);
+    alice.command(microphone(&json!({"priority": false})));
+    bob.hears_at(&carol, 1.0);
+    carol.command(microphone(&json!({"priority": true})));
+    carol.wait_for("its own speech", |event| {
+        matches!(event, Event::LocalSpeaking { speaking: true })
+    });
+    thread::sleep(Duration::from_millis(500));
+    bob.hears_at(&alice, 1.0);
+}
+
+#[test]
+fn a_volume_can_apply_to_one_device() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let room = Room::voice("421");
+    let mut phone = Client::join(server.http, &room, "201", "phone");
+    let mut laptop = Client::join(server.http, &room, "201", "laptop");
+    let mut bob = Client::join(server.http, &room, "202", "bob");
+    for client in [&mut phone, &mut laptop, &mut bob] {
+        client.wait_connected();
+    }
+    bob.turn(&phone, Some("phone"), 0.1);
+    let packets = speech(600);
+    phone.talk(&packets);
+    laptop.talk(&packets);
+    bob.hears_at(&phone, 0.1);
+    bob.hears_at(&laptop, 1.0);
+    bob.turn(&laptop, None, 0.5);
+    bob.hears_at(&laptop, 0.5);
+    bob.hears_at(&phone, 0.1);
+}
+
+#[test]
+fn the_input_level_follows_the_microphone() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let mut alice = Client::join(server.http, &Room::voice("422"), "201", "alice");
+    alice.wait_connected();
+    alice.command(json!({"type": "set_input_meter", "enabled": true}));
+    alice.command(microphone(&json!({})));
+    alice.wait_for(
+        "a loud microphone",
+        |event| matches!(event, Event::InputLevel { level } if *level > 0.5),
+    );
+    alice.command(microphone(&json!({"muted": true})));
+    alice.wait_for(
+        "a silent microphone",
+        |event| matches!(event, Event::InputLevel { level } if *level == 0.0),
+    );
+    alice.seen.clear();
+    alice.command(json!({"type": "set_input_meter", "enabled": false}));
+    alice.command(microphone(&json!({"muted": false})));
+    alice.wait_for("its own speech", |event| {
+        matches!(event, Event::LocalSpeaking { speaking: true })
+    });
+    assert!(
+        !alice
+            .seen
+            .iter()
+            .any(|event| matches!(event, Event::InputLevel { .. }))
+    );
+}

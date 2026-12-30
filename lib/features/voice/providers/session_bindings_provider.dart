@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_session_effects_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider.dart';
 import 'package:fluxer_app/features/voice/services/muted_speech_reminder.dart';
@@ -11,6 +12,7 @@ final sessionBindingsProvider = Provider<void>((Ref ref) {
       <ProviderSubscription<Object?>>[
         container.listen<void>(stageSessionEffectsProvider, (_, _) {}),
         container.listen<void>(mutedSpeechReminderProvider, (_, _) {}),
+        container.listen<bool>(expectsEngineProvider, (_, _) {}),
         container.listen<VoiceActivityGateConfig>(
           voiceActivityGateControllerProvider,
           (_, _) {},

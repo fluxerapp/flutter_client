@@ -6727,6 +6727,9 @@ class FluxerLocalizationsRu extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Громкость пользователя';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Громкость трансляции';
 
   @override

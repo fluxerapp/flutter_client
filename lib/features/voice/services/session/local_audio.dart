@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/ui/system_permissions/media_permission_block
 import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
+import 'package:fluxer_app/features/voice/providers/priority_speaker_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/transmit_provider.dart';
@@ -107,7 +108,7 @@ class LocalAudio {
       if (enabled != _microphoneWanted) {
         return;
       }
-      applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+      refreshMicrophoneGate();
       await transport.setMicrophoneEnabled(
         enabled: enabled,
         options: applicator.buildAudioCaptureOptions(settings),
@@ -128,7 +129,7 @@ class LocalAudio {
       channelBitrate: await currentChannelBitrate(),
     );
     if (enabled) {
-      applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+      refreshMicrophoneGate();
     }
   }
 
@@ -139,15 +140,23 @@ class LocalAudio {
     }
   }
 
+  void refreshMicrophoneGate() =>
+      applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+
   void applyMicrophoneGate({required bool open}) {
     final VoiceTransport? transport = state.transport;
     if (transport != null) {
-      transport.setMicrophoneGate(
+      final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+      transport.setMicrophoneGate((
         open: open,
-        manual:
-            ref.read(voicePushToTalkActiveProvider) ||
-            voiceActivityGateApplies(ref.read(voiceSettingsProvider)),
-      );
+        pushToTalk: ref.read(voicePushToTalkActiveProvider),
+        priority:
+            ref.read(voicePrioritySpeakerProvider) &&
+            _ctx.permissions.canPrioritySpeakInChannel(),
+        activityThreshold: voiceActivityGateApplies(settings)
+            ? settings.vadThreshold
+            : null,
+      ));
       return;
     }
     final LocalTrackPublication? publication = state
@@ -195,7 +204,7 @@ class LocalAudio {
       return;
     }
     if (ref.mounted) {
-      applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+      refreshMicrophoneGate();
     }
   }
 
@@ -283,7 +292,7 @@ class LocalAudio {
         cameraChanged: cameraChanged,
         screenShareQualityChanged: screenShareQualityChanged,
       );
-      applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+      refreshMicrophoneGate();
     } else if (room != null) {
       if (audioChanged) {
         if (shouldPublishMicrophone()) {

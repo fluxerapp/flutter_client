@@ -36,6 +36,11 @@ enum NoiseSuppressionBackend {
   static NoiseSuppressionBackend get recommended =>
       isFluxerAppleOs ? apple : rnnoise;
 
+  NoiseSuppressionBackend get inEngine => switch (this) {
+    gate || standard => rnnoise,
+    none || rnnoise || apple => this,
+  };
+
   NoiseSuppressionBackend get inWebRtc => this == apple ? rnnoise : this;
 
   bool get isNative => native.contains(this);

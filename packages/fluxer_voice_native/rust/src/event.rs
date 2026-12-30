@@ -150,6 +150,9 @@ pub enum Event {
     MutedSpeech {
         speaking: bool,
     },
+    InputLevel {
+        level: f32,
+    },
     SystemProcessing {
         active: bool,
     },
@@ -239,7 +242,10 @@ impl EventSink {
             let mut queue = self.0.queue.lock();
             if queue.len() >= EVENTS_QUEUED_MAX {
                 let droppable = queue.iter().position(|event| {
-                    matches!(event, Event::Stats { .. } | Event::Speaking { .. })
+                    matches!(
+                        event,
+                        Event::Stats { .. } | Event::Speaking { .. } | Event::InputLevel { .. }
+                    )
                 });
                 queue.remove(droppable.unwrap_or(0));
             }

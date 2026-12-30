@@ -4,6 +4,7 @@ mod dave;
 pub mod hub;
 #[cfg(target_os = "macos")]
 mod input_device;
+mod input_meter;
 mod microphone;
 mod muted_speech;
 mod pacer;

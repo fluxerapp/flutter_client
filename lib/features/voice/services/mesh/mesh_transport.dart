@@ -625,8 +625,8 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceTransport {
   bool _micGateOpen = true;
 
   @override
-  void setMicrophoneGate({required bool open, required bool manual}) {
-    _micGateOpen = open;
+  void setMicrophoneGate(VoiceMicrophoneGate gate) {
+    _micGateOpen = gate.open;
     if (_micWanted) {
       _applyMicrophoneEnabled();
     }

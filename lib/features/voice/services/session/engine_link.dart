@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/soundboard/services/actions.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
 import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
 import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
 import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
@@ -453,18 +454,31 @@ class EngineLink {
       participantLocalMutes: settings.participantLocalMutes,
       blockedUserIds: ref.read(blockedUserIdsProvider),
     );
-    for (final String userId in userIds) {
-      engine.call.setVolume(
-        userId,
-        resolveParticipantTrackVolume(
-          participantVolumePercent: defaultParticipantVolumeForUser(
-            participantVolumes: settings.participantVolumes,
-            userId: userId,
-          ),
-          outputVolumePercent: settings.outputVolume,
-          locallyMuted: localMutes[userId] ?? false,
+    final Map<String, int> connectionVolumes = ref.read(
+      connectionVolumesProvider,
+    );
+    void apply(String userId, {String? sessionId}) => engine.call.setVolume(
+      userId,
+      resolveParticipantTrackVolume(
+        participantVolumePercent: defaultParticipantVolumeForUser(
+          participantVolumes: settings.participantVolumes,
+          userId: userId,
         ),
-      );
+        outputVolumePercent: settings.outputVolume,
+        connectionVolumePercent:
+            connectionVolumes[sessionId] ?? kDefaultVoiceVolumePercent,
+        locallyMuted: localMutes[userId] ?? false,
+      ),
+      sessionId: sessionId,
+    );
+    for (final String userId in userIds) {
+      apply(userId);
+      for (final EngineParticipant participant in engine.call.remote.values) {
+        if (participant.userId == userId &&
+            connectionVolumes.containsKey(participant.sessionId)) {
+          apply(userId, sessionId: participant.sessionId);
+        }
+      }
     }
   }
 

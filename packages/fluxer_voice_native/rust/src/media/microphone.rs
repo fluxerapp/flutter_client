@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use std::sync::Arc;
+
 use crate::audio::enhanced::NoiseControl;
 use crate::audio::io::{EchoCanceller, INPUT_GAIN_MAX, input_gain_q12_from_volume};
 use crate::audio::reference::CaptureInput;
@@ -12,6 +14,7 @@ use fluxer_voice_client_core::voice::{
 use fluxer_voice_client_core::{AudioSource, ClientSession, MediaSession, Micros, VoiceFrame};
 
 use super::hub::AudioHub;
+use super::input_meter::InputLevel;
 #[cfg(target_os = "android")]
 use crate::android::microphone_held as is_held;
 use crate::command::{ConnectionHandle, MicrophoneSettings, NoiseSuppression};
@@ -24,6 +27,10 @@ const COMPLEXITY_MAX: u8 = if cfg!(any(target_os = "android", target_os = "ios")
 } else {
     10
 };
+
+const THRESHOLD_MAX: f32 = 100.0;
+const THRESHOLD_DEFAULT: f32 = 50.0;
+const PROBABILITY_PER_STEP: f32 = 0.005;
 
 pub struct Microphone {
     connection: ConnectionHandle,
@@ -42,6 +49,7 @@ pub struct Microphone {
     live: bool,
     resumed: bool,
     speaking: bool,
+    input_level: InputLevel,
     level_sum: f64,
     level_samples: usize,
 }
@@ -57,7 +65,7 @@ impl Microphone {
         let mut chain = CaptureChain::new(CaptureConfig {
             channels: CHANNELS,
             apm: apm(&settings, canceller),
-            vad: VadThresholds::default(),
+            vad: vad(&settings),
         })
         .ok()?;
         CaptureInput::prepare(&mut chain).ok()?;
@@ -88,6 +96,7 @@ impl Microphone {
             live: false,
             resumed: false,
             speaking: false,
+            input_level: InputLevel::new(Arc::clone(hub.input_meter())),
             level_sum: 0.0,
             level_samples: 0,
         };
@@ -95,7 +104,8 @@ impl Microphone {
         Some(microphone)
     }
 
-    pub fn close(self, hub: &AudioHub) {
+    pub fn close(mut self, hub: &AudioHub) {
+        self.input_level.silence();
         hub.stop_capture(self.connection);
         self.capture.stop();
     }
@@ -106,8 +116,13 @@ impl Microphone {
             != (settings.echo_cancellation, settings.auto_gain)
         {
             hub.set_processing(settings.echo_cancellation, settings.auto_gain);
-            self.capture
-                .control(CaptureControl::Apm(apm(&settings, self.canceller)));
+        }
+        let filters = apm(&settings, self.canceller);
+        if apm(&previous, self.canceller) != filters {
+            self.capture.control(CaptureControl::Apm(filters));
+        }
+        if previous.activity_threshold != settings.activity_threshold {
+            self.capture.control(CaptureControl::Vad(vad(&settings)));
         }
         let noise = noise_mode(&settings, self.canceller);
         if noise_mode(&previous, self.canceller) != noise {
@@ -126,6 +141,7 @@ impl Microphone {
         if settings.muted && !previous.muted {
             self.halt();
             self.second_half = false;
+            self.input_level.silence();
         }
         if settings.muted != previous.muted {
             hub.set_muted(settings.muted);
@@ -138,6 +154,7 @@ impl Microphone {
     pub fn reconnect(&mut self) {
         self.resumed = false;
         self.halt();
+        self.input_level.silence();
     }
 
     pub fn set_canceller(&mut self, canceller: EchoCanceller) {
@@ -181,6 +198,10 @@ impl Microphone {
         self.live && self.speaking
     }
 
+    pub fn has_priority(&self) -> bool {
+        self.settings.priority
+    }
+
     pub fn is_muted(&self) -> bool {
         self.settings.muted
     }
@@ -208,6 +229,9 @@ impl Microphone {
             }
             let frame = &captured.frame;
             self.speaking = frame.speaking();
+            if !self.settings.muted {
+                self.input_level.measure(frame.pcm());
+            }
             let first_half = !self.second_half;
             self.second_half = first_half;
             let blocked = self.settings.muted
@@ -311,7 +335,22 @@ fn apm(settings: &MicrophoneSettings, canceller: EchoCanceller) -> ApmConfig {
     ApmConfig {
         aec_enabled: settings.echo_cancellation && !system,
         agc_enabled: settings.auto_gain && !system,
-        ..ApmConfig::default()
+        high_pass_enabled: !settings.music,
+    }
+}
+
+fn vad(settings: &MicrophoneSettings) -> VadThresholds {
+    let defaults = VadThresholds::default();
+    let Some(threshold) = settings
+        .activity_threshold
+        .filter(|value| value.is_finite())
+    else {
+        return defaults;
+    };
+    let shift = (threshold.clamp(0.0, THRESHOLD_MAX) - THRESHOLD_DEFAULT) * PROBABILITY_PER_STEP;
+    VadThresholds {
+        on: defaults.on + shift,
+        off: defaults.off + shift,
     }
 }
 
@@ -356,6 +395,39 @@ mod tests {
         assert_eq!(noise_mode(&settings, software), NsMode::Rnnoise);
         assert!(apm(&settings, software).aec_enabled);
         assert!(apm(&settings, software).agc_enabled);
+    }
+
+    #[test]
+    fn direct_input_is_left_untouched() {
+        let settings = MicrophoneSettings {
+            music: true,
+            echo_cancellation: false,
+            auto_gain: false,
+            noise_suppression: NoiseSuppression::Off,
+            ..MicrophoneSettings::default()
+        };
+        let canceller = EchoCanceller::default();
+        assert_eq!(apm(&settings, canceller), ApmConfig::OFF);
+        assert_eq!(noise_mode(&settings, canceller), NsMode::Off);
+        assert!(apm(&MicrophoneSettings::default(), canceller).high_pass_enabled);
+    }
+
+    #[test]
+    fn a_higher_threshold_needs_clearer_speech() {
+        let at = |activity_threshold| {
+            vad(&MicrophoneSettings {
+                activity_threshold,
+                ..MicrophoneSettings::default()
+            })
+        };
+        assert_eq!(at(None), VadThresholds::default());
+        assert_eq!(at(Some(50.0)), VadThresholds::default());
+        assert_eq!(at(Some(f32::NAN)), VadThresholds::default());
+        assert!(at(Some(80.0)).on > at(None).on);
+        assert!(at(Some(20.0)).on < at(None).on);
+        for edge in [-10.0, 0.0, 100.0, 300.0] {
+            assert!(at(Some(edge)).is_valid());
+        }
     }
 
     #[test]

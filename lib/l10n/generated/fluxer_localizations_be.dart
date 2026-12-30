@@ -6814,6 +6814,9 @@ class FluxerLocalizationsBe extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Гучнасць карыстальніка';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Гучнасць трансляцыі';
 
   @override

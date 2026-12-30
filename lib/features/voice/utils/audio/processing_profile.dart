@@ -30,9 +30,9 @@ NoiseSuppressionBackend selectedNoiseSuppressionBackend(
 ) => settings.noiseSuppressionBackend ?? NoiseSuppressionBackend.recommended;
 
 EngineNoiseSuppression engineNoiseSuppression(VoiceSettingsState settings) {
-  return switch (requestedNoiseSuppressionBackend(settings)) {
-    NoiseSuppressionBackend.none ||
-    NoiseSuppressionBackend.gate => EngineNoiseSuppression.off,
+  return switch (requestedNoiseSuppressionBackend(settings).inEngine) {
+    NoiseSuppressionBackend.none => EngineNoiseSuppression.off,
+    NoiseSuppressionBackend.gate ||
     NoiseSuppressionBackend.standard ||
     NoiseSuppressionBackend.rnnoise => EngineNoiseSuppression.rnnoise,
     NoiseSuppressionBackend.apple => EngineNoiseSuppression.system,

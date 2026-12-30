@@ -256,6 +256,10 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
     _send('set_microphone', microphone.toJson());
   }
 
+  void setInputMeter({required bool enabled}) {
+    _send('set_input_meter', <String, Object?>{'enabled': enabled});
+  }
+
   void setDeafened({required bool deafened}) {
     _send('set_deafened', <String, Object?>{'deafened': deafened});
   }
@@ -272,9 +276,11 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
     required String userId,
     required EngineAudioSource source,
     required double volume,
+    String? sessionId,
   }) {
     _send('set_volume', <String, Object?>{
       'user_id': userId,
+      'session_id': ?sessionId,
       'source': switch (source) {
         EngineAudioSource.microphone => 'microphone',
         EngineAudioSource.screenAudio => 'screen_audio',

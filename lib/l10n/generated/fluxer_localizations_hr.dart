@@ -6690,6 +6690,9 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Glasnoća korisnika';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Glasnoća prijenosa';
 
   @override

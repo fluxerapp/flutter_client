@@ -16,7 +16,7 @@ use crate::desktop::{Desktop, api::VideoApi};
 use crate::event::{CloseReason, ConnectionState, Event, EventSink, Wake};
 use crate::media::hub::AudioHub;
 use crate::media::{MediaCommand, MediaHandle};
-use crate::signalling::{Control, Session, SessionConfig};
+use crate::signalling::{Control, Session, SessionConfig, peer};
 use crate::sound::{Clip, SoundId};
 use crate::video::codec::Direction;
 use crate::video::{DecodeReport, EncodedFrame, VideoSink};
@@ -152,6 +152,7 @@ impl Engine {
                     connection.media.send(MediaCommand::Microphone(settings));
                 }
             }
+            Command::SetInputMeter { enabled } => self.hub.input_meter().set_enabled(enabled),
             Command::SetAudioActive { active } => self.hub.set_active(active),
             Command::SetDeafened { deafened } => {
                 self.hub.set_deafened(deafened);
@@ -165,6 +166,23 @@ impl Engine {
             Command::SetOutputDevice { device } => self.hub.set_output_device(device),
             Command::SetVolume {
                 user_id,
+                session_id: Some(session_id),
+                source,
+                volume,
+            } => {
+                let Some(peer) = peer(&user_id, &session_id) else {
+                    return;
+                };
+                for connection in self.routes.0.lock().calls() {
+                    connection.media.send(MediaCommand::SessionVolume {
+                        remote: (peer, source.into()),
+                        gain: clamped_gain(volume),
+                    });
+                }
+            }
+            Command::SetVolume {
+                user_id,
+                session_id: None,
                 source,
                 volume,
             } => {
@@ -286,6 +304,11 @@ impl Engine {
         if let Some(connection) = self.routes.0.lock().connections.get(&connection) {
             let _ = connection.controls.send(control(connection.kind.track()));
         }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn hub(&self) -> &AudioHub {
+        &self.hub
     }
 
     pub(crate) fn routes(&self) -> &Routes {

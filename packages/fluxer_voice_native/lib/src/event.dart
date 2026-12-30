@@ -67,6 +67,9 @@ sealed class EngineEvent {
       'muted_speech' => EngineMutedSpeechEvent(
         speaking: json['speaking'] == true,
       ),
+      'input_level' => EngineInputLevelEvent(
+        level: (json['level']! as num).toDouble(),
+      ),
       'system_processing' => EngineSystemProcessingEvent(
         active: json['active'] == true,
       ),
@@ -264,6 +267,12 @@ class EngineMutedSpeechEvent extends EngineEvent {
   const EngineMutedSpeechEvent({required this.speaking});
 
   final bool speaking;
+}
+
+class EngineInputLevelEvent extends EngineEvent {
+  const EngineInputLevelEvent({required this.level});
+
+  final double level;
 }
 
 class EngineSystemProcessingEvent extends EngineEvent {

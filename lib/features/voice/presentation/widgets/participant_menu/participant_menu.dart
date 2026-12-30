@@ -31,6 +31,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/volume_items.dart';
 import 'package:fluxer_app/features/voice/providers/call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
+import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_video_disabled_provider.dart';
 import 'package:fluxer_app/features/voice/providers/participant_volume_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
@@ -232,6 +233,15 @@ List<Widget> buildVoiceParticipantMenuItems(
               .read(voiceParticipantVolumeProvider.notifier)
               .setVolume(userId, value),
         ),
+      ),
+    if (capabilities.showConnectionVolume && connectionId != null)
+      voiceVolumeSliderItem(
+        label: l10n.voiceParticipantMenuConnectionVolume,
+        value: capabilities.connectionVolumePercent,
+        commitOnEnd: true,
+        onChanged: (int value) => ref
+            .read(connectionVolumesProvider.notifier)
+            .setVolume(connectionId, value),
       ),
   ];
 

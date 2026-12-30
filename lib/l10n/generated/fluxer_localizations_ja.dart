@@ -6432,6 +6432,9 @@ class FluxerLocalizationsJa extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'ユーザーの音量';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'ストリーム音量';
 
   @override

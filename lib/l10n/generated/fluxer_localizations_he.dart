@@ -6602,6 +6602,9 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'עוצמת שמע של משתמש';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'עוצמת שידור';
 
   @override

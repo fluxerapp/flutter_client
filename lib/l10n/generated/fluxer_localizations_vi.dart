@@ -6654,6 +6654,9 @@ class FluxerLocalizationsVi extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Âm lượng người dùng';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Âm lượng luồng phát';
 
   @override

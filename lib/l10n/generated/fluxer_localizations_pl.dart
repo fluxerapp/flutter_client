@@ -6734,6 +6734,9 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Głośność użytkownika';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Głośność transmisji';
 
   @override

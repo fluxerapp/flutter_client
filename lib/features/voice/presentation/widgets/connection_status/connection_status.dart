@@ -31,6 +31,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/last_modera
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/music/toggle.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/connection_stats_provider.dart';
+import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
@@ -264,10 +265,13 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
       statusColor = colors.statusDanger;
     }
 
-    final NoiseSuppressionBackend effectiveBackend = resolveVoiceProcessing(
-      settings: settings,
-      unavailableBackends: ref.watch(voiceNoiseFilterProvider),
-    ).backend;
+    final NoiseSuppressionBackend effectiveBackend =
+        ref.watch(expectsEngineProvider)
+        ? requestedNoiseSuppressionBackend(settings).inEngine
+        : resolveVoiceProcessing(
+            settings: settings,
+            unavailableBackends: ref.watch(voiceNoiseFilterProvider),
+          ).backend;
 
     final bool showAvatars =
         settings.showVoiceConnectionAvatarStack &&

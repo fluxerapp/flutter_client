@@ -6694,6 +6694,9 @@ class FluxerLocalizationsCs extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'Hlasitost uživatele';
 
   @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
+
+  @override
   String get voiceParticipantMenuStreamVolume => 'Hlasitost streamu';
 
   @override

@@ -8517,6 +8517,10 @@
     "description": "Voice participant context menu item to community-deafen another member."
   },
   "voiceParticipantMenuUserVolume": "User volume",
+  "voiceParticipantMenuConnectionVolume": "Connection volume",
+  "@voiceParticipantMenuConnectionVolume": {
+    "description": "Slider in a voice participant's menu that sets the volume of one of their devices."
+  },
   "@voiceParticipantMenuUserVolume": {
     "description": "Voice participant context menu slider label for per-user volume."
   },

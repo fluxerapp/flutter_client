@@ -4,6 +4,13 @@ import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_target
 import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:livekit_client/livekit_client.dart';
 
+typedef VoiceMicrophoneGate = ({
+  bool open,
+  bool pushToTalk,
+  bool priority,
+  int? activityThreshold,
+});
+
 abstract interface class VoiceTransport implements VoiceMediaRoom, Listenable {
   String get connectionId;
 
@@ -27,7 +34,7 @@ abstract interface class VoiceTransport implements VoiceMediaRoom, Listenable {
 
   void setDeafened({required bool deafened});
 
-  void setMicrophoneGate({required bool open, required bool manual});
+  void setMicrophoneGate(VoiceMicrophoneGate gate);
 
   Future<void> setMicrophoneEnabled({
     required bool enabled,

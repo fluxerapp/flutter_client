@@ -11,6 +11,7 @@ use parking_lot::Mutex;
 
 #[cfg(target_os = "macos")]
 use super::input_device::InputDevice;
+use super::input_meter::InputMeter;
 use super::muted_speech::SpeechReport;
 use super::playout::RemoteKey;
 use crate::command::ConnectionHandle;
@@ -26,6 +27,7 @@ const SOUND_POLL: Duration = Duration::from_millis(5);
 pub struct AudioHub {
     state: Mutex<HubState>,
     muted_speech: Arc<SpeechReport>,
+    input_meter: Arc<InputMeter>,
     #[cfg(target_os = "macos")]
     input_device: InputDevice,
     events: EventSink,
@@ -50,6 +52,8 @@ struct HubState {
     suspended: bool,
     sounds: Mixer,
     sounds_running: bool,
+    #[cfg(test)]
+    gains: HashMap<RemoteKey, f32>,
 }
 
 impl AudioHub {
@@ -75,12 +79,19 @@ impl AudioHub {
                 suspended: false,
                 sounds: Mixer::default(),
                 sounds_running: false,
+                #[cfg(test)]
+                gains: HashMap::new(),
             }),
             #[cfg(target_os = "macos")]
             input_device: InputDevice::new(Arc::clone(&muted_speech)),
             muted_speech,
+            input_meter: Arc::new(InputMeter::new(events.clone())),
             events,
         })
+    }
+
+    pub fn input_meter(&self) -> &Arc<InputMeter> {
+        &self.input_meter
     }
 
     pub fn attach(&self, connection: ConnectionHandle) {
@@ -307,7 +318,17 @@ impl AudioHub {
     }
 
     pub fn set_gain(&self, stream: u32, gain: f32) {
-        self.state.lock().audio.set_remote_gain(stream, gain, 0.0);
+        let mut state = self.state.lock();
+        #[cfg(test)]
+        if let Some((_, key)) = state.owners.get(&stream).copied() {
+            state.gains.insert(key, gain);
+        }
+        state.audio.set_remote_gain(stream, gain, 0.0);
+    }
+
+    #[cfg(test)]
+    pub fn gain_of(&self, key: RemoteKey) -> Option<f32> {
+        self.state.lock().gains.get(&key).copied()
     }
 
     pub fn set_minimum_delay(&self, stream: u32, delay: Duration) {

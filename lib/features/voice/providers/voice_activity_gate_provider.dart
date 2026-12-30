@@ -43,7 +43,7 @@ class VoiceActivityGateController extends _$VoiceActivityGateController {
   VoiceActivityGateConfig build() {
     final bool connected = ref.watch(
       voiceSessionProvider.select(
-        (VoiceSessionState state) => state.isConnected,
+        (VoiceSessionState state) => state.isConnected && state.engine == null,
       ),
     );
     final bool pushToTalk = ref.watch(voicePushToTalkActiveProvider);

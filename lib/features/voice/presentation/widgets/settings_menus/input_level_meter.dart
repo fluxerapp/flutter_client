@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/audio_level_meter.dart';
@@ -35,6 +36,7 @@ class _VoiceInputLevelMeterState extends ConsumerState<VoiceInputLevelMeter> {
   EventsListener<AudioVisualizerEvent>? _listener;
   int _generation = 0;
   Room? _room;
+  ValueListenable<double>? _engineLevel;
 
   @override
   void initState() {
@@ -44,7 +46,22 @@ class _VoiceInputLevelMeterState extends ConsumerState<VoiceInputLevelMeter> {
       (Room? _, Room? room) => _bindRoom(room),
       fireImmediately: true,
     );
+    ref.listenManual<ValueListenable<double>?>(
+      voiceSessionProvider.select(
+        (VoiceSessionState s) => s.engine?.call.inputLevel,
+      ),
+      (_, ValueListenable<double>? level) => _bindEngineLevel(level),
+      fireImmediately: true,
+    );
   }
+
+  void _bindEngineLevel(ValueListenable<double>? level) {
+    _engineLevel?.removeListener(_showEngineLevel);
+    _engineLevel = level?..addListener(_showEngineLevel);
+    _level.value = level?.value ?? 0;
+  }
+
+  void _showEngineLevel() => _level.value = _engineLevel?.value ?? 0;
 
   void _bindRoom(Room? room) {
     if (!identical(room, _room)) {
@@ -61,6 +78,7 @@ class _VoiceInputLevelMeterState extends ConsumerState<VoiceInputLevelMeter> {
 
   @override
   void dispose() {
+    _engineLevel?.removeListener(_showEngineLevel);
     _room?.removeListener(_handleRoomChanged);
     _room = null;
     _generation++;
