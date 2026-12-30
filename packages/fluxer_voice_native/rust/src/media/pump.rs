@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use std::collections::VecDeque;
+use std::net::SocketAddr;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -12,10 +13,10 @@ use fluxer_voice_client_core::transport::driver::DriverHost;
 use fluxer_voice_client_core::transport::quinn::QuinnTarget;
 use fluxer_voice_client_core::voice::OpusSettings;
 use fluxer_voice_client_core::{
-    AudioSource, ClientConfig, ClientSession, DaveOutbound, LayerLimit, LimitsAck,
+    AudioSource, ClientConfig, ClientSession, DaveOutbound, GroupFailure, LayerLimit, LimitsAck,
     MediaReceiveBudget, MediaSession, MediaSinkState, MediaTrack, Micros, PeerConnection,
     ReceiveReport, ResizeKeyframe, SessionDescription, SessionEvent, SinkWant, SsrcAssignment,
-    TransportEnd, VideoFrame, VideoTrack, VoiceQosNegotiation,
+    SsrcKind, TransportEnd, VideoFrame, VideoTrack, VoiceQosNegotiation,
 };
 use parking_lot::Mutex;
 use tokio::runtime::Handle;
@@ -26,7 +27,8 @@ use super::dave::{DaveMessage, privacy_code};
 use super::hub::AudioHub;
 use super::microphone::Microphone;
 use super::pacer::CapturePacer;
-use super::playout::{AudioFrame, Playout};
+use super::playout::{AudioFrame, Playout, RemoteKey};
+use super::route::Route;
 use crate::command::{ConnectionHandle, ConnectionKind, EncoderPreference, MicrophoneSettings};
 use crate::event::{AudioFault, Event, EventSink};
 use crate::host::capture::FrameWaker;
@@ -58,6 +60,7 @@ pub struct OwnedLimits {
 
 pub enum MediaCommand {
     Connect(Box<MediaPlan>),
+    Reset(u32),
     Describe(SessionDescription),
     Joined(Vec<PeerConnection>),
     Left(PeerConnection),
@@ -90,6 +93,10 @@ impl MediaCommand {
     }
 
     fn is_live_only(&self) -> bool {
+        #[cfg(test)]
+        if matches!(self, Self::Opus(_)) {
+            return true;
+        }
         matches!(
             self,
             Self::Video(..) | Self::Decoded(..) | Self::ScreenAudio(_)
@@ -100,6 +107,10 @@ impl MediaCommand {
 pub enum MediaNotice {
     Connected,
     Ended(TransportEnd),
+    Heard,
+    RouteChanged,
+    GroupKeyed,
+    GroupLost(GroupFailure),
     Dave(DaveOutbound),
     Speaking(VideoTrack, bool),
     LimitsAck(LimitsAck),
@@ -115,7 +126,11 @@ pub struct Pump {
     screen_connection: ConnectionHandle,
     kind: ConnectionKind,
     inputs: Inputs,
-    notices: UnboundedSender<MediaNotice>,
+    notices: UnboundedSender<(u32, MediaNotice)>,
+    generation: u32,
+    closing: bool,
+    heard: bool,
+    route: Option<Route>,
     events: EventSink,
     hub: Arc<AudioHub>,
     video: VideoSink,
@@ -138,6 +153,7 @@ pub struct Pump {
     opus: OpusSettings,
     speaking: bool,
     receive_only: bool,
+    receive_only_wanted: Option<bool>,
     publish_generation: u64,
     next_report: Micros,
     round_trip_ms: Option<u64>,
@@ -151,7 +167,7 @@ pub struct PumpConfig {
     pub kind: ConnectionKind,
     pub screen_encoder: EncoderPreference,
     pub inputs: Inputs,
-    pub notices: UnboundedSender<MediaNotice>,
+    pub notices: UnboundedSender<(u32, MediaNotice)>,
     pub events: EventSink,
     pub hub: Arc<AudioHub>,
     pub video: VideoSink,
@@ -182,6 +198,10 @@ impl Pump {
             kind,
             inputs,
             notices,
+            generation: 0,
+            closing: false,
+            heard: false,
+            route: None,
             events,
             playout: Playout::new(Arc::clone(&hub), connection),
             hub,
@@ -209,6 +229,7 @@ impl Pump {
             opus: OpusSettings::default(),
             speaking: false,
             receive_only: false,
+            receive_only_wanted: None,
             publish_generation: 0,
             next_report: Micros::ZERO,
             round_trip_ms: None,
@@ -226,6 +247,12 @@ impl Pump {
         self.camera_backup = None;
         self.pressure.restart();
         self.pacer.restart();
+        self.next_report = Micros::ZERO;
+        self.last_screen_audio = None;
+        self.target_bitrate = None;
+        if let Some(microphone) = self.microphone.as_mut() {
+            microphone.reconnect();
+        }
         self.receive_only = plan.config.receive_only();
         self.publish_generation = plan.config.publish_generation();
         self.session_dtx = false;
@@ -236,9 +263,25 @@ impl Pump {
     pub fn finished(&mut self) {
         if !self.ended {
             self.ended = true;
-            let _ = self
-                .notices
-                .send(MediaNotice::Ended(TransportEnd::MediaUnreachable));
+            self.notify(MediaNotice::Ended(TransportEnd::MediaUnreachable));
+        }
+    }
+
+    fn reset(&mut self, generation: u32, session: Option<&mut ClientSession>, now: Micros) {
+        self.generation = generation;
+        self.direct_inputs.clear();
+        self.plan = None;
+        self.qos = None;
+        self.heard = false;
+        self.route = None;
+        self.set_speaking(false);
+        for peer in self.playout.clear() {
+            self.post_speaking(peer, false);
+        }
+        if let Some(session) = session {
+            self.closing = true;
+            self.ended = true;
+            session.close(now);
         }
     }
 
@@ -256,6 +299,11 @@ impl Pump {
             session.close(now);
             return false;
         }
+        if session.is_none() {
+            self.closing = false;
+        } else if self.closing {
+            return false;
+        }
         if let Some(session) = session.as_deref_mut() {
             self.playout.recycle(session);
             if let Some(qos) = self.qos.take() {
@@ -263,6 +311,9 @@ impl Pump {
             }
         }
         self.drain(session.as_deref_mut(), now);
+        if self.closing {
+            return false;
+        }
         if !self.direct_inputs.is_empty() {
             (self.wake)();
         }
@@ -280,6 +331,7 @@ impl Pump {
             return false;
         };
         self.follow_pressure(session, now);
+        self.sync_receive_only(session);
         self.sync_video(session);
         self.sync_dtx(session, now);
         self.end_quiet_screen_audio(now);
@@ -312,7 +364,7 @@ impl Pump {
     }
 
     fn drain(&mut self, mut session: Option<&mut ClientSession>, now: Micros) {
-        loop {
+        while !self.closing {
             let Some(command) = self.next_command(session.is_some()) else {
                 return;
             };
@@ -330,13 +382,19 @@ impl Pump {
             matches!(
                 command,
                 MediaCommand::Connect(_)
+                    | MediaCommand::Reset(_)
                     | MediaCommand::Microphone(_)
                     | MediaCommand::Volume { .. }
                     | MediaCommand::AudioDtx(_)
+                    | MediaCommand::ReceiveOnly(_)
             )
         })?;
         if self.plan.is_some() {
             return None;
+        }
+        if matches!(inputs.get(ready), Some(MediaCommand::Reset(_))) {
+            inputs.drain(..ready);
+            return inputs.pop_front();
         }
         inputs.remove(ready)
     }
@@ -344,6 +402,10 @@ impl Pump {
     fn apply(&mut self, command: MediaCommand, session: Option<&mut ClientSession>, now: Micros) {
         match command {
             MediaCommand::Connect(plan) => self.plan = Some(plan),
+            MediaCommand::Reset(generation) => self.reset(generation, session, now),
+            MediaCommand::ReceiveOnly(receive_only) => {
+                self.receive_only_wanted = Some(receive_only);
+            }
             MediaCommand::Microphone(settings) => self.configure_microphone(settings),
             MediaCommand::Volume {
                 user_id,
@@ -385,6 +447,13 @@ impl Pump {
                 self.playout.leave(member);
             }
             MediaCommand::Ssrcs(member, ssrcs) => {
+                for assignment in &ssrcs {
+                    if let SsrcKind::Audio(source) = assignment.kind
+                        && self.playout.set_ssrc((member, source), assignment.ssrc)
+                    {
+                        self.post_speaking((member, source), false);
+                    }
+                }
                 let _ = session.peer_ssrcs(member, &ssrcs);
             }
             MediaCommand::Dave(message) => session.on_dave(message.as_inbound(), now),
@@ -395,19 +464,14 @@ impl Pump {
             MediaCommand::SinkWants(wants) => {
                 let _ = session.sink_wants(&wants);
             }
-            MediaCommand::ReceiveOnly(receive_only) => {
-                if self.receive_only != receive_only {
-                    self.receive_only = receive_only;
-                    self.publish_generation += 1;
-                    let _ = session.set_receive_only(receive_only, self.publish_generation);
-                }
-            }
             MediaCommand::VideoPublished(track, published) => {
                 let publisher = self.publishers.get_mut(track);
                 publisher.set_encode_limits(session.encode_limits(track));
                 publisher.set_published(published);
                 let _ = session.set_video_published(track, published);
             }
+            #[cfg(test)]
+            MediaCommand::Opus(opus) if opus.is_empty() => self.set_speaking(false),
             #[cfg(test)]
             MediaCommand::Opus(opus) => {
                 self.set_speaking(true);
@@ -425,6 +489,8 @@ impl Pump {
             MediaCommand::Direct(input) => self.direct_inputs.push(input),
             MediaCommand::ScreenAudio(pcm) => self.push_screen_audio(&pcm, session, now),
             MediaCommand::Connect(_)
+            | MediaCommand::Reset(_)
+            | MediaCommand::ReceiveOnly(_)
             | MediaCommand::Microphone(_)
             | MediaCommand::Volume { .. }
             | MediaCommand::Codecs(_)
@@ -487,6 +553,16 @@ impl Pump {
 
     fn publishes_voice(&self) -> bool {
         self.kind == ConnectionKind::Voice
+    }
+
+    fn sync_receive_only(&mut self, session: &mut ClientSession) {
+        if let Some(receive_only) = self.receive_only_wanted
+            && self.receive_only != receive_only
+        {
+            self.receive_only = receive_only;
+            self.publish_generation += 1;
+            let _ = session.set_receive_only(receive_only, self.publish_generation);
+        }
     }
 
     fn follow_pressure(&mut self, session: &mut ClientSession, now: Micros) {
@@ -653,19 +729,30 @@ impl Pump {
     }
 
     fn report_speaking(&mut self) {
-        let (connection, screen_connection) = (self.connection, self.screen_connection);
-        let events = &self.events;
-        self.playout.take_speaking(|(peer, source), speaking| {
-            events.post(Event::Speaking {
-                connection: match source {
-                    AudioSource::Microphone => connection,
-                    AudioSource::ScreenAudio => screen_connection,
-                },
-                participant: peer.into(),
-                source: source.into(),
-                speaking,
-            });
+        for (peer, speaking) in self.playout.take_speaking() {
+            self.post_speaking(peer, speaking);
+        }
+    }
+
+    fn post_speaking(&self, (peer, source): RemoteKey, speaking: bool) {
+        self.events.post(Event::Speaking {
+            connection: match source {
+                AudioSource::Microphone => self.connection,
+                AudioSource::ScreenAudio => self.screen_connection,
+            },
+            participant: peer.into(),
+            source: source.into(),
+            speaking,
         });
+    }
+
+    fn follow_route(&mut self) {
+        if std::mem::take(&mut self.heard) {
+            self.notify(MediaNotice::Heard);
+        }
+        if self.route.as_mut().is_some_and(Route::moved) {
+            self.notify(MediaNotice::RouteChanged);
+        }
     }
 
     fn report_round_trip(&mut self, rtt_ms: u64) {
@@ -679,7 +766,7 @@ impl Pump {
     }
 
     fn notify(&self, notice: MediaNotice) {
-        let _ = self.notices.send(notice);
+        let _ = self.notices.send((self.generation, notice));
     }
 }
 
@@ -688,7 +775,14 @@ impl DriverHost for Pump {
         self.tick(Some(session), now)
     }
 
+    fn on_dialled(&mut self, remote: SocketAddr) {
+        self.route = Some(Route::to(remote));
+    }
+
     fn on_event(&mut self, event: SessionEvent) {
+        if self.closing {
+            return;
+        }
         match event {
             SessionEvent::Connected { .. } => self.notify(MediaNotice::Connected),
             SessionEvent::Ended(end) => {
@@ -703,16 +797,19 @@ impl DriverHost for Pump {
                 voice_activity,
                 arrival,
                 opus,
-            } => self.playout.accept(
-                (peer, source),
-                AudioFrame {
-                    timestamp,
-                    marker,
-                    voice_activity,
-                    arrival,
-                    opus,
-                },
-            ),
+            } => {
+                self.heard = true;
+                self.playout.accept(
+                    (peer, source),
+                    AudioFrame {
+                        timestamp,
+                        marker,
+                        voice_activity,
+                        arrival,
+                        opus,
+                    },
+                );
+            }
             SessionEvent::JitterFloor(floor) => self.playout.set_floor(floor),
             SessionEvent::PlayoutDelay {
                 peer, track, audio, ..
@@ -777,9 +874,14 @@ impl DriverHost for Pump {
                 self.notify(MediaNotice::ReceiveReports(reports));
             }
             SessionEvent::ReceiveBudget(budget) => self.notify(MediaNotice::ReceiveBudget(budget)),
-            SessionEvent::Stats(stats) if self.publishes_voice() => {
-                self.report_round_trip(stats.path_rtt_micros / 1_000);
+            SessionEvent::Stats(stats) => {
+                if self.publishes_voice() {
+                    self.report_round_trip(stats.path_rtt_micros / 1_000);
+                }
+                self.follow_route();
             }
+            SessionEvent::GroupKeyed => self.notify(MediaNotice::GroupKeyed),
+            SessionEvent::GroupFailed { reason } => self.notify(MediaNotice::GroupLost(reason)),
             _ => {}
         }
     }

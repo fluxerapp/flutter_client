@@ -120,7 +120,7 @@ class TransportRecovery {
     );
   }
 
-  Future<bool> _waitForGateway() async {
+  Future<bool> waitForGateway() async {
     final GatewayConnection gateway = ref.read(gatewayConnectionProvider);
     if (gateway.state == GatewayState.connected) {
       return true;
@@ -228,7 +228,7 @@ class TransportRecovery {
       if (!isCurrent()) {
         return;
       }
-      final bool gatewayReady = await _waitForGateway();
+      final bool gatewayReady = await waitForGateway();
       if (!isCurrent()) {
         return;
       }

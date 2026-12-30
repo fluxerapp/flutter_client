@@ -22,6 +22,16 @@ pub fn resumable(code: u16, reason: &str) -> bool {
         && !GONE_REASONS.contains(&reason)
 }
 
+pub fn needs_grant(code: u16) -> bool {
+    const REFUSED: [u16; 4] = [
+        VoiceCloseCode::NotAuthenticated as u16,
+        VoiceCloseCode::AuthenticationFailed as u16,
+        VoiceCloseCode::AlreadyAuthenticated as u16,
+        VoiceCloseCode::ServerNotFound as u16,
+    ];
+    REFUSED.contains(&code)
+}
+
 pub fn close_reason(code: u16, reason: &str) -> CloseReason {
     const DISCONNECTED: u16 = VoiceCloseCode::Disconnected as u16;
     const DAVE_REQUIRED: u16 = VoiceCloseCode::DaveRequired as u16;
@@ -58,6 +68,14 @@ mod tests {
         assert!(!resumable(4015, "voice_server_draining"));
         assert!(!resumable(4014, ""));
         assert!(!resumable(4006, ""));
+    }
+
+    #[test]
+    fn only_a_refused_token_asks_for_a_new_one() {
+        assert!(needs_grant(4004));
+        assert!(needs_grant(4011));
+        assert!(!needs_grant(4002));
+        assert!(!needs_grant(4020));
     }
 
     #[test]

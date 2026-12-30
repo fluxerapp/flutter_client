@@ -217,6 +217,9 @@ class RecordingObserver implements EngineCallObserver {
   void onReconnected() => log.add('reconnected');
 
   @override
+  void onGrantExpired() => log.add('grant_expired');
+
+  @override
   void onClosed(EngineCloseReason reason) => log.add('closed:${reason.name}');
 
   @override

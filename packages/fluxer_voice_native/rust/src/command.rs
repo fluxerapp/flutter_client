@@ -155,6 +155,11 @@ pub enum Command {
     Disconnect {
         connection: ConnectionHandle,
     },
+    RenewGrant {
+        connection: ConnectionHandle,
+        endpoint: String,
+        token: Zeroizing<String>,
+    },
     SetMicrophone(MicrophoneSettings),
     SetAudioActive {
         active: bool,

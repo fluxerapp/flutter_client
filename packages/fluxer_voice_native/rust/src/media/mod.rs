@@ -9,6 +9,7 @@ mod muted_speech;
 mod pacer;
 mod playout;
 mod pump;
+mod route;
 mod thread;
 
 pub use dave::DaveMessage;

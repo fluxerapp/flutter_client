@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,11 +35,20 @@ class _Gateway extends Fake implements GatewayConnection {
   @override
   String? get sessionId => 'session';
 
-  @override
-  GatewayState get state => GatewayState.connected;
+  final StreamController<GatewayState> _states =
+      StreamController<GatewayState>.broadcast();
+  GatewayState _state = GatewayState.connected;
 
   @override
-  Stream<GatewayState> get stateChanges => const Stream<GatewayState>.empty();
+  GatewayState get state => _state;
+
+  set state(GatewayState next) {
+    _state = next;
+    _states.add(next);
+  }
+
+  @override
+  Stream<GatewayState> get stateChanges => _states.stream;
 
   @override
   bool updateVoiceState(GatewayVoiceStateUpdate update) {
@@ -356,8 +367,36 @@ void main() {
       grantWith('next', endpoint: 'wss://other.example.com'),
     );
     await pumpEventQueue();
-    expect(backend.sent('disconnect').single['connection'], 1);
-    expect(backend.sent('connect').last['endpoint'], 'wss://other.example.com');
+    expect(backend.sent('disconnect'), isEmpty);
+    expect(backend.sent('connect'), hasLength(1));
+    final Map<String, Object?> renewed = backend.sent('renew_grant').single;
+    expect(renewed['connection'], 1);
+    expect(renewed['endpoint'], 'wss://other.example.com');
+    expect(renewed['token'], 'next');
+    state('connected');
+    expect(session.current.isReconnecting, isFalse);
+    expect(session.current.isConnected, isTrue);
+  });
+
+  test('an expired grant is renewed for the same connection', () async {
+    open();
+    await join();
+    state('connected');
+    state('reconnecting');
+    gateway.updates.clear();
+    backend.emit('grant_expired');
+    await pumpEventQueue();
+    final GatewayVoiceStateUpdate asked = gateway.updates.single;
+    expect(asked.renewsGrant, isTrue);
+    expect(asked.connectionId, 'self');
+    expect(asked.channelId, '2');
+    expect(session.current.isInVoice, isTrue);
+    session.handleVoiceServerFluxerUpdate(
+      grantWith('next', endpoint: 'wss://voice.example.com'),
+    );
+    await pumpEventQueue();
+    expect(backend.sent('connect'), hasLength(1));
+    expect(backend.sent('renew_grant').single['token'], 'next');
   });
 
   test('of two grants at once only the last one connects', () async {
@@ -488,25 +527,61 @@ void main() {
     expect(session.current.transport, isNull);
   });
 
-  test('watched streams follow the call to another server', () async {
+  test('a grant is asked for once the gateway is back', () async {
+    open();
+    await join();
+    state('connected');
+    gateway
+      ..updates.clear()
+      ..state = GatewayState.reconnecting;
+    state('reconnecting');
+    backend.emit('grant_expired');
+    await pumpEventQueue();
+    expect(gateway.updates, isEmpty);
+    gateway.state = GatewayState.connected;
+    await Future<void>.delayed(
+      kVoiceTransportRecoveryDelays.first + const Duration(milliseconds: 100),
+    );
+    expect(gateway.updates.single.renewsGrant, isTrue);
+  });
+
+  test('a connection the gateway forgot joins again at once', () async {
+    open();
+    await join();
+    state('connected');
+    state('reconnecting');
+    backend.emit('grant_expired');
+    await pumpEventQueue();
+    gateway.updates.clear();
+    session.handleGatewayError(
+      const GatewayErrorEvent(
+        code: GatewayErrorCodes.voiceConnectionNotFound,
+        message: '',
+      ),
+    );
+    await Future<void>.delayed(
+      kVoiceTransportRecoveryDelays.first + const Duration(milliseconds: 400),
+    );
+    expect(gateway.updates.last.channelId, '2');
+    expect(gateway.updates.last.connectionId, isNull);
+    expect(session.current.isInVoice, isTrue);
+  });
+
+  test('watched streams stay open when the call changes servers', () async {
     open();
     await join();
     state('connected');
     member('10', 'a', existing: true);
-    session
-      ..updateViewerStreamKeys(<String>['1:2:a'])
-      ..handleVoiceServerFluxerUpdate(
-        grantWith('next', endpoint: 'wss://other.example.com'),
-      );
-    await pumpEventQueue();
+    session.updateViewerStreamKeys(<String>['1:2:a']);
     gateway.streams.clear();
-    backend.emit('participant_joined', <String, Object?>{
-      'connection': 2,
-      'user_id': '10',
-      'session_id': 'a',
-      'existing': true,
-    });
-    expect(gateway.streams, <String>['watch:guild:1:2:10']);
+    session.handleVoiceServerFluxerUpdate(
+      grantWith('next', endpoint: 'wss://other.example.com'),
+    );
+    await pumpEventQueue();
+    state('reconnecting');
+    state('connected');
+    expect(gateway.streams, isEmpty);
+    expect(session.current.engine?.watchedSessionIds, <String>{'a'});
   });
 
   group('direct calls', () {

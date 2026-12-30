@@ -18,6 +18,8 @@ abstract interface class EngineCallObserver {
 
   void onReconnected();
 
+  void onGrantExpired();
+
   void onClosed(EngineCloseReason reason);
 
   void onAudioFault(EngineAudioFault fault);
@@ -33,15 +35,16 @@ abstract interface class EngineCallObserver {
 class EngineCall extends ChangeNotifier {
   EngineCall({
     required this._client,
-    required this.grant,
+    required EngineGrant grant,
     required this._observer,
-  }) : local = EngineParticipant(
+  }) : _grant = grant,
+       local = EngineParticipant(
          userId: grant.userId,
          sessionId: grant.sessionId,
        );
 
   final EngineClient _client;
-  final EngineGrant grant;
+  EngineGrant _grant;
   final EngineCallObserver _observer;
   final EngineParticipant local;
 
@@ -67,6 +70,8 @@ class EngineCall extends ChangeNotifier {
   EngineDirectConsent? _directConsent;
   bool _isTalkingWhileMuted = false;
   bool _usesSystemProcessing = false;
+
+  EngineGrant get grant => _grant;
 
   int? get connection => _connection;
 
@@ -111,6 +116,17 @@ class EngineCall extends ChangeNotifier {
     }
     if (_directConsent case final EngineDirectConsent consent) {
       _client.setDirectConsent(connection, consent);
+    }
+  }
+
+  void renewGrant({required String endpoint, required String token}) {
+    final int? connection = _connection;
+    if (_closed || token == _grant.token) {
+      return;
+    }
+    _grant = _grant.renewed(endpoint: endpoint, token: token);
+    if (connection != null) {
+      _client.renewGrant(connection, endpoint: endpoint, token: token);
     }
   }
 
@@ -240,6 +256,8 @@ class EngineCall extends ChangeNotifier {
     switch (event) {
       case final EngineStateEvent event:
         _onState(event);
+      case EngineGrantExpiredEvent():
+        _observer.onGrantExpired();
       case final EngineParticipantJoinedEvent event:
         final EngineParticipant joined = participant(
           userId: event.userId,

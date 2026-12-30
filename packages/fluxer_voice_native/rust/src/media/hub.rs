@@ -317,13 +317,14 @@ impl AudioHub {
             .set_remote_minimum_delay(stream, delay);
     }
 
-    pub fn take_speaking(&self, connection: ConnectionHandle, out: &mut Vec<(RemoteKey, bool)>) {
-        out.clear();
+    pub fn take_speaking(&self, connection: ConnectionHandle) -> Vec<(RemoteKey, bool)> {
         let mut state = self.state.lock();
         state.collect();
-        if let Some(edges) = state.speaking.get_mut(&connection) {
-            std::mem::swap(edges, out);
-        }
+        state
+            .speaking
+            .get_mut(&connection)
+            .map(std::mem::take)
+            .unwrap_or_default()
     }
 
     pub fn playout_timing(&self, stream: u32) -> Option<PlayoutTiming> {

@@ -135,6 +135,11 @@ impl Microphone {
         self.sync_gate();
     }
 
+    pub fn reconnect(&mut self) {
+        self.resumed = false;
+        self.halt();
+    }
+
     pub fn set_canceller(&mut self, canceller: EchoCanceller) {
         if self.canceller == canceller {
             return;

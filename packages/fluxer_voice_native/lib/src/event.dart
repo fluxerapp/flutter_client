@@ -44,6 +44,7 @@ sealed class EngineEvent {
             ? null
             : _enumValue(EngineCloseReason.values, json['reason']),
       ),
+      'grant_expired' => EngineGrantExpiredEvent(connection: connection),
       'participant_joined' => EngineParticipantJoinedEvent(
         connection: connection,
         userId: userId,
@@ -153,6 +154,10 @@ class EngineStateEvent extends EngineConnectionEvent {
 
   final EngineConnectionState state;
   final EngineCloseReason? reason;
+}
+
+class EngineGrantExpiredEvent extends EngineConnectionEvent {
+  const EngineGrantExpiredEvent({required super.connection});
 }
 
 class EngineParticipantJoinedEvent extends EngineConnectionEvent {

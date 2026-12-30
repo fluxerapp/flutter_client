@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+mod recovery;
 mod video;
 
 use std::ffi::c_void;
@@ -91,10 +92,15 @@ struct Server {
     _turn: MutexGuard<'static, ()>,
     process: Child,
     http: SocketAddr,
+    quic: SocketAddr,
 }
 
 impl Server {
     fn start() -> Option<Self> {
+        Self::start_behind(None)
+    }
+
+    fn start_behind(public_port: Option<u16>) -> Option<Self> {
         let Ok(binary) = std::env::var(SERVER_ENV) else {
             eprintln!("skipped: {SERVER_ENV} is not set");
             return None;
@@ -116,7 +122,10 @@ impl Server {
             ("ADMIN_BIND", admin.to_string()),
             ("QUIC_BIND", quic.to_string()),
             ("QUIC_PUBLIC_HOST", "127.0.0.1".to_owned()),
-            ("QUIC_PUBLIC_PORT", quic.port().to_string()),
+            (
+                "QUIC_PUBLIC_PORT",
+                public_port.unwrap_or(quic.port()).to_string(),
+            ),
             ("DIRECT_ENABLED", "true".to_owned()),
             ("DIRECT_STUN_URLS", "stun:127.0.0.1:9".to_owned()),
         ];
@@ -137,25 +146,31 @@ impl Server {
             _turn: turn,
             process,
             http,
+            quic,
         })
     }
 
     fn start_direct() -> Option<Self> {
         let server = Self::start()?;
-        let path = "/_fluxer/v1/direct_set_node";
-        let body = json!({"enabled": true}).to_string();
+        server.control("direct_set_node", &json!({"enabled": true}));
+        Some(server)
+    }
+
+    fn control(&self, method: &str, body: &Value) {
+        let path = format!("/_fluxer/v1/{method}");
+        let body = body.to_string();
         let now = unix_now();
         let token = sign(&json!({
             "aud": "fluxer-voice-control",
             "exp": now + 30,
             "iat": now,
             "iss": KEY,
-            "jti": format!("direct-{now}"),
+            "jti": format!("{method}-{now}"),
             "method": "POST",
             "path": path,
             "sha256": STANDARD.encode(Sha256::digest(body.as_bytes())),
         }));
-        let mut stream = std::net::TcpStream::connect(server.http).expect("the voice server");
+        let mut stream = std::net::TcpStream::connect(self.http).expect("the voice server");
         write!(
             stream,
             "POST {path} HTTP/1.1\r\nHost: test\r\nAuthorization: Bearer {token}\r\n\
@@ -166,7 +181,6 @@ impl Server {
         let mut answer = String::new();
         let _ = stream.read_to_string(&mut answer);
         assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
-        Some(server)
     }
 
     #[cfg(unix)]
@@ -286,18 +300,20 @@ impl Proxy {
 }
 
 fn token(room: &Room, user: &str, session: &str) -> String {
+    static ISSUED: AtomicU32 = AtomicU32::new(0);
     let now = unix_now();
+    let issued = ISSUED.fetch_add(1, Ordering::Relaxed);
     let mut claims = json!({
         "aud": "fluxer-voice-connect",
         "cid": room.channel,
         "conn": session,
         "deaf": false,
         "entity_key": room.server_id,
-        "exp": now + 300,
+        "exp": now + room.token_seconds,
         "grants": room.grants,
         "iat": now,
         "iss": KEY,
-        "jti": format!("{user}-{session}-{}-{now}", room.name),
+        "jti": format!("{user}-{session}-{}-{now}-{issued}", room.name),
         "kind": room.kind,
         "media_caps": {
             "camera_max_framerate": 30,
@@ -330,6 +346,7 @@ struct Room {
     connection: &'static str,
     video: bool,
     direct: Option<Value>,
+    token_seconds: u64,
 }
 
 impl Room {
@@ -345,6 +362,7 @@ impl Room {
             connection: "voice",
             video: true,
             direct: None,
+            token_seconds: 300,
         }
     }
 
@@ -580,6 +598,7 @@ impl Client {
                 .send(1, MediaCommand::Opus(packet.clone()));
             thread::sleep(Duration::from_millis(20));
         }
+        self.engine.routes().send(1, MediaCommand::Opus(Vec::new()));
     }
 
     fn wait_heard(&mut self, other: &Client) {

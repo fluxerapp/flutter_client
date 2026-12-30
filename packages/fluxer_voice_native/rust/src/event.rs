@@ -123,6 +123,9 @@ pub enum Event {
         state: ConnectionState,
         reason: Option<CloseReason>,
     },
+    GrantExpired {
+        connection: ConnectionHandle,
+    },
     ParticipantJoined {
         connection: ConnectionHandle,
         #[serde(flatten)]

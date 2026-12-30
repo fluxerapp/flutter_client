@@ -140,6 +140,11 @@ impl Engine {
                     state.connections.retain(|_, open| open.call != connection);
                 }
             }
+            Command::RenewGrant {
+                connection,
+                endpoint,
+                token,
+            } => self.send(connection, |_| Control::Grant { endpoint, token }),
             Command::SetMicrophone(settings) => {
                 let mut state = self.routes.0.lock();
                 state.microphone = settings;

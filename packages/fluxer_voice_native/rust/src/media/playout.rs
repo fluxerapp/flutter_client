@@ -28,6 +28,7 @@ pub struct AudioFrame {
 }
 
 struct Remote {
+    ssrc: u32,
     stream: Option<u32>,
     channels: u16,
     last_arrival: Micros,
@@ -38,6 +39,7 @@ struct Remote {
 impl Default for Remote {
     fn default() -> Self {
         Self {
+            ssrc: 0,
             stream: None,
             channels: 0,
             last_arrival: Micros::ZERO,
@@ -54,7 +56,6 @@ pub struct Playout {
     members: HashSet<PeerConnection>,
     gains: HashMap<(u64, AudioSource), f32>,
     floor: Duration,
-    edges: Vec<(RemoteKey, bool)>,
     spent: Vec<Vec<u8>>,
 }
 
@@ -67,7 +68,6 @@ impl Playout {
             members: HashSet::new(),
             gains: HashMap::new(),
             floor: Duration::ZERO,
-            edges: Vec::new(),
             spent: Vec::with_capacity(SPENT_FRAMES_MAX),
         }
     }
@@ -91,6 +91,36 @@ impl Playout {
             {
                 self.hub.remove_stream(stream);
             }
+        }
+    }
+
+    pub fn clear(&mut self) -> Vec<RemoteKey> {
+        self.members.clear();
+        self.floor = Duration::ZERO;
+        let mut playing = Vec::new();
+        for (key, remote) in self.remotes.drain() {
+            if let Some(stream) = remote.stream {
+                self.hub.remove_stream(stream);
+                playing.push(key);
+            }
+        }
+        playing
+    }
+
+    pub fn set_ssrc(&mut self, key: RemoteKey, ssrc: u32) -> bool {
+        let remote = self.remotes.entry(key).or_default();
+        let known = std::mem::replace(&mut remote.ssrc, ssrc);
+        if known == 0 || known == ssrc {
+            return false;
+        }
+        remote.pending.clear();
+        remote.channels = 0;
+        match remote.stream.take() {
+            Some(stream) => {
+                self.hub.remove_stream(stream);
+                true
+            }
+            None => false,
         }
     }
 
@@ -254,11 +284,8 @@ impl Playout {
         }
     }
 
-    pub fn take_speaking(&mut self, mut each: impl FnMut(RemoteKey, bool)) {
-        self.hub.take_speaking(self.connection, &mut self.edges);
-        for (key, speaking) in self.edges.drain(..) {
-            each(key, speaking);
-        }
+    pub fn take_speaking(&self) -> Vec<(RemoteKey, bool)> {
+        self.hub.take_speaking(self.connection)
     }
 
     pub fn recycle(&mut self, session: &mut ClientSession) {

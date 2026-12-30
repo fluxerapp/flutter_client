@@ -70,6 +70,18 @@ impl Roster {
         true
     }
 
+    pub fn clear(&mut self) -> Vec<(PeerConnection, PerTrack<bool>)> {
+        self.early_audio.clear();
+        std::mem::take(&mut self.members)
+            .into_iter()
+            .map(|(peer, member)| (peer, PerTrack::new(|track| member.get(track).is_live())))
+            .collect()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.members.is_empty()
+    }
+
     pub fn leave(&mut self, peer: PeerConnection) -> bool {
         self.early_audio.remove(&peer);
         self.members.remove(&peer).is_some()

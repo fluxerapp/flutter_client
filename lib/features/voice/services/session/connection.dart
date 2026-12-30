@@ -903,6 +903,13 @@ class VoiceConnection {
       'connectionId=${event.connectionId}, region=${event.regionId}).',
     );
     _ctx.recovery.cancelDeferredServerDisconnect();
+    if (_ctx.engine.renewGrant(
+      event,
+      endpoint: endpoint,
+      channelId: resolvedChannelId,
+    )) {
+      return;
+    }
     _ctx.joinTiming?.mark('voice_server_update');
     _ctx.watchdogs.cancelConnectWatchdog();
     _ctx.watchdogs.armLiveKitConnectWatchdog(_ctx.connectGeneration);

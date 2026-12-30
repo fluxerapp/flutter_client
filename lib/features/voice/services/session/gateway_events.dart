@@ -324,10 +324,13 @@ class GatewayEvents {
   }
 
   void handleGatewayError(GatewayErrorEvent event) {
+    final bool asked =
+        _ctx.engine.isAwaitingGrant ||
+        (_reassertedConnectionId != null &&
+            _reassertedConnectionId == state.activeConnectionId);
     if (event.code == GatewayErrorCodes.voiceConnectionNotFound &&
         state.isConnected &&
-        _reassertedConnectionId != null &&
-        _reassertedConnectionId == state.activeConnectionId) {
+        asked) {
       _reassertedConnectionId = null;
       _ctx.recovery.rejoinUnderCurrentSession();
       return;

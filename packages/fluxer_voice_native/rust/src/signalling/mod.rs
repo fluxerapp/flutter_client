@@ -3,9 +3,11 @@
 mod close;
 mod direct;
 mod frame;
+mod health;
 mod outbox;
 mod payload;
 mod ready;
+mod recovery;
 mod roster;
 mod session;
 mod socket;

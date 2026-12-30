@@ -280,6 +280,12 @@ fn audio_ceiling(bps: u32) -> Option<u32> {
     (bps != 0).then(|| bps.clamp(AUDIO_CEILING_MIN_BPS, AUDIO_CEILING_MAX_BPS))
 }
 
+pub fn token_lifetime(token: &str) -> Option<Duration> {
+    let issued = token_claim(token, "iat")?.as_u64()?;
+    let expires = token_claim(token, "exp")?.as_u64()?;
+    Some(Duration::from_secs(expires.saturating_sub(issued)))
+}
+
 pub fn token_claim(token: &str, name: &str) -> Option<Value> {
     let claims = URL_SAFE_NO_PAD.decode(token.split('.').nth(1)?).ok()?;
     let mut claims: Value = serde_json::from_slice(&claims).ok()?;

@@ -45,6 +45,19 @@ class EngineGrant {
   final String sessionId;
   final bool stage;
   final bool receiveOnly;
+
+  EngineGrant renewed({required String endpoint, required String token}) =>
+      EngineGrant(
+        kind: kind,
+        endpoint: endpoint,
+        token: token,
+        serverId: serverId,
+        channelId: channelId,
+        userId: userId,
+        sessionId: sessionId,
+        stage: stage,
+        receiveOnly: receiveOnly,
+      );
 }
 
 const int _kScreenLane = 1 << 30;
@@ -221,6 +234,18 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
         'screen_connection': screenLaneOf(connection),
     });
     return connection;
+  }
+
+  void renewGrant(
+    int connection, {
+    required String endpoint,
+    required String token,
+  }) {
+    _send('renew_grant', <String, Object?>{
+      'connection': connection,
+      'endpoint': endpoint,
+      'token': token,
+    });
   }
 
   void disconnect(int connection) {

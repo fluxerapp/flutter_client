@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
@@ -42,6 +43,11 @@ class EngineLink {
   Ref get ref => _ctx.ref;
 
   String? _pendingToken;
+
+  EngineTransport? _awaitingGrant;
+
+  bool get isAwaitingGrant =>
+      _awaitingGrant != null && identical(_awaitingGrant, state.transport);
 
   bool get isConnecting => _pendingToken != null;
 
@@ -152,6 +158,53 @@ class EngineLink {
             VoiceOutputRoute.speaker,
       );
     }
+  }
+
+  bool renewGrant(
+    VoiceServerFluxerUpdateEvent event, {
+    required String endpoint,
+    required String channelId,
+  }) {
+    final EngineTransport? engine = state.engine;
+    if (isConnecting ||
+        engine == null ||
+        engine.connectionId != event.connectionId ||
+        engine.channelId != channelId ||
+        engine.call.state == EngineConnectionState.closed) {
+      return false;
+    }
+    _awaitingGrant = null;
+    engine.call.renewGrant(endpoint: endpoint, token: event.token);
+    state = state.copyWith(voiceServerEndpoint: endpoint);
+    return true;
+  }
+
+  Future<void> _askForGrant(EngineTransport transport, int attempt) async {
+    if (!_isCurrent(transport, attempt)) {
+      return;
+    }
+    _awaitingGrant = transport;
+    final bool online = await _ctx.recovery.waitForGateway();
+    if (!online || !_isCurrent(transport, attempt) || !isAwaitingGrant) {
+      return;
+    }
+    final VoiceState? self = _ctx.teardown.selfConnectionVoiceState();
+    talker.info('[Voice][Engine] Asking for a new grant.');
+    ref
+        .read(gatewayConnectionProvider)
+        .updateVoiceState(
+          GatewayVoiceStateUpdate(
+            guildId: state.guildId,
+            channelId: transport.channelId,
+            connectionId: transport.connectionId,
+            selfMute: _ctx.pendingSelfMute,
+            selfDeaf: _ctx.pendingSelfDeaf,
+            selfVideo: self?.selfVideo ?? transport.isCameraOn,
+            selfStream: self?.selfStream ?? transport.hasScreenShare,
+            isMobile: isFluxerNativeMobileOs,
+            renewsGrant: true,
+          ),
+        );
   }
 
   void applyDirectConsent() {
@@ -471,6 +524,9 @@ class _SessionObserver implements EngineCallObserver {
 
   @override
   void onReconnected() => _link._onReconnected(transport, _attempt);
+
+  @override
+  void onGrantExpired() => unawaited(_link._askForGrant(transport, _attempt));
 
   @override
   void onClosed(EngineCloseReason reason) =>

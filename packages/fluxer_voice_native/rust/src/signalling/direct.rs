@@ -127,6 +127,23 @@ impl Direct {
         direct
     }
 
+    pub fn restart(&mut self, claim: Option<Claim>) {
+        *self = Self {
+            claim,
+            consent: self.consent,
+            relay_only: self.relay_only,
+            consent_seq: self.consent_seq,
+            consent_dirty: self.consent_seq > 0,
+            published: self.published.take(),
+            ..Self::default()
+        };
+        self.push_consent();
+    }
+
+    pub fn has_links(&self) -> bool {
+        !self.links.is_empty()
+    }
+
     pub fn enabled(&self) -> bool {
         self.claim.is_some_and(|claim| claim.native)
     }

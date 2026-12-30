@@ -62,7 +62,7 @@ pub struct MediaThread {
 impl MediaThread {
     pub fn spawn(
         request: &ConnectRequest,
-        notices: UnboundedSender<MediaNotice>,
+        notices: UnboundedSender<(u32, MediaNotice)>,
         events: EventSink,
         hub: Arc<AudioHub>,
         video: VideoSink,

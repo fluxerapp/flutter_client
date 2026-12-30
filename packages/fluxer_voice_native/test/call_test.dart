@@ -279,6 +279,23 @@ void main() {
         'active': active,
       });
 
+  test('a new grant keeps the call and its camera', () async {
+    await call.startCamera('camera', settings);
+    backend.emit('grant_expired');
+    expect(observer.log, contains('grant_expired'));
+    call
+      ..renewGrant(endpoint: 'wss://next.example.com', token: 'next')
+      ..renewGrant(endpoint: 'wss://next.example.com', token: 'next');
+    final Map<String, Object?> sent = backend.sent('renew_grant').single;
+    expect(sent['connection'], 1);
+    expect(sent['endpoint'], 'wss://next.example.com');
+    expect(sent['token'], 'next');
+    expect(call.grant.token, 'next');
+    expect(call.grant.sessionId, 'self');
+    expect(backend.sent('disconnect'), isEmpty);
+    expect(host.log, isNot(contains('stopCapture:1')));
+  });
+
   test('audio waits for the phone audio session', () async {
     await call.close();
     host.hasAudioSession = true;
