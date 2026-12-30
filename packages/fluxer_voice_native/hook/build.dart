@@ -5,6 +5,7 @@ import 'package:hooks/hooks.dart';
 import 'package:path/path.dart' as p;
 
 import 'src/dependencies.dart';
+import 'src/ffmpeg.dart';
 import 'src/nasm.dart';
 import 'src/openssl.dart';
 import 'src/target.dart';
@@ -27,6 +28,10 @@ void main(List<String> args) async {
       shared: input.outputDirectoryShared,
     );
 
+    final FfmpegBuild? ffmpeg = target.isLinux
+        ? FfmpegBuild(crate: crate, voice: voice)
+        : null;
+
     await runTool(
       'cargo',
       <String>[
@@ -34,9 +39,9 @@ void main(List<String> args) async {
         '--release',
         '--locked',
         '--lib',
-        if (target.isWindows || target.isLinux) ...<String>[
+        if (target.features case final String features) ...<String>[
           '--features',
-          'desktop-video',
+          features,
         ],
         '--manifest-path',
         crate.resolve('Cargo.toml').toFilePath(),
@@ -49,6 +54,9 @@ void main(List<String> args) async {
         'CARGO_TARGET_DIR': cargoTarget.toFilePath(),
         'OPENSSL_ROOT_DIR': p.fromUri(openssl),
         'FLUXER_VOICE_DAVE_STATIC': '1',
+        'FLUXER_FFMPEG_DIR': ?await ffmpeg
+            ?.prefixFor(target, shared: input.outputDirectoryShared)
+            .then(p.fromUri),
         'NASM': ?await nasmFor(target, workingDirectory: fluxer),
       },
     );
@@ -68,8 +76,9 @@ void main(List<String> args) async {
         file: library,
       ),
     );
-    output.dependencies.addAll(
-      await buildDependencies(
+    output.dependencies.addAll(<Uri>{
+      ...?ffmpeg?.dependencies,
+      ...await buildDependencies(
         crate: crate,
         fluxer: fluxer,
         voice: voice,
@@ -80,6 +89,6 @@ void main(List<String> args) async {
         ),
         generated: <Uri>[cargoTarget, input.outputDirectoryShared],
       ),
-    );
+    });
   });
 }

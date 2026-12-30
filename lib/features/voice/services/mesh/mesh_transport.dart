@@ -641,6 +641,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceTransport {
   Future<void> setMicrophoneEnabled({
     required bool enabled,
     required AudioCaptureOptions options,
+    required EngineNoiseSuppression noiseSuppression,
     required double inputGain,
     required int? maxBitrate,
   }) async {
@@ -669,6 +670,7 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceTransport {
   @override
   Future<void> refreshMicrophone({
     required AudioCaptureOptions options,
+    required EngineNoiseSuppression noiseSuppression,
     required double inputGain,
   }) {
     return _microphoneQueue.run((_) async {
@@ -985,6 +987,12 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceTransport {
       }
     }
   }
+
+  @override
+  EngineVideoEncoder? get cameraEncoder => null;
+
+  @override
+  EngineVideoEncoder? get screenEncoder => null;
 
   @override
   Future<int?> roundTripMs() async {

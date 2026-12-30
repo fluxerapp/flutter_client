@@ -4,10 +4,18 @@ import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'connection_stats_provider.g.dart';
+
+typedef VoiceEncoders = ({
+  EngineVideoEncoder? camera,
+  EngineVideoEncoder? screen,
+});
+
+const VoiceEncoders kNoVoiceEncoders = (camera: null, screen: null);
 
 class VoiceConnectionStats {
   const VoiceConnectionStats({
@@ -18,6 +26,7 @@ class VoiceConnectionStats {
     this.jitterMs,
     this.sendBandwidthBps,
     this.receiveBandwidthBps,
+    this.encoders = kNoVoiceEncoders,
   });
 
   final int? currentLatencyMs;
@@ -27,6 +36,7 @@ class VoiceConnectionStats {
   final double? jitterMs;
   final double? sendBandwidthBps;
   final double? receiveBandwidthBps;
+  final VoiceEncoders encoders;
 
   Duration? get sessionDuration {
     final DateTime? start = connectedAt;
@@ -42,6 +52,7 @@ class VoiceConnectionStats {
     double? jitterMs,
     double? sendBandwidthBps,
     double? receiveBandwidthBps,
+    VoiceEncoders? encoders,
   }) {
     return VoiceConnectionStats(
       currentLatencyMs: currentLatencyMs ?? this.currentLatencyMs,
@@ -51,6 +62,7 @@ class VoiceConnectionStats {
       jitterMs: jitterMs ?? this.jitterMs,
       sendBandwidthBps: sendBandwidthBps ?? this.sendBandwidthBps,
       receiveBandwidthBps: receiveBandwidthBps ?? this.receiveBandwidthBps,
+      encoders: encoders ?? this.encoders,
     );
   }
 }
@@ -185,7 +197,14 @@ class VoiceConnectionStatsNotifier extends _$VoiceConnectionStatsNotifier {
         !identical(ref.read(voiceSessionProvider).transport, transport)) {
       return;
     }
-    _applySample(rtt: rtt, participantCount: transport.participantCount);
+    _applySample(
+      rtt: rtt,
+      participantCount: transport.participantCount,
+      encoders: (
+        camera: transport.cameraEncoder,
+        screen: transport.screenEncoder,
+      ),
+    );
   }
 
   void _refreshFromRoom(Room room) {
@@ -196,7 +215,11 @@ class VoiceConnectionStatsNotifier extends _$VoiceConnectionStatsNotifier {
     );
   }
 
-  void _applySample({required int? rtt, required int participantCount}) {
+  void _applySample({
+    required int? rtt,
+    required int participantCount,
+    VoiceEncoders encoders = kNoVoiceEncoders,
+  }) {
     if (!ref.mounted) {
       return;
     }
@@ -207,7 +230,8 @@ class VoiceConnectionStatsNotifier extends _$VoiceConnectionStatsNotifier {
     final int? latency = rtt ?? state.currentLatencyMs;
     final bool signalChanged =
         latency != state.currentLatencyMs ||
-        participantCount != state.participantCount;
+        participantCount != state.participantCount ||
+        encoders != state.encoders;
     if (!signalChanged) {
       return;
     }
@@ -222,6 +246,7 @@ class VoiceConnectionStatsNotifier extends _$VoiceConnectionStatsNotifier {
       currentLatencyMs: latency,
       latencyHistory: history,
       participantCount: participantCount,
+      encoders: encoders,
     );
   }
 

@@ -10500,6 +10500,30 @@ abstract class FluxerLocalizations {
   /// **'Receive'**
   String get voiceConnectionReceiveLabel;
 
+  /// Row label for the video codec that encodes the user's camera in the voice connection details popout.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera encoder'**
+  String get voiceConnectionCameraEncoderLabel;
+
+  /// Row label for the video codec that encodes the user's screen share in the voice connection details popout.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen encoder'**
+  String get voiceConnectionScreenEncoderLabel;
+
+  /// A video codec that is encoded by the graphics hardware. Codec is a name such as H.265.
+  ///
+  /// In en, this message translates to:
+  /// **'{codec} (hardware)'**
+  String voiceConnectionEncoderHardware(String codec);
+
+  /// A video codec that is encoded by the processor. Codec is a name such as VP8.
+  ///
+  /// In en, this message translates to:
+  /// **'{codec} (software)'**
+  String voiceConnectionEncoderSoftware(String codec);
+
   /// Placeholder when a voice connection stat is not available.
   ///
   /// In en, this message translates to:
@@ -18627,6 +18651,18 @@ abstract class FluxerLocalizations {
   /// **'Evens out your mic volume so you are not too quiet.'**
   String get audioAndVideoAutoGainControlDescription;
 
+  /// Toggle label for the reminder shown when the user talks with a muted microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn me if I talk while muted'**
+  String get audioAndVideoMutedSpeechLabel;
+
+  /// Description for the toggle that warns the user when they talk while muted.
+  ///
+  /// In en, this message translates to:
+  /// **'During calls, shows a reminder with an unmute button.'**
+  String get audioAndVideoMutedSpeechDescription;
+
   /// Noise suppression option for the noise gate backend.
   ///
   /// In en, this message translates to:
@@ -18656,6 +18692,24 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Recommended. Removes noise like typing and fans while you talk.'**
   String get audioAndVideoNoiseSuppressionRnnoiseDescription;
+
+  /// Explains the RNNoise noise suppression option on Apple devices, where the Apple option is recommended instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes noise like typing and fans while you talk.'**
+  String get audioAndVideoNoiseSuppressionRnnoiseAlternativeDescription;
+
+  /// Explains the Apple noise suppression option. Mic mode is the system feature with Standard, Voice Isolation and Wide Spectrum.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended. Your device removes the noise, and you can pick a mic mode during calls.'**
+  String get audioAndVideoNoiseSuppressionAppleDescription;
+
+  /// Shown when Apple noise suppression is selected while echo cancellation is off. RNNoise is another noise suppression option.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple noise suppression only works with echo cancellation on. Using RNNoise instead.'**
+  String get audioAndVideoNoiseSuppressionAppleNeedsEcho;
 
   /// Shown when the requested noise suppression backend failed. {requested} and {effective} are backend names such as RNNoise and WebRTC.
   ///
@@ -20432,6 +20486,42 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'VP8'**
   String get advancedSettingScreenShareCodecVp8;
+
+  /// No description provided for @advancedSettingScreenShareEncoderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Encoder path'**
+  String get advancedSettingScreenShareEncoderLabel;
+
+  /// No description provided for @advancedSettingScreenShareEncoderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Encoder preference for screen shares. Takes effect the next time you join voice.'**
+  String get advancedSettingScreenShareEncoderDescription;
+
+  /// No description provided for @advancedSettingScreenShareEncoderNoHardware.
+  ///
+  /// In en, this message translates to:
+  /// **'No hardware encoder was found on this device, so Prefer hardware works like Automatic.'**
+  String get advancedSettingScreenShareEncoderNoHardware;
+
+  /// No description provided for @advancedSettingScreenShareEncoderAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get advancedSettingScreenShareEncoderAutomatic;
+
+  /// No description provided for @advancedSettingScreenShareEncoderHardware.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer hardware'**
+  String get advancedSettingScreenShareEncoderHardware;
+
+  /// No description provided for @advancedSettingScreenShareEncoderSoftware.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer software'**
+  String get advancedSettingScreenShareEncoderSoftware;
 
   /// No description provided for @advancedSettingPauseScreenSharePreviewLabel.
   ///
@@ -32929,6 +33019,36 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Input profile'**
   String get voiceMenuInputProfile;
+
+  /// Name of the system microphone mode setting on iPhone, iPad and Mac. Opens the system picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Mic mode'**
+  String get voiceMicrophoneMode;
+
+  /// Apple microphone mode: standard voice processing. Use the name Apple uses in Control Center.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get voiceMicrophoneModeStandard;
+
+  /// Apple microphone mode that removes everything but the voice. Use the name Apple uses in Control Center.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Isolation'**
+  String get voiceMicrophoneModeVoiceIsolation;
+
+  /// Apple microphone mode that keeps the sounds around the user. Use the name Apple uses in Control Center.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide Spectrum'**
+  String get voiceMicrophoneModeWideSpectrum;
+
+  /// Reminder shown during a call when the user talks while muted. Has an Unmute button.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re talking, but your microphone is muted.'**
+  String get voiceMutedSpeech;
 
   /// Read-only microphone level meter in the voice settings menu.
   ///

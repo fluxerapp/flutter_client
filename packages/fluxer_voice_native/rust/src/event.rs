@@ -144,6 +144,12 @@ pub enum Event {
     LocalSpeaking {
         speaking: bool,
     },
+    MutedSpeech {
+        speaking: bool,
+    },
+    SystemProcessing {
+        active: bool,
+    },
     ParticipantVideo {
         connection: ConnectionHandle,
         #[serde(flatten)]
@@ -153,6 +159,11 @@ pub enum Event {
     Encrypted {
         connection: ConnectionHandle,
         code: Option<String>,
+    },
+    VideoEncoder {
+        connection: ConnectionHandle,
+        codec: u8,
+        hardware: bool,
     },
     Direct {
         connection: ConnectionHandle,

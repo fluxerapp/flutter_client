@@ -3,11 +3,13 @@ import 'dart:collection';
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_voice_native/src/client.dart';
+import 'package:fluxer_voice_native/src/codec.dart';
 import 'package:fluxer_voice_native/src/direct.dart';
 import 'package:fluxer_voice_native/src/event.dart';
 import 'package:fluxer_voice_native/src/host.dart';
 import 'package:fluxer_voice_native/src/microphone.dart';
 import 'package:fluxer_voice_native/src/participant.dart';
+import 'package:fluxer_voice_native/src/want.dart';
 
 abstract interface class EngineCallObserver {
   void onConnected();
@@ -52,15 +54,19 @@ class EngineCall extends ChangeNotifier {
   MicrophoneState _microphone = const MicrophoneState();
   Map<String, int> _cameraWants = const <String, int>{};
   List<EngineVideoWant> _sentWants = const <EngineVideoWant>[];
+  Timer? _wantsTimer;
   int? _audioUse;
   late bool _receiveOnly = grant.receiveOnly;
   bool _cameraOn = false;
+  EngineVideoEncoder? _cameraEncoder;
   bool _everConnected = false;
   bool _closed = false;
   String? _privacyCode;
   int? _roundTripMs;
   EngineDirect? _direct;
   EngineDirectConsent? _directConsent;
+  bool _isTalkingWhileMuted = false;
+  bool _usesSystemProcessing = false;
 
   int? get connection => _connection;
 
@@ -72,9 +78,15 @@ class EngineCall extends ChangeNotifier {
 
   int? get roundTripMs => _roundTripMs;
 
+  EngineVideoEncoder? get cameraEncoder => _cameraEncoder;
+
   EngineDirect? get direct => _direct;
 
   MicrophoneState get microphone => _microphone;
+
+  bool get isTalkingWhileMuted => _isTalkingWhileMuted;
+
+  bool get usesSystemProcessing => _usesSystemProcessing;
 
   late final Map<String, EngineParticipant> remote = UnmodifiableMapView(
     _remote,
@@ -151,7 +163,13 @@ class EngineCall extends ChangeNotifier {
     _sendCameraWants();
   }
 
+  void _scheduleCameraWants() {
+    _wantsTimer ??= Timer(kWantsDelay, _sendCameraWants);
+  }
+
   void _sendCameraWants() {
+    _wantsTimer?.cancel();
+    _wantsTimer = null;
     final int? connection = _connection;
     if (_closed || connection == null) {
       return;
@@ -159,10 +177,12 @@ class EngineCall extends ChangeNotifier {
     final List<EngineVideoWant> wants = <EngineVideoWant>[
       for (final MapEntry<String, int> want in _cameraWants.entries)
         if (_remote[want.key] case final EngineParticipant participant)
-          EngineVideoWant(
+          wantFor(
+            participant.camera,
             userId: participant.userId,
             sessionId: participant.sessionId,
             quality: want.value,
+            focused: want.value == kFullQuality,
           ),
     ];
     if (!listEquals(wants, _sentWants)) {
@@ -192,6 +212,7 @@ class EngineCall extends ChangeNotifier {
       return;
     }
     _cameraOn = false;
+    _cameraEncoder = null;
     if (!_closed) {
       _client.setVideoPublished(connection, published: false);
       notifyListeners();
@@ -243,8 +264,16 @@ class EngineCall extends ChangeNotifier {
         }
       case final EngineLocalSpeakingEvent event:
         _setSpeaking(local.sessionId, speaking: event.speaking);
+      case final EngineMutedSpeechEvent event:
+        _isTalkingWhileMuted = event.speaking;
+        notifyListeners();
+      case final EngineSystemProcessingEvent event:
+        _usesSystemProcessing = event.active;
+        notifyListeners();
       case final EngineEncryptedEvent event:
         _privacyCode = event.code;
+      case final EngineVideoEncoderEvent event:
+        _cameraEncoder = _cameraOn ? event.encoder : null;
       case final EngineDirectEvent event:
         _onDirect(event.direct);
       case final EngineStatsEvent event:
@@ -301,7 +330,7 @@ class EngineCall extends ChangeNotifier {
       participant.camera ??= _client.openVideo(
         event.connection,
         event.sessionId,
-      );
+      )..extent.addListener(_scheduleCameraWants);
     }
     notifyListeners();
   }
@@ -317,6 +346,7 @@ class EngineCall extends ChangeNotifier {
       return;
     }
     _closed = true;
+    _wantsTimer?.cancel();
     final int? connection = _connection;
     if (connection != null) {
       _client

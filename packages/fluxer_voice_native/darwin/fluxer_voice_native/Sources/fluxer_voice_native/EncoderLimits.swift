@@ -6,13 +6,17 @@ struct EncoderLimits: Equatable {
   var maxFramerate: Int
   var bitrate: Int
 
-  func size(for width: Int, _ height: Int) -> (width: Int, height: Int) {
-    let longEdge = Double(max(width, height))
+  func size(
+    for width: Int, _ height: Int, maxShortEdge: Int = 0, scale: Double = 1
+  ) -> (width: Int, height: Int) {
     let pixels = Double(width * height)
-    let edgeScale = maxLongEdge > 0 ? Double(maxLongEdge) / longEdge : 1
+    let edgeScale = { (limit: Int, edge: Int) in limit > 0 ? Double(limit) / Double(edge) : 1 }
     let pixelScale = maxPixels > 0 ? (Double(maxPixels) / pixels).squareRoot() : 1
-    let scale = min(1, edgeScale, pixelScale)
-    let even = { (value: Int) in max(2, Int(Double(value) * scale) / 2 * 2) }
+    let fitted =
+      min(
+        1, edgeScale(maxLongEdge, max(width, height)), edgeScale(maxShortEdge, min(width, height)),
+        pixelScale) * scale
+    let even = { (value: Int) in max(16, Int(Double(value) * fitted) / 2 * 2) }
     return (even(width), even(height))
   }
 

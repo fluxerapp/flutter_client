@@ -141,6 +141,20 @@ class FakeHost implements EngineHost {
   }
 }
 
+const List<EngineCodecSupport> testVideoCodecs = <EngineCodecSupport>[
+  EngineCodecSupport(
+    EngineVideoCodec.vp8,
+    softwareEncoder: true,
+    softwareDecoder: true,
+  ),
+  EngineCodecSupport(EngineVideoCodec.vp9, softwareDecoder: true),
+  EngineCodecSupport(
+    EngineVideoCodec.h264,
+    hardwareEncoder: true,
+    hardwareDecoder: true,
+  ),
+];
+
 class FakeStreamGateway implements EngineStreamGateway {
   final List<String> log = <String>[];
   bool online = true;

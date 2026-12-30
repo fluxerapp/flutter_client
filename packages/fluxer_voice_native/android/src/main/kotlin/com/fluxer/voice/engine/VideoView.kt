@@ -1,6 +1,7 @@
 package com.fluxer.voice.engine
 
 import android.media.MediaCodec
+import android.media.MediaCodecInfo
 import android.media.MediaFormat
 import android.os.Build
 import android.os.Handler
@@ -16,6 +17,7 @@ internal class VideoView(
     val sessionId: String,
     private val producer: TextureRegistry.SurfaceProducer,
     private val library: EngineLibrary,
+    private val displayGrid: DisplayGrid,
     private val sizeChanged: (Long, Int, Int) -> Unit,
 ) {
     private class Input(
@@ -32,6 +34,10 @@ internal class VideoView(
     private val free = ArrayDeque<Int>()
     private var surface = producer.surface
     private var codec: MediaCodec? = null
+    private var kind = VideoCodec.H264
+    private var hardware = false
+    private var decoders = emptyList<MediaCodecInfo>()
+    private var failures = 0
     private var size = VideoSize(0, 0)
     private var needsKeyframe = true
     private var closed = false
@@ -55,17 +61,26 @@ internal class VideoView(
         }
 
     init {
+        displayGrid.enter()
         producer.setCallback(surfaceListener)
         requestKeyframe()
     }
 
     fun receive(
+        kind: VideoCodec,
         data: ByteArray,
         keyframe: Boolean,
     ) {
         handler.post {
             if (closed || surfaceLost || (needsKeyframe && !keyframe)) {
                 return@post
+            }
+            if (kind != this.kind || decoders.isEmpty()) {
+                if (!keyframe) {
+                    requestKeyframe()
+                    return@post
+                }
+                use(kind)
             }
             if (waiting.size >= WAITING_FRAMES_MAX) {
                 waiting.clear()
@@ -86,6 +101,7 @@ internal class VideoView(
     fun close() {
         handler.post {
             closed = true
+            displayGrid.leave()
             closeCodec()
             thread.quitSafely()
             main.post {
@@ -103,10 +119,18 @@ internal class VideoView(
         }
     }
 
+    private fun use(next: VideoCodec) {
+        closeCodec()
+        kind = next
+        decoders = CodecCatalog.decoders(next)
+        failures = 0
+    }
+
     private fun open(): Boolean {
+        val decoder = decoders.firstOrNull() ?: return false
         val format =
             MediaFormat.createVideoFormat(
-                MediaFormat.MIMETYPE_VIDEO_AVC,
+                kind.mime,
                 INITIAL_WIDTH,
                 INITIAL_HEIGHT,
             )
@@ -116,16 +140,31 @@ internal class VideoView(
             format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
         }
         return try {
-            val next = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+            val next = MediaCodec.createByCodecName(decoder.name)
             codec = next
+            hardware = CodecCatalog.isHardware(decoder)
             next.setCallback(callback, handler)
             surface = producer.surface
             next.configure(format, surface, null, 0)
             next.start()
             true
-        } catch (_: Exception) {
+        } catch (error: Exception) {
             closeCodec()
+            countFailure(error)
             false
+        }
+    }
+
+    private fun countFailure(error: Exception) {
+        failures++
+        if (failures < FAILURES_MAX) {
+            return
+        }
+        failures = 0
+        if (decoders.size > 1) {
+            decoders = decoders.drop(1)
+        } else if (!isShortage(error)) {
+            library.codecFailed(connection, kind, encodes = false)
         }
     }
 
@@ -146,6 +185,21 @@ internal class VideoView(
         closeCodec()
         if (!closed) {
             requestKeyframe()
+        }
+    }
+
+    private fun show(
+        shown: MediaCodec,
+        index: Int,
+        hasPicture: Boolean,
+    ) {
+        if (shown !== codec) {
+            return
+        }
+        try {
+            shown.releaseOutputBuffer(index, hasPicture)
+        } catch (_: IllegalStateException) {
+            restart()
         }
     }
 
@@ -196,11 +250,12 @@ internal class VideoView(
                 if (codec !== this@VideoView.codec) {
                     return
                 }
-                try {
-                    codec.releaseOutputBuffer(index, info.size > 0)
-                } catch (_: IllegalStateException) {
-                    restart()
-                    return
+                val hasPicture = info.size > 0
+                val delay = displayGrid.delayAt(SystemClock.uptimeMillis())
+                if (delay > 0) {
+                    handler.postDelayed({ show(codec, index, hasPicture) }, delay)
+                } else {
+                    show(codec, index, hasPicture)
                 }
                 val micros =
                     SystemClock.elapsedRealtimeNanos() / NANOS_PER_MICRO - info.presentationTimeUs
@@ -210,7 +265,9 @@ internal class VideoView(
                     size.width,
                     size.height,
                     micros.coerceIn(0, Int.MAX_VALUE.toLong()).toInt(),
+                    hardware,
                 )
+                failures = 0
             }
 
             override fun onOutputFormatChanged(
@@ -242,6 +299,7 @@ internal class VideoView(
                 error: MediaCodec.CodecException,
             ) {
                 if (codec === this@VideoView.codec) {
+                    countFailure(error)
                     restart()
                 }
             }
@@ -249,11 +307,19 @@ internal class VideoView(
 
     private companion object {
         const val WAITING_FRAMES_MAX = 30
+        const val FAILURES_MAX = 2
         const val RETRY_MILLIS = 1_000L
         const val INITIAL_WIDTH = 1_280
         const val INITIAL_HEIGHT = 720
         const val INPUT_BYTES_MAX = 2_000_000
         const val NANOS_PER_MICRO = 1_000L
+
+        fun isShortage(error: Exception): Boolean =
+            error is MediaCodec.CodecException &&
+                (
+                    error.errorCode == MediaCodec.CodecException.ERROR_INSUFFICIENT_RESOURCE ||
+                        error.errorCode == MediaCodec.CodecException.ERROR_RECLAIMED
+                )
 
         fun visibleSize(format: MediaFormat): VideoSize {
             fun span(

@@ -11,12 +11,15 @@ case "$(uname -s)" in
     fi
     "${sudo[@]}" apt-get update
     "${sudo[@]}" apt-get install -y --no-install-recommends \
-      clang cmake libasound2-dev libclang-dev libpipewire-0.3-dev make nasm perl pkg-config
+      clang cmake curl libasound2-dev libclang-dev libdrm-dev libpipewire-0.3-dev \
+      libva-dev make nasm perl pkg-config xz-utils
     ;;
   Darwin)
-    if ! command -v cmake >/dev/null 2>&1; then
-      brew install cmake
-    fi
+    for tool in cmake nasm; do
+      if ! command -v "$tool" >/dev/null 2>&1; then
+        brew install "$tool"
+      fi
+    done
     ;;
   MINGW* | MSYS*)
     if [[ ! -x "/c/Program Files/NASM/nasm.exe" ]]; then

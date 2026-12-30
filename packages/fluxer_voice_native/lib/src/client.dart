@@ -2,13 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_voice_native/src/backend.dart';
+import 'package:fluxer_voice_native/src/codec.dart';
 import 'package:fluxer_voice_native/src/direct.dart';
 import 'package:fluxer_voice_native/src/event.dart';
 import 'package:fluxer_voice_native/src/host.dart';
 import 'package:fluxer_voice_native/src/microphone.dart';
 import 'package:fluxer_voice_native/src/native/engine.dart';
+import 'package:fluxer_voice_native/src/probe.dart';
 import 'package:fluxer_voice_native/src/sound.dart';
 import 'package:fluxer_voice_native/src/video.dart';
+import 'package:fluxer_voice_native/src/want.dart';
 
 enum EngineConnectionKind {
   voice('voice'),
@@ -44,40 +47,7 @@ class EngineGrant {
   final bool receiveOnly;
 }
 
-const int _kCameraBitrate = 2500000;
-const int _kCameraFramerate = 30;
-const int _kScreenBitrate = 9000000;
-const int _kScreenFramerate = 60;
 const int _kScreenLane = 1 << 30;
-
-@immutable
-class EngineVideoWant {
-  const EngineVideoWant({
-    required this.userId,
-    required this.sessionId,
-    required this.quality,
-  });
-
-  final String userId;
-  final String sessionId;
-  final int quality;
-
-  @override
-  bool operator ==(Object other) =>
-      other is EngineVideoWant &&
-      other.userId == userId &&
-      other.sessionId == sessionId &&
-      other.quality == quality;
-
-  @override
-  int get hashCode => Object.hash(userId, sessionId, quality);
-
-  Map<String, Object?> toJson() => <String, Object?>{
-    'user_id': userId,
-    'session_id': sessionId,
-    'quality': quality,
-  };
-}
 
 class EngineSound {
   EngineSound._(this._client, this._id);
@@ -98,7 +68,11 @@ class EngineSound {
 
 class EngineClient implements EngineHostListener, EngineVideoViews {
   @visibleForTesting
-  EngineClient(this._backend, this._host) {
+  EngineClient(
+    this._backend,
+    this._host, {
+    this.videoCodecs = const <EngineCodecSupport>[],
+  }) {
     _host.setListener(this);
     _subscription = _backend.events.listen((Map<String, Object?> json) {
       final EngineEvent? event = EngineEvent.parse(json);
@@ -138,12 +112,19 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
     if (engine == null) {
       return null;
     }
-    await host.attach(engine.address);
-    return EngineClient(engine, host);
+    try {
+      await host.attach(engine.address);
+    } on Object {
+      engine.dispose();
+      rethrow;
+    }
+    return EngineClient(engine, host, videoCodecs: await deviceVideoCodecs());
   }
 
   final EngineBackend _backend;
   final EngineHost _host;
+  final List<EngineCodecSupport> videoCodecs;
+  EngineEncoderPreference screenEncoder = EngineEncoderPreference.automatic;
   final Map<int, EngineVideo> _views = <int, EngineVideo>{};
   final Map<int, (int, int)> _earlySizes = <int, (int, int)>{};
   final StreamController<EngineEvent> _events =
@@ -234,13 +215,10 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
       'session_id': grant.sessionId,
       'stage': grant.stage,
       'receive_only': grant.receiveOnly,
-      'decodable_codecs': const <String>['H264'],
-      'encodable_codecs': const <String>['H264'],
-      'video_offers': _offers(grant.kind),
-      if (grant.kind == EngineConnectionKind.voice) ...<String, Object?>{
+      'video_codecs': videoCodecs.offered(screenEncoder),
+      'screen_encoder': screenEncoder.name,
+      if (grant.kind == EngineConnectionKind.voice)
         'screen_connection': screenLaneOf(connection),
-        'screen_offers': _offers(EngineConnectionKind.streamPublish),
-      },
     });
     return connection;
   }
@@ -367,23 +345,3 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
     await _events.close();
   }
 }
-
-List<Map<String, Object?>> _offers(EngineConnectionKind kind) => switch (kind) {
-  EngineConnectionKind.streamWatch => const <Map<String, Object?>>[],
-  EngineConnectionKind.voice => const <Map<String, Object?>>[
-    <String, Object?>{
-      'rid': '100',
-      'quality': 100,
-      'max_bitrate': _kCameraBitrate,
-      'max_framerate': _kCameraFramerate,
-    },
-  ],
-  EngineConnectionKind.streamPublish => const <Map<String, Object?>>[
-    <String, Object?>{
-      'rid': 's100',
-      'quality': 100,
-      'max_bitrate': _kScreenBitrate,
-      'max_framerate': _kScreenFramerate,
-    },
-  ],
-};

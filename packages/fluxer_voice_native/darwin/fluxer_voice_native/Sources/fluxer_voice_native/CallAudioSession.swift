@@ -4,6 +4,7 @@
 
   final class CallAudioSession: NSObject, RTCAudioSessionDelegate {
     private static let retryInterval: TimeInterval = 2
+    private static let bufferDuration: TimeInterval = 0.02
 
     private let session = RTCAudioSession.sharedInstance()
     private let queue = DispatchQueue(label: "com.fluxer.voice.call-audio", qos: .userInitiated)
@@ -54,6 +55,7 @@
         options: speaker
           ? [.allowBluetoothHFP, .allowBluetoothA2DP, .defaultToSpeaker]
           : [.allowBluetoothHFP, .allowBluetoothA2DP])
+      try? session.setPreferredIOBufferDuration(Self.bufferDuration)
     }
 
     private func activate() -> Bool {

@@ -8411,6 +8411,32 @@
   "@voiceConnectionReceiveLabel": {
     "description": "Row label for inbound bandwidth in the voice connection details popout."
   },
+  "voiceConnectionCameraEncoderLabel": "Camera encoder",
+  "@voiceConnectionCameraEncoderLabel": {
+    "description": "Row label for the video codec that encodes the user's camera in the voice connection details popout."
+  },
+  "voiceConnectionScreenEncoderLabel": "Screen encoder",
+  "@voiceConnectionScreenEncoderLabel": {
+    "description": "Row label for the video codec that encodes the user's screen share in the voice connection details popout."
+  },
+  "voiceConnectionEncoderHardware": "{codec} (hardware)",
+  "@voiceConnectionEncoderHardware": {
+    "description": "A video codec that is encoded by the graphics hardware. Codec is a name such as H.265.",
+    "placeholders": {
+      "codec": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceConnectionEncoderSoftware": "{codec} (software)",
+  "@voiceConnectionEncoderSoftware": {
+    "description": "A video codec that is encoded by the processor. Codec is a name such as VP8.",
+    "placeholders": {
+      "codec": {
+        "type": "String"
+      }
+    }
+  },
   "voiceConnectionUnavailable": "—",
   "@voiceConnectionUnavailable": {
     "description": "Placeholder when a voice connection stat is not available."
@@ -14601,6 +14627,14 @@
   "@audioAndVideoAutoGainControlDescription": {
     "description": "Description for automatic gain control toggle."
   },
+  "audioAndVideoMutedSpeechLabel": "Warn me if I talk while muted",
+  "@audioAndVideoMutedSpeechLabel": {
+    "description": "Toggle label for the reminder shown when the user talks with a muted microphone."
+  },
+  "audioAndVideoMutedSpeechDescription": "During calls, shows a reminder with an unmute button.",
+  "@audioAndVideoMutedSpeechDescription": {
+    "description": "Description for the toggle that warns the user when they talk while muted."
+  },
   "audioAndVideoNoiseSuppressionGateLabel": "Noise gate",
   "@audioAndVideoNoiseSuppressionGateLabel": {
     "description": "Noise suppression option for the noise gate backend."
@@ -14620,6 +14654,18 @@
   "audioAndVideoNoiseSuppressionRnnoiseDescription": "Recommended. Removes noise like typing and fans while you talk.",
   "@audioAndVideoNoiseSuppressionRnnoiseDescription": {
     "description": "Explains the RNNoise noise suppression option."
+  },
+  "audioAndVideoNoiseSuppressionRnnoiseAlternativeDescription": "Removes noise like typing and fans while you talk.",
+  "@audioAndVideoNoiseSuppressionRnnoiseAlternativeDescription": {
+    "description": "Explains the RNNoise noise suppression option on Apple devices, where the Apple option is recommended instead."
+  },
+  "audioAndVideoNoiseSuppressionAppleDescription": "Recommended. Your device removes the noise, and you can pick a mic mode during calls.",
+  "@audioAndVideoNoiseSuppressionAppleDescription": {
+    "description": "Explains the Apple noise suppression option. Mic mode is the system feature with Standard, Voice Isolation and Wide Spectrum."
+  },
+  "audioAndVideoNoiseSuppressionAppleNeedsEcho": "Apple noise suppression only works with echo cancellation on. Using RNNoise instead.",
+  "@audioAndVideoNoiseSuppressionAppleNeedsEcho": {
+    "description": "Shown when Apple noise suppression is selected while echo cancellation is off. RNNoise is another noise suppression option."
   },
   "audioAndVideoNoiseSuppressionFallback": "{requested} could not start. Using {effective} instead.",
   "@audioAndVideoNoiseSuppressionFallback": {
@@ -15720,6 +15766,12 @@
   "advancedSettingScreenShareCodecVp9": "VP9",
   "advancedSettingScreenShareCodecH264": "H.264",
   "advancedSettingScreenShareCodecVp8": "VP8",
+  "advancedSettingScreenShareEncoderLabel": "Encoder path",
+  "advancedSettingScreenShareEncoderDescription": "Encoder preference for screen shares. Takes effect the next time you join voice.",
+  "advancedSettingScreenShareEncoderNoHardware": "No hardware encoder was found on this device, so Prefer hardware works like Automatic.",
+  "advancedSettingScreenShareEncoderAutomatic": "Automatic",
+  "advancedSettingScreenShareEncoderHardware": "Prefer hardware",
+  "advancedSettingScreenShareEncoderSoftware": "Prefer software",
   "advancedSettingPauseScreenSharePreviewLabel": "Pause my screen share preview in the background",
   "advancedSettingHideStreamPreviewLabel": "Hide my stream preview thumbnail",
   "advancedSettingDeveloperModeLabel": "Enable developer mode",
@@ -24754,6 +24806,26 @@
   "voiceMenuInputProfile": "Input profile",
   "@voiceMenuInputProfile": {
     "description": "Voice settings menu submenu for the microphone processing profile."
+  },
+  "voiceMicrophoneMode": "Mic mode",
+  "@voiceMicrophoneMode": {
+    "description": "Name of the system microphone mode setting on iPhone, iPad and Mac. Opens the system picker."
+  },
+  "voiceMicrophoneModeStandard": "Standard",
+  "@voiceMicrophoneModeStandard": {
+    "description": "Apple microphone mode: standard voice processing. Use the name Apple uses in Control Center."
+  },
+  "voiceMicrophoneModeVoiceIsolation": "Voice Isolation",
+  "@voiceMicrophoneModeVoiceIsolation": {
+    "description": "Apple microphone mode that removes everything but the voice. Use the name Apple uses in Control Center."
+  },
+  "voiceMicrophoneModeWideSpectrum": "Wide Spectrum",
+  "@voiceMicrophoneModeWideSpectrum": {
+    "description": "Apple microphone mode that keeps the sounds around the user. Use the name Apple uses in Control Center."
+  },
+  "voiceMutedSpeech": "You're talking, but your microphone is muted.",
+  "@voiceMutedSpeech": {
+    "description": "Reminder shown during a call when the user talks while muted. Has an Unmute button."
   },
   "voiceMenuInputLevel": "Input level",
   "@voiceMenuInputLevel": {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use fluxer_voice_client_core::{
-    LimitsAck, MediaReceiveBudget, PeerConnection, ReceiveReport, VideoTrack,
+    LimitsAck, MediaReceiveBudget, PeerConnection, ReceiveReport, VideoRtpCodec, VideoTrack,
 };
 use fluxer_voice_protocol::qos::{MediaReceiveReport, MediaReceiveReportEntry};
 use fluxer_voice_protocol::signalling::{
@@ -13,8 +13,11 @@ use serde_json::{Value, json};
 
 use super::ready::{self, Ready};
 use super::roster::{self, VideoLayer};
-use crate::command::{ConnectRequest, ConnectionKind, VideoOffer};
+use crate::command::{ConnectRequest, ConnectionKind};
 use crate::tracks::source_name;
+use crate::video::codec::CodecSet;
+use crate::video::offer::offers;
+use crate::video::publisher::{Backup, TrackCodecs};
 
 #[derive(Deserialize)]
 pub struct Transition {
@@ -32,6 +35,31 @@ pub struct PrepareEpoch {
 pub struct Description {
     pub media_session_id: String,
     pub dave_protocol_version: u16,
+    #[serde(flatten)]
+    pub codecs: NamedCodecs,
+}
+
+#[derive(Default, Deserialize)]
+pub struct NamedCodecs {
+    #[serde(default)]
+    video_codec: Option<String>,
+    #[serde(default)]
+    backup_video_codec: Option<String>,
+    #[serde(default)]
+    backup_video_quality: Option<u8>,
+}
+
+impl NamedCodecs {
+    pub fn track_codecs(&self) -> Option<TrackCodecs> {
+        let codec = VideoRtpCodec::from_protocol_name(self.video_codec.as_deref()?)?;
+        let backup = self
+            .backup_video_codec
+            .as_deref()
+            .and_then(VideoRtpCodec::from_protocol_name)
+            .zip(self.backup_video_quality)
+            .map(|(codec, quality)| Backup { codec, quality });
+        Some(TrackCodecs { codec, backup })
+    }
 }
 
 #[derive(Deserialize)]
@@ -86,28 +114,15 @@ impl Video {
     }
 }
 
-fn offers(track: VideoTrack, offers: &[VideoOffer]) -> impl Iterator<Item = Value> {
-    let kind = match track {
-        VideoTrack::Camera => "video",
-        VideoTrack::Screen => "screen",
+pub fn identify(request: &ConnectRequest, codecs: &CodecSet, direct: bool) -> Value {
+    let negotiates_limits = ready::token_claim(&request.token, "qos").is_some();
+    let mut streams = match request.kind {
+        ConnectionKind::StreamWatch => Vec::new(),
+        kind => offers(kind.track(), codecs, negotiates_limits),
     };
-    offers.iter().map(move |offer| {
-        json!({
-            "type": kind,
-            "rid": offer.rid,
-            "quality": offer.quality,
-            "active": true,
-            "max_bitrate": offer.max_bitrate,
-            "max_framerate": offer.max_framerate,
-        })
-    })
-}
-
-pub fn identify(request: &ConnectRequest, direct: bool) -> Value {
-    let mut streams: Vec<Value> = offers(request.kind.track(), &request.video_offers).collect();
     let mut features = VOICE_SESSION_FEATURES.to_vec();
     if direct {
-        streams.extend(offers(VideoTrack::Screen, &request.screen_offers));
+        streams.extend(offers(VideoTrack::Screen, codecs, negotiates_limits));
         features.push(VOICE_FEATURE_DIRECT);
     }
     let mut payload = json!({
@@ -121,19 +136,23 @@ pub fn identify(request: &ConnectRequest, direct: bool) -> Value {
         "max_dave_protocol_version": VOICE_DAVE_PROTOCOL_VERSION,
         "features": features,
     });
-    if ready::token_claim(&request.token, "qos").is_some() {
+    if negotiates_limits {
         payload["qos_limits"] = json!(VOICE_QOS_LIMITS_VERSION);
     }
     payload
 }
 
-pub fn video(ready: &Ready, kind: ConnectionKind, track: VideoTrack, published: bool) -> Value {
-    let mut layers: Vec<&VideoLayer> = ready
-        .granted(track)
-        .filter(|layer| published && layer.rid != VOICE_CAMERA_BACKUP_RID)
-        .collect();
+pub fn video(
+    ready: &Ready,
+    kind: ConnectionKind,
+    track: VideoTrack,
+    published: bool,
+    backup: bool,
+) -> Value {
+    let is_backup = |layer: &VideoLayer| layer.rid == VOICE_CAMERA_BACKUP_RID;
+    let mut layers: Vec<&VideoLayer> = ready.granted(track).filter(|_| published).collect();
     layers.sort_by_key(|layer| layer.quality);
-    let top = layers.last();
+    let top = layers.iter().rev().find(|layer| !is_backup(layer));
     let mut payload = json!({
         "audio_ssrc": ready.audio_ssrc(kind, track),
         "video_ssrc": top.map_or(0, |layer| layer.ssrc),
@@ -147,7 +166,7 @@ pub fn video(ready: &Ready, kind: ConnectionKind, track: VideoTrack, published: 
                     "ssrc": layer.ssrc,
                     "rtx_ssrc": layer.rtx_ssrc,
                     "quality": layer.quality,
-                    "active": layer.active,
+                    "active": if is_backup(layer) { backup } else { layer.active },
                 })
             })
             .collect::<Vec<_>>(),

@@ -22,6 +22,7 @@ class CaptureSettings {
     required this.maxFramerate,
     required this.bitrate,
     required this.shareAudio,
+    required this.screen,
     this.audioTrackId,
   });
 
@@ -29,6 +30,7 @@ class CaptureSettings {
   int maxFramerate;
   int bitrate;
   bool shareAudio;
+  bool screen;
   String? audioTrackId;
 }
 
@@ -46,9 +48,28 @@ class VideoSnapshot {
   Uint8List pixels;
 }
 
+class VideoCodecSupport {
+  VideoCodecSupport({
+    required this.codec,
+    required this.hardwareEncoder,
+    required this.softwareEncoder,
+    required this.hardwareDecoder,
+    required this.softwareDecoder,
+  });
+
+  int codec;
+  bool hardwareEncoder;
+  bool softwareEncoder;
+  bool hardwareDecoder;
+  bool softwareDecoder;
+}
+
 @HostApi()
 abstract class EngineHostApi {
   bool prepare();
+
+  @async
+  List<VideoCodecSupport> videoCodecs();
 
   void attach(int engine);
 

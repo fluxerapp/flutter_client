@@ -7,6 +7,8 @@ mod android_audio;
 mod audio;
 #[cfg(all(test, feature = "virtual-audio"))]
 mod call_test;
+#[cfg(feature = "vpx")]
+mod codecs;
 mod command;
 #[cfg(feature = "desktop-video")]
 mod desktop;

@@ -9,5 +9,6 @@ mod ready;
 mod roster;
 mod session;
 mod socket;
+mod want;
 
 pub use session::{Control, Session, SessionConfig};

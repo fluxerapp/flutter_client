@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use base64::Engine;
 use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
+use fluxer_voice_client_core::send::ladder::{is_camera_backup_layer, layer_for_rid};
 use fluxer_voice_client_core::session::{AUDIO_CEILING_MAX_BPS, AUDIO_CEILING_MIN_BPS};
 use fluxer_voice_client_core::transport::quinn::QuinnTarget;
 use fluxer_voice_client_core::{
@@ -12,14 +13,13 @@ use fluxer_voice_client_core::{
     LayerLimit, LocalMember, MediaProtection, PeerConnection, SinkWant, SourceLimit,
     SsrcAssignment, SsrcKind, VideoTrack, VoiceQosNegotiation,
 };
-use fluxer_voice_protocol::media_contract::VOICE_VIDEO_CODECS;
 use fluxer_voice_protocol::qos::{MediaLimits, QosDegradation};
 use fluxer_voice_protocol::quic::endpoint::QuicTlsAuthentication;
 use fluxer_voice_protocol::signalling::VoiceMediaSource;
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::Value;
 
-use super::roster::{VideoLayer, layer_assignments};
+use super::roster::{VideoLayer, layer_ssrcs};
 use crate::command::{ConnectRequest, ConnectionKind};
 use crate::media::{MediaPlan, OwnedLimits};
 use crate::tracks::{TRACKS, audio_source, screen_audio_ssrc, source_name};
@@ -34,6 +34,10 @@ pub struct StreamGrant {
     pub layer: VideoLayer,
     pub max_bitrate: u32,
     pub max_framerate: u32,
+    #[serde(default)]
+    pub max_pixels: Option<u64>,
+    #[serde(default)]
+    pub max_long_edge: Option<u32>,
 }
 
 #[derive(Deserialize)]
@@ -72,7 +76,7 @@ impl Ready {
                 std::iter::once(audio).chain(self.layers(track))
             })
             .collect();
-        let grants: Vec<LayerGrant> = ssrcs
+        let layers: Vec<LayerLimit> = ssrcs
             .iter()
             .filter_map(|assignment| {
                 let SsrcKind::Video { track, layer } = assignment.kind else {
@@ -82,14 +86,20 @@ impl Ready {
                     .streams
                     .iter()
                     .find(|grant| grant.layer.ssrc == assignment.ssrc)?;
-                Some(LayerGrant {
-                    track,
-                    layer,
-                    max_bitrate_bps: grant.max_bitrate,
-                    max_framerate: grant.max_framerate,
+                Some(LayerLimit {
+                    grant: LayerGrant {
+                        track,
+                        layer,
+                        max_bitrate_bps: grant.max_bitrate,
+                        max_framerate: grant.max_framerate,
+                    },
+                    max_pixels: grant.max_pixels.filter(|pixels| *pixels > 0),
+                    max_long_edge: grant.max_long_edge.filter(|edge| *edge > 0),
+                    active: grant.layer.active || is_camera_backup_layer(track, layer),
                 })
             })
             .collect();
+        let grants: Vec<LayerGrant> = layers.iter().map(|limit| limit.grant).collect();
         let token = ConnectToken::from_slice(&STANDARD.decode(&self.connect_token).ok()?).ok()?;
         let protection = if request.stage {
             MediaProtection::Transport
@@ -118,6 +128,7 @@ impl Ready {
                 packet_priority: true,
             },
             config,
+            layers,
             qos: self.qos(),
         })
     }
@@ -150,7 +161,13 @@ impl Ready {
     }
 
     pub fn layers(&self, track: VideoTrack) -> Vec<SsrcAssignment> {
-        layer_assignments(track, self.granted(track))
+        self.granted(track)
+            .filter_map(|granted| Some((granted, layer_for_rid(track, &granted.rid)?)))
+            .filter(|(granted, layer)| {
+                granted.active || self.qos_limits.is_some() || is_camera_backup_layer(track, *layer)
+            })
+            .flat_map(|(granted, layer)| layer_ssrcs(track, granted, layer))
+            .collect()
     }
 
     pub fn own_sink_wants(&self, wants: &Value) -> Vec<SinkWant> {
@@ -164,7 +181,8 @@ impl Ready {
                     quality: u8::try_from(quality).ok()?,
                     pixel_count: wants
                         .get("pixelCounts")
-                        .and_then(|pixels| pixels.get(&ssrc)?.as_u64()),
+                        .and_then(|pixels| pixels.get(&ssrc)?.as_f64())
+                        .map(|pixels| pixels.max(0.0) as u64),
                 })
             })
             .collect()
@@ -268,35 +286,10 @@ pub fn token_claim(token: &str, name: &str) -> Option<Value> {
     Some(claims.get_mut(name)?.take()).filter(|claim| !claim.is_null())
 }
 
-pub fn codecs(request: &ConnectRequest) -> Value {
-    let mut codecs = vec![json!({
-        "name": "opus",
-        "type": "audio",
-        "priority": 1_000,
-        "payload_type": 120,
-    })];
-    let listed =
-        |names: &[String], name: &str| names.iter().any(|listed| listed.eq_ignore_ascii_case(name));
-    for codec in &VOICE_VIDEO_CODECS {
-        let encode = listed(&request.encodable_codecs, codec.protocol_name);
-        let decode = listed(&request.decodable_codecs, codec.protocol_name);
-        if encode || decode {
-            codecs.push(json!({
-                "name": codec.protocol_name,
-                "type": "video",
-                "priority": codec.priority,
-                "payload_type": codec.payload_type,
-                "rtx_payload_type": codec.rtx_payload_type,
-                "encode": encode,
-                "decode": decode,
-            }));
-        }
-    }
-    Value::Array(codecs)
-}
-
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use super::*;
 
     fn tls(mode: &str, hashes: &[&str]) -> Option<QuicTlsAuthentication> {
@@ -305,32 +298,6 @@ mod tests {
             leaf_certificate_sha256s: hashes.iter().map(|hash| (*hash).to_owned()).collect(),
         }
         .parse()
-    }
-
-    fn request(encodable: &[&str], decodable: &[&str]) -> ConnectRequest {
-        serde_json::from_value(json!({
-            "connection": 1,
-            "kind": "voice",
-            "endpoint": "voice.example.com",
-            "token": "token",
-            "server_id": "1",
-            "channel_id": "2",
-            "user_id": "3",
-            "session_id": "self",
-            "encodable_codecs": encodable,
-            "decodable_codecs": decodable,
-        }))
-        .expect("a valid request")
-    }
-
-    #[test]
-    fn only_supported_video_codecs_are_offered() {
-        let audio_only = codecs(&request(&[], &[]));
-        assert_eq!(audio_only.as_array().map(Vec::len), Some(1));
-        let video = codecs(&request(&[], &["h264"]));
-        assert_eq!(video[1]["name"], "H264");
-        assert_eq!(video[1]["encode"], false);
-        assert_eq!(video[1]["decode"], true);
     }
 
     #[test]
@@ -372,7 +339,7 @@ mod tests {
             "any": 1,
             "20": 0,
             "77": 100,
-            "pixelCounts": {"20": 921_600},
+            "pixelCounts": {"20": 921_600.0},
         }));
         assert_eq!(wants.len(), 1);
         assert_eq!((wants[0].ssrc, wants[0].quality), (20, 0));

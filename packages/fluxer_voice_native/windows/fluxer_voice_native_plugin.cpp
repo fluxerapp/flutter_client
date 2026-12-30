@@ -60,6 +60,12 @@ class FluxerVoiceNativePlugin : public ::flutter::Plugin, public EngineHostApi {
 
   ErrorOr<bool> Prepare() override { return true; }
 
+  void VideoCodecs(
+      std::function<void(ErrorOr<flutter::EncodableList> reply)> result)
+      override {
+    result(flutter::EncodableList());
+  }
+
   std::optional<FlutterError> Attach(int64_t engine) override {
     Detach();
     const auto* api = reinterpret_cast<const VideoApi*>(engine);

@@ -76,7 +76,7 @@ class VoiceNoiseFilter extends _$VoiceNoiseFilter {
       }
       final NoiseSuppressionBackend backend = requestedNoiseSuppressionBackend(
         ref.read(voiceSettingsProvider),
-      );
+      ).inWebRtc;
       final bool applied = await FluxerNoiseFilter.instance.setBackend(
         _nativeBackend(backend),
       );
@@ -115,6 +115,7 @@ NativeNoiseFilterBackend _nativeBackend(NoiseSuppressionBackend backend) {
     NoiseSuppressionBackend.none ||
     NoiseSuppressionBackend.standard => NativeNoiseFilterBackend.none,
     NoiseSuppressionBackend.gate => NativeNoiseFilterBackend.gate,
-    NoiseSuppressionBackend.rnnoise => NativeNoiseFilterBackend.rnnoise,
+    NoiseSuppressionBackend.rnnoise ||
+    NoiseSuppressionBackend.apple => NativeNoiseFilterBackend.rnnoise,
   };
 }

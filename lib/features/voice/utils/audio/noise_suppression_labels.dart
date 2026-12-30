@@ -11,6 +11,7 @@ String noiseSuppressionBackendLabel(
     NoiseSuppressionBackend.standard => 'WebRTC',
     NoiseSuppressionBackend.gate => l10n.audioAndVideoNoiseSuppressionGateLabel,
     NoiseSuppressionBackend.rnnoise => 'RNNoise',
+    NoiseSuppressionBackend.apple => 'Apple',
   };
 }
 
@@ -25,8 +26,13 @@ String noiseSuppressionBackendDescription(
       l10n.audioAndVideoNoiseSuppressionStandardDescription,
     NoiseSuppressionBackend.gate =>
       l10n.audioAndVideoNoiseSuppressionGateDescription,
-    NoiseSuppressionBackend.rnnoise =>
+    NoiseSuppressionBackend.rnnoise
+        when NoiseSuppressionBackend.recommended == backend =>
       l10n.audioAndVideoNoiseSuppressionRnnoiseDescription,
+    NoiseSuppressionBackend.rnnoise =>
+      l10n.audioAndVideoNoiseSuppressionRnnoiseAlternativeDescription,
+    NoiseSuppressionBackend.apple =>
+      l10n.audioAndVideoNoiseSuppressionAppleDescription,
   };
 }
 
@@ -38,15 +44,19 @@ String? noiseSuppressionFallbackMessage(
   final NoiseSuppressionBackend requested = requestedNoiseSuppressionBackend(
     settings,
   );
+  if (requested == NoiseSuppressionBackend.apple &&
+      !resolveVoiceProcessing(settings: settings).echoCancellation) {
+    return l10n.audioAndVideoNoiseSuppressionAppleNeedsEcho;
+  }
   final NoiseSuppressionBackend effective = resolveVoiceProcessing(
     settings: settings,
     unavailableBackends: unavailableBackends,
   ).backend;
-  if (requested == effective) {
+  if (requested.inWebRtc == effective) {
     return null;
   }
   return l10n.audioAndVideoNoiseSuppressionFallback(
-    noiseSuppressionBackendLabel(l10n, requested),
+    noiseSuppressionBackendLabel(l10n, requested.inWebRtc),
     noiseSuppressionBackendLabel(l10n, effective),
   );
 }

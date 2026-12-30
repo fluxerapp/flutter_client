@@ -2,7 +2,11 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-const Set<String> _manifests = <String>{'Cargo.toml', 'Cargo.lock'};
+const Set<String> _manifests = <String>{
+  'Cargo.toml',
+  'Cargo.lock',
+  'cpal/Cargo.toml',
+};
 final RegExp _separator = RegExp(r'(?<!\\) ');
 
 Future<Set<Uri>> buildDependencies({

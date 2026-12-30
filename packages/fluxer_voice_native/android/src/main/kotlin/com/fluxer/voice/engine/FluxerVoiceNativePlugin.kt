@@ -12,6 +12,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.PluginRegistry
 import io.flutter.view.TextureRegistry
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.concurrent.thread
 
 class FluxerVoiceNativePlugin :
     FlutterPlugin,
@@ -21,20 +22,14 @@ class FluxerVoiceNativePlugin :
     EngineLibrary.Listener {
     private class ActiveCapture(
         @Volatile var connection: Int,
-        @Volatile var requested: EncoderLimits,
     ) {
         lateinit var capture: Capture
-
-        @Volatile var granted: EncoderLimits? = null
-
-        fun apply() {
-            capture.apply(granted?.let(requested::limitedBy) ?: requested)
-        }
     }
 
     private val main = Handler(Looper.getMainLooper())
     private val views = ConcurrentHashMap<Long, VideoView>()
     private val captures = ConcurrentHashMap<Int, ActiveCapture>()
+    private val displayGrid = DisplayGrid()
     private lateinit var context: Context
     private lateinit var textures: TextureRegistry
     private lateinit var events: EngineFlutterApi
@@ -78,6 +73,13 @@ class FluxerVoiceNativePlugin :
 
     override fun prepare(): Boolean = EngineLibrary.prepare(context)
 
+    override fun videoCodecs(callback: (Result<List<VideoCodecSupport>>) -> Unit) {
+        thread(name = "fluxer-voice-codecs") {
+            val codecs = runCatching(CodecCatalog::support)
+            main.post { callback(codecs) }
+        }
+    }
+
     override fun attach(engine: Long) {
         detach()
         library = EngineLibrary.attach(engine, this)
@@ -109,6 +111,7 @@ class FluxerVoiceNativePlugin :
                 sessionId,
                 textures.createSurfaceProducer(),
                 attached(),
+                displayGrid,
             ) { id, width, height ->
                 main.post { events.onViewSize(id, width.toLong(), height.toLong()) {} }
             }
@@ -128,11 +131,14 @@ class FluxerVoiceNativePlugin :
         val library = attached()
         val id = connection.toInt()
         stopCapture(connection)
-        val limits = settings.limits()
-        val active = ActiveCapture(id, limits)
+        val active = ActiveCapture(id)
         active.capture =
-            TrackCapture.start(trackId, limits) { library.pushVideo(active.connection, it) }
-                ?: throw FlutterError("track", "No local track $trackId", null)
+            TrackCapture.start(
+                trackId = trackId,
+                limits = settings.limits(),
+                output = { library.pushVideo(active.connection, it) },
+                codecFailed = { library.codecFailed(active.connection, it, encodes = true) },
+            ) ?: throw FlutterError("track", "No local track $trackId", null)
         captures[id] = active
     }
 
@@ -174,13 +180,12 @@ class FluxerVoiceNativePlugin :
         val projection =
             manager.getMediaProjection(Activity.RESULT_OK, consent)
                 ?: throw FlutterError("consent", "The screen consent was used", null)
-        val limits = settings.limits()
-        val active = ActiveCapture(id, limits)
+        val active = ActiveCapture(id)
         active.capture =
             ScreenCapture(
                 context = context,
                 projection = projection,
-                limits = limits,
+                requested = settings.limits(),
                 shareAudio = settings.shareAudio,
                 video = { library.pushVideo(active.connection, it) },
                 audio = { samples, frames ->
@@ -191,6 +196,7 @@ class FluxerVoiceNativePlugin :
                         PlaybackAudio.CHANNELS,
                     )
                 },
+                codecFailed = { library.codecFailed(active.connection, it, encodes = true) },
                 ended = { main.post { events.onCaptureEnded(active.connection.toLong()) {} } },
             )
         captures[id] = active
@@ -200,10 +206,7 @@ class FluxerVoiceNativePlugin :
         connection: Long,
         settings: CaptureSettings,
     ) {
-        captures[connection.toInt()]?.let {
-            it.requested = settings.limits()
-            it.apply()
-        }
+        captures[connection.toInt()]?.capture?.request(settings.limits())
     }
 
     override fun moveCapture(
@@ -257,32 +260,45 @@ class FluxerVoiceNativePlugin :
     override fun onFrame(
         connection: Int,
         sessionId: String,
+        codec: Int,
         data: ByteArray,
         keyframe: Boolean,
     ) {
+        val kind = VideoCodec.of(codec) ?: return
         views.values.forEach {
             if (it.connection == connection && it.sessionId == sessionId) {
-                it.receive(data, keyframe)
+                it.receive(kind, data, keyframe)
             }
         }
     }
 
     override fun onControl(
         connection: Int,
+        layer: Int,
+        codec: Int,
+        encoder: Int,
+        scalePermille: Int,
         bitrate: Int,
         maxFramerate: Int,
         maxLongEdge: Int,
+        maxShortEdge: Int,
         maxPixels: Long,
         active: Boolean,
         keyframe: Boolean,
     ) {
-        val current = captures[connection] ?: return
-        current.granted = EncoderLimits(maxLongEdge, maxPixels, maxFramerate, bitrate)
-        current.apply()
-        current.capture.setActive(active)
-        if (keyframe) {
-            current.capture.requestKeyframe()
-        }
+        val kind = VideoCodec.of(codec) ?: return
+        captures[connection]?.capture?.apply(
+            LayerControl(
+                layer = layer,
+                codec = kind,
+                encoder = EncoderPreference.of(encoder),
+                scale = scalePermille / SCALE_FULL,
+                limits = EncoderLimits(maxLongEdge, maxPixels, maxFramerate, bitrate),
+                maxShortEdge = maxShortEdge,
+                active = active,
+                keyframe = keyframe,
+            ),
+        )
     }
 
     private fun attached(): EngineLibrary =
@@ -303,5 +319,6 @@ class FluxerVoiceNativePlugin :
 
     private companion object {
         const val SCREEN_REQUEST = 0x4656
+        const val SCALE_FULL = 1_000.0
     }
 }

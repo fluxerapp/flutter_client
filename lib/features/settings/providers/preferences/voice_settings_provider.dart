@@ -3,6 +3,7 @@ import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'voice_settings_provider.g.dart';
@@ -66,6 +67,10 @@ class VoiceSettings extends _$VoiceSettings {
 
   Future<void> setAutoGainControl({required bool value}) async {
     _update(state.copyWith(autoGainControl: value));
+  }
+
+  Future<void> setWarnWhenTalkingMuted({required bool value}) async {
+    _update(state.copyWith(warnWhenTalkingMuted: value));
   }
 
   Future<void> setOutputRoute(VoiceOutputRoute route) async {
@@ -154,6 +159,10 @@ class VoiceSettings extends _$VoiceSettings {
     ScreenShareCodecPreference value,
   ) async {
     _update(state.copyWith(preferredScreenShareCodec: value));
+  }
+
+  Future<void> setScreenShareEncoder(EngineEncoderPreference value) async {
+    _update(state.copyWith(screenShareEncoder: value));
   }
 
   Future<void> setSuppressNewDeviceAlerts({required bool value}) async {

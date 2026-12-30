@@ -1,4 +1,5 @@
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 
 class ResolvedVoiceProcessing {
   const ResolvedVoiceProcessing({
@@ -19,14 +20,24 @@ NoiseSuppressionBackend requestedNoiseSuppressionBackend(
 ) {
   return switch (settings.voiceProcessingMode) {
     VoiceProcessingMode.studio => NoiseSuppressionBackend.none,
-    VoiceProcessingMode.voice => kDefaultNoiseSuppressionBackend,
+    VoiceProcessingMode.voice => NoiseSuppressionBackend.recommended,
     VoiceProcessingMode.custom => selectedNoiseSuppressionBackend(settings),
   };
 }
 
 NoiseSuppressionBackend selectedNoiseSuppressionBackend(
   VoiceSettingsState settings,
-) => settings.noiseSuppressionBackend ?? kDefaultNoiseSuppressionBackend;
+) => settings.noiseSuppressionBackend ?? NoiseSuppressionBackend.recommended;
+
+EngineNoiseSuppression engineNoiseSuppression(VoiceSettingsState settings) {
+  return switch (requestedNoiseSuppressionBackend(settings)) {
+    NoiseSuppressionBackend.none ||
+    NoiseSuppressionBackend.gate => EngineNoiseSuppression.off,
+    NoiseSuppressionBackend.standard ||
+    NoiseSuppressionBackend.rnnoise => EngineNoiseSuppression.rnnoise,
+    NoiseSuppressionBackend.apple => EngineNoiseSuppression.system,
+  };
+}
 
 ResolvedVoiceProcessing resolveVoiceProcessing({
   required VoiceSettingsState settings,
@@ -35,7 +46,7 @@ ResolvedVoiceProcessing resolveVoiceProcessing({
 }) {
   final NoiseSuppressionBackend requested = requestedNoiseSuppressionBackend(
     settings,
-  );
+  ).inWebRtc;
   final NoiseSuppressionBackend backend =
       unavailableBackends.contains(requested)
       ? NoiseSuppressionBackend.standard

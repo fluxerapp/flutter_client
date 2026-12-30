@@ -87,7 +87,11 @@ class EngineMediaParticipant implements VoiceMediaParticipant {
     VideoQuality? quality,
   }) async {
     if (source == TrackSource.screenShareVideo) {
-      _streams.setVideoShown(identity, shown: wanted);
+      _streams.setVideoShown(
+        identity,
+        shown: wanted,
+        focused: quality == null || quality == VideoQuality.HIGH,
+      );
     } else if (source == TrackSource.camera) {
       _onCameraWanted?.call(
         identity,

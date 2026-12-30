@@ -10,12 +10,16 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/ui/warning_alert/fluxer_warning_alert.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/media_devices_provider.dart';
+import 'package:fluxer_app/features/voice/providers/microphone_mode_provider.dart';
 import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/external_audio_processor.dart';
+import 'package:fluxer_app/features/voice/utils/audio/microphone_mode_label.dart';
 import 'package:fluxer_app/features/voice/utils/audio/noise_suppression_labels.dart';
 import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 
 class VoiceAudioProcessingOptions extends ConsumerWidget {
   const VoiceAudioProcessingOptions({super.key});
@@ -93,6 +97,7 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
           ),
         ),
       _automaticGainControlItem(context, ref, settings: settings),
+      ?_microphoneModeRow(context, ref),
     ];
   }
 
@@ -142,7 +147,7 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
         value: selectedNoiseSuppressionBackend(settings),
         items: <FluxerSelectItem<NoiseSuppressionBackend>>[
           for (final NoiseSuppressionBackend backend
-              in NoiseSuppressionBackend.values)
+              in NoiseSuppressionBackend.available)
             FluxerSelectItem<NoiseSuppressionBackend>(
               value: backend,
               label: noiseSuppressionBackendLabel(l10n, backend),
@@ -164,6 +169,7 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
         },
       ),
       _automaticGainControlItem(context, ref, settings: settings),
+      ?_microphoneModeRow(context, ref),
     ];
   }
 
@@ -184,6 +190,27 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
               .setAutoGainControl(value: value),
         );
       },
+    );
+  }
+
+  FluxerSettingsConfigureRow? _microphoneModeRow(
+    BuildContext context,
+    WidgetRef ref,
+  ) {
+    final MicrophoneMode? mode = ref.watch(microphoneModeProvider).value;
+    if (mode == null) {
+      return null;
+    }
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    return FluxerSettingsConfigureRow(
+      title: l10n.voiceMicrophoneMode,
+      description: microphoneModeLabel(l10n, mode),
+      trailing: PhosphorIcon(
+        PhosphorIconsBold.caretRight,
+        size: 16,
+        color: context.colors.textSecondary,
+      ),
+      onConfigure: () => unawaited(showMicrophoneModePicker()),
     );
   }
 

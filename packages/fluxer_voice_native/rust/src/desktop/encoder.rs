@@ -2,22 +2,16 @@
 
 use fast_image_resize::images::{Image, ImageRef};
 use fast_image_resize::{FilterType, PixelType, ResizeAlg, ResizeOptions, Resizer};
-use openh264::encoder::{
-    BitRate, Complexity, Encoder, EncoderConfig, FrameRate, FrameType, Profile, RateControlMode,
-    UsageType, VuiConfig,
-};
-use openh264::formats::YUVSlices;
-use openh264::{OpenH264API, Timestamp};
-use openh264_sys2::{
-    ENCODER_OPTION_BITRATE, ENCODER_OPTION_MAX_BITRATE, SBitrateInfo, SPATIAL_LAYER_ALL,
-};
+use fluxer_voice_client_core::{TemporalLayer, VideoRtpCodec};
 
+use super::h264::H264Encoder;
+#[cfg(feature = "ffmpeg")]
+use super::linux::HardwareEncoder;
 #[cfg(windows)]
 use super::windows::HardwareEncoder;
+use crate::codecs::{Planes, Vp8Encoder};
 
 const BITRATE_DEFAULT: u32 = 1_500_000;
-const FRAMERATE_DEFAULT: u32 = 30;
-const SHARP_FRAMERATE_MAX: u32 = 30;
 
 #[derive(Default)]
 pub struct Frame {
@@ -40,41 +34,52 @@ impl Frame {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Shape {
+    pub codec: VideoRtpCodec,
     pub width: u32,
     pub height: u32,
     pub framerate: u32,
     pub screen: bool,
 }
 
+#[derive(Debug)]
 pub struct Encoded {
     pub data: Vec<u8>,
     pub keyframe: bool,
     pub captured_us: u64,
+    pub temporal: TemporalLayer,
 }
 
-enum Codec {
-    Software(Encoder),
-    #[cfg(windows)]
-    Hardware(HardwareEncoder),
+pub trait FrameCodec {
+    fn is_hardware(&self) -> bool;
+
+    fn set_bitrate(&mut self, bitrate: u32);
+
+    fn encode(&mut self, frame: &Frame, captured_us: u64, keyframe: bool) -> Option<Vec<Encoded>>;
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Path {
+    Hardware,
+    Software,
 }
 
 pub struct FrameEncoder {
     shape: Shape,
     bitrate: u32,
-    codec: Codec,
+    codec: Box<dyn FrameCodec>,
     resizer: Resizer,
     scaled: Frame,
 }
 
 impl FrameEncoder {
-    pub fn open(shape: Shape, bitrate: u32, hardware: bool) -> Option<Self> {
+    pub fn open(shape: Shape, bitrate: u32, path: Path) -> Option<Self> {
         let bitrate = effective_bitrate(bitrate);
-        let codec = hardware
-            .then(|| hardware_codec(shape, bitrate))
-            .flatten()
-            .or_else(|| software_codec(shape, bitrate))?;
+        let codec = match path {
+            Path::Hardware => hardware_codec(shape, bitrate),
+            Path::Software => software_codec(shape, bitrate),
+        }?;
         Some(Self {
             shape,
             bitrate,
@@ -85,70 +90,38 @@ impl FrameEncoder {
     }
 
     pub fn is_hardware(&self) -> bool {
-        !matches!(self.codec, Codec::Software(_))
+        self.codec.is_hardware()
     }
 
     pub fn shape(&self) -> Shape {
         self.shape
     }
 
+    pub fn bitrate(&self) -> u32 {
+        self.bitrate
+    }
+
     pub fn set_bitrate(&mut self, bitrate: u32) {
         let bitrate = effective_bitrate(bitrate);
-        if bitrate == self.bitrate {
-            return;
-        }
-        self.bitrate = bitrate;
-        let encoder = match &mut self.codec {
-            Codec::Software(encoder) => encoder,
-            #[cfg(windows)]
-            Codec::Hardware(encoder) => return encoder.set_bitrate(bitrate),
-        };
-        let mut info = SBitrateInfo {
-            iLayer: SPATIAL_LAYER_ALL,
-            iBitrate: i32::try_from(bitrate).unwrap_or(i32::MAX),
-        };
-        for option in [ENCODER_OPTION_MAX_BITRATE, ENCODER_OPTION_BITRATE] {
-            unsafe {
-                encoder.raw_api().set_option(option, (&raw mut info).cast());
-            }
+        if bitrate != self.bitrate {
+            self.bitrate = bitrate;
+            self.codec.set_bitrate(bitrate);
         }
     }
 
-    pub fn encode(&mut self, frame: &Frame, keyframe: bool) -> Option<Vec<Encoded>> {
+    pub fn encode(
+        &mut self,
+        frame: &Frame,
+        captured_us: u64,
+        keyframe: bool,
+    ) -> Option<Vec<Encoded>> {
         let source = if (frame.width, frame.height) == (self.shape.width, self.shape.height) {
             frame
         } else {
             self.scale(frame)?;
             &self.scaled
         };
-        let encoder = match &mut self.codec {
-            Codec::Software(encoder) => encoder,
-            #[cfg(windows)]
-            Codec::Hardware(encoder) => {
-                return encoder.encode(source, frame.captured_us, keyframe).ok();
-            }
-        };
-        let width = source.width as usize;
-        let planes = YUVSlices::new(
-            (&source.y, &source.u, &source.v),
-            (width, source.height as usize),
-            (width, width.div_ceil(2), width.div_ceil(2)),
-        );
-        if keyframe {
-            encoder.force_intra_frame();
-        }
-        let timestamp = Timestamp::from_millis(frame.captured_us / 1_000);
-        let encoded = encoder.encode_at(&planes, timestamp).ok()?;
-        let keyframe = matches!(encoded.frame_type(), FrameType::IDR);
-        let data = encoded.to_vec();
-        if data.is_empty() {
-            return Some(Vec::new());
-        }
-        Some(vec![Encoded {
-            data,
-            keyframe,
-            captured_us: frame.captured_us,
-        }])
+        self.codec.encode(source, captured_us, keyframe)
     }
 
     fn scale(&mut self, frame: &Frame) -> Option<()> {
@@ -172,41 +145,73 @@ impl FrameEncoder {
     }
 }
 
-#[cfg(windows)]
-fn hardware_codec(shape: Shape, bitrate: u32) -> Option<Codec> {
-    HardwareEncoder::open(shape, bitrate)
-        .ok()
-        .map(Codec::Hardware)
+impl FrameCodec for Vp8Encoder {
+    fn is_hardware(&self) -> bool {
+        false
+    }
+
+    fn set_bitrate(&mut self, bitrate: u32) {
+        Vp8Encoder::set_bitrate(self, bitrate);
+    }
+
+    fn encode(&mut self, frame: &Frame, captured_us: u64, keyframe: bool) -> Option<Vec<Encoded>> {
+        let chroma = frame.width.div_ceil(2) as usize;
+        let planes = Planes::I420 {
+            y: (&frame.y, frame.width as usize),
+            u: (&frame.u, chroma),
+            v: (&frame.v, chroma),
+        };
+        let unit = Vp8Encoder::encode(self, planes, captured_us, keyframe).ok()?;
+        Some(
+            unit.map(|unit| Encoded {
+                data: unit.data.to_vec(),
+                keyframe: unit.keyframe,
+                captured_us,
+                temporal: TemporalLayer::new(unit.temporal_id, unit.temporal_layers)
+                    .unwrap_or(TemporalLayer::SINGLE),
+            })
+            .into_iter()
+            .collect(),
+        )
+    }
 }
 
-#[cfg(not(windows))]
-fn hardware_codec(_shape: Shape, _bitrate: u32) -> Option<Codec> {
+#[cfg(windows)]
+fn hardware_codec(shape: Shape, bitrate: u32) -> Option<Box<dyn FrameCodec>> {
+    HardwareEncoder::open(shape, bitrate)
+        .ok()
+        .map(|encoder| Box::new(encoder) as _)
+}
+
+#[cfg(feature = "ffmpeg")]
+fn hardware_codec(shape: Shape, bitrate: u32) -> Option<Box<dyn FrameCodec>> {
+    HardwareEncoder::open(shape, bitrate).map(|encoder| Box::new(encoder) as _)
+}
+
+#[cfg(not(any(windows, feature = "ffmpeg")))]
+fn hardware_codec(_shape: Shape, _bitrate: u32) -> Option<Box<dyn FrameCodec>> {
     None
 }
 
-fn software_codec(shape: Shape, bitrate: u32) -> Option<Codec> {
-    let sharp = shape.screen && effective_framerate(shape.framerate) <= SHARP_FRAMERATE_MAX;
-    let config = EncoderConfig::new()
-        .bitrate(BitRate::from_bps(bitrate))
-        .max_frame_rate(FrameRate::from_hz(
-            effective_framerate(shape.framerate) as f32
-        ))
-        .usage_type(if sharp {
-            UsageType::ScreenContentRealTime
-        } else {
-            UsageType::CameraVideoRealTime
-        })
-        .rate_control_mode(RateControlMode::Bitrate)
-        .complexity(Complexity::Low)
-        .profile(Profile::High)
-        .skip_frames(true)
-        .scene_change_detect(sharp)
-        .adaptive_quantization(!sharp)
-        .background_detection(!sharp)
-        .vui(VuiConfig::bt601());
-    Encoder::with_api_config(OpenH264API::from_source(), config)
-        .ok()
-        .map(Codec::Software)
+fn software_codec(shape: Shape, bitrate: u32) -> Option<Box<dyn FrameCodec>> {
+    match shape.codec {
+        VideoRtpCodec::H264 => {
+            H264Encoder::open(shape, bitrate).map(|encoder| Box::new(encoder) as _)
+        }
+        VideoRtpCodec::Vp8 => Vp8Encoder::open(
+            shape.width,
+            shape.height,
+            shape.framerate,
+            bitrate,
+            shape.screen,
+        )
+        .map(|encoder| Box::new(encoder) as _),
+        _ => None,
+    }
+}
+
+pub fn encodes_in_software(codec: VideoRtpCodec) -> bool {
+    matches!(codec, VideoRtpCodec::H264 | VideoRtpCodec::Vp8)
 }
 
 fn effective_bitrate(bitrate: u32) -> u32 {
@@ -214,13 +219,5 @@ fn effective_bitrate(bitrate: u32) -> u32 {
         BITRATE_DEFAULT
     } else {
         bitrate
-    }
-}
-
-pub fn effective_framerate(framerate: u32) -> u32 {
-    if framerate == 0 {
-        FRAMERATE_DEFAULT
-    } else {
-        framerate
     }
 }

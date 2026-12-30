@@ -12,26 +12,31 @@ use fluxer_voice_client_core::transport::driver::DriverHost;
 use fluxer_voice_client_core::transport::quinn::QuinnTarget;
 use fluxer_voice_client_core::voice::OpusSettings;
 use fluxer_voice_client_core::{
-    AudioSource, ClientConfig, ClientSession, DaveOutbound, EncoderSettings, LimitsAck,
+    AudioSource, ClientConfig, ClientSession, DaveOutbound, LayerLimit, LimitsAck,
     MediaReceiveBudget, MediaSession, MediaSinkState, MediaTrack, Micros, PeerConnection,
     ReceiveReport, ResizeKeyframe, SessionDescription, SessionEvent, SinkWant, SsrcAssignment,
-    TemporalLayer, TransportEnd, VideoFrame, VideoRtpCodec, VideoTrack, VoiceQosNegotiation,
+    TransportEnd, VideoFrame, VideoTrack, VoiceQosNegotiation,
 };
 use parking_lot::Mutex;
+use tokio::runtime::Handle;
 use tokio::sync::mpsc::UnboundedSender;
+use tokio::time::sleep;
 
 use super::dave::{DaveMessage, privacy_code};
 use super::hub::AudioHub;
 use super::microphone::Microphone;
+use super::pacer::CapturePacer;
 use super::playout::{AudioFrame, Playout};
-use crate::command::{ConnectionHandle, ConnectionKind, MicrophoneSettings};
+use crate::command::{ConnectionHandle, ConnectionKind, EncoderPreference, MicrophoneSettings};
 use crate::event::{AudioFault, Event, EventSink};
 use crate::host::capture::FrameWaker;
 use crate::screen_audio::{
     ScreenAudioEncode, ScreenAudioEncoder, ScreenAudioPacket, ScreenAudioPcm,
 };
-use crate::tracks::PerTrack;
-use crate::video::{DecodeReport, EncodedFrame, EncoderControl, VideoSink, rtp_timestamp};
+use crate::tracks::{PerTrack, TRACKS};
+use crate::video::pressure::Pressure;
+use crate::video::publisher::{Publisher, TrackCodecs};
+use crate::video::{DecodeReport, EncodedFrame, VideoSink, rtp_timestamp};
 
 const PLAYOUT_REPORT_INTERVAL: Micros = Micros(500_000);
 const SCREEN_AUDIO_GAP: Micros = Micros(200_000);
@@ -39,12 +44,13 @@ const SCREEN_AUDIO_GAP: Micros = Micros(200_000);
 pub struct MediaPlan {
     pub target: QuinnTarget,
     pub config: ClientConfig,
+    pub layers: Vec<LayerLimit>,
     pub qos: VoiceQosNegotiation,
 }
 
 pub struct OwnedLimits {
     pub revision: u64,
-    pub layers: Vec<core::LayerLimit>,
+    pub layers: Vec<LayerLimit>,
     pub sources: Vec<core::SourceLimit>,
     pub audio: core::AudioLimits,
     pub attest: Option<(Vec<u32>, Duration)>,
@@ -61,6 +67,7 @@ pub enum MediaCommand {
     SinkState(MediaSinkState),
     SinkWants(Vec<SinkWant>),
     AudioDtx(bool),
+    Codecs(TrackCodecs),
     ReceiveOnly(bool),
     VideoPublished(VideoTrack, bool),
     Microphone(MicrophoneSettings),
@@ -78,6 +85,10 @@ pub enum MediaCommand {
 }
 
 impl MediaCommand {
+    pub fn can_wait(&self) -> bool {
+        matches!(self, Self::Decoded(_, report) if !report.needs_keyframe)
+    }
+
     fn is_live_only(&self) -> bool {
         matches!(
             self,
@@ -97,11 +108,6 @@ pub enum MediaNotice {
     Direct(DirectOutput),
 }
 
-struct Outgoing {
-    encoder: EncoderControl,
-    settings: Option<EncoderSettings>,
-}
-
 pub type Inputs = Arc<Mutex<VecDeque<MediaCommand>>>;
 
 pub struct Pump {
@@ -113,11 +119,14 @@ pub struct Pump {
     events: EventSink,
     hub: Arc<AudioHub>,
     video: VideoSink,
-    outgoing: PerTrack<Outgoing>,
+    publishers: PerTrack<Publisher>,
+    camera_backup: Option<u8>,
+    pressure: Pressure,
     screen_audio: Option<ScreenAudioEncoder>,
     last_screen_audio: Option<Micros>,
     playout: Playout,
     microphone: Option<Microphone>,
+    pacer: CapturePacer,
     wake: FrameWaker,
     stop: Arc<AtomicBool>,
     plan: Option<Box<MediaPlan>>,
@@ -140,6 +149,7 @@ pub struct PumpConfig {
     pub connection: ConnectionHandle,
     pub screen_connection: Option<ConnectionHandle>,
     pub kind: ConnectionKind,
+    pub screen_encoder: EncoderPreference,
     pub inputs: Inputs,
     pub notices: UnboundedSender<MediaNotice>,
     pub events: EventSink,
@@ -155,6 +165,7 @@ impl Pump {
             connection,
             screen_connection,
             kind,
+            screen_encoder,
             inputs,
             notices,
             events,
@@ -175,16 +186,18 @@ impl Pump {
             playout: Playout::new(Arc::clone(&hub), connection),
             hub,
             video,
-            outgoing: PerTrack::new(|track| Outgoing {
-                encoder: EncoderControl::new(match track {
-                    VideoTrack::Camera => connection,
-                    VideoTrack::Screen => screen_connection,
-                }),
-                settings: None,
+            publishers: PerTrack::new(|track| match track {
+                VideoTrack::Camera => {
+                    Publisher::new(track, connection, EncoderPreference::Automatic)
+                }
+                VideoTrack::Screen => Publisher::new(track, screen_connection, screen_encoder),
             }),
+            camera_backup: None,
+            pressure: Pressure::default(),
             screen_audio: None,
             last_screen_audio: None,
             microphone: None,
+            pacer: CapturePacer::default(),
             wake,
             stop,
             plan: None,
@@ -207,6 +220,12 @@ impl Pump {
     pub fn take_plan(&mut self) -> Option<Box<MediaPlan>> {
         let plan = self.plan.take()?;
         self.qos = Some(plan.qos);
+        for track in TRACKS {
+            self.publishers.get_mut(track).set_layers(&plan.layers);
+        }
+        self.camera_backup = None;
+        self.pressure.restart();
+        self.pacer.restart();
         self.receive_only = plan.config.receive_only();
         self.publish_generation = plan.config.publish_generation();
         self.session_dtx = false;
@@ -251,7 +270,8 @@ impl Pump {
             let canceller = self.hub.poll();
             if let Some(microphone) = self.microphone.as_mut() {
                 microphone.set_canceller(canceller);
-                microphone.pull(&self.hub);
+                let captured = microphone.pull(&self.hub);
+                self.await_microphone(captured && session.is_some(), now);
             }
         }
         self.playout.flush_all();
@@ -259,19 +279,36 @@ impl Pump {
         let Some(session) = session else {
             return false;
         };
+        self.follow_pressure(session, now);
+        self.sync_video(session);
         self.sync_dtx(session, now);
         self.end_quiet_screen_audio(now);
         if now >= self.next_report {
             self.next_report = Micros(now.0 + PLAYOUT_REPORT_INTERVAL.0);
             self.playout.report(session, now);
         }
-        let Some(microphone) = self.microphone.as_mut() else {
-            return false;
-        };
-        let sent = microphone.send(session, now);
-        let speaking = microphone.speaking() && self.hub.is_active();
-        self.set_speaking(speaking);
-        sent
+        if let Some(microphone) = self.microphone.as_mut() {
+            microphone.send(session, now);
+            let speaking = microphone.speaking() && self.hub.is_active();
+            self.set_speaking(speaking);
+        }
+        false
+    }
+
+    fn await_microphone(&mut self, captured: bool, now: Micros) {
+        if self.microphone.as_ref().is_none_or(Microphone::is_muted) {
+            self.pacer.stop();
+            return;
+        }
+        if let Some(delay) = self.pacer.next(captured, now)
+            && let Ok(runtime) = Handle::try_current()
+        {
+            let wake = Arc::clone(&self.wake);
+            runtime.spawn(async move {
+                sleep(delay).await;
+                wake();
+            });
+        }
     }
 
     fn drain(&mut self, mut session: Option<&mut ClientSession>, now: Micros) {
@@ -313,6 +350,11 @@ impl Pump {
                 source,
                 gain,
             } => self.playout.set_gain(user_id, source, gain),
+            MediaCommand::Codecs(codecs) => {
+                for track in TRACKS {
+                    self.publishers.get_mut(track).set_codecs(codecs);
+                }
+            }
             MediaCommand::AudioDtx(enabled) => {
                 self.room_dtx = enabled;
                 if let Some(microphone) = self.microphone.as_mut() {
@@ -361,16 +403,10 @@ impl Pump {
                 }
             }
             MediaCommand::VideoPublished(track, published) => {
+                let publisher = self.publishers.get_mut(track);
+                publisher.set_encode_limits(session.encode_limits(track));
+                publisher.set_published(published);
                 let _ = session.set_video_published(track, published);
-                let outgoing = self.outgoing.get_mut(track);
-                outgoing.settings = None;
-                outgoing.encoder.reset_bitrate();
-                if published {
-                    outgoing.encoder.set_limits(session.encode_limits(track));
-                    self.request_keyframe(track);
-                } else {
-                    let _ = session.encoder_configured(track, 0, None, ResizeKeyframe::Forced);
-                }
             }
             #[cfg(test)]
             MediaCommand::Opus(opus) => {
@@ -391,6 +427,7 @@ impl Pump {
             MediaCommand::Connect(_)
             | MediaCommand::Microphone(_)
             | MediaCommand::Volume { .. }
+            | MediaCommand::Codecs(_)
             | MediaCommand::AudioDtx(_) => {}
         }
     }
@@ -404,6 +441,9 @@ impl Pump {
                 audio: limits.audio,
             },
         );
+        for track in TRACKS {
+            self.publishers.get_mut(track).set_layers(&limits.layers);
+        }
         self.ceiling = limits.audio.microphone_max_bps;
         if let Some(microphone) = self.microphone.as_mut() {
             microphone.set_ceiling(self.ceiling);
@@ -449,8 +489,39 @@ impl Pump {
         self.kind == ConnectionKind::Voice
     }
 
-    fn request_keyframe(&self, track: VideoTrack) {
-        self.video.control(&self.outgoing.get(track).encoder, true);
+    fn follow_pressure(&mut self, session: &mut ClientSession, now: Micros) {
+        let Some(sample) = self.pressure.poll(now) else {
+            return;
+        };
+        if let Some(level) = sample.changed {
+            session.set_cpu_pressure(level, now);
+        }
+        self.publishers
+            .get_mut(VideoTrack::Camera)
+            .follow_pressure(sample.camera_steps, now);
+        self.publishers
+            .get_mut(VideoTrack::Screen)
+            .follow_pressure(sample.screen_steps, now);
+    }
+
+    fn sync_video(&mut self, session: &mut ClientSession) {
+        let backup = self.publishers.get(VideoTrack::Camera).backup_rung();
+        if backup != self.camera_backup {
+            self.camera_backup = backup;
+            let _ = session.set_camera_backup(backup);
+        }
+        for track in TRACKS {
+            for layer in self.publishers.get_mut(track).take_idle() {
+                let _ = session.encoder_configured(track, layer, None, ResizeKeyframe::Forced);
+            }
+            self.send_controls(track);
+        }
+    }
+
+    fn send_controls(&mut self, track: VideoTrack) {
+        for (control, keyframe) in self.publishers.get_mut(track).take_controls() {
+            self.video.control(&control, keyframe);
+        }
     }
 
     fn handle_of(&self, track: VideoTrack) -> ConnectionHandle {
@@ -467,26 +538,32 @@ impl Pump {
         session: &mut ClientSession,
         now: Micros,
     ) {
-        let outgoing = self.outgoing.get_mut(track);
-        let settings = EncoderSettings {
-            width: frame.width,
-            height: frame.height,
-            framerate: frame.framerate,
-            bitrate_bps: outgoing.encoder.bitrate_bps(),
-        };
-        if outgoing.settings.map(shape) != Some(shape(settings)) {
-            outgoing.settings = Some(settings);
-            let _ = session.encoder_configured(track, 0, Some(settings), ResizeKeyframe::Request);
+        let connection = self.handle_of(track);
+        let publisher = self.publishers.get_mut(track);
+        if publisher.changes_encoder(frame) {
+            self.events.post(Event::VideoEncoder {
+                connection,
+                codec: frame.codec as u8,
+                hardware: frame.hardware,
+            });
+        }
+        if let Some(settings) = publisher.accept(frame, now) {
+            let _ = session.encoder_configured(
+                track,
+                frame.layer,
+                Some(settings),
+                ResizeKeyframe::Forced,
+            );
         }
         let _ = session.push_video_frame(
             VideoFrame {
                 track,
-                layer: 0,
-                codec: VideoRtpCodec::H264,
+                layer: frame.layer,
+                codec: frame.codec,
                 access_unit: &frame.data,
                 keyframe: frame.keyframe,
                 rtp_timestamp: rtp_timestamp(frame.captured_us),
-                temporal: TemporalLayer::SINGLE,
+                temporal: frame.temporal,
             },
             now,
         );
@@ -662,19 +739,20 @@ impl DriverHost for Pump {
                 }
             }
             SessionEvent::TargetBitrate {
-                track: MediaTrack::Video { track, layer: 0 },
+                track: MediaTrack::Video { track, layer },
                 bps,
             } => {
-                let encoder = &mut self.outgoing.get_mut(track).encoder;
-                let resumed = encoder.set_bitrate(bps);
-                self.video.control(encoder, resumed);
+                self.publishers.get_mut(track).set_target(layer, bps);
+                self.send_controls(track);
             }
             SessionEvent::EncodeLimits { track, limits } => {
-                let encoder = &mut self.outgoing.get_mut(track).encoder;
-                encoder.set_limits(limits);
-                self.video.control(encoder, false);
+                self.publishers.get_mut(track).set_encode_limits(limits);
+                self.send_controls(track);
             }
-            SessionEvent::KeyframeRequest { track, layer: 0 } => self.request_keyframe(track),
+            SessionEvent::KeyframeRequest { track, layer } => {
+                self.publishers.get_mut(track).request_keyframe(layer);
+                self.send_controls(track);
+            }
             SessionEvent::VideoAccessUnit {
                 peer,
                 track,
@@ -713,8 +791,4 @@ impl DriverHost for Pump {
     fn on_direct_output(&mut self, output: DirectOutput) {
         self.notify(MediaNotice::Direct(output));
     }
-}
-
-fn shape(settings: EncoderSettings) -> (u32, u32, u32) {
-    (settings.width, settings.height, settings.framerate)
 }

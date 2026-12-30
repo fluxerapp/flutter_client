@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+use fluxer_voice_client_core::VideoRtpCodec;
 use windows::Win32::Foundation::HANDLE;
 use windows::Win32::Graphics::Direct3D11::{
     D3D11_CPU_ACCESS_READ, D3D11_MAP_READ, D3D11_MAPPED_SUBRESOURCE, D3D11_TEXTURE2D_DESC,
@@ -18,15 +19,11 @@ use openh264::formats::YUVSource;
 
 const RED_BT709_HIGH: &[u8] = include_bytes!("../fixtures/red_bt709_high.h264");
 
-fn default_adapter() -> Adapter {
-    unsafe { Adapter::borrow(std::ptr::null_mut()) }
-}
-
 fn pixel_seen_by_another_device(screen: &Screen) -> Result<[u8; 4]> {
     let (handle, width, height) = screen
         .front(|texture| (texture.handle(), texture.width, texture.height))
         .expect("a texture");
-    let reader = Gpu::open(&default_adapter())?;
+    let reader = Gpu::open(&Adapter::default())?;
     unsafe {
         let mut shared: Option<ID3D11Texture2D> = None;
         reader
@@ -65,7 +62,7 @@ fn pixel_seen_by_another_device(screen: &Screen) -> Result<[u8; 4]> {
 #[test]
 fn uploaded_pictures_reach_another_device() {
     let _apartment = Apartment::enter();
-    let Some(screen) = Screen::open(default_adapter()) else {
+    let Some(screen) = Screen::open(Adapter::default()) else {
         eprintln!("skipped: no Direct3D 11 video device");
         return;
     };
@@ -81,7 +78,7 @@ fn uploaded_pictures_reach_another_device() {
 #[test]
 fn decoded_video_becomes_a_shared_texture() {
     let _apartment = Apartment::enter();
-    let Some(screen) = Screen::open(default_adapter()) else {
+    let Some(screen) = Screen::open(Adapter::default()) else {
         eprintln!("skipped: no Direct3D 11 video device");
         return;
     };
@@ -89,7 +86,7 @@ fn decoded_video_becomes_a_shared_texture() {
     let colour = Colour::of(RED_BT709_HIGH).expect("a colour description");
     let size = (0..30).find_map(|_| {
         painter
-            .decode(RED_BT709_HIGH, colour)
+            .decode(VideoRtpCodec::H264, RED_BT709_HIGH, colour)
             .expect("a decoded texture")
     });
     assert_eq!(size, Some((320, 180)));
@@ -100,14 +97,19 @@ fn decoded_video_becomes_a_shared_texture() {
 #[test]
 fn broken_video_falls_back_after_its_attempts() {
     let _apartment = Apartment::enter();
-    let Some(screen) = Screen::open(default_adapter()) else {
+    let Some(screen) = Screen::open(Adapter::default()) else {
         return;
     };
     let mut painter = Painter::new(screen);
-    while painter.uses_hardware(true) {
-        assert!(painter.decode(&[0, 0, 0, 1], Colour::UNSPECIFIED).is_err());
+    let codec = VideoRtpCodec::H264;
+    while painter.uses_hardware(codec, true) {
+        assert!(
+            painter
+                .decode(codec, &[0, 0, 0, 1], Colour::UNSPECIFIED)
+                .is_err()
+        );
     }
-    assert!(!painter.uses_hardware(false));
+    assert!(!painter.uses_hardware(codec, false));
     painter
         .upload(&[0; 4 * 4 * 4], 4, 4)
         .expect("the software path still draws");
@@ -117,6 +119,7 @@ fn broken_video_falls_back_after_its_attempts() {
 fn encoded_frames_decode_to_the_same_picture() {
     let _apartment = Apartment::enter();
     let shape = Shape {
+        codec: VideoRtpCodec::H264,
         width: 640,
         height: 360,
         framerate: 30,

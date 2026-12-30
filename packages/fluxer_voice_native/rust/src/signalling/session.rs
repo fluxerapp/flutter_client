@@ -4,12 +4,15 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use fluxer_voice_client_core::{
-    DaveOutbound, MediaSinkState, PeerConnection, SessionDescription, TransportEnd, VideoTrack,
+    DaveOutbound, MediaSinkState, PeerConnection, SessionDescription, TransportEnd, VideoRtpCodec,
+    VideoTrack,
 };
 use fluxer_voice_protocol::commit_welcome::commit_welcome_frames;
 use fluxer_voice_protocol::qos::MediaLimits;
 use fluxer_voice_protocol::signalling::{
-    VOICE_DAVE_PROTOCOL_VERSION, VOICE_FEATURE_DIRECT, VOICE_HELLO_FEATURES_FIELD, VoiceOpcode,
+    VOICE_DAVE_PROTOCOL_VERSION, VOICE_FEATURE_DIRECT, VOICE_FEATURE_VIDEO_MAX_FPS,
+    VOICE_HELLO_FEATURES_FIELD, VOICE_SINK_WANTS_MAX_FPS_FIELD, VOICE_SINK_WANTS_MAX_FPS_MAX,
+    VoiceOpcode,
 };
 use futures_util::{SinkExt, StreamExt};
 use serde::de::DeserializeOwned;
@@ -27,17 +30,20 @@ use super::direct::{self, Direct};
 use super::frame::{self, Decoded, Inbound, Payload};
 use super::outbox::{DaveSent, Outbox};
 use super::payload::{
-    self, Client, Clients, Description, PrepareEpoch, Speaking, Transition, Video,
+    self, Client, Clients, Description, NamedCodecs, PrepareEpoch, Speaking, Transition, Video,
 };
 use super::ready::{self, Ready};
 use super::roster::{self, Roster, SPEAKING_SOUNDSHARE, SPEAKING_VOICE};
 use super::socket::{self, Socket};
+use super::want::LayerWant;
 use crate::command::{ConnectRequest, ConnectionHandle, ConnectionKind, VideoWant};
 use crate::event::{CloseReason, ConnectionState, Event, EventSink};
 use crate::media::hub::AudioHub;
 use crate::media::{DaveMessage, MediaCommand, MediaHandle, MediaNotice, MediaThread};
 use crate::tracks::{PerTrack, TRACKS};
 use crate::video::VideoSink;
+use crate::video::codec::{CodecSet, Direction};
+use crate::video::publisher::TrackCodecs;
 
 const QUALITY_FULL: u8 = 100;
 const RESUME_WINDOW: Duration = Duration::from_secs(60);
@@ -49,11 +55,13 @@ const CLOSE_TIMEOUT: Duration = Duration::from_millis(500);
 const RETRY_DELAYS_MS: [u64; 6] = [0, 500, 1_000, 2_000, 4_000, 5_000];
 const HEARTBEATS_MISSED_MAX: u32 = 2;
 const HEARTBEAT_INTERVAL_DEFAULT: Duration = Duration::from_millis(13_750);
+const CODEC_UPDATE_INTERVAL: Duration = Duration::from_secs(1);
 
 pub enum Control {
     Wants(VideoTrack, Vec<VideoWant>),
     Publish(VideoTrack, bool),
     Deafened(bool),
+    CodecFailed(VideoRtpCodec, Direction),
     DirectConsent {
         consent: bool,
         relay_only: bool,
@@ -92,6 +100,7 @@ enum Wake {
     Heartbeat,
     Deadline,
     Consent,
+    Codecs,
 }
 
 struct Heartbeat {
@@ -142,6 +151,11 @@ pub struct Session {
     deafened: bool,
     direct: Direct,
     listing: bool,
+    codecs: CodecSet,
+    codecs_due: Option<Instant>,
+    codecs_sent: Option<Instant>,
+    track_codecs: TrackCodecs,
+    takes_max_framerate: bool,
 }
 
 impl Session {
@@ -163,16 +177,8 @@ impl Session {
             None
         };
         let (sender, notices) = unbounded_channel();
-        let media = MediaThread::spawn(
-            request.connection,
-            request.screen_connection,
-            request.kind,
-            sender,
-            events.clone(),
-            hub,
-            video,
-        )
-        .map_err(|_| CloseReason::Internal)?;
+        let media = MediaThread::spawn(&request, sender, events.clone(), hub, video)
+            .map_err(|_| CloseReason::Internal)?;
         Ok(Self {
             local,
             events,
@@ -199,6 +205,11 @@ impl Session {
             deafened,
             direct: Direct::new(direct_claim(&request)),
             listing: true,
+            codecs: CodecSet::new(&request.video_codecs),
+            codecs_due: None,
+            codecs_sent: None,
+            track_codecs: TrackCodecs::default(),
+            takes_max_framerate: false,
             request,
         })
     }
@@ -228,7 +239,7 @@ impl Session {
             Ok(None) => return CloseReason::Rejoin,
             Err(reason) => return reason,
         }
-        let identify = payload::identify(&self.request, self.direct.enabled());
+        let identify = payload::identify(&self.request, &self.codecs, self.direct.enabled());
         self.transmit(frame::text(VoiceOpcode::Identify, &identify))
             .await;
         loop {
@@ -239,6 +250,7 @@ impl Session {
                 Wake::Heartbeat => self.on_heartbeat().await,
                 Wake::Deadline => self.on_deadline(),
                 Wake::Consent => Step::Continue,
+                Wake::Codecs => self.send_codecs().await,
             };
             self.sync_direct().await;
             match step {
@@ -294,6 +306,7 @@ impl Session {
     async fn wait(&mut self) -> Wake {
         let deadline = (self.phase != Phase::Established || self.resuming).then_some(self.deadline);
         let consent = self.direct.deadline();
+        let codecs = self.codecs_due.filter(|_| self.online());
         let Some(socket) = self.socket.as_mut() else {
             return Wake::Frame(None);
         };
@@ -308,6 +321,9 @@ impl Session {
             }
             () = sleep_until(consent.unwrap_or(self.heartbeat.next)), if consent.is_some() => {
                 Wake::Consent
+            }
+            () = sleep_until(codecs.unwrap_or(self.heartbeat.next)), if codecs.is_some() => {
+                Wake::Codecs
             }
         }
     }
@@ -432,6 +448,12 @@ impl Session {
                     self.media.send(MediaCommand::SinkState(state));
                 }
             }
+            VoiceOpcode::SessionUpdate => {
+                if let Some(codecs) = parse::<NamedCodecs>(d).and_then(|named| named.track_codecs())
+                {
+                    self.set_track_codecs(codecs).await;
+                }
+            }
             op if op.requires_direct_negotiation() => self.direct.on_frame(op, &d),
             _ => {}
         }
@@ -442,11 +464,13 @@ impl Session {
         if let Some(interval) = d.get("heartbeat_interval").and_then(Value::as_u64) {
             self.heartbeat.interval = Duration::from_millis(interval.clamp(1_000, 60_000));
         }
-        self.direct.set_negotiated(
+        let supports = |wanted: &str| {
             d.get(VOICE_HELLO_FEATURES_FIELD)
                 .and_then(Value::as_array)
-                .is_some_and(|features| features.iter().any(|name| name == VOICE_FEATURE_DIRECT)),
-        );
+                .is_some_and(|features| features.iter().any(|name| name == wanted))
+        };
+        self.direct.set_negotiated(supports(VOICE_FEATURE_DIRECT));
+        self.takes_max_framerate = supports(VOICE_FEATURE_VIDEO_MAX_FPS);
         self.heartbeat.missed = 0;
         self.beat().await
     }
@@ -502,7 +526,7 @@ impl Session {
                 "port": ready.port,
                 "mode": "aead_quic_tls13",
             },
-            "codecs": ready::codecs(&self.request),
+            "codecs": self.codecs.advertisement(),
         });
         self.phase = Phase::Selecting;
         self.transmit(frame::text(VoiceOpcode::SelectProtocol, &payload))
@@ -529,6 +553,9 @@ impl Session {
             media_session_id,
             dave_protocol_version: description.dave_protocol_version,
         }));
+        if let Some(codecs) = description.codecs.track_codecs() {
+            self.set_track_codecs(codecs).await;
+        }
         self.phase = Phase::Established;
         self.connected_since = Instant::now();
         self.post_state(ConnectionState::Connected, None);
@@ -542,6 +569,35 @@ impl Session {
         }
         self.direct.set_screen_on_link(shares_screen);
         self.announce().await;
+        Step::Continue
+    }
+
+    async fn set_track_codecs(&mut self, codecs: TrackCodecs) {
+        if codecs == self.track_codecs {
+            return;
+        }
+        let backup_changed = codecs.backup.is_some() != self.track_codecs.backup.is_some();
+        self.track_codecs = codecs;
+        self.media.send(MediaCommand::Codecs(codecs));
+        if backup_changed && *self.published.get(VideoTrack::Camera) {
+            self.send_video(VideoTrack::Camera).await;
+        }
+    }
+
+    fn withdraw_codec(&mut self, codec: VideoRtpCodec, direction: Direction) {
+        if self.codecs.withdraw(codec, direction) {
+            let earliest = self.codecs_sent.map(|sent| sent + CODEC_UPDATE_INTERVAL);
+            let now = Instant::now();
+            self.codecs_due = Some(earliest.map_or(now, |earliest| earliest.max(now)));
+        }
+    }
+
+    async fn send_codecs(&mut self) -> Step {
+        self.codecs_due = None;
+        self.codecs_sent = Some(Instant::now());
+        let payload = json!({"codecs": self.codecs.advertisement()});
+        self.transmit(frame::text(VoiceOpcode::SessionUpdate, &payload))
+            .await;
         Step::Continue
     }
 
@@ -765,8 +821,8 @@ impl Session {
         }
     }
 
-    fn wanted(&self) -> Vec<(u32, u8)> {
-        let mut wanted: Vec<(u32, u8)> = TRACKS
+    fn wanted(&self) -> Vec<LayerWant> {
+        let mut wanted: Vec<LayerWant> = TRACKS
             .into_iter()
             .flat_map(|track| self.wants.get(track).iter().map(move |want| (track, want)))
             .filter_map(|(track, want)| {
@@ -777,8 +833,15 @@ impl Session {
                     VideoTrack::Screen => source.audio_ssrc,
                 };
                 Some([
-                    (source.video_ssrc, want.quality.min(QUALITY_FULL)),
-                    (audio_ssrc, QUALITY_FULL),
+                    LayerWant {
+                        ssrc: source.video_ssrc,
+                        quality: want.quality.min(QUALITY_FULL),
+                        pixel_count: want.pixel_count,
+                        max_framerate: want
+                            .max_framerate
+                            .map(|fps| fps.clamp(1, VOICE_SINK_WANTS_MAX_FPS_MAX)),
+                    },
+                    LayerWant::of(audio_ssrc, QUALITY_FULL),
                 ])
             })
             .flatten()
@@ -787,13 +850,13 @@ impl Session {
             for member in self.roster.members() {
                 let screen = member.get(VideoTrack::Screen);
                 for ssrc in [screen.video_ssrc, screen.audio_ssrc] {
-                    if wanted.iter().all(|(wanted, _)| *wanted != ssrc) {
-                        wanted.push((ssrc, 0));
+                    if wanted.iter().all(|wanted| wanted.ssrc != ssrc) {
+                        wanted.push(LayerWant::of(ssrc, 0));
                     }
                 }
             }
         }
-        wanted.retain(|(ssrc, _)| *ssrc != 0);
+        wanted.retain(|want| want.ssrc != 0);
         wanted
     }
 
@@ -804,9 +867,25 @@ impl Session {
 
     fn wants_frame(&self) -> Message {
         let mut payload = Map::new();
+        let mut pixel_counts = Map::new();
+        let mut max_framerates = Map::new();
         payload.insert("any".to_owned(), json!(0));
-        for (ssrc, quality) in self.wanted() {
-            payload.insert(ssrc.to_string(), json!(quality));
+        for want in self.wanted() {
+            let ssrc = want.ssrc.to_string();
+            if let Some(pixels) = want.pixel_count {
+                pixel_counts.insert(ssrc.clone(), json!(pixels));
+            }
+            if let Some(framerate) = want.max_framerate.filter(|_| self.takes_max_framerate) {
+                max_framerates.insert(ssrc.clone(), json!(framerate));
+            }
+            payload.insert(ssrc, json!(want.quality));
+        }
+        payload.insert("pixelCounts".to_owned(), Value::Object(pixel_counts));
+        if !max_framerates.is_empty() {
+            payload.insert(
+                VOICE_SINK_WANTS_MAX_FPS_FIELD.to_owned(),
+                Value::Object(max_framerates),
+            );
         }
         frame::text(VoiceOpcode::MediaSinkWants, &Value::Object(payload))
     }
@@ -869,6 +948,7 @@ impl Session {
                 self.deafened = deafened;
                 self.sync_link_wants();
             }
+            Some(Control::CodecFailed(codec, direction)) => self.withdraw_codec(codec, direction),
             Some(Control::DirectConsent {
                 consent,
                 relay_only,
@@ -979,7 +1059,13 @@ impl Session {
         let Some(ready) = &self.ready else {
             return;
         };
-        let payload = payload::video(ready, self.request.kind, track, *self.published.get(track));
+        let payload = payload::video(
+            ready,
+            self.request.kind,
+            track,
+            *self.published.get(track),
+            self.track_codecs.backup.is_some(),
+        );
         if self.online() {
             *self.video_announced.get_mut(track) = true;
             self.transmit(frame::text(VoiceOpcode::Video, &payload))

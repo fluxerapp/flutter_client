@@ -5,6 +5,7 @@
   final class PixelRotator {
     private var session: VTPixelRotationSession?
     private let pool = PixelPool()
+    private var turned: RTCVideoRotation?
 
     func upright(_ image: CVPixelBuffer, rotation: RTCVideoRotation) -> CVPixelBuffer? {
       let turn: CFString
@@ -29,7 +30,10 @@
       guard let session else {
         return nil
       }
-      VTSessionSetProperty(session, key: kVTPixelRotationPropertyKey_Rotation, value: turn)
+      if turned != rotation {
+        turned = rotation
+        VTSessionSetProperty(session, key: kVTPixelRotationPropertyKey_Rotation, value: turn)
+      }
       return VTPixelRotationSessionRotateImage(session, image, output) == noErr ? output : nil
     }
   }

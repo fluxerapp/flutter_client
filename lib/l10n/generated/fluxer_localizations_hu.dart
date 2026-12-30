@@ -6637,6 +6637,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   String get voiceConnectionReceiveLabel => 'Vétel';
 
   @override
+  String get voiceConnectionCameraEncoderLabel => 'Camera encoder';
+
+  @override
+  String get voiceConnectionScreenEncoderLabel => 'Screen encoder';
+
+  @override
+  String voiceConnectionEncoderHardware(String codec) {
+    return '$codec (hardware)';
+  }
+
+  @override
+  String voiceConnectionEncoderSoftware(String codec) {
+    return '$codec (software)';
+  }
+
+  @override
   String get voiceConnectionUnavailable => '—';
 
   @override
@@ -11731,6 +11747,13 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
       'Evens out your mic volume so you are not too quiet.';
 
   @override
+  String get audioAndVideoMutedSpeechLabel => 'Warn me if I talk while muted';
+
+  @override
+  String get audioAndVideoMutedSpeechDescription =>
+      'During calls, shows a reminder with an unmute button.';
+
+  @override
   String get audioAndVideoNoiseSuppressionGateLabel => 'Noise gate';
 
   @override
@@ -11748,6 +11771,18 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
   @override
   String get audioAndVideoNoiseSuppressionRnnoiseDescription =>
       'Recommended. Removes noise like typing and fans while you talk.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionRnnoiseAlternativeDescription =>
+      'Removes noise like typing and fans while you talk.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionAppleDescription =>
+      'Recommended. Your device removes the noise, and you can pick a mic mode during calls.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionAppleNeedsEcho =>
+      'Apple noise suppression only works with echo cancellation on. Using RNNoise instead.';
 
   @override
   String audioAndVideoNoiseSuppressionFallback(
@@ -12837,6 +12872,26 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String get advancedSettingScreenShareCodecVp8 => 'VP8';
+
+  @override
+  String get advancedSettingScreenShareEncoderLabel => 'Encoder path';
+
+  @override
+  String get advancedSettingScreenShareEncoderDescription =>
+      'Encoder preference for screen shares. Takes effect the next time you join voice.';
+
+  @override
+  String get advancedSettingScreenShareEncoderNoHardware =>
+      'No hardware encoder was found on this device, so Prefer hardware works like Automatic.';
+
+  @override
+  String get advancedSettingScreenShareEncoderAutomatic => 'Automatic';
+
+  @override
+  String get advancedSettingScreenShareEncoderHardware => 'Prefer hardware';
+
+  @override
+  String get advancedSettingScreenShareEncoderSoftware => 'Prefer software';
 
   @override
   String get advancedSettingPauseScreenSharePreviewLabel =>
@@ -20499,6 +20554,22 @@ class FluxerLocalizationsHu extends FluxerLocalizations {
 
   @override
   String get voiceMenuInputProfile => 'Input profile';
+
+  @override
+  String get voiceMicrophoneMode => 'Mic mode';
+
+  @override
+  String get voiceMicrophoneModeStandard => 'Standard';
+
+  @override
+  String get voiceMicrophoneModeVoiceIsolation => 'Voice Isolation';
+
+  @override
+  String get voiceMicrophoneModeWideSpectrum => 'Wide Spectrum';
+
+  @override
+  String get voiceMutedSpeech =>
+      'You\'re talking, but your microphone is muted.';
 
   @override
   String get voiceMenuInputLevel => 'Input level';

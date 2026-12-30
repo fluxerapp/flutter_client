@@ -1,11 +1,28 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 
 void main() {
   group('VoiceSettingsState outputRoute', () {
     test('defaults to speaker', () {
       expect(const VoiceSettingsState().outputRoute, VoiceOutputRoute.speaker);
+    });
+
+    test('keeps the screen share encoder and defaults older data', () {
+      final VoiceSettingsState chosen = const VoiceSettingsState().copyWith(
+        screenShareEncoder: EngineEncoderPreference.software,
+      );
+      expect(
+        VoiceSettingsState.fromJson(chosen.toJson()).screenShareEncoder,
+        EngineEncoderPreference.software,
+      );
+      expect(
+        VoiceSettingsState.fromJson(
+          const <String, Object?>{},
+        ).screenShareEncoder,
+        EngineEncoderPreference.automatic,
+      );
     });
 
     test('fromJson defaults a missing route to speaker', () {

@@ -9,6 +9,9 @@ use crate::audio::io::{EchoCanceller, InputChannels, RemotePacket};
 use fluxer_voice_client_core::playout::PlayoutStreamConfig;
 use parking_lot::Mutex;
 
+#[cfg(target_os = "macos")]
+use super::input_device::InputDevice;
+use super::muted_speech::SpeechReport;
 use super::playout::RemoteKey;
 use crate::command::ConnectionHandle;
 use crate::event::{AudioFault, Event, EventSink};
@@ -22,6 +25,9 @@ const SOUND_POLL: Duration = Duration::from_millis(5);
 
 pub struct AudioHub {
     state: Mutex<HubState>,
+    muted_speech: Arc<SpeechReport>,
+    #[cfg(target_os = "macos")]
+    input_device: InputDevice,
     events: EventSink,
 }
 
@@ -40,6 +46,7 @@ struct HubState {
     stats: Vec<crate::audio::io::playout_pull::RemotePlayoutStats>,
     next_stream: u32,
     capturer: Option<ConnectionHandle>,
+    system_processing: bool,
     suspended: bool,
     sounds: Mixer,
     sounds_running: bool,
@@ -47,6 +54,12 @@ struct HubState {
 
 impl AudioHub {
     pub fn new(events: EventSink) -> Arc<Self> {
+        let muted_speech = Arc::new(SpeechReport::new(events.clone()));
+        #[cfg(target_os = "ios")]
+        cpal::voice::on_muted_speech({
+            let report = Arc::clone(&muted_speech);
+            move |speaking| report.set_speaking(speaking)
+        });
         Arc::new(Self {
             state: Mutex::new(HubState {
                 audio: NativeAudio::new(),
@@ -58,10 +71,14 @@ impl AudioHub {
                 stats: Vec::new(),
                 next_stream: 0,
                 capturer: None,
+                system_processing: false,
                 suspended: false,
                 sounds: Mixer::default(),
                 sounds_running: false,
             }),
+            #[cfg(target_os = "macos")]
+            input_device: InputDevice::new(Arc::clone(&muted_speech)),
+            muted_speech,
             events,
         })
     }
@@ -127,7 +144,13 @@ impl AudioHub {
         if let Some(fault) = fault {
             self.events.post(Event::AudioFault { fault });
         }
-        state.audio.echo_canceller()
+        let canceller = state.echo_canceller();
+        let system = canceller == EchoCanceller::AppleVoiceProcessing && state.capturer.is_some();
+        if state.system_processing != system {
+            state.system_processing = system;
+            self.events.post(Event::SystemProcessing { active: system });
+        }
+        canceller
     }
 
     pub fn play_sound(self: &Arc<Self>, id: SoundId, clip: Clip, gain: f32) -> bool {
@@ -183,7 +206,10 @@ impl AudioHub {
 
     pub fn start_capture(&self, connection: ConnectionHandle, channels: u16) {
         let mut state = self.state.lock();
+        #[cfg(target_os = "macos")]
+        self.input_device.set_open(true);
         state.capturer = Some(connection);
+        state.system_processing = false;
         state.audio.set_capture(Some(channels));
     }
 
@@ -192,10 +218,25 @@ impl AudioHub {
         if state.capturer == Some(connection) {
             state.capturer = None;
             state.audio.set_capture(None);
+            #[cfg(target_os = "android")]
+            crate::android::microphone_closed();
+            #[cfg(target_os = "macos")]
+            self.input_device.set_open(false);
+            self.set_muted(false);
         }
     }
 
+    pub fn set_muted(&self, muted: bool) {
+        self.muted_speech.set_muted(muted);
+        #[cfg(target_os = "ios")]
+        cpal::voice::set_muted(muted);
+    }
+
     pub fn set_processing(&self, echo_cancellation: bool, auto_gain: bool) {
+        #[cfg(target_os = "ios")]
+        cpal::voice::set_processing(echo_cancellation, auto_gain);
+        #[cfg(target_os = "android")]
+        crate::android::set_echo_cancellation(echo_cancellation);
         self.state.lock().audio.set_processing(AudioProcessing {
             echo_reference: echo_cancellation,
             auto_gain,
@@ -208,10 +249,13 @@ impl AudioHub {
     }
 
     pub fn set_input_device(&self, device: Option<String>) {
+        let choice = device_choice(device);
+        #[cfg(target_os = "macos")]
+        self.input_device.select(&choice);
         self.state
             .lock()
             .audio
-            .set_input_device(device_choice(device), InputChannels::default());
+            .set_input_device(choice, InputChannels::default());
     }
 
     pub fn set_output_device(&self, device: Option<String>) {
@@ -315,6 +359,14 @@ impl SoundClock {
 }
 
 impl HubState {
+    fn echo_canceller(&self) -> EchoCanceller {
+        #[cfg(target_os = "ios")]
+        if cpal::voice::is_active() {
+            return EchoCanceller::AppleVoiceProcessing;
+        }
+        self.audio.echo_canceller()
+    }
+
     fn can_play(&self) -> bool {
         !self.suspended && !self.users.is_empty()
     }

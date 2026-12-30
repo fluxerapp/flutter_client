@@ -19,6 +19,13 @@ impl Colour {
         matrix: None,
     };
 
+    pub fn from_picture(full_range: bool, matrix: Option<u8>) -> Self {
+        Self {
+            full_range,
+            matrix: matrix.map(u32::from),
+        }
+    }
+
     pub fn of(access_unit: &[u8]) -> Option<Self> {
         openh264::nal_units(access_unit).find_map(|unit| {
             let start = unit.iter().position(|byte| *byte == 1)? + 1;

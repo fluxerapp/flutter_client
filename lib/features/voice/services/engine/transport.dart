@@ -158,6 +158,7 @@ class EngineTransport implements VoiceTransport {
   Future<void> setMicrophoneEnabled({
     required bool enabled,
     required AudioCaptureOptions options,
+    required EngineNoiseSuppression noiseSuppression,
     required double inputGain,
     required int? maxBitrate,
   }) async {
@@ -176,7 +177,7 @@ class EngineTransport implements VoiceTransport {
       call.microphone.copyWith(
         open: true,
         muted: false,
-        processing: _processing(options),
+        processing: _processing(options, noiseSuppression),
         gain: inputGain,
         bitrate: maxBitrate,
       ),
@@ -186,12 +187,13 @@ class EngineTransport implements VoiceTransport {
   @override
   Future<void> refreshMicrophone({
     required AudioCaptureOptions options,
+    required EngineNoiseSuppression noiseSuppression,
     required double inputGain,
   }) async {
     await _selectInput(options.deviceId);
     call.setMicrophone(
       call.microphone.copyWith(
-        processing: _processing(options),
+        processing: _processing(options, noiseSuppression),
         gain: inputGain,
       ),
     );
@@ -317,7 +319,7 @@ class EngineTransport implements VoiceTransport {
     final _ScreenCapture capture = _ScreenCapture(
       _client,
       options,
-      _captureSettings(options.params, shareAudio: shareAudio),
+      _captureSettings(options.params, screen: true, shareAudio: shareAudio),
     );
     if (Platform.isIOS && !BroadcastManager().isBroadcasting) {
       await _publishWithBroadcast(capture, onBroadcastSettled);
@@ -359,7 +361,7 @@ class EngineTransport implements VoiceTransport {
     if (connection != null && streams.isPublishing) {
       await _client.updateCapture(
         connection,
-        _captureSettings(target(null).videoParameters),
+        _captureSettings(target(null).videoParameters, screen: true),
       );
     }
   }
@@ -377,6 +379,12 @@ class EngineTransport implements VoiceTransport {
 
   @override
   Future<int?> roundTripMs() async => call.roundTripMs;
+
+  @override
+  EngineVideoEncoder? get cameraEncoder => call.cameraEncoder;
+
+  @override
+  EngineVideoEncoder? get screenEncoder => streams.screenEncoder;
 
   @override
   Future<void> close() async {
@@ -446,19 +454,23 @@ class _ScreenCapture implements EngineScreenCapture {
   }
 }
 
-MicrophoneProcessing _processing(AudioCaptureOptions options) =>
-    MicrophoneProcessing(
-      echoCancellation: options.echoCancellation,
-      noiseSuppression: options.noiseSuppression,
-      autoGain: options.autoGainControl,
-    );
+MicrophoneProcessing _processing(
+  AudioCaptureOptions options,
+  EngineNoiseSuppression noiseSuppression,
+) => MicrophoneProcessing(
+  echoCancellation: options.echoCancellation,
+  noiseSuppression: noiseSuppression,
+  autoGain: options.autoGainControl,
+);
 
 CaptureSettings _captureSettings(
   VideoParameters params, {
+  bool screen = false,
   bool shareAudio = false,
 }) => CaptureSettings(
   maxLongEdge: math.max(params.dimensions.width, params.dimensions.height),
   maxFramerate: params.encoding?.maxFramerate ?? 0,
   bitrate: params.encoding?.maxBitrate ?? 0,
   shareAudio: shareAudio,
+  screen: screen,
 );

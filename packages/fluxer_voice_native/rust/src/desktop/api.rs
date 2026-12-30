@@ -9,10 +9,12 @@ use std::sync::Arc;
 use super::Desktop;
 use super::capture::{Capture, Planes};
 use super::limits::EncoderLimits;
+use super::support::video_codecs;
 use super::surface::Surface;
 use super::view::{PictureCallback, View};
 use crate::command::ConnectionHandle;
 use crate::engine::Engine;
+use crate::ffi::Buffer;
 
 #[repr(C)]
 pub struct PixelBuffer {
@@ -116,6 +118,13 @@ impl VideoApi {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn fluxer_voice_video_api(engine: *const Engine) -> *const VideoApi {
     unsafe { engine.as_ref() }.map_or(ptr::null(), Engine::video_api)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn fluxer_voice_video_codecs() -> Buffer {
+    guarded(Buffer::EMPTY, || {
+        serde_json::to_vec(video_codecs()).map_or(Buffer::EMPTY, Buffer::from_bytes)
+    })
 }
 
 fn guarded<T>(fallback: T, body: impl FnOnce() -> T) -> T {
@@ -245,9 +254,6 @@ extern "C" fn start_capture(
             desktop.routes.clone(),
             unsafe { *limits },
         );
-        let Ok(capture) = capture else {
-            return ptr::null_mut();
-        };
         desktop.add_capture(Arc::clone(&capture));
         Box::into_raw(Box::new(CaptureHandle { desktop, capture }))
     })

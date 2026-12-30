@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 use std::time::Instant;
 
+use fluxer_voice_client_core::VideoRtpCodec;
 use parking_lot::{Condvar, Mutex};
 
 use super::colour::Colour;
@@ -15,8 +16,10 @@ use crate::engine::Routes;
 use crate::event::{Event, EventSink};
 use crate::rt::{PriorityProfile, RealtimePriorityGuard};
 use crate::video::DecodeReport;
+use crate::video::codec::Direction;
 
 const FRAMES_WAITING_MAX: usize = 30;
+const FAILURES_MAX: u32 = 3;
 
 pub type PictureCallback = extern "C" fn(context: *mut c_void, view: i64);
 
@@ -28,9 +31,10 @@ struct Listener {
 
 unsafe impl Send for Listener {}
 
-struct Input {
-    data: Vec<u8>,
-    keyframe: bool,
+pub struct Input {
+    pub codec: VideoRtpCodec,
+    pub data: Vec<u8>,
+    pub keyframe: bool,
 }
 
 struct Queue {
@@ -102,7 +106,7 @@ impl View {
         self.connection == connection && self.session.as_bytes() == session
     }
 
-    pub fn receive(&self, data: &[u8], keyframe: bool) {
+    pub fn receive(&self, codec: VideoRtpCodec, data: &[u8], keyframe: bool) {
         let mut queue = self.queue.lock();
         if queue.stopped || queue.needs_keyframe && !keyframe {
             return;
@@ -116,6 +120,7 @@ impl View {
         }
         queue.needs_keyframe = false;
         queue.waiting.push_back(Input {
+            codec,
             data: data.to_vec(),
             keyframe,
         });
@@ -154,21 +159,31 @@ impl View {
         let mut decoder = self.surface.decoder();
         let mut colour = Colour::UNSPECIFIED;
         let mut size = (0, 0);
+        let mut failures = 0;
         while let Some((input, superseded)) = self.next() {
             let started = Instant::now();
             if input.keyframe {
-                colour = Colour::of(&input.data).unwrap_or(colour);
+                colour = match input.codec {
+                    VideoRtpCodec::H264 => Colour::of(&input.data).unwrap_or(colour),
+                    _ => Colour::UNSPECIFIED,
+                };
             }
-            let shown = match decoder.decode(&input.data, input.keyframe, colour, superseded) {
+            let shown = match decoder.decode(&input, colour, superseded) {
                 Ok(Some(shown)) => shown,
                 Ok(None) => continue,
                 Err(()) => {
+                    failures += u32::from(input.keyframe);
+                    if failures == FAILURES_MAX {
+                        self.routes
+                            .codec_failed(self.connection, input.codec, Direction::Decode);
+                    }
                     self.restart();
                     continue;
                 }
             };
+            failures = 0;
             let next = (shown.width, shown.height);
-            if !superseded || shown.hardware {
+            if shown.displayed {
                 if next != size {
                     size = next;
                     self.events.post(Event::ViewSize {

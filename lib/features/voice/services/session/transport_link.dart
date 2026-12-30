@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
+import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
 import 'package:fluxer_app/features/voice/utils/connection/media_teardown.dart';
 import 'package:fluxer_app/features/voice/utils/connection/server_update_decision.dart';
@@ -167,6 +168,7 @@ class TransportLink {
     if (audioChanged) {
       await transport.refreshMicrophone(
         options: applicator.buildAudioCaptureOptions(next),
+        noiseSuppression: engineNoiseSuppression(next),
         inputGain: inputGain,
       );
     } else if (inputVolumeChanged) {

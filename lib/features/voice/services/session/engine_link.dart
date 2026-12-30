@@ -94,6 +94,7 @@ class EngineLink {
       );
       return;
     }
+    client.screenEncoder = ref.read(voiceSettingsProvider).screenShareEncoder;
     final VoiceTransport? previous = state.transport;
     if (previous != null &&
         previous.isCameraOn &&

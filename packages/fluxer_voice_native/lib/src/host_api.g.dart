@@ -117,6 +117,7 @@ class CaptureSettings {
     required this.maxFramerate,
     required this.bitrate,
     required this.shareAudio,
+    required this.screen,
     this.audioTrackId,
   });
 
@@ -128,6 +129,8 @@ class CaptureSettings {
 
   bool shareAudio;
 
+  bool screen;
+
   String? audioTrackId;
 
   List<Object?> _toList() {
@@ -136,6 +139,7 @@ class CaptureSettings {
       maxFramerate,
       bitrate,
       shareAudio,
+      screen,
       audioTrackId,
     ];
   }
@@ -151,7 +155,8 @@ class CaptureSettings {
       maxFramerate: result[1]! as int,
       bitrate: result[2]! as int,
       shareAudio: result[3]! as bool,
-      audioTrackId: result[4] as String?,
+      screen: result[4]! as bool,
+      audioTrackId: result[5] as String?,
     );
   }
 
@@ -168,6 +173,7 @@ class CaptureSettings {
         _deepEquals(maxFramerate, other.maxFramerate) &&
         _deepEquals(bitrate, other.bitrate) &&
         _deepEquals(shareAudio, other.shareAudio) &&
+        _deepEquals(screen, other.screen) &&
         _deepEquals(audioTrackId, other.audioTrackId);
   }
 
@@ -177,7 +183,7 @@ class CaptureSettings {
 
   @override
   String toString() {
-    return 'CaptureSettings(maxLongEdge: $maxLongEdge, maxFramerate: $maxFramerate, bitrate: $bitrate, shareAudio: $shareAudio, audioTrackId: $audioTrackId)';
+    return 'CaptureSettings(maxLongEdge: $maxLongEdge, maxFramerate: $maxFramerate, bitrate: $bitrate, shareAudio: $shareAudio, screen: $screen, audioTrackId: $audioTrackId)';
   }
 }
 
@@ -245,6 +251,76 @@ class VideoSnapshot {
   }
 }
 
+class VideoCodecSupport {
+  VideoCodecSupport({
+    required this.codec,
+    required this.hardwareEncoder,
+    required this.softwareEncoder,
+    required this.hardwareDecoder,
+    required this.softwareDecoder,
+  });
+
+  int codec;
+
+  bool hardwareEncoder;
+
+  bool softwareEncoder;
+
+  bool hardwareDecoder;
+
+  bool softwareDecoder;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      codec,
+      hardwareEncoder,
+      softwareEncoder,
+      hardwareDecoder,
+      softwareDecoder,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static VideoCodecSupport decode(Object result) {
+    result as List<Object?>;
+    return VideoCodecSupport(
+      codec: result[0]! as int,
+      hardwareEncoder: result[1]! as bool,
+      softwareEncoder: result[2]! as bool,
+      hardwareDecoder: result[3]! as bool,
+      softwareDecoder: result[4]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! VideoCodecSupport || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(codec, other.codec) &&
+        _deepEquals(hardwareEncoder, other.hardwareEncoder) &&
+        _deepEquals(softwareEncoder, other.softwareEncoder) &&
+        _deepEquals(hardwareDecoder, other.hardwareDecoder) &&
+        _deepEquals(softwareDecoder, other.softwareDecoder);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'VideoCodecSupport(codec: $codec, hardwareEncoder: $hardwareEncoder, softwareEncoder: $softwareEncoder, hardwareDecoder: $hardwareDecoder, softwareDecoder: $softwareDecoder)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -258,6 +334,9 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is VideoSnapshot) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
+    } else if (value is VideoCodecSupport) {
+      buffer.putUint8(131);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -270,6 +349,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return CaptureSettings.decode(readValue(buffer)!);
       case 130:
         return VideoSnapshot.decode(readValue(buffer)!);
+      case 131:
+        return VideoCodecSupport.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -310,6 +391,25 @@ class EngineHostApi {
       isNullValid: false,
     );
     return pigeonVar_replyValue! as bool;
+  }
+
+  Future<List<VideoCodecSupport>> videoCodecs() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.videoCodecs$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<VideoCodecSupport>();
   }
 
   Future<void> attach(int engine) async {

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_voice_native/fluxer_voice_native.dart';
@@ -12,7 +13,7 @@ void main() {
   void open() {
     host = FakeHost();
     backend = FakeBackend();
-    client = EngineClient(backend, host);
+    client = EngineClient(backend, host, videoCodecs: testVideoCodecs);
     video = client.openVideo(4, 'owner');
   }
 
@@ -56,6 +57,42 @@ void main() {
     await tester.pump();
     expect(host.log, <String>['createView:4:owner', 'disposeView:1']);
   });
+
+  testWidgets('reports how large the video is on screen', (
+    WidgetTester tester,
+  ) async {
+    open();
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(view());
+    expect(video.extent.value, isNull);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(video.extent.value!.pixels, 600 * 600);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(video.extent.value!.pixels, 600 * 600);
+  });
+
+  for (final (TargetPlatform platform, int framerate)
+      in <(TargetPlatform, int)>[
+        (TargetPlatform.android, 60),
+        (TargetPlatform.iOS, 60),
+        (TargetPlatform.macOS, 120),
+      ]) {
+    testWidgets('asks for at most $framerate fps on ${platform.name}', (
+      WidgetTester tester,
+    ) async {
+      open();
+      tester.view.display.refreshRate = 120;
+      addTearDown(tester.view.display.reset);
+      debugDefaultTargetPlatformOverride = platform;
+      await tester.pumpWidget(view());
+      await tester.pump(const Duration(milliseconds: 250));
+      debugDefaultTargetPlatformOverride = null;
+      expect(video.extent.value!.framerate, framerate);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('shows the texture at the size the decoder reports', (
     WidgetTester tester,

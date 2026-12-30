@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+mod video;
+
 use std::ffi::c_void;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener as StdListener, UdpSocket};
@@ -32,7 +34,6 @@ use crate::event::{
 use crate::media::MediaCommand;
 use crate::screen_audio::{SCREEN_AUDIO_SAMPLE_RATE_HZ, ScreenAudioPcm};
 use crate::sound::Clip;
-use crate::video::{EncodedFrame, VideoCallbacks};
 
 const SERVER_ENV: &str = "FLUXER_VOICE_SERVER_BIN";
 const KEY: &str = "test-key";
@@ -424,16 +425,28 @@ struct Client {
     engine: Engine,
     user: &'static str,
     session: &'static str,
+    codecs: &'static [&'static str],
     seen: Vec<Event>,
 }
 
 impl Client {
     fn join(server: SocketAddr, room: &Room, user: &'static str, session: &'static str) -> Self {
+        Self::join_with(server, room, user, session, &["H264"])
+    }
+
+    fn join_with(
+        server: SocketAddr,
+        room: &Room,
+        user: &'static str,
+        session: &'static str,
+        codecs: &'static [&'static str],
+    ) -> Self {
         let engine = Engine::new(None).expect("engine");
         let client = Self {
             engine,
             user,
             session,
+            codecs,
             seen: Vec::new(),
         };
         client.connect(1, server, room);
@@ -442,7 +455,12 @@ impl Client {
 
     fn connect(&self, connection: u32, server: SocketAddr, room: &Room) {
         let (user, session) = (self.user, self.session);
-        let codecs: &[&str] = if room.video { &["H264"] } else { &[] };
+        let codecs: Vec<Value> = self
+            .codecs
+            .iter()
+            .filter(|_| room.video)
+            .map(|name| json!({"name": name, "encode": true, "decode": true}))
+            .collect();
         self.command(json!({
             "type": "connect",
             "connection": connection,
@@ -454,21 +472,8 @@ impl Client {
             "user_id": user,
             "session_id": session,
             "stage": room.stage,
-            "decodable_codecs": codecs,
-            "encodable_codecs": codecs,
-            "video_offers": if room.connection == "stream_watch" || !room.video { json!([]) } else { json!([{
-                "rid": "100",
-                "quality": 100,
-                "max_bitrate": 2_500_000,
-                "max_framerate": 30,
-            }]) },
+            "video_codecs": codecs,
             "screen_connection": connection + SCREEN_LANE,
-            "screen_offers": [{
-                "rid": "s100",
-                "quality": 100,
-                "max_bitrate": 9_000_000,
-                "max_framerate": 60,
-            }],
         }));
     }
 
@@ -624,170 +629,6 @@ fn speech(milliseconds: usize) -> Vec<Vec<u8>> {
     packets
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
-struct Received {
-    connection: u32,
-    session: String,
-    data: Vec<u8>,
-    keyframe: bool,
-}
-
-#[derive(Default)]
-struct Pictures {
-    received: Mutex<Vec<Received>>,
-    keyframes_asked: AtomicU32,
-    bitrate: AtomicU32,
-}
-
-extern "C" fn on_frame(
-    context: *mut c_void,
-    connection: u32,
-    session: *const u8,
-    session_len: usize,
-    data: *const u8,
-    data_len: usize,
-    keyframe: bool,
-) {
-    let (pictures, session, data) = unsafe {
-        (
-            &*context.cast::<Pictures>(),
-            slice::from_raw_parts(session, session_len),
-            slice::from_raw_parts(data, data_len),
-        )
-    };
-    pictures.received.lock().push(Received {
-        connection,
-        session: String::from_utf8_lossy(session).into_owned(),
-        data: data.to_vec(),
-        keyframe,
-    });
-}
-
-extern "C" fn on_control(
-    context: *mut c_void,
-    _connection: u32,
-    bitrate_bps: u32,
-    _max_framerate: u32,
-    _max_long_edge: u32,
-    _max_pixels: u64,
-    _active: bool,
-    keyframe: bool,
-) {
-    let pictures = unsafe { &*context.cast::<Pictures>() };
-    pictures.bitrate.store(bitrate_bps, Ordering::SeqCst);
-    if keyframe {
-        pictures.keyframes_asked.fetch_add(1, Ordering::SeqCst);
-    }
-}
-
-impl Client {
-    fn watch_pictures(&self) -> &'static Pictures {
-        let pictures: &'static Pictures = Box::leak(Box::default());
-        self.engine.video().set(Some(VideoCallbacks {
-            context: ptr::from_ref(pictures).cast_mut().cast(),
-            frame: on_frame,
-            control: on_control,
-        }));
-        pictures
-    }
-
-    fn publish(&self, published: bool) {
-        self.publish_on(1, published);
-    }
-
-    fn publish_on(&self, connection: u32, published: bool) {
-        self.command(json!({
-            "type": "set_video_published",
-            "connection": connection,
-            "published": published,
-        }));
-    }
-
-    fn want(&self, other: &Client) {
-        self.want_on(1, other);
-    }
-
-    fn want_on(&self, connection: u32, other: &Client) {
-        self.command(json!({
-            "type": "set_video_wants",
-            "connection": connection,
-            "wants": [{"user_id": other.user, "session_id": other.session, "quality": 100}],
-        }));
-    }
-
-    fn wait_video(&mut self, live: bool) {
-        self.wait_for(
-            "the video track",
-            |event| matches!(event, Event::ParticipantVideo { active, .. } if *active == live),
-        );
-    }
-
-    fn stream_unwatched(&self, time: Duration) {
-        for index in 0..time.as_millis() as u64 / 33 {
-            self.engine
-                .routes()
-                .send_video(1, picture(index * 33_333, index == 0, index));
-            thread::sleep(Duration::from_millis(33));
-        }
-    }
-
-    fn film(&self, pictures: &Pictures, seen: &Pictures) -> Vec<u8> {
-        self.film_on(1, pictures, seen)
-    }
-
-    fn film_on(&self, connection: u32, pictures: &Pictures, seen: &Pictures) -> Vec<u8> {
-        let deadline = Instant::now() + WAIT;
-        let mut asked = 0;
-        for index in 0_u64.. {
-            let requests = pictures.keyframes_asked.load(Ordering::SeqCst);
-            let keyframe = index == 0 || requests != asked;
-            asked = requests;
-            self.engine
-                .routes()
-                .send_video(connection, picture(index * 33_333, keyframe, index));
-            thread::sleep(Duration::from_millis(33));
-            if let Some(frame) = seen
-                .received
-                .lock()
-                .iter()
-                .find(|frame| frame.keyframe && frame.connection == connection)
-            {
-                assert_eq!(frame.session, self.session);
-                return frame.data.clone();
-            }
-            assert!(Instant::now() < deadline, "no picture ever arrived");
-        }
-        unreachable!()
-    }
-}
-
-fn picture(captured_us: u64, keyframe: bool, index: u64) -> EncodedFrame {
-    EncodedFrame {
-        data: access_unit(keyframe, index),
-        captured_us,
-        width: 640,
-        height: 360,
-        framerate: 30,
-        keyframe,
-    }
-}
-
-fn access_unit(keyframe: bool, index: u64) -> Vec<u8> {
-    let mut data = Vec::new();
-    let mut unit = |header: u8, length: usize| {
-        data.extend_from_slice(&[0, 0, 0, 1, header]);
-        data.extend((0..length).map(|byte| 0x10 | ((byte as u64 + index) % 13) as u8));
-    };
-    if keyframe {
-        unit(0x67, 12);
-        unit(0x68, 4);
-        unit(0x65, 4_000);
-    } else {
-        unit(0x41, 700);
-    }
-    data
-}
-
 fn tone(milliseconds: usize) -> Vec<f32> {
     (0..milliseconds * 48)
         .flat_map(|sample| {
@@ -795,224 +636,6 @@ fn tone(milliseconds: usize) -> Vec<f32> {
             [value, value]
         })
         .collect()
-}
-
-#[test]
-fn a_camera_reaches_the_member_who_asks_for_it() {
-    let Some(server) = Server::start() else {
-        return;
-    };
-    let room = Room::voice("304");
-    let (alice, mut bob) = two_members(server.http, &server, &room);
-    let camera = alice.watch_pictures();
-    let screen = bob.watch_pictures();
-    alice.publish(true);
-    bob.wait_video(true);
-    bob.want(&alice);
-    let picture = alice.film(camera, screen);
-    assert!(picture.starts_with(&[0, 0, 0, 1, 0x67]));
-    assert!(picture.len() > 4_000);
-    assert!(camera.bitrate.load(Ordering::SeqCst) > 0);
-    alice.publish(false);
-    bob.wait_video(false);
-}
-
-#[test]
-fn a_stream_carries_video_and_shared_audio_to_its_viewer() {
-    let Some(server) = Server::start() else {
-        return;
-    };
-    let mut owner = Client::join(
-        server.http,
-        &Room::stream("305", "201", "9001", true),
-        "201",
-        "owner-1",
-    );
-    owner.wait_connected();
-    let mut viewer = Client::join(
-        server.http,
-        &Room::stream("305", "201", "9001", false),
-        "202",
-        "viewer-1",
-    );
-    viewer.wait_connected();
-    viewer.connect(2, server.http, &Room::voice("305"));
-    viewer.wait_connected();
-    viewer.wait_joined("201");
-    let capture = owner.watch_pictures();
-    let screen = viewer.watch_pictures();
-    owner.publish(true);
-    viewer.wait_video(true);
-    viewer.want(&owner);
-    let picture = owner.film(capture, screen);
-    assert!(picture.starts_with(&[0, 0, 0, 1, 0x67]));
-    let samples = tone(20);
-    for _ in 0..100 {
-        let pcm = ScreenAudioPcm::new(samples.clone(), SCREEN_AUDIO_SAMPLE_RATE_HZ, 2)
-            .expect("valid audio");
-        owner
-            .engine
-            .routes()
-            .send(1, MediaCommand::ScreenAudio(pcm));
-        thread::sleep(Duration::from_millis(20));
-    }
-    viewer.wait_for("the shared audio", |event| {
-        matches!(
-            event,
-            Event::Speaking { participant, source: AudioSourceName::ScreenAudio, speaking: true, .. }
-                if participant.user_id == "201"
-        )
-    });
-    owner.command(json!({"type": "disconnect", "connection": 1}));
-    viewer.wait_for("the end of the stream", |event| {
-        matches!(event, Event::ParticipantLeft { participant, .. } if participant.user_id == "201")
-    });
-}
-
-#[test]
-fn a_viewer_who_joins_a_running_stream_sees_it() {
-    let Some(server) = Server::start() else {
-        return;
-    };
-    let mut owner = Client::join(
-        server.http,
-        &Room::stream("307", "201", "6148914691236517205", true),
-        "201",
-        "owner-1",
-    );
-    owner.wait_connected();
-    let capture = owner.watch_pictures();
-    owner.publish(true);
-    owner.stream_unwatched(Duration::from_secs(2));
-    let mut viewer = Client::join(
-        server.http,
-        &Room::stream("307", "201", "6148914691236517205", false),
-        "202",
-        "viewer-1",
-    );
-    let screen = viewer.watch_pictures();
-    viewer.wait_video(true);
-    viewer.want(&owner);
-    let picture = owner.film(capture, screen);
-    assert!(picture.starts_with(&[0, 0, 0, 1, 0x67]));
-}
-
-#[test]
-fn an_account_watches_its_own_stream_from_another_device() {
-    let Some(server) = Server::start() else {
-        return;
-    };
-    let mut phone = Client::join(
-        server.http,
-        &Room::stream("308", "201", "6148914691236517206", true),
-        "201",
-        "phone-1",
-    );
-    phone.wait_connected();
-    let capture = phone.watch_pictures();
-    phone.publish(true);
-    let mut laptop = Client::join(
-        server.http,
-        &Room::stream("308", "201", "6148914691236517206", false),
-        "201",
-        "laptop-1",
-    );
-    laptop.wait_connected();
-    let screen = laptop.watch_pictures();
-    laptop.wait_video(true);
-    laptop.want(&phone);
-    let picture = phone.film(capture, screen);
-    assert!(picture.starts_with(&[0, 0, 0, 1, 0x67]));
-}
-
-#[cfg(feature = "desktop-video")]
-extern "C" fn on_picture(context: *mut c_void, view: i64) {
-    unsafe { &*context.cast::<AtomicU32>() }.store(view as u32, Ordering::SeqCst);
-}
-
-#[cfg(feature = "desktop-video")]
-#[test]
-fn a_captured_screen_is_encoded_sent_and_shown() {
-    use crate::desktop::api::{I420, PixelBuffer};
-    use crate::desktop::limits::EncoderLimits;
-
-    let Some(server) = Server::start() else {
-        return;
-    };
-    let room = |own| Room::stream("306", "201", "9002", own);
-    let mut owner = Client::join(server.http, &room(true), "201", "owner-1");
-    owner.wait_connected();
-    let mut viewer = Client::join(server.http, &room(false), "202", "viewer-1");
-    viewer.wait_connected();
-    owner.publish(true);
-    viewer.wait_video(true);
-    viewer.want(&owner);
-
-    let limits = EncoderLimits {
-        max_long_edge: 640,
-        max_framerate: 30,
-        ..EncoderLimits::default()
-    };
-    let sending = unsafe { &*owner.engine.video_api() };
-    let capture = (sending.start_capture)(sending.desktop, 1, &raw const limits);
-    assert!(!capture.is_null());
-    let shown: &'static AtomicU32 = Box::leak(Box::default());
-    let showing = unsafe { &*viewer.engine.video_api() };
-    let session = owner.session;
-    let view = (showing.open_view)(
-        showing.desktop,
-        1,
-        session.as_ptr(),
-        session.len(),
-        ptr::null_mut(),
-    );
-    assert!(!view.is_null());
-    assert!(!(showing.view_has_texture)(view));
-    let context = ptr::from_ref(shown).cast_mut().cast();
-    assert!((showing.start_view)(view, 7, context, on_picture));
-    let mut pixels = PixelBuffer {
-        data: ptr::null(),
-        width: 0,
-        height: 0,
-    };
-    assert!((showing.view_pixels)(view, &raw mut pixels));
-    assert_eq!((pixels.width, pixels.height), (1, 1));
-
-    let luma = vec![82_u8; 1_280 * 720];
-    let (blue, red) = (vec![90_u8; 640 * 360], vec![240_u8; 640 * 360]);
-    let frame = I420 {
-        y: luma.as_ptr(),
-        u: blue.as_ptr(),
-        v: red.as_ptr(),
-        y_stride: 1_280,
-        u_stride: 640,
-        v_stride: 640,
-        width: 1_280,
-        height: 720,
-    };
-    let sound = vec![8_000_i16; 441 * 2];
-    let deadline = Instant::now() + WAIT;
-    while shown.load(Ordering::SeqCst) != 7 {
-        assert!(Instant::now() < deadline, "no picture was ever shown");
-        (sending.push_frame)(capture, &raw const frame);
-        (sending.push_audio)(capture, sound.as_ptr(), 441, 2, 44_100);
-        thread::sleep(Duration::from_millis(10));
-    }
-    assert!((showing.view_pixels)(view, &raw mut pixels));
-    assert_eq!((pixels.width, pixels.height), (640, 360));
-    let [red, green, blue, _] = unsafe { pixels.data.cast::<[u8; 4]>().read() };
-    assert!(red > 245 && green < 12 && blue < 12, "{red} {green} {blue}");
-    viewer.wait_for("the size of the picture", |event| {
-        *event
-            == Event::ViewSize {
-                view: 7,
-                width: 640,
-                height: 360,
-            }
-    });
-    (sending.stop_capture)(capture);
-    (showing.stop_view)(view);
-    (showing.free_view)(view);
 }
 
 #[test]
@@ -1271,6 +894,7 @@ fn a_refused_token_closes_the_connection() {
         engine,
         user: "201",
         session: "alice-4",
+        codecs: &["H264"],
         seen: Vec::new(),
     };
     client.command(json!({

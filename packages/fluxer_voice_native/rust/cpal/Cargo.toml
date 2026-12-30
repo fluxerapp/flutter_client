@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[package]
+name = "fluxer-voice-cpal"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[lib]
+name = "cpal"
+path = "src/lib.rs"
+
+[features]
+custom = ["base/custom"]
+
+[dependencies]
+base = { package = "cpal", version = "0.18.1", features = ["pipewire"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+base = { package = "cpal", version = "0.18.1", features = ["custom"] }
+block2 = "0.6.2"
+mach2 = "0.6.0"
+objc2 = "0.6.5"
+objc2-audio-toolbox = { version = "0.3.2", default-features = false, features = [
+    "AUComponent",
+    "AudioComponent",
+    "AudioOutputUnit",
+    "AudioUnitProperties",
+    "block2",
+    "objc2-core-audio-types",
+] }
+objc2-avf-audio = { version = "0.3.2", default-features = false, features = [
+    "AVAudioSession",
+    "AVAudioSessionTypes",
+    "std",
+] }
+objc2-core-audio-types = "0.3.2"
+objc2-foundation = { version = "0.3.2", features = [
+    "NSNotification",
+    "NSOperation",
+    "NSString",
+    "block2",
+] }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_lifetimes = "warn"

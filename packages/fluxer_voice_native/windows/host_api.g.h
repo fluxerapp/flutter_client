@@ -67,7 +67,8 @@ class CaptureSettings {
     int64_t max_long_edge,
     int64_t max_framerate,
     int64_t bitrate,
-    bool share_audio);
+    bool share_audio,
+    bool screen);
 
   // Constructs an object setting all fields.
   explicit CaptureSettings(
@@ -75,6 +76,7 @@ class CaptureSettings {
     int64_t max_framerate,
     int64_t bitrate,
     bool share_audio,
+    bool screen,
     const std::string* audio_track_id);
 
   int64_t max_long_edge() const;
@@ -88,6 +90,9 @@ class CaptureSettings {
 
   bool share_audio() const;
   void set_share_audio(bool value_arg);
+
+  bool screen() const;
+  void set_screen(bool value_arg);
 
   const std::string* audio_track_id() const;
   void set_audio_track_id(const std::string_view* value_arg);
@@ -109,6 +114,7 @@ class CaptureSettings {
   int64_t max_framerate_;
   int64_t bitrate_;
   bool share_audio_;
+  bool screen_;
   std::optional<std::string> audio_track_id_;
 };
 
@@ -154,6 +160,52 @@ class VideoSnapshot {
 };
 
 
+// Generated class from Pigeon that represents data sent in messages.
+class VideoCodecSupport {
+ public:
+  // Constructs an object setting all fields.
+  explicit VideoCodecSupport(
+    int64_t codec,
+    bool hardware_encoder,
+    bool software_encoder,
+    bool hardware_decoder,
+    bool software_decoder);
+
+  int64_t codec() const;
+  void set_codec(int64_t value_arg);
+
+  bool hardware_encoder() const;
+  void set_hardware_encoder(bool value_arg);
+
+  bool software_encoder() const;
+  void set_software_encoder(bool value_arg);
+
+  bool hardware_decoder() const;
+  void set_hardware_decoder(bool value_arg);
+
+  bool software_decoder() const;
+  void set_software_decoder(bool value_arg);
+
+  bool operator==(const VideoCodecSupport& other) const;
+  bool operator!=(const VideoCodecSupport& other) const;
+  /// Returns a hash code value for the object. This method is supported for the benefit of hash tables.
+  size_t Hash() const;
+  /// Stream output operator for formatted string representation.
+  friend std::ostream& operator<<(std::ostream& os, const VideoCodecSupport& obj);
+ private:
+  static VideoCodecSupport FromEncodableList(const ::flutter::EncodableList& list);
+  ::flutter::EncodableList ToEncodableList() const;
+  friend class EngineHostApi;
+  friend class EngineFlutterApi;
+  friend class PigeonInternalCodecSerializer;
+  int64_t codec_;
+  bool hardware_encoder_;
+  bool software_encoder_;
+  bool hardware_decoder_;
+  bool software_decoder_;
+};
+
+
 class PigeonInternalCodecSerializer : public ::flutter::StandardCodecSerializer {
  public:
   PigeonInternalCodecSerializer();
@@ -178,6 +230,7 @@ class EngineHostApi {
   EngineHostApi& operator=(const EngineHostApi&) = delete;
   virtual ~EngineHostApi() {}
   virtual ErrorOr<bool> Prepare() = 0;
+  virtual void VideoCodecs(std::function<void(ErrorOr<::flutter::EncodableList> reply)> result) = 0;
   virtual std::optional<FlutterError> Attach(int64_t engine) = 0;
   virtual std::optional<FlutterError> Detach() = 0;
   virtual void StartAudio(

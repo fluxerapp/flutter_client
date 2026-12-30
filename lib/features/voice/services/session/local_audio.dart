@@ -111,6 +111,7 @@ class LocalAudio {
       await transport.setMicrophoneEnabled(
         enabled: enabled,
         options: applicator.buildAudioCaptureOptions(settings),
+        noiseSuppression: engineNoiseSuppression(settings),
         inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
         maxBitrate: channelBitrate,
       );
@@ -168,6 +169,7 @@ class LocalAudio {
     if (transport != null) {
       await transport.refreshMicrophone(
         options: applicator.buildAudioCaptureOptions(settings),
+        noiseSuppression: engineNoiseSuppression(settings),
         inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
       );
       return;
@@ -272,7 +274,11 @@ class LocalAudio {
       await _ctx.transports.applySettingsChange(
         transport,
         next,
-        audioChanged: audioChanged,
+        audioChanged:
+            audioChanged ||
+            (state.engine != null &&
+                engineNoiseSuppression(previous) !=
+                    engineNoiseSuppression(next)),
         inputVolumeChanged: inputVolumeChanged,
         cameraChanged: cameraChanged,
         screenShareQualityChanged: screenShareQualityChanged,

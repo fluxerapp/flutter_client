@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/advanced_configure_sheets.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/advanced_search_provider_sheet.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/interface_extra_switch.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/screen_share_encoder_select.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/tabs/account_bar_icons_setting.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/tabs/location_tabs_setting.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/tabs/navigation_buttons_setting.dart';
@@ -25,6 +26,7 @@ import 'package:fluxer_app/features/settings/utils/user_settings/tabs_setting_te
 import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_enabled_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/external_links/external_link_utils.dart';
@@ -420,6 +422,8 @@ class UserAdvancedSettings extends ConsumerWidget {
                     .read(voiceSettingsProvider.notifier)
                     .setPreferredScreenShareCodec,
               ),
+              if (ref.watch(engineSupportedProvider))
+                const ScreenShareEncoderSelect(),
               FluxerSettingsSwitchItem(
                 label: l10n.advancedSettingScreenShareAv1OptInLabel,
                 description: l10n.advancedSettingScreenShareOptInDescription,

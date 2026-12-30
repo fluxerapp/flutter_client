@@ -62,6 +62,19 @@ final class RustTarget {
 
   bool get isLinux => code.targetOS == OS.linux;
 
+  String? get features {
+    if (isAndroid) {
+      return null;
+    }
+    if (isIOS) {
+      return 'vpx';
+    }
+    if (isMacOS) {
+      return 'dav1d,vpx';
+    }
+    return isLinux ? 'ffmpeg' : 'desktop-video';
+  }
+
   Uri cargoTarget(Uri shared) => isWindows
       ? Directory.systemTemp.uri.resolve('fluxer_voice/')
       : shared.resolve('cargo-target/');

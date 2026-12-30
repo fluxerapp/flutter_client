@@ -14,10 +14,11 @@ import android.view.Surface
 internal class ScreenCapture(
     context: Context,
     private val projection: MediaProjection,
-    private var limits: EncoderLimits,
+    private var requested: EncoderLimits,
     shareAudio: Boolean,
     video: (EncodedFrame) -> Unit,
     audio: (FloatArray, Int) -> Unit,
+    codecFailed: (VideoCodec) -> Unit,
     private val ended: () -> Unit,
 ) : Capture {
     private val thread = HandlerThread("fluxer-voice-screen").apply { start() }
@@ -25,14 +26,14 @@ internal class ScreenCapture(
     private val displays = context.getSystemService(DisplayManager::class.java)
     private val retry = Runnable(::reopen)
     private val redraw = Runnable(::redrawStillScreen)
-    private val encoder = VideoEncoder(video) { handler.post(::reopenLater) }
+    private val encoder = VideoEncoder(SCREEN_LAYER, repeatsStillPicture = true, video) { handler.post(::fail) }
     private var virtualDisplay: VirtualDisplay? = null
     private var surface: Surface? = null
     private var snapshot: ScreenSnapshot? = null
-    private var size: VideoSize? = null
-    private var framerate = 0
+    private var control: LayerControl? = null
+    private var format: EncoderFormat? = null
+    private val retries = EncoderRetries(codecFailed = codecFailed)
     private var stopped = false
-    private var active = true
     private var keyframesBefore: Int? = null
     private var shared: PlaybackAudio? = null
 
@@ -64,39 +65,47 @@ internal class ScreenCapture(
         if (shareAudio && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             shared = PlaybackAudio.start(context, projection, audio)
         }
-        handler.post(::sync)
     }
 
-    override fun apply(limits: EncoderLimits) {
-        handler.post {
-            this.limits = limits
-            encoder.setBitrate(limits.bitrate)
-            sync()
+    override fun apply(control: LayerControl) {
+        if (control.layer != SCREEN_LAYER) {
+            return
         }
-    }
-
-    override fun setActive(active: Boolean) {
         handler.post {
-            if (active == this.active) {
-                return@post
+            val previous = this.control
+            this.control = control
+            if (previous?.codec != control.codec) {
+                retries.reset()
             }
-            this.active = active
-            if (active) {
-                reopen()
-            } else {
+            if (control.active) {
+                sync()
+                if (control.keyframe) {
+                    askForKeyframe()
+                }
+            } else if (previous?.active == true) {
+                format = null
                 draw(null)
                 encoder.close()
             }
         }
     }
 
-    override fun requestKeyframe() {
+    override fun request(limits: EncoderLimits) {
         handler.post {
-            encoder.requestKeyframe()
-            if (keyframesBefore == null) {
-                keyframesBefore = encoder.keyframes
-                handler.postDelayed(redraw, STILL_SCREEN_MILLIS)
-            }
+            requested = limits
+            sync()
+        }
+    }
+
+    override fun requestKeyframe() {
+        handler.post(::askForKeyframe)
+    }
+
+    private fun askForKeyframe() {
+        encoder.requestKeyframe()
+        if (keyframesBefore == null) {
+            keyframesBefore = encoder.keyframes
+            handler.postDelayed(redraw, STILL_SCREEN_MILLIS)
         }
     }
 
@@ -107,7 +116,7 @@ internal class ScreenCapture(
         val posted =
             handler.post {
                 val display = virtualDisplay
-                val current = size
+                val current = format?.size
                 if (stopped || snapshot != null || display == null || current == null) {
                     finished(null)
                     return@post
@@ -153,44 +162,51 @@ internal class ScreenCapture(
     }
 
     private fun reopen() {
-        size = null
+        format = null
         sync()
     }
 
     private fun redrawStillScreen() {
         val before = keyframesBefore
         keyframesBefore = null
-        if (active && before == encoder.keyframes) {
+        if (control?.active == true && before == encoder.keyframes) {
             reopen()
         }
     }
 
-    private fun reopenLater() {
+    private fun fail() {
+        format = null
+        draw(null)
+        encoder.close()
+        control?.let { retries.failed(it.codec, encoder.isStable) }
         handler.removeCallbacks(retry)
-        handler.postDelayed(retry, ENCODER_RETRY_MILLIS)
+        handler.postDelayed(retry, EncoderRetries.DELAY_MILLIS)
     }
 
     private fun sync() {
-        if (stopped || !active) {
+        val control = control?.takeIf(LayerControl::active)
+        if (stopped || control == null || retries.isWaiting) {
             return
         }
         val metrics = DisplayMetrics()
         @Suppress("DEPRECATION")
         displays.getDisplay(Display.DEFAULT_DISPLAY)?.getRealMetrics(metrics) ?: return
-        val wanted = limits.sizeFor(metrics.widthPixels, metrics.heightPixels)
-        if (wanted == size && limits.maxFramerate == framerate) {
+        val limits = requested.limitedBy(control.limits)
+        val wanted = control.formatFor(metrics.widthPixels, metrics.heightPixels, limits)
+        if (wanted == format) {
+            encoder.setBitrate(limits.bitrate)
             return
         }
-        size = null
+        format = null
         draw(null)
-        val surface = encoder.open(wanted, limits) ?: return reopenLater()
-        size = wanted
-        framerate = limits.maxFramerate
+        val surface = encoder.open(wanted, limits.bitrate) ?: return fail()
+        format = wanted
+        handler.removeCallbacks(retry)
         val display = virtualDisplay
         if (display == null) {
-            start(wanted, metrics.densityDpi, surface)
+            start(wanted.size, metrics.densityDpi, surface)
         } else {
-            display.resize(wanted.width, wanted.height, metrics.densityDpi)
+            display.resize(wanted.size.width, wanted.size.height, metrics.densityDpi)
             draw(surface)
         }
     }
@@ -226,5 +242,6 @@ internal class ScreenCapture(
 
     private companion object {
         const val STILL_SCREEN_MILLIS = 700L
+        const val SCREEN_LAYER = 0
     }
 }

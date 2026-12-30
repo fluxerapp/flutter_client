@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/camera_preview/modal.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/device_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/input_profile_items.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/microphone_mode_item.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/open_item.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/volume_items.dart';
 import 'package:fluxer_app/features/voice/providers/media_devices_provider.dart';
@@ -68,6 +69,7 @@ List<Widget> buildVoiceDeviceSettingsItems(
       <Widget>[
         voiceDeviceSubmenuItem(l10n, ref, kind),
         voiceInputProfileSubmenuItem(l10n, ref),
+        ?microphoneModeItem(l10n, ref, close: close),
       ],
       <Widget>[voiceInputVolumeItem(l10n, ref), voiceInputLevelItem()],
       <Widget>[settings],

@@ -15,7 +15,7 @@ use tokio::sync::mpsc::UnboundedSender;
 
 use super::hub::AudioHub;
 use super::pump::{Inputs, MediaCommand, MediaNotice, MediaPlan, Pump, PumpConfig};
-use crate::command::{ConnectionHandle, ConnectionKind};
+use crate::command::ConnectRequest;
 use crate::event::EventSink;
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 use crate::rt::{PriorityProfile, RealtimePriorityGuard};
@@ -45,8 +45,11 @@ pub struct MediaHandle {
 
 impl MediaHandle {
     pub fn send(&self, command: MediaCommand) {
+        let waits = command.can_wait();
         self.inputs.lock().push_back(command);
-        self.wake.wake();
+        if !waits {
+            self.wake.wake();
+        }
     }
 }
 
@@ -58,9 +61,7 @@ pub struct MediaThread {
 
 impl MediaThread {
     pub fn spawn(
-        connection: ConnectionHandle,
-        screen_connection: Option<ConnectionHandle>,
-        kind: ConnectionKind,
+        request: &ConnectRequest,
         notices: UnboundedSender<MediaNotice>,
         events: EventSink,
         hub: Arc<AudioHub>,
@@ -75,9 +76,10 @@ impl MediaThread {
         let stop = Arc::new(AtomicBool::new(false));
         let pump_wake = Arc::clone(&wake);
         let config = PumpConfig {
-            connection,
-            screen_connection,
-            kind,
+            connection: request.connection,
+            screen_connection: request.screen_connection,
+            kind: request.kind,
+            screen_encoder: request.screen_encoder,
             inputs: Arc::clone(&inputs),
             notices,
             events,

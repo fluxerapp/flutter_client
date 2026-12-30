@@ -194,6 +194,7 @@ struct CaptureSettings: Hashable, CustomStringConvertible {
   var maxFramerate: Int64
   var bitrate: Int64
   var shareAudio: Bool
+  var screen: Bool
   var audioTrackId: String? = nil
 
 
@@ -203,13 +204,15 @@ struct CaptureSettings: Hashable, CustomStringConvertible {
     let maxFramerate = pigeonVar_list[1] as! Int64
     let bitrate = pigeonVar_list[2] as! Int64
     let shareAudio = pigeonVar_list[3] as! Bool
-    let audioTrackId: String? = nilOrValue(pigeonVar_list[4])
+    let screen = pigeonVar_list[4] as! Bool
+    let audioTrackId: String? = nilOrValue(pigeonVar_list[5])
 
     return CaptureSettings(
       maxLongEdge: maxLongEdge,
       maxFramerate: maxFramerate,
       bitrate: bitrate,
       shareAudio: shareAudio,
+      screen: screen,
       audioTrackId: audioTrackId
     )
   }
@@ -219,6 +222,7 @@ struct CaptureSettings: Hashable, CustomStringConvertible {
       maxFramerate,
       bitrate,
       shareAudio,
+      screen,
       audioTrackId,
     ]
   }
@@ -226,7 +230,7 @@ struct CaptureSettings: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return HostApiPigeonInternal.deepEquals(lhs.maxLongEdge, rhs.maxLongEdge) && HostApiPigeonInternal.deepEquals(lhs.maxFramerate, rhs.maxFramerate) && HostApiPigeonInternal.deepEquals(lhs.bitrate, rhs.bitrate) && HostApiPigeonInternal.deepEquals(lhs.shareAudio, rhs.shareAudio) && HostApiPigeonInternal.deepEquals(lhs.audioTrackId, rhs.audioTrackId)
+    return HostApiPigeonInternal.deepEquals(lhs.maxLongEdge, rhs.maxLongEdge) && HostApiPigeonInternal.deepEquals(lhs.maxFramerate, rhs.maxFramerate) && HostApiPigeonInternal.deepEquals(lhs.bitrate, rhs.bitrate) && HostApiPigeonInternal.deepEquals(lhs.shareAudio, rhs.shareAudio) && HostApiPigeonInternal.deepEquals(lhs.screen, rhs.screen) && HostApiPigeonInternal.deepEquals(lhs.audioTrackId, rhs.audioTrackId)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -235,11 +239,12 @@ struct CaptureSettings: Hashable, CustomStringConvertible {
     HostApiPigeonInternal.deepHash(value: maxFramerate, hasher: &hasher)
     HostApiPigeonInternal.deepHash(value: bitrate, hasher: &hasher)
     HostApiPigeonInternal.deepHash(value: shareAudio, hasher: &hasher)
+    HostApiPigeonInternal.deepHash(value: screen, hasher: &hasher)
     HostApiPigeonInternal.deepHash(value: audioTrackId, hasher: &hasher)
   }
 
   public var description: String {
-    return "CaptureSettings(maxLongEdge: \(String(describing: maxLongEdge)), maxFramerate: \(String(describing: maxFramerate)), bitrate: \(String(describing: bitrate)), shareAudio: \(String(describing: shareAudio)), audioTrackId: \(String(describing: audioTrackId)))"
+    return "CaptureSettings(maxLongEdge: \(String(describing: maxLongEdge)), maxFramerate: \(String(describing: maxFramerate)), bitrate: \(String(describing: bitrate)), shareAudio: \(String(describing: shareAudio)), screen: \(String(describing: screen)), audioTrackId: \(String(describing: audioTrackId)))"
   }
 }
 
@@ -293,6 +298,61 @@ struct VideoSnapshot: Hashable, CustomStringConvertible {
   }
 }
 
+/// Generated class from Pigeon that represents data sent in messages.
+struct VideoCodecSupport: Hashable, CustomStringConvertible {
+  var codec: Int64
+  var hardwareEncoder: Bool
+  var softwareEncoder: Bool
+  var hardwareDecoder: Bool
+  var softwareDecoder: Bool
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> VideoCodecSupport? {
+    let codec = pigeonVar_list[0] as! Int64
+    let hardwareEncoder = pigeonVar_list[1] as! Bool
+    let softwareEncoder = pigeonVar_list[2] as! Bool
+    let hardwareDecoder = pigeonVar_list[3] as! Bool
+    let softwareDecoder = pigeonVar_list[4] as! Bool
+
+    return VideoCodecSupport(
+      codec: codec,
+      hardwareEncoder: hardwareEncoder,
+      softwareEncoder: softwareEncoder,
+      hardwareDecoder: hardwareDecoder,
+      softwareDecoder: softwareDecoder
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      codec,
+      hardwareEncoder,
+      softwareEncoder,
+      hardwareDecoder,
+      softwareDecoder,
+    ]
+  }
+  static func == (lhs: VideoCodecSupport, rhs: VideoCodecSupport) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return HostApiPigeonInternal.deepEquals(lhs.codec, rhs.codec) && HostApiPigeonInternal.deepEquals(lhs.hardwareEncoder, rhs.hardwareEncoder) && HostApiPigeonInternal.deepEquals(lhs.softwareEncoder, rhs.softwareEncoder) && HostApiPigeonInternal.deepEquals(lhs.hardwareDecoder, rhs.hardwareDecoder) && HostApiPigeonInternal.deepEquals(lhs.softwareDecoder, rhs.softwareDecoder)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("VideoCodecSupport")
+    HostApiPigeonInternal.deepHash(value: codec, hasher: &hasher)
+    HostApiPigeonInternal.deepHash(value: hardwareEncoder, hasher: &hasher)
+    HostApiPigeonInternal.deepHash(value: softwareEncoder, hasher: &hasher)
+    HostApiPigeonInternal.deepHash(value: hardwareDecoder, hasher: &hasher)
+    HostApiPigeonInternal.deepHash(value: softwareDecoder, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "VideoCodecSupport(codec: \(String(describing: codec)), hardwareEncoder: \(String(describing: hardwareEncoder)), softwareEncoder: \(String(describing: softwareEncoder)), hardwareDecoder: \(String(describing: hardwareDecoder)), softwareDecoder: \(String(describing: softwareDecoder)))"
+  }
+}
+
 private class HostApiPigeonCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
@@ -300,6 +360,8 @@ private class HostApiPigeonCodecReader: FlutterStandardReader {
       return CaptureSettings.fromList(self.readValue() as! [Any?])
     case 130:
       return VideoSnapshot.fromList(self.readValue() as! [Any?])
+    case 131:
+      return VideoCodecSupport.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
     }
@@ -313,6 +375,9 @@ private class HostApiPigeonCodecWriter: FlutterStandardWriter {
       super.writeValue(value.toList())
     } else if let value = value as? VideoSnapshot {
       super.writeByte(130)
+      super.writeValue(value.toList())
+    } else if let value = value as? VideoCodecSupport {
+      super.writeByte(131)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -338,6 +403,7 @@ class HostApiPigeonCodec: FlutterStandardMessageCodec, @unchecked Sendable {
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol EngineHostApi {
   func prepare() throws -> Bool
+  func videoCodecs(completion: @escaping (Result<[VideoCodecSupport], Error>) -> Void)
   func attach(engine: Int64) throws
   func detach() throws
   func startAudio(speaker: Bool, completion: @escaping (Result<Bool, Error>) -> Void)
@@ -372,6 +438,21 @@ class EngineHostApiSetup {
       }
     } else {
       prepareChannel.setMessageHandler(nil)
+    }
+    let videoCodecsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.videoCodecs\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      videoCodecsChannel.setMessageHandler { _, reply in
+        api.videoCodecs { result in
+          switch result {
+          case .success(let res):
+            reply(wrapResult(res))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      videoCodecsChannel.setMessageHandler(nil)
     }
     let attachChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.attach\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {

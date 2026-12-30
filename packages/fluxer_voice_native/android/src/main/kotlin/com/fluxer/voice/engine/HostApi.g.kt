@@ -201,6 +201,7 @@ data class CaptureSettings (
   val maxFramerate: Long,
   val bitrate: Long,
   val shareAudio: Boolean,
+  val screen: Boolean,
   val audioTrackId: String? = null
 )
  {
@@ -210,8 +211,9 @@ data class CaptureSettings (
       val maxFramerate = pigeonVar_list[1] as Long
       val bitrate = pigeonVar_list[2] as Long
       val shareAudio = pigeonVar_list[3] as Boolean
-      val audioTrackId = pigeonVar_list[4] as String?
-      return CaptureSettings(maxLongEdge, maxFramerate, bitrate, shareAudio, audioTrackId)
+      val screen = pigeonVar_list[4] as Boolean
+      val audioTrackId = pigeonVar_list[5] as String?
+      return CaptureSettings(maxLongEdge, maxFramerate, bitrate, shareAudio, screen, audioTrackId)
     }
   }
   fun toList(): List<Any?> {
@@ -220,6 +222,7 @@ data class CaptureSettings (
       maxFramerate,
       bitrate,
       shareAudio,
+      screen,
       audioTrackId,
     )
   }
@@ -231,7 +234,7 @@ data class CaptureSettings (
       return true
     }
     val other = other as CaptureSettings
-    return HostApiPigeonUtils.deepEquals(this.maxLongEdge, other.maxLongEdge) && HostApiPigeonUtils.deepEquals(this.maxFramerate, other.maxFramerate) && HostApiPigeonUtils.deepEquals(this.bitrate, other.bitrate) && HostApiPigeonUtils.deepEquals(this.shareAudio, other.shareAudio) && HostApiPigeonUtils.deepEquals(this.audioTrackId, other.audioTrackId)
+    return HostApiPigeonUtils.deepEquals(this.maxLongEdge, other.maxLongEdge) && HostApiPigeonUtils.deepEquals(this.maxFramerate, other.maxFramerate) && HostApiPigeonUtils.deepEquals(this.bitrate, other.bitrate) && HostApiPigeonUtils.deepEquals(this.shareAudio, other.shareAudio) && HostApiPigeonUtils.deepEquals(this.screen, other.screen) && HostApiPigeonUtils.deepEquals(this.audioTrackId, other.audioTrackId)
   }
 
   override fun hashCode(): Int {
@@ -240,11 +243,12 @@ data class CaptureSettings (
     result = 31 * result + HostApiPigeonUtils.deepHash(this.maxFramerate)
     result = 31 * result + HostApiPigeonUtils.deepHash(this.bitrate)
     result = 31 * result + HostApiPigeonUtils.deepHash(this.shareAudio)
+    result = 31 * result + HostApiPigeonUtils.deepHash(this.screen)
     result = 31 * result + HostApiPigeonUtils.deepHash(this.audioTrackId)
     return result
   }
   override fun toString(): String {
-    return "CaptureSettings(maxLongEdge=$maxLongEdge, maxFramerate=$maxFramerate, bitrate=$bitrate, shareAudio=$shareAudio, audioTrackId=$audioTrackId)"
+    return "CaptureSettings(maxLongEdge=$maxLongEdge, maxFramerate=$maxFramerate, bitrate=$bitrate, shareAudio=$shareAudio, screen=$screen, audioTrackId=$audioTrackId)"
   }
 }
 
@@ -296,6 +300,59 @@ data class VideoSnapshot (
     return "VideoSnapshot(width=$width, height=$height, rotation=$rotation, pixels=${pixels.contentToString()})"
   }
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class VideoCodecSupport (
+  val codec: Long,
+  val hardwareEncoder: Boolean,
+  val softwareEncoder: Boolean,
+  val hardwareDecoder: Boolean,
+  val softwareDecoder: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): VideoCodecSupport {
+      val codec = pigeonVar_list[0] as Long
+      val hardwareEncoder = pigeonVar_list[1] as Boolean
+      val softwareEncoder = pigeonVar_list[2] as Boolean
+      val hardwareDecoder = pigeonVar_list[3] as Boolean
+      val softwareDecoder = pigeonVar_list[4] as Boolean
+      return VideoCodecSupport(codec, hardwareEncoder, softwareEncoder, hardwareDecoder, softwareDecoder)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      codec,
+      hardwareEncoder,
+      softwareEncoder,
+      hardwareDecoder,
+      softwareDecoder,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as VideoCodecSupport
+    return HostApiPigeonUtils.deepEquals(this.codec, other.codec) && HostApiPigeonUtils.deepEquals(this.hardwareEncoder, other.hardwareEncoder) && HostApiPigeonUtils.deepEquals(this.softwareEncoder, other.softwareEncoder) && HostApiPigeonUtils.deepEquals(this.hardwareDecoder, other.hardwareDecoder) && HostApiPigeonUtils.deepEquals(this.softwareDecoder, other.softwareDecoder)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + HostApiPigeonUtils.deepHash(this.codec)
+    result = 31 * result + HostApiPigeonUtils.deepHash(this.hardwareEncoder)
+    result = 31 * result + HostApiPigeonUtils.deepHash(this.softwareEncoder)
+    result = 31 * result + HostApiPigeonUtils.deepHash(this.hardwareDecoder)
+    result = 31 * result + HostApiPigeonUtils.deepHash(this.softwareDecoder)
+    return result
+  }
+  override fun toString(): String {
+    return "VideoCodecSupport(codec=$codec, hardwareEncoder=$hardwareEncoder, softwareEncoder=$softwareEncoder, hardwareDecoder=$hardwareDecoder, softwareDecoder=$softwareDecoder)"
+  }
+}
 private open class HostApiPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -307,6 +364,11 @@ private open class HostApiPigeonCodec : StandardMessageCodec() {
       130.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           VideoSnapshot.fromList(it)
+        }
+      }
+      131.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          VideoCodecSupport.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -322,6 +384,10 @@ private open class HostApiPigeonCodec : StandardMessageCodec() {
         stream.write(130)
         writeValue(stream, value.toList())
       }
+      is VideoCodecSupport -> {
+        stream.write(131)
+        writeValue(stream, value.toList())
+      }
       else -> super.writeValue(stream, value)
     }
   }
@@ -331,6 +397,7 @@ private open class HostApiPigeonCodec : StandardMessageCodec() {
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface EngineHostApi {
   fun prepare(): Boolean
+  fun videoCodecs(callback: (Result<List<VideoCodecSupport>>) -> Unit)
   fun attach(engine: Long)
   fun detach()
   fun startAudio(speaker: Boolean, callback: (Result<Boolean>) -> Unit)
@@ -365,6 +432,24 @@ interface EngineHostApi {
               HostApiPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.videoCodecs$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            api.videoCodecs{ result: Result<List<VideoCodecSupport>> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(HostApiPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(HostApiPigeonUtils.wrapResult(data))
+              }
+            }
           }
         } else {
           channel.setMessageHandler(null)

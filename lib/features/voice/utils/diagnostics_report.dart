@@ -11,6 +11,7 @@ import 'package:fluxer_app/core/providers/app_runtime_info_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/connection_stats_provider.dart';
+import 'package:fluxer_app/features/voice/providers/microphone_status_provider.dart';
 import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
@@ -21,6 +22,7 @@ import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 import 'package:fluxer_voice/fluxer_voice.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:livekit_client/livekit_client.dart' hide TimeoutException;
 
 const Duration _kCollectTimeout = Duration(seconds: 3);
@@ -58,6 +60,7 @@ Future<Map<String, Object?>> collectVoiceDiagnostics({
   Future<Object?> Function()? noiseFilter,
   Set<NoiseSuppressionBackend> unavailableBackends =
       const <NoiseSuppressionBackend>{},
+  bool usesSystemProcessing = false,
   Map<String, VoiceDiagnosticsStatsSource>? statsSources,
   DateTime? now,
   Duration timeout = _kCollectTimeout,
@@ -106,7 +109,10 @@ Future<Map<String, Object?>> collectVoiceDiagnostics({
     'mediaDevices': mediaDevices,
     'audioRoute': audioRouteJson,
     'audioProcessing': _safe(
-      () => _audioProcessingJson(settings, unavailableBackends),
+      () => <String, Object?>{
+        ..._audioProcessingJson(settings, unavailableBackends),
+        'usesSystemProcessing': usesSystemProcessing,
+      },
     ),
     'noiseFilter': noiseFilterJson,
     'webrtc': webrtc,
@@ -210,6 +216,9 @@ Future<String> buildVoiceDiagnosticsJson(ProviderContainer container) async {
       connectionStats: container.read(voiceConnectionStatsProvider),
       settings: container.read(voiceSettingsProvider),
       unavailableBackends: container.read(voiceNoiseFilterProvider),
+      usesSystemProcessing: container
+          .read(microphoneStatusProvider)
+          .usesSystemProcessing,
       appInfo: () => container.read(appRuntimeInfoProvider.future),
     );
   } on Object catch (error) {
@@ -385,8 +394,18 @@ Map<String, Object?> _connectionStatsJson(VoiceConnectionStats stats) {
     'jitterMs': stats.jitterMs,
     'sendBandwidthBps': stats.sendBandwidthBps,
     'receiveBandwidthBps': stats.receiveBandwidthBps,
+    'cameraEncoder': _encoderJson(stats.encoders.camera),
+    'screenEncoder': _encoderJson(stats.encoders.screen),
   };
 }
+
+Map<String, Object?>? _encoderJson(EngineVideoEncoder? encoder) =>
+    encoder == null
+    ? null
+    : <String, Object?>{
+        'codec': encoder.codec.name,
+        'hardware': encoder.hardware,
+      };
 
 Map<String, Object?> _settingsJson(VoiceSettingsState settings) {
   final Map<String, Object?> json = Map<String, Object?>.of(settings.toJson());

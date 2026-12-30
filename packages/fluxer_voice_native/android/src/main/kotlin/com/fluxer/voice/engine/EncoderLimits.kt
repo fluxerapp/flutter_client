@@ -18,12 +18,19 @@ internal data class EncoderLimits(
     fun sizeFor(
         width: Int,
         height: Int,
+        maxShortEdge: Int = 0,
+        scale: Double = 1.0,
     ): VideoSize {
-        val edgeScale = if (maxLongEdge > 0) maxLongEdge.toDouble() / max(width, height) else 1.0
         val pixelScale =
             if (maxPixels > 0) sqrt(maxPixels.toDouble() / (width.toLong() * height)) else 1.0
-        val scale = min(1.0, min(edgeScale, pixelScale))
-        return VideoSize(even(width * scale), even(height * scale))
+        val fitted =
+            minOf(
+                1.0,
+                edgeScale(maxLongEdge, max(width, height)),
+                edgeScale(maxShortEdge, min(width, height)),
+                pixelScale,
+            ) * scale
+        return VideoSize(even(width * fitted), even(height * fitted))
     }
 
     fun limitedBy(granted: EncoderLimits): EncoderLimits =
@@ -34,7 +41,12 @@ internal data class EncoderLimits(
             bitrate = lower(bitrate, granted.bitrate),
         )
 
-    private fun even(value: Double): Int = max(ALIGNMENT, value.toInt() / ALIGNMENT * ALIGNMENT)
+    private fun edgeScale(
+        limit: Int,
+        edge: Int,
+    ): Double = if (limit > 0) limit.toDouble() / edge else 1.0
+
+    private fun even(value: Double): Int = max(SIZE_MIN, value.toInt() / ALIGNMENT * ALIGNMENT)
 
     private fun lower(
         wanted: Int,
@@ -48,5 +60,6 @@ internal data class EncoderLimits(
 
     private companion object {
         const val ALIGNMENT = 2
+        const val SIZE_MIN = 16
     }
 }

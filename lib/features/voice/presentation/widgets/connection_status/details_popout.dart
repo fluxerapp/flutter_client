@@ -12,6 +12,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 
 class VoiceConnectionDetailsPopout extends ConsumerStatefulWidget {
   const VoiceConnectionDetailsPopout({required this.onClose, super.key});
@@ -43,6 +44,31 @@ class _VoiceConnectionDetailsPopoutState
     _durationTicker?.cancel();
     super.dispose();
   }
+
+  List<({String label, String value})> _encoders(
+    FluxerLocalizations l10n,
+    VoiceConnectionStats stats,
+  ) {
+    final (:EngineVideoEncoder? camera, :EngineVideoEncoder? screen) =
+        stats.encoders;
+    return <({String label, String value})>[
+      if (camera != null)
+        (
+          label: l10n.voiceConnectionCameraEncoderLabel,
+          value: _encoderName(l10n, camera),
+        ),
+      if (screen != null)
+        (
+          label: l10n.voiceConnectionScreenEncoderLabel,
+          value: _encoderName(l10n, screen),
+        ),
+    ];
+  }
+
+  String _encoderName(FluxerLocalizations l10n, EngineVideoEncoder encoder) =>
+      encoder.hardware
+      ? l10n.voiceConnectionEncoderHardware(encoder.codec.label)
+      : l10n.voiceConnectionEncoderSoftware(encoder.codec.label);
 
   String _formatDuration(FluxerLocalizations l10n, Duration? duration) {
     if (duration == null) {
@@ -187,6 +213,11 @@ class _VoiceConnectionDetailsPopoutState
                         (stats.receiveBandwidthBps! / 1000).toStringAsFixed(1),
                       ),
               ),
+              for (final (:String label, :String value) in _encoders(
+                l10n,
+                stats,
+              ))
+                _Row(label: label, value: value),
             ],
           ],
         ),
@@ -306,6 +337,9 @@ class _VoiceConnectionDetailsPopoutState
                                         stats.jitterMs!.toStringAsFixed(1),
                                       ),
                               ),
+                              for (final (:String label, :String value)
+                                  in _encoders(l10n, stats))
+                                _DesktopRow(label: label, value: value),
                             ],
                           ),
                         ),
@@ -359,18 +393,24 @@ class _Row extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: context.layout.s1),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Text(
-            label,
-            style: context.textStyles.timestamp.copyWith(
-              color: context.colors.textSecondary,
+          Flexible(
+            child: Text(
+              label,
+              style: context.textStyles.timestamp.copyWith(
+                color: context.colors.textSecondary,
+              ),
             ),
           ),
-          const Spacer(),
-          Text(
-            value,
-            style: context.textStyles.smallText.copyWith(
-              color: context.colors.textPrimary,
+          SizedBox(width: context.layout.s2),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: context.textStyles.smallText.copyWith(
+                color: context.colors.textPrimary,
+              ),
             ),
           ),
         ],

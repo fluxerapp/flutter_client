@@ -4,6 +4,7 @@ use std::collections::VecDeque;
 use std::mem::ManuallyDrop;
 use std::time::{Duration, Instant};
 
+use fluxer_voice_client_core::{TemporalLayer, VideoRtpCodec};
 use windows::Win32::Foundation::{E_FAIL, E_NOTIMPL};
 use windows::Win32::Media::MediaFoundation::{
     CODECAPI_AVEncCommonLowLatency, CODECAPI_AVEncCommonMeanBitRate,
@@ -19,17 +20,16 @@ use windows::Win32::Media::MediaFoundation::{
     MFT_ENUM_FLAG_HARDWARE, MFT_ENUM_FLAG_SORTANDFILTER, MFT_MESSAGE_NOTIFY_BEGIN_STREAMING,
     MFT_MESSAGE_NOTIFY_START_OF_STREAM, MFT_OUTPUT_DATA_BUFFER,
     MFT_OUTPUT_STREAM_CAN_PROVIDE_SAMPLES, MFT_OUTPUT_STREAM_PROVIDES_SAMPLES,
-    MFT_REGISTER_TYPE_INFO, MFVideoFormat_H264, MFVideoFormat_NV12, MFVideoInterlace_Progressive,
-    MFVideoTransferMatrix_BT601, eAVEncCommonRateControlMode_CBR, eAVEncH264VProfile_High,
+    MFT_REGISTER_TYPE_INFO, MFVideoFormat_NV12, MFVideoInterlace_Progressive,
+    MFVideoTransferMatrix_BT601, eAVEncCommonRateControlMode_CBR,
 };
 use windows::Win32::System::Variant::VARIANT;
 use windows::core::{Error, GUID, Interface, Result};
 
-use super::super::encoder::{Encoded, Frame, Shape, effective_framerate};
+use super::super::encoder::{Encoded, Frame, FrameCodec, Shape};
+use super::format::{encoder_profile, has_parameters, subtype, with_parameters};
 use super::foundation::{Foundation, pair};
 
-const START_CODE: [u8; 3] = [0, 0, 1];
-const NAL_SEQUENCE_PARAMETERS: u8 = 7;
 const GOP_FRAMES: u32 = 36_000;
 const TICKS_PER_MICRO: i64 = 10;
 const TICKS_PER_SECOND: i64 = 10_000_000;
@@ -37,9 +37,14 @@ const INPUT_TIMEOUT: Duration = Duration::from_millis(500);
 const OUTPUT_WAIT: Duration = Duration::from_millis(40);
 const POLL: Duration = Duration::from_micros(500);
 const FRAMES_PENDING_MAX: usize = 30;
+const PROBE_SIZE: (u32, u32) = (1_280, 720);
+const PROBE_FRAMERATE: u32 = 30;
+const PROBE_BITRATE: u32 = 2_000_000;
+const PROBE_FRAMES: u64 = 8;
 
 pub struct HardwareEncoder {
     foundation: &'static Foundation,
+    codec: VideoRtpCodec,
     transform: IMFTransform,
     controls: ICodecAPI,
     events: Option<IMFMediaEventGenerator>,
@@ -74,12 +79,13 @@ impl HardwareEncoder {
         let foundation = Foundation::get()?;
         let output = MFT_REGISTER_TYPE_INFO {
             guidMajorType: MFMediaType_Video,
-            guidSubtype: MFVideoFormat_H264,
+            guidSubtype: subtype(shape.codec),
         };
         let candidates = foundation.transforms(
             MFT_CATEGORY_VIDEO_ENCODER,
             source | MFT_ENUM_FLAG_SORTANDFILTER,
-            &output,
+            None,
+            Some(&output),
         )?;
         let mut last = Error::from(E_NOTIMPL);
         for candidate in candidates {
@@ -111,7 +117,7 @@ impl HardwareEncoder {
                 Some(transform.cast()?)
             };
             let controls: ICodecAPI = transform.cast()?;
-            let rate = pair(effective_framerate(shape.framerate), 1);
+            let rate = pair(shape.framerate, 1);
             let kind = |subtype: &GUID| {
                 let kind = foundation.media_type()?;
                 kind.SetGUID(&MF_MT_MAJOR_TYPE, &MFMediaType_Video)?;
@@ -134,20 +140,23 @@ impl HardwareEncoder {
             let _ = control(&CODECAPI_AVEncCommonLowLatency, VARIANT::from(true));
             let _ = control(&CODECAPI_AVEncMPVGOPSize, VARIANT::from(GOP_FRAMES));
             let _ = control(&CODECAPI_AVEncMPVDefaultBPictureCount, VARIANT::from(0_u32));
-            let output = kind(&MFVideoFormat_H264)?;
+            let output = kind(&subtype(shape.codec))?;
             output.SetUINT32(&MF_MT_AVG_BITRATE, bitrate)?;
-            output.SetUINT32(&MF_MT_MPEG2_PROFILE, eAVEncH264VProfile_High.0 as u32)?;
+            if let Some(profile) = encoder_profile(shape.codec) {
+                output.SetUINT32(&MF_MT_MPEG2_PROFILE, profile)?;
+            }
             transform.SetOutputType(0, &output, 0)?;
             transform.SetInputType(0, &kind(&MFVideoFormat_NV12)?, 0)?;
             transform.ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0)?;
             transform.ProcessMessage(MFT_MESSAGE_NOTIFY_START_OF_STREAM, 0)?;
             let mut encoder = Self {
                 foundation,
+                codec: shape.codec,
                 transform,
                 controls,
                 events,
                 size: (shape.width as usize, shape.height as usize),
-                frame_time: TICKS_PER_SECOND / i64::from(effective_framerate(shape.framerate)),
+                frame_time: TICKS_PER_SECOND / i64::from(shape.framerate.max(1)),
                 inputs_wanted: 0,
                 outputs_ready: 0,
                 captured: VecDeque::new(),
@@ -318,19 +327,20 @@ impl HardwareEncoder {
             let mut len = 0;
             buffer.Lock(&raw mut start, None, Some(&raw mut len))?;
             let unit = std::slice::from_raw_parts(start, len as usize);
-            let mut data = Vec::with_capacity(unit.len() + self.header.len());
-            if keyframe && !has_parameters(unit) {
+            let data = if keyframe && !has_parameters(self.codec, unit) {
                 if self.header.is_empty() {
                     self.read_header();
                 }
-                data.extend_from_slice(&self.header);
-            }
-            data.extend_from_slice(unit);
+                with_parameters(self.codec, &self.header, unit)
+            } else {
+                unit.to_vec()
+            };
             buffer.Unlock()?;
             Ok(Encoded {
                 data,
                 keyframe,
                 captured_us: self.captured.pop_front().unwrap_or(0),
+                temporal: TemporalLayer::SINGLE,
             })
         }
     }
@@ -354,8 +364,46 @@ impl HardwareEncoder {
     }
 }
 
-fn has_parameters(unit: &[u8]) -> bool {
-    unit.windows(START_CODE.len() + 1)
-        .take(256)
-        .any(|bytes| bytes.starts_with(&START_CODE) && bytes[3] & 0x1F == NAL_SEQUENCE_PARAMETERS)
+impl FrameCodec for HardwareEncoder {
+    fn is_hardware(&self) -> bool {
+        true
+    }
+
+    fn set_bitrate(&mut self, bitrate: u32) {
+        HardwareEncoder::set_bitrate(self, bitrate);
+    }
+
+    fn encode(&mut self, frame: &Frame, captured_us: u64, keyframe: bool) -> Option<Vec<Encoded>> {
+        HardwareEncoder::encode(self, frame, captured_us, keyframe).ok()
+    }
+}
+
+pub fn encodes(codec: VideoRtpCodec) -> bool {
+    if encoder_profile(codec).is_none() {
+        return false;
+    }
+    let shape = Shape {
+        codec,
+        width: PROBE_SIZE.0,
+        height: PROBE_SIZE.1,
+        framerate: PROBE_FRAMERATE,
+        screen: true,
+    };
+    let Ok(mut encoder) = HardwareEncoder::open(shape, PROBE_BITRATE) else {
+        return false;
+    };
+    let pixels = (PROBE_SIZE.0 * PROBE_SIZE.1) as usize;
+    let frame = Frame {
+        width: PROBE_SIZE.0,
+        height: PROBE_SIZE.1,
+        y: vec![16; pixels],
+        u: vec![128; pixels / 4],
+        v: vec![128; pixels / 4],
+        captured_us: 0,
+    };
+    (0..PROBE_FRAMES).any(|index| {
+        encoder
+            .encode(&frame, index * 33_333, index == 0)
+            .is_ok_and(|encoded| encoded.iter().any(|unit| unit.keyframe))
+    })
 }

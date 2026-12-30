@@ -12,11 +12,18 @@ use fluxer_voice_client_core::voice::{
 use fluxer_voice_client_core::{AudioSource, ClientSession, MediaSession, Micros, VoiceFrame};
 
 use super::hub::AudioHub;
+#[cfg(target_os = "android")]
+use crate::android::microphone_held as is_held;
 use crate::command::{ConnectionHandle, MicrophoneSettings, NoiseSuppression};
 use crate::host::audio::DEVICE_FRAMES_PER_TICK_MAX;
 use crate::host::capture::{CaptureControl, CaptureThread, DeviceFrame, FrameWaker};
 
 const CHANNELS: u16 = 1;
+const COMPLEXITY_MAX: u8 = if cfg!(any(target_os = "android", target_os = "ios")) {
+    5
+} else {
+    10
+};
 
 pub struct Microphone {
     connection: ConnectionHandle,
@@ -55,12 +62,15 @@ impl Microphone {
         .ok()?;
         CaptureInput::prepare(&mut chain).ok()?;
         let mut noise = NoiseControl;
-        noise.apply(&mut chain, noise_mode(&settings)).ok()?;
+        noise
+            .apply(&mut chain, noise_mode(&settings, canceller))
+            .ok()?;
         let capture = CaptureThread::spawn(1, chain, noise, Some(waker)).ok()?;
         let encoder = encoder(&settings)?;
         hub.set_processing(settings.echo_cancellation, settings.auto_gain);
         hub.set_input_gain_q12(gain_q12(settings.gain));
         hub.start_capture(connection, CHANNELS);
+        hub.set_muted(settings.muted);
         let mut microphone = Self {
             connection,
             capture,
@@ -68,7 +78,7 @@ impl Microphone {
             gate: MicGate::new(gate_mode(&settings)),
             settings,
             canceller,
-            opus: OpusSettings::default(),
+            opus: limited(OpusSettings::default()),
             dtx: false,
             target_bitrate: None,
             ceiling: None,
@@ -99,9 +109,9 @@ impl Microphone {
             self.capture
                 .control(CaptureControl::Apm(apm(&settings, self.canceller)));
         }
-        if noise_mode(&previous) != noise_mode(&settings) {
-            self.capture
-                .control(CaptureControl::Noise(noise_mode(&settings)));
+        let noise = noise_mode(&settings, self.canceller);
+        if noise_mode(&previous, self.canceller) != noise {
+            self.capture.control(CaptureControl::Noise(noise));
         }
         if previous.gain != settings.gain {
             hub.set_input_gain_q12(gain_q12(settings.gain));
@@ -118,6 +128,7 @@ impl Microphone {
             self.second_half = false;
         }
         if settings.muted != previous.muted {
+            hub.set_muted(settings.muted);
             self.resumed = false;
         }
         self.sync_bitrate();
@@ -125,10 +136,15 @@ impl Microphone {
     }
 
     pub fn set_canceller(&mut self, canceller: EchoCanceller) {
-        if self.canceller != canceller {
-            self.canceller = canceller;
-            self.capture
-                .control(CaptureControl::Apm(apm(&self.settings, canceller)));
+        if self.canceller == canceller {
+            return;
+        }
+        let previous = std::mem::replace(&mut self.canceller, canceller);
+        self.capture
+            .control(CaptureControl::Apm(apm(&self.settings, canceller)));
+        let noise = noise_mode(&self.settings, canceller);
+        if noise_mode(&self.settings, previous) != noise {
+            self.capture.control(CaptureControl::Noise(noise));
         }
     }
 
@@ -143,8 +159,8 @@ impl Microphone {
     }
 
     pub fn apply_opus(&mut self, settings: OpusSettings) {
-        self.opus = settings;
-        let _ = self.encoder.apply(settings);
+        self.opus = limited(settings);
+        let _ = self.encoder.apply(self.opus);
     }
 
     pub fn set_dtx(&mut self, dtx: bool) {
@@ -160,20 +176,26 @@ impl Microphone {
         self.live && self.speaking
     }
 
-    pub fn pull(&mut self, hub: &AudioHub) {
+    pub fn is_muted(&self) -> bool {
+        self.settings.muted
+    }
+
+    pub fn pull(&mut self, hub: &AudioHub) -> bool {
         self.resumed &= hub.is_active();
+        let mut captured = false;
         for _ in 0..DEVICE_FRAMES_PER_TICK_MAX {
             if !hub.drain_capture(self.connection, &mut self.frame) {
-                return;
+                break;
             }
+            captured = true;
             if !self.settings.muted && self.frame.channels() == CHANNELS {
                 self.capture.shared().push_device(&self.frame);
             }
         }
+        captured
     }
 
-    pub fn send(&mut self, session: &mut ClientSession, now: Micros) -> bool {
-        let mut sent = false;
+    pub fn send(&mut self, session: &mut ClientSession, now: Micros) {
         while let Some(captured) = self.capture.take_frame() {
             if !self.resumed {
                 self.resumed = true;
@@ -184,6 +206,7 @@ impl Microphone {
             let first_half = !self.second_half;
             self.second_half = first_half;
             let blocked = self.settings.muted
+                || is_held()
                 || (self.settings.push_to_talk && !self.settings.push_to_talk_held);
             if blocked && self.live {
                 self.halt();
@@ -192,15 +215,14 @@ impl Microphone {
                 self.live = true;
             }
             if self.live {
-                sent |= self.encode(frame, session, now);
+                self.encode(frame, session, now);
             } else if !first_half {
                 let _ = session.skip_audio(AudioSource::Microphone, now);
             }
         }
-        sent
     }
 
-    fn encode(&mut self, frame: &Frame10ms, session: &mut ClientSession, now: Micros) -> bool {
+    fn encode(&mut self, frame: &Frame10ms, session: &mut ClientSession, now: Micros) {
         self.pcm.copy_from_slice(frame.pcm());
         let gate = self
             .gate
@@ -215,25 +237,23 @@ impl Microphone {
         self.level_samples += self.pcm.len();
         let encoded = self.encoder.push_10ms(&self.pcm);
         let Some(gate) = gate else {
-            return false;
+            return;
         };
         let level = audio_level_dbov(self.level_sum, self.level_samples);
         self.level_sum = 0.0;
         self.level_samples = 0;
         let Some(opus) = encoded.ok().flatten().filter(|packet| !packet.is_empty()) else {
             let _ = session.skip_audio(AudioSource::Microphone, now);
-            return false;
+            return;
         };
-        session
-            .push_voice_frame(
-                VoiceFrame {
-                    opus,
-                    level_dbov: level,
-                    gate,
-                },
-                now,
-            )
-            .is_ok()
+        let _ = session.push_voice_frame(
+            VoiceFrame {
+                opus,
+                level_dbov: level,
+                gate,
+            },
+            now,
+        );
     }
 
     fn halt(&mut self) {
@@ -260,6 +280,18 @@ impl Microphone {
     }
 }
 
+#[cfg(not(target_os = "android"))]
+fn is_held() -> bool {
+    false
+}
+
+fn limited(settings: OpusSettings) -> OpusSettings {
+    OpusSettings {
+        complexity: settings.complexity.min(COMPLEXITY_MAX),
+        ..settings
+    }
+}
+
 fn encoder(settings: &MicrophoneSettings) -> Option<VoiceEncoder> {
     VoiceEncoder::new(VoiceEncoderConfig {
         channels: CHANNELS,
@@ -278,10 +310,11 @@ fn apm(settings: &MicrophoneSettings, canceller: EchoCanceller) -> ApmConfig {
     }
 }
 
-fn noise_mode(settings: &MicrophoneSettings) -> NsMode {
+fn noise_mode(settings: &MicrophoneSettings, canceller: EchoCanceller) -> NsMode {
     match settings.noise_suppression {
         NoiseSuppression::Off => NsMode::Off,
-        NoiseSuppression::Rnnoise => NsMode::Rnnoise,
+        NoiseSuppression::System if canceller == EchoCanceller::AppleVoiceProcessing => NsMode::Off,
+        NoiseSuppression::System | NoiseSuppression::Rnnoise => NsMode::Rnnoise,
     }
 }
 
@@ -298,4 +331,32 @@ fn gate_mode(settings: &MicrophoneSettings) -> GateMode {
 fn gain_q12(gain: f32) -> u32 {
     let gain = if gain.is_finite() { gain } else { 1.0 };
     input_gain_q12_from_volume(gain.clamp(0.0, INPUT_GAIN_MAX))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_system_replaces_the_software_filters_only_while_it_runs() {
+        let settings = MicrophoneSettings {
+            noise_suppression: NoiseSuppression::System,
+            ..MicrophoneSettings::default()
+        };
+        let system = EchoCanceller::AppleVoiceProcessing;
+        assert_eq!(noise_mode(&settings, system), NsMode::Off);
+        assert!(!apm(&settings, system).aec_enabled);
+        assert!(!apm(&settings, system).agc_enabled);
+        let software = EchoCanceller::default();
+        assert_eq!(noise_mode(&settings, software), NsMode::Rnnoise);
+        assert!(apm(&settings, software).aec_enabled);
+        assert!(apm(&settings, software).agc_enabled);
+    }
+
+    #[test]
+    fn a_chosen_software_filter_stays_on_with_the_system() {
+        let settings = MicrophoneSettings::default();
+        let system = EchoCanceller::AppleVoiceProcessing;
+        assert_eq!(noise_mode(&settings, system), NsMode::Rnnoise);
+    }
 }

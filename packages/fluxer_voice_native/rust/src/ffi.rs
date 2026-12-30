@@ -8,15 +8,18 @@ use std::ptr;
 use std::slice;
 use std::sync::atomic::{AtomicPtr, Ordering};
 
+use fluxer_voice_client_core::TemporalLayer;
+
 use crate::command::{Command, ConnectionHandle};
 use crate::engine::Engine;
 use crate::event::{PostToDart, Wake};
 use crate::media::MediaCommand;
 use crate::screen_audio::{SCREEN_AUDIO_SAMPLE_RATE_HZ, ScreenAudioPcm};
 use crate::sound::{self, Clip, SoundId};
+use crate::video::codec::{Direction, codec_of};
 use crate::video::{ControlCallback, DecodeReport, EncodedFrame, FrameCallback, VideoCallbacks};
 
-pub const ABI_VERSION: u32 = 1;
+pub const ABI_VERSION: u32 = 2;
 
 #[repr(C)]
 pub struct Buffer {
@@ -25,12 +28,12 @@ pub struct Buffer {
 }
 
 impl Buffer {
-    const EMPTY: Self = Self {
+    pub const EMPTY: Self = Self {
         data: ptr::null_mut(),
         len: 0,
     };
 
-    fn from_bytes(bytes: Vec<u8>) -> Self {
+    pub fn from_bytes(bytes: Vec<u8>) -> Self {
         let bytes = bytes.into_boxed_slice();
         let len = bytes.len();
         Self {
@@ -228,30 +231,71 @@ pub unsafe extern "C" fn fluxer_voice_set_video_callbacks(
 pub unsafe extern "C" fn fluxer_voice_push_video(
     engine: *const Engine,
     connection: ConnectionHandle,
+    layer: u8,
+    codec: u8,
     data: *const u8,
     data_len: usize,
     captured_us: u64,
     width: u32,
     height: u32,
     framerate: u32,
+    bitrate: u32,
+    encode_us: u32,
+    temporal_id: u8,
+    temporal_layers: u8,
+    hardware: bool,
     keyframe: bool,
 ) {
     if engine.is_null() || data.is_null() {
         return;
     }
     guarded((), || {
+        let Some(codec) = codec_of(codec) else {
+            return;
+        };
         let data = unsafe { slice::from_raw_parts(data, data_len) }.to_vec();
         unsafe { &*engine }.routes().send_video(
             connection,
             EncodedFrame {
+                layer,
+                codec,
                 data,
                 captured_us,
                 width,
                 height,
                 framerate,
+                bitrate,
+                encode_us,
+                temporal: TemporalLayer::new(temporal_id, temporal_layers)
+                    .unwrap_or(TemporalLayer::SINGLE),
+                hardware,
                 keyframe,
             },
         );
+    });
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fluxer_voice_codec_failed(
+    engine: *const Engine,
+    connection: ConnectionHandle,
+    codec: u8,
+    encodes: bool,
+) {
+    if engine.is_null() {
+        return;
+    }
+    guarded((), || {
+        if let Some(codec) = codec_of(codec) {
+            let direction = if encodes {
+                Direction::Encode
+            } else {
+                Direction::Decode
+            };
+            unsafe { &*engine }
+                .routes()
+                .codec_failed(connection, codec, direction);
+        }
     });
 }
 
@@ -264,6 +308,7 @@ pub unsafe extern "C" fn fluxer_voice_report_decoded(
     width: u32,
     height: u32,
     decode_us: u32,
+    hardware: bool,
     needs_keyframe: bool,
 ) {
     if engine.is_null() || session.is_null() {
@@ -281,7 +326,7 @@ pub unsafe extern "C" fn fluxer_voice_report_decoded(
                 width,
                 height,
                 decode_us,
-                hardware: true,
+                hardware,
                 needs_keyframe,
             },
         );

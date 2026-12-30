@@ -325,22 +325,26 @@ CaptureSettings::CaptureSettings(
   int64_t max_long_edge,
   int64_t max_framerate,
   int64_t bitrate,
-  bool share_audio)
+  bool share_audio,
+  bool screen)
  : max_long_edge_(max_long_edge),
     max_framerate_(max_framerate),
     bitrate_(bitrate),
-    share_audio_(share_audio) {}
+    share_audio_(share_audio),
+    screen_(screen) {}
 
 CaptureSettings::CaptureSettings(
   int64_t max_long_edge,
   int64_t max_framerate,
   int64_t bitrate,
   bool share_audio,
+  bool screen,
   const std::string* audio_track_id)
  : max_long_edge_(max_long_edge),
     max_framerate_(max_framerate),
     bitrate_(bitrate),
     share_audio_(share_audio),
+    screen_(screen),
     audio_track_id_(audio_track_id ? std::optional<std::string>(*audio_track_id) : std::nullopt) {}
 
 int64_t CaptureSettings::max_long_edge() const {
@@ -379,6 +383,15 @@ void CaptureSettings::set_share_audio(bool value_arg) {
 }
 
 
+bool CaptureSettings::screen() const {
+  return screen_;
+}
+
+void CaptureSettings::set_screen(bool value_arg) {
+  screen_ = value_arg;
+}
+
+
 const std::string* CaptureSettings::audio_track_id() const {
   return audio_track_id_ ? &(*audio_track_id_) : nullptr;
 }
@@ -394,11 +407,12 @@ void CaptureSettings::set_audio_track_id(std::string_view value_arg) {
 
 EncodableList CaptureSettings::ToEncodableList() const {
   EncodableList list;
-  list.reserve(5);
+  list.reserve(6);
   list.push_back(EncodableValue(max_long_edge_));
   list.push_back(EncodableValue(max_framerate_));
   list.push_back(EncodableValue(bitrate_));
   list.push_back(EncodableValue(share_audio_));
+  list.push_back(EncodableValue(screen_));
   list.push_back(audio_track_id_ ? EncodableValue(*audio_track_id_) : EncodableValue());
   return list;
 }
@@ -408,8 +422,9 @@ CaptureSettings CaptureSettings::FromEncodableList(const EncodableList& list) {
     std::get<int64_t>(list[0]),
     std::get<int64_t>(list[1]),
     std::get<int64_t>(list[2]),
-    std::get<bool>(list[3]));
-  auto& encodable_audio_track_id = list[4];
+    std::get<bool>(list[3]),
+    std::get<bool>(list[4]));
+  auto& encodable_audio_track_id = list[5];
   if (!encodable_audio_track_id.IsNull()) {
     decoded.set_audio_track_id(std::get<std::string>(encodable_audio_track_id));
   }
@@ -417,7 +432,7 @@ CaptureSettings CaptureSettings::FromEncodableList(const EncodableList& list) {
 }
 
 bool CaptureSettings::operator==(const CaptureSettings& other) const {
-  return PigeonInternalDeepEquals(max_long_edge_, other.max_long_edge_) && PigeonInternalDeepEquals(max_framerate_, other.max_framerate_) && PigeonInternalDeepEquals(bitrate_, other.bitrate_) && PigeonInternalDeepEquals(share_audio_, other.share_audio_) && PigeonInternalDeepEquals(audio_track_id_, other.audio_track_id_);
+  return PigeonInternalDeepEquals(max_long_edge_, other.max_long_edge_) && PigeonInternalDeepEquals(max_framerate_, other.max_framerate_) && PigeonInternalDeepEquals(bitrate_, other.bitrate_) && PigeonInternalDeepEquals(share_audio_, other.share_audio_) && PigeonInternalDeepEquals(screen_, other.screen_) && PigeonInternalDeepEquals(audio_track_id_, other.audio_track_id_);
 }
 
 bool CaptureSettings::operator!=(const CaptureSettings& other) const {
@@ -430,6 +445,7 @@ size_t CaptureSettings::Hash() const {
   result = result * 31 + PigeonInternalDeepHash(max_framerate_);
   result = result * 31 + PigeonInternalDeepHash(bitrate_);
   result = result * 31 + PigeonInternalDeepHash(share_audio_);
+  result = result * 31 + PigeonInternalDeepHash(screen_);
   result = result * 31 + PigeonInternalDeepHash(audio_track_id_);
   return result;
 }
@@ -446,6 +462,8 @@ std::ostream& operator<<(
   os << PigeonInternalToString(obj.bitrate_);
   os << ", share_audio: ";
   os << PigeonInternalToString(obj.share_audio_);
+  os << ", screen: ";
+  os << PigeonInternalToString(obj.screen_);
   os << ", audio_track_id: ";
   if (obj.audio_track_id_) {
     os << PigeonInternalToString(*obj.audio_track_id_);
@@ -565,6 +583,126 @@ size_t PigeonInternalDeepHash(const VideoSnapshot& v) {
   return v.Hash();
 }
 
+// VideoCodecSupport
+
+VideoCodecSupport::VideoCodecSupport(
+  int64_t codec,
+  bool hardware_encoder,
+  bool software_encoder,
+  bool hardware_decoder,
+  bool software_decoder)
+ : codec_(codec),
+    hardware_encoder_(hardware_encoder),
+    software_encoder_(software_encoder),
+    hardware_decoder_(hardware_decoder),
+    software_decoder_(software_decoder) {}
+
+int64_t VideoCodecSupport::codec() const {
+  return codec_;
+}
+
+void VideoCodecSupport::set_codec(int64_t value_arg) {
+  codec_ = value_arg;
+}
+
+
+bool VideoCodecSupport::hardware_encoder() const {
+  return hardware_encoder_;
+}
+
+void VideoCodecSupport::set_hardware_encoder(bool value_arg) {
+  hardware_encoder_ = value_arg;
+}
+
+
+bool VideoCodecSupport::software_encoder() const {
+  return software_encoder_;
+}
+
+void VideoCodecSupport::set_software_encoder(bool value_arg) {
+  software_encoder_ = value_arg;
+}
+
+
+bool VideoCodecSupport::hardware_decoder() const {
+  return hardware_decoder_;
+}
+
+void VideoCodecSupport::set_hardware_decoder(bool value_arg) {
+  hardware_decoder_ = value_arg;
+}
+
+
+bool VideoCodecSupport::software_decoder() const {
+  return software_decoder_;
+}
+
+void VideoCodecSupport::set_software_decoder(bool value_arg) {
+  software_decoder_ = value_arg;
+}
+
+
+EncodableList VideoCodecSupport::ToEncodableList() const {
+  EncodableList list;
+  list.reserve(5);
+  list.push_back(EncodableValue(codec_));
+  list.push_back(EncodableValue(hardware_encoder_));
+  list.push_back(EncodableValue(software_encoder_));
+  list.push_back(EncodableValue(hardware_decoder_));
+  list.push_back(EncodableValue(software_decoder_));
+  return list;
+}
+
+VideoCodecSupport VideoCodecSupport::FromEncodableList(const EncodableList& list) {
+  VideoCodecSupport decoded(
+    std::get<int64_t>(list[0]),
+    std::get<bool>(list[1]),
+    std::get<bool>(list[2]),
+    std::get<bool>(list[3]),
+    std::get<bool>(list[4]));
+  return decoded;
+}
+
+bool VideoCodecSupport::operator==(const VideoCodecSupport& other) const {
+  return PigeonInternalDeepEquals(codec_, other.codec_) && PigeonInternalDeepEquals(hardware_encoder_, other.hardware_encoder_) && PigeonInternalDeepEquals(software_encoder_, other.software_encoder_) && PigeonInternalDeepEquals(hardware_decoder_, other.hardware_decoder_) && PigeonInternalDeepEquals(software_decoder_, other.software_decoder_);
+}
+
+bool VideoCodecSupport::operator!=(const VideoCodecSupport& other) const {
+  return !(*this == other);
+}
+
+size_t VideoCodecSupport::Hash() const {
+  size_t result = 1;
+  result = result * 31 + PigeonInternalDeepHash(codec_);
+  result = result * 31 + PigeonInternalDeepHash(hardware_encoder_);
+  result = result * 31 + PigeonInternalDeepHash(software_encoder_);
+  result = result * 31 + PigeonInternalDeepHash(hardware_decoder_);
+  result = result * 31 + PigeonInternalDeepHash(software_decoder_);
+  return result;
+}
+
+std::ostream& operator<<(
+  std::ostream& os,
+  const VideoCodecSupport& obj) {
+  os << "VideoCodecSupport(";
+  os << "codec: ";
+  os << PigeonInternalToString(obj.codec_);
+  os << ", hardware_encoder: ";
+  os << PigeonInternalToString(obj.hardware_encoder_);
+  os << ", software_encoder: ";
+  os << PigeonInternalToString(obj.software_encoder_);
+  os << ", hardware_decoder: ";
+  os << PigeonInternalToString(obj.hardware_decoder_);
+  os << ", software_decoder: ";
+  os << PigeonInternalToString(obj.software_decoder_);
+  os << ")";
+  return os;
+}
+
+size_t PigeonInternalDeepHash(const VideoCodecSupport& v) {
+  return v.Hash();
+}
+
 
 PigeonInternalCodecSerializer::PigeonInternalCodecSerializer() {}
 
@@ -577,6 +715,9 @@ EncodableValue PigeonInternalCodecSerializer::ReadValueOfType(
       }
     case 130: {
         return CustomEncodableValue(VideoSnapshot::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
+      }
+    case 131: {
+        return CustomEncodableValue(VideoCodecSupport::FromEncodableList(std::get<EncodableList>(ReadValue(stream))));
       }
     default:
       return ::flutter::StandardCodecSerializer::ReadValueOfType(type, stream);
@@ -595,6 +736,11 @@ void PigeonInternalCodecSerializer::WriteValue(
     if (custom_value->type() == typeid(VideoSnapshot)) {
       stream->WriteByte(130);
       WriteValue(EncodableValue(std::any_cast<VideoSnapshot>(*custom_value).ToEncodableList()), stream);
+      return;
+    }
+    if (custom_value->type() == typeid(VideoCodecSupport)) {
+      stream->WriteByte(131);
+      WriteValue(EncodableValue(std::any_cast<VideoCodecSupport>(*custom_value).ToEncodableList()), stream);
       return;
     }
   }
@@ -631,6 +777,28 @@ void EngineHostApi::SetUp(
           EncodableList wrapped;
           wrapped.push_back(EncodableValue(std::move(output).TakeValue()));
           reply(EncodableValue(std::move(wrapped)));
+        } catch (const std::exception& exception) {
+          reply(WrapError(exception.what()));
+        }
+      });
+    } else {
+      channel.SetMessageHandler(nullptr);
+    }
+  }
+  {
+    BasicMessageChannel<> channel(binary_messenger, "dev.flutter.pigeon.fluxer_voice_native.EngineHostApi.videoCodecs" + prepended_suffix, &GetCodec());
+    if (api != nullptr) {
+      channel.SetMessageHandler([api](const EncodableValue& message, const ::flutter::MessageReply<EncodableValue>& reply) {
+        try {
+          api->VideoCodecs([reply](ErrorOr<EncodableList>&& output) {
+            if (output.has_error()) {
+              reply(WrapError(output.error()));
+              return;
+            }
+            EncodableList wrapped;
+            wrapped.push_back(EncodableValue(std::move(output).TakeValue()));
+            reply(EncodableValue(std::move(wrapped)));
+          });
         } catch (const std::exception& exception) {
           reply(WrapError(exception.what()));
         }

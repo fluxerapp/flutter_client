@@ -32,12 +32,14 @@ abstract interface class VoiceTransport implements VoiceMediaRoom, Listenable {
   Future<void> setMicrophoneEnabled({
     required bool enabled,
     required AudioCaptureOptions options,
+    required EngineNoiseSuppression noiseSuppression,
     required double inputGain,
     required int? maxBitrate,
   });
 
   Future<void> refreshMicrophone({
     required AudioCaptureOptions options,
+    required EngineNoiseSuppression noiseSuppression,
     required double inputGain,
   });
 
@@ -68,6 +70,10 @@ abstract interface class VoiceTransport implements VoiceMediaRoom, Listenable {
   Future<VideoSnapshot?> snapshotScreenShare({required int maxLongEdge});
 
   Future<int?> roundTripMs();
+
+  EngineVideoEncoder? get cameraEncoder;
+
+  EngineVideoEncoder? get screenEncoder;
 
   Future<void> close();
 }

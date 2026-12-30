@@ -1,12 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 pub mod api;
+#[cfg(any(feature = "ffmpeg", windows, test))]
+mod attempts;
 mod capture;
 mod colour;
 mod encoder;
+mod h264;
+mod layer;
 pub mod limits;
+#[cfg(feature = "ffmpeg")]
+mod linux;
 mod picture;
 mod shared_audio;
+mod software;
+mod support;
 mod surface;
 mod view;
 #[cfg(windows)]
@@ -20,12 +28,12 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 
 use self::capture::Capture;
-use self::limits::{EncoderLimits, Granted};
 use self::view::View;
-use crate::command::{ConnectionHandle, ConnectionKind};
+use crate::command::{ConnectionHandle, ConnectionKind, EncoderPreference};
 use crate::engine::Routes;
 use crate::event::EventSink;
-use crate::video::VideoCallbacks;
+use crate::video::codec::codec_of;
+use crate::video::{LayerControl, VideoCallbacks};
 
 pub struct Desktop {
     routes: Routes,
@@ -101,6 +109,7 @@ extern "C" fn on_frame(
     connection: u32,
     session: *const u8,
     session_len: usize,
+    codec: u8,
     data: *const u8,
     data_len: usize,
     keyframe: bool,
@@ -108,9 +117,12 @@ extern "C" fn on_frame(
     let desktop = unsafe { &*context.cast::<Desktop>() };
     let session = unsafe { slice::from_raw_parts(session, session_len) };
     let data = unsafe { slice::from_raw_parts(data, data_len) };
+    let Some(codec) = codec_of(codec) else {
+        return;
+    };
     for view in desktop.views.lock().iter() {
         if view.shows(connection, session) {
-            view.receive(data, keyframe);
+            view.receive(codec, data, keyframe);
         }
     }
 }
@@ -118,25 +130,39 @@ extern "C" fn on_frame(
 extern "C" fn on_control(
     context: *mut c_void,
     connection: u32,
+    layer: u8,
+    codec: u8,
+    encoder: u8,
+    scale_permille: u32,
     bitrate_bps: u32,
     max_framerate: u32,
     max_long_edge: u32,
+    max_short_edge: u32,
     max_pixels: u64,
     active: bool,
     keyframe: bool,
 ) {
     let desktop = unsafe { &*context.cast::<Desktop>() };
+    let Some(codec) = codec_of(codec) else {
+        return;
+    };
     if let Some(capture) = desktop.captures.lock().get(&connection) {
-        capture.grant(Granted {
-            limits: EncoderLimits {
-                max_long_edge,
-                max_pixels,
+        capture.control(
+            LayerControl {
+                connection,
+                layer,
+                codec,
+                encoder: EncoderPreference::of(encoder),
+                scale_permille,
+                bitrate_bps,
                 max_framerate,
-                bitrate: bitrate_bps,
+                max_long_edge,
+                max_short_edge,
+                max_pixels,
+                active,
             },
-            active,
             keyframe,
-        });
+        );
     }
 }
 

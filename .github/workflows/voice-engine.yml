@@ -67,17 +67,22 @@ jobs:
           flutter pub get
           bash ../../tool/flutter_test_ci.sh
 
-      - name: Use the OpenSSL from the build hook
+      - name: Use the OpenSSL and FFmpeg from the build hook
         run: |
-          OPENSSL_ROOT_DIR="$(ls -d "$PWD"/packages/fluxer_voice_native/.dart_tool/hooks_runner/shared/fluxer_voice_native/build/openssl-x86_64-unknown-linux-gnu-*/)"
-          echo "OPENSSL_ROOT_DIR=${OPENSSL_ROOT_DIR%/}" >> "$GITHUB_ENV"
+          SHARED="$PWD/packages/fluxer_voice_native/.dart_tool/hooks_runner/shared/fluxer_voice_native/build"
+          OPENSSL_ROOT_DIR="$(ls -d "$SHARED"/openssl-x86_64-unknown-linux-gnu-*/)"
+          FLUXER_FFMPEG_DIR="$(ls -d "$SHARED"/ffmpeg-x86_64-unknown-linux-gnu-*/)"
+          {
+            echo "OPENSSL_ROOT_DIR=${OPENSSL_ROOT_DIR%/}"
+            echo "FLUXER_FFMPEG_DIR=${FLUXER_FFMPEG_DIR%/}"
+          } >> "$GITHUB_ENV"
 
       - name: Check the crate
         working-directory: fluxer
         run: |
           rustup component add clippy rustfmt
           cargo fmt --manifest-path "$ENGINE" --check
-          cargo clippy --manifest-path "$ENGINE" --locked --all-targets --features virtual-audio,desktop-video -- -D warnings
+          cargo clippy --manifest-path "$ENGINE" --locked --all-targets --features virtual-audio,ffmpeg -- -D warnings
 
       - name: Build the voice server
         working-directory: fluxer
@@ -87,7 +92,7 @@ jobs:
         working-directory: fluxer
         env:
           FLUXER_VOICE_SERVER_BIN: ${{ github.workspace }}/fluxer/target/debug/fluxer-voice
-        run: cargo test --manifest-path "$ENGINE" --locked --lib --features virtual-audio,desktop-video
+        run: cargo test --manifest-path "$ENGINE" --locked --lib --features virtual-audio,ffmpeg
 
   android:
     runs-on: ubuntu-latest
@@ -199,11 +204,12 @@ jobs:
         env:
           CARGO_TARGET_DIR: ${{ runner.temp }}/voice
           FLUXER_VOICE_DAVE_STATIC: "1"
+          NASM: C:\Program Files\NASM\nasm.exe
         run: |
           OPENSSL_ROOT_DIR="$(cygpath -m "$(ls -d "$PWD"/packages/fluxer_voice_native/.dart_tool/hooks_runner/shared/fluxer_voice_native/build/openssl-x86_64-pc-windows-msvc-*/)")"
           export OPENSSL_ROOT_DIR
           cd fluxer
-          cargo test --manifest-path "$ENGINE" --locked --lib --features desktop-video desktop:: -- --nocapture
+          cargo test --manifest-path "$ENGINE" --locked --lib --features desktop-video -- codecs:: desktop:: --nocapture
 
       - name: Prepare the app
         run: |

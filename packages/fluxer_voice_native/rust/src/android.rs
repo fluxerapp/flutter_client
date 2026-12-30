@@ -2,6 +2,7 @@
 
 use std::ffi::c_void;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
 
 use jni::objects::{JByteBuffer, JClass, JFloatArray, JObject, JString, JValue};
 use jni::refs::Global;
@@ -13,6 +14,12 @@ use crate::ffi;
 
 static VM: OnceLock<JavaVM> = OnceLock::new();
 static CONTEXT: OnceLock<Global<JObject<'static>>> = OnceLock::new();
+static LIBRARY: OnceLock<Global<JClass<'static>>> = OnceLock::new();
+static MICROPHONE_SESSION: AtomicI32 = AtomicI32::new(NO_SESSION);
+static CANCELS_ECHO: AtomicBool = AtomicBool::new(true);
+static MICROPHONE_HELD: AtomicBool = AtomicBool::new(false);
+
+const NO_SESSION: i32 = -1;
 
 struct Listener(Global<JObject<'static>>);
 
@@ -35,7 +42,7 @@ fn with_env(body: impl FnOnce(&mut Env<'_>) -> jni::errors::Result<()>) {
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_fluxer_voice_engine_EngineLibrary_nativeInit<'local>(
     mut env: EnvUnowned<'local>,
-    _class: JClass<'local>,
+    class: JClass<'local>,
     context: JObject<'local>,
 ) {
     let _ = env
@@ -56,9 +63,70 @@ pub extern "system" fn Java_com_fluxer_voice_engine_EngineLibrary_nativeInit<'lo
             }
             let _ = VM.set(vm);
             let _ = CONTEXT.set(context);
+            let _ = LIBRARY.set(env.new_global_ref(class)?);
             Ok(())
         })
         .into_outcome();
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_fluxer_voice_engine_EngineLibrary_nativeHoldMicrophone<'local>(
+    _env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    held: jboolean,
+) {
+    MICROPHONE_HELD.store(held, Ordering::Release);
+}
+
+pub fn microphone_held() -> bool {
+    MICROPHONE_HELD.load(Ordering::Acquire)
+}
+
+pub fn microphone_opened(session: i32) {
+    MICROPHONE_SESSION.store(session.max(0), Ordering::Release);
+    guard_microphone();
+}
+
+pub fn microphone_closed() {
+    if MICROPHONE_SESSION.swap(NO_SESSION, Ordering::AcqRel) != NO_SESSION {
+        call_library(|env, library| {
+            env.call_static_method(
+                library,
+                jni_str!("onMicrophoneClosed"),
+                jni_sig!(() -> ()),
+                &[],
+            )
+            .map(drop)
+        });
+    }
+}
+
+pub fn set_echo_cancellation(enabled: bool) {
+    if CANCELS_ECHO.swap(enabled, Ordering::AcqRel) != enabled
+        && MICROPHONE_SESSION.load(Ordering::Acquire) != NO_SESSION
+    {
+        guard_microphone();
+    }
+}
+
+fn guard_microphone() {
+    let session = MICROPHONE_SESSION.load(Ordering::Acquire);
+    let cancels_echo = CANCELS_ECHO.load(Ordering::Acquire);
+    call_library(|env, library| {
+        env.call_static_method(
+            library,
+            jni_str!("onMicrophoneOpened"),
+            jni_sig!((jint, jboolean) -> ()),
+            &[JValue::Int(session), JValue::Bool(cancels_echo)],
+        )
+        .map(drop)
+    });
+}
+
+fn call_library(call: impl FnOnce(&mut Env<'_>, &JClass<'_>) -> jni::errors::Result<()>) {
+    if let Some(library) = LIBRARY.get() {
+        with_env(|env| call(env, library));
+    }
 }
 
 #[unsafe(no_mangle)]
@@ -116,6 +184,8 @@ pub extern "system" fn Java_com_fluxer_voice_engine_EngineLibrary_nativePushVide
     _class: JClass<'local>,
     address: jlong,
     connection: jint,
+    layer: jint,
+    codec: jint,
     data: JByteBuffer<'local>,
     offset: jint,
     length: jint,
@@ -123,6 +193,11 @@ pub extern "system" fn Java_com_fluxer_voice_engine_EngineLibrary_nativePushVide
     width: jint,
     height: jint,
     framerate: jint,
+    bitrate: jint,
+    encode_us: jint,
+    temporal_id: jint,
+    temporal_layers: jint,
+    hardware: jboolean,
     keyframe: jboolean,
 ) {
     let _ = env
@@ -137,12 +212,19 @@ pub extern "system" fn Java_com_fluxer_voice_engine_EngineLibrary_nativePushVide
                 ffi::fluxer_voice_push_video(
                     engine(address),
                     connection as u32,
+                    layer as u8,
+                    codec as u8,
                     start.add(offset),
                     length,
                     captured_us as u64,
                     width as u32,
                     height as u32,
                     framerate as u32,
+                    bitrate as u32,
+                    encode_us as u32,
+                    temporal_id as u8,
+                    temporal_layers as u8,
+                    hardware,
                     keyframe,
                 );
             }
@@ -161,6 +243,7 @@ pub extern "system" fn Java_com_fluxer_voice_engine_EngineLibrary_nativeReportDe
     width: jint,
     height: jint,
     decode_us: jint,
+    hardware: jboolean,
     needs_keyframe: jboolean,
 ) {
     let _ = env
@@ -175,12 +258,27 @@ pub extern "system" fn Java_com_fluxer_voice_engine_EngineLibrary_nativeReportDe
                     width as u32,
                     height as u32,
                     decode_us as u32,
+                    hardware,
                     needs_keyframe,
                 );
             }
             Ok(())
         })
         .into_outcome();
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_fluxer_voice_engine_EngineLibrary_nativeCodecFailed<'local>(
+    _env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+    address: jlong,
+    connection: jint,
+    codec: jint,
+    encodes: jboolean,
+) {
+    unsafe {
+        ffi::fluxer_voice_codec_failed(engine(address), connection as u32, codec as u8, encodes);
+    }
 }
 
 #[unsafe(no_mangle)]
@@ -209,6 +307,7 @@ extern "C" fn on_frame(
     connection: u32,
     session: *const u8,
     session_len: usize,
+    codec: u8,
     data: *const u8,
     data_len: usize,
     keyframe: bool,
@@ -225,10 +324,11 @@ extern "C" fn on_frame(
         env.call_method(
             &listener.0,
             jni_str!("onFrame"),
-            jni_sig!((jint, JString, byte[], jboolean) -> void),
+            jni_sig!((jint, JString, jint, byte[], jboolean) -> void),
             &[
                 JValue::Int(connection as jint),
                 JValue::from(&session),
+                JValue::Int(jint::from(codec)),
                 JValue::from(&data),
                 JValue::Bool(keyframe),
             ],
@@ -240,9 +340,14 @@ extern "C" fn on_frame(
 extern "C" fn on_control(
     context: *mut c_void,
     connection: u32,
+    layer: u8,
+    codec: u8,
+    encoder: u8,
+    scale_permille: u32,
     bitrate_bps: u32,
     max_framerate: u32,
     max_long_edge: u32,
+    max_short_edge: u32,
     max_pixels: u64,
     active: bool,
     keyframe: bool,
@@ -253,12 +358,20 @@ extern "C" fn on_control(
         env.call_method(
             &listener.0,
             jni_str!("onControl"),
-            jni_sig!((jint, jint, jint, jint, jlong, jboolean, jboolean) -> void),
+            jni_sig!(
+                (jint, jint, jint, jint, jint, jint, jint, jint, jint, jlong, jboolean, jboolean)
+                    -> void
+            ),
             &[
                 JValue::Int(connection as jint),
+                JValue::Int(jint::from(layer)),
+                JValue::Int(jint::from(codec)),
+                JValue::Int(jint::from(encoder)),
+                int(scale_permille),
                 int(bitrate_bps),
                 int(max_framerate),
                 int(max_long_edge),
+                int(max_short_edge),
                 JValue::Long(jlong::try_from(max_pixels).unwrap_or(jlong::MAX)),
                 JValue::Bool(active),
                 JValue::Bool(keyframe),
@@ -266,4 +379,82 @@ extern "C" fn on_control(
         )?;
         Ok(())
     });
+}
+
+const POWER_SERVICE: &str = "power";
+const THERMAL_STATUS_SDK_MIN: i32 = 29;
+
+fn with_power_manager<T>(
+    read: impl FnOnce(&mut Env<'_>, &JObject<'_>) -> jni::errors::Result<T>,
+) -> Option<T> {
+    static MANAGER: OnceLock<Global<JObject<'static>>> = OnceLock::new();
+    let context = CONTEXT.get()?;
+    let mut value = None;
+    with_env(|env| {
+        if MANAGER.get().is_none() {
+            let name = env.new_string(POWER_SERVICE)?;
+            let manager = env
+                .call_method(
+                    context,
+                    jni_str!("getSystemService"),
+                    jni_sig!((JString) -> JObject),
+                    &[JValue::from(&name)],
+                )?
+                .l()?;
+            if !manager.is_null() {
+                let _ = MANAGER.set(env.new_global_ref(manager)?);
+            }
+        }
+        if let Some(manager) = MANAGER.get() {
+            value = Some(read(env, manager)?);
+        }
+        Ok(())
+    });
+    value
+}
+
+fn sdk() -> i32 {
+    static SDK: OnceLock<i32> = OnceLock::new();
+    *SDK.get_or_init(|| {
+        let mut sdk = 0;
+        with_env(|env| {
+            sdk = env
+                .get_static_field(
+                    jni_str!("android/os/Build$VERSION"),
+                    jni_str!("SDK_INT"),
+                    jni_sig!(jint),
+                )?
+                .i()?;
+            Ok(())
+        });
+        sdk
+    })
+}
+
+pub fn thermal_status() -> Option<i32> {
+    if sdk() < THERMAL_STATUS_SDK_MIN {
+        return None;
+    }
+    with_power_manager(|env, manager| {
+        env.call_method(
+            manager,
+            jni_str!("getCurrentThermalStatus"),
+            jni_sig!(() -> jint),
+            &[],
+        )?
+        .i()
+    })
+}
+
+pub fn power_saving() -> bool {
+    with_power_manager(|env, manager| {
+        env.call_method(
+            manager,
+            jni_str!("isPowerSaveMode"),
+            jni_sig!(() -> jboolean),
+            &[],
+        )?
+        .z()
+    })
+    .unwrap_or(false)
 }

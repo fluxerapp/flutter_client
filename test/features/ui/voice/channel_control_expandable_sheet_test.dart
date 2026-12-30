@@ -247,10 +247,10 @@ void main() {
       await tester.pumpAndSettle();
       final double expandedHeight = tester.getSize(bar).height;
       expect(find.byKey(kVoiceControlPanelSettingsKey), findsOneWidget);
-      await tester.drag(
-        find.byKey(kVoiceControlPanelSettingsKey),
+      await tester.dragFrom(
+        tester.getTopLeft(find.byKey(kVoiceControlPanelSettingsKey)) +
+            const Offset(40, 40),
         const Offset(0, 450),
-        warnIfMissed: false,
       );
       await tester.pumpAndSettle();
       final double collapsedHeight = tester.getSize(bar).height;

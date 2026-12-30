@@ -2,11 +2,13 @@
 
 mod decoder;
 mod encoder;
+mod format;
 mod foundation;
 mod gpu;
 mod painter;
 
-pub use encoder::HardwareEncoder;
+pub use decoder::decodes;
+pub use encoder::{HardwareEncoder, encodes};
 pub use foundation::Apartment;
 pub use gpu::Adapter;
 pub use painter::{Painter, Screen};

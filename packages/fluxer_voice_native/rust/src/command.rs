@@ -5,6 +5,7 @@ use serde::Deserialize;
 use zeroize::Zeroizing;
 
 use crate::sound::SoundId;
+use crate::video::codec::CodecSupport;
 
 pub type ConnectionHandle = u32;
 
@@ -52,14 +53,6 @@ impl From<AudioSourceName> for AudioSource {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-pub struct VideoOffer {
-    pub rid: String,
-    pub quality: u8,
-    pub max_bitrate: u32,
-    pub max_framerate: u32,
-}
-
 #[derive(Clone, Deserialize)]
 pub struct ConnectRequest {
     pub connection: ConnectionHandle,
@@ -75,15 +68,11 @@ pub struct ConnectRequest {
     #[serde(default)]
     pub receive_only: bool,
     #[serde(default)]
-    pub video_offers: Vec<VideoOffer>,
-    #[serde(default)]
-    pub screen_offers: Vec<VideoOffer>,
-    #[serde(default)]
     pub screen_connection: Option<ConnectionHandle>,
     #[serde(default)]
-    pub decodable_codecs: Vec<String>,
+    pub video_codecs: Vec<CodecSupport>,
     #[serde(default)]
-    pub encodable_codecs: Vec<String>,
+    pub screen_encoder: EncoderPreference,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
@@ -92,6 +81,7 @@ pub enum NoiseSuppression {
     Off,
     #[default]
     Rnnoise,
+    System,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
@@ -126,11 +116,36 @@ impl Default for MicrophoneSettings {
     }
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[repr(u8)]
+pub enum EncoderPreference {
+    #[default]
+    Automatic = 0,
+    Hardware = 1,
+    Software = 2,
+}
+
+impl EncoderPreference {
+    #[cfg(any(feature = "desktop-video", test))]
+    pub fn of(value: u8) -> Self {
+        match value {
+            1 => Self::Hardware,
+            2 => Self::Software,
+            _ => Self::Automatic,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct VideoWant {
     pub user_id: String,
     pub session_id: String,
     pub quality: u8,
+    #[serde(default)]
+    pub pixel_count: Option<u64>,
+    #[serde(default)]
+    pub max_framerate: Option<u16>,
 }
 
 #[derive(Clone, Deserialize)]

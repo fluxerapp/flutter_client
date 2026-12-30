@@ -50,7 +50,7 @@ void main() {
     backend = FakeBackend();
     host = FakeHost();
     gateway = FakeStreamGateway();
-    client = EngineClient(backend, host);
+    client = EngineClient(backend, host, videoCodecs: testVideoCodecs);
     transport = EngineTransport(
       client: client,
       grant: testGrant(),
@@ -101,6 +101,7 @@ void main() {
     await transport.setMicrophoneEnabled(
       enabled: true,
       options: _capture,
+      noiseSuppression: EngineNoiseSuppression.rnnoise,
       inputGain: 1.5,
       maxBitrate: 96000,
     );
@@ -115,22 +116,41 @@ void main() {
     await transport.setMicrophoneEnabled(
       enabled: false,
       options: _capture,
+      noiseSuppression: EngineNoiseSuppression.rnnoise,
       inputGain: 1.5,
       maxBitrate: 96000,
     );
     expect(backend.sent('set_microphone').last['muted'], isTrue);
   });
 
+  test('a new noise filter reaches the open microphone', () async {
+    await transport.setMicrophoneEnabled(
+      enabled: true,
+      options: _capture,
+      noiseSuppression: EngineNoiseSuppression.rnnoise,
+      inputGain: 1,
+      maxBitrate: null,
+    );
+    await transport.refreshMicrophone(
+      options: _capture,
+      noiseSuppression: EngineNoiseSuppression.system,
+      inputGain: 1,
+    );
+    expect(backend.sent('set_microphone').last['noise_suppression'], 'system');
+  });
+
   test('muting wins over an unmute that is still opening', () async {
     final Future<void> opening = transport.setMicrophoneEnabled(
       enabled: true,
       options: _capture,
+      noiseSuppression: EngineNoiseSuppression.rnnoise,
       inputGain: 1,
       maxBitrate: null,
     );
     await transport.setMicrophoneEnabled(
       enabled: false,
       options: _capture,
+      noiseSuppression: EngineNoiseSuppression.rnnoise,
       inputGain: 1,
       maxBitrate: null,
     );
@@ -321,6 +341,7 @@ void main() {
       await transport.setMicrophoneEnabled(
         enabled: true,
         options: _capture,
+        noiseSuppression: EngineNoiseSuppression.rnnoise,
         inputGain: 1,
         maxBitrate: null,
       );

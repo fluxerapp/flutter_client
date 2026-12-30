@@ -122,7 +122,7 @@ class VoiceHudMoreOptionsMenu extends ConsumerWidget {
           label: l10n.audioAndVideoNoiseSuppressionSectionTitle,
         ),
         for (final NoiseSuppressionBackend backend
-            in NoiseSuppressionBackend.values)
+            in NoiseSuppressionBackend.available)
           FluxerMenuRadioItem(
             label: noiseSuppressionBackendLabel(l10n, backend),
             isSelected: selectedBackend == backend,

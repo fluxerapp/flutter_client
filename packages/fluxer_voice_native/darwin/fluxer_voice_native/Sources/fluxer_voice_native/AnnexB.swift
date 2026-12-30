@@ -3,8 +3,6 @@ import Foundation
 
 enum AnnexB {
   static let startCode = Data([0, 0, 0, 1])
-  static let sequenceParameterSet: UInt8 = 7
-  static let pictureParameterSet: UInt8 = 8
 
   private static let prefixBytes = MemoryLayout<UInt32>.size
 
@@ -31,8 +29,13 @@ enum AnnexB {
     }
   }
 
-  static func kind(of unit: Range<Data.Index>, in data: Data) -> UInt8 {
-    data[unit.lowerBound] & 0x1F
+  static func parameterKinds(for codec: VideoCodec) -> [UInt8] {
+    codec == .h265 ? [32, 33, 34] : [7, 8]
+  }
+
+  static func kind(of unit: Range<Data.Index>, in data: Data, codec: VideoCodec) -> UInt8 {
+    let header = data[unit.lowerBound]
+    return codec == .h265 ? header >> 1 & 0x3F : header & 0x1F
   }
 
   static func lengthPrefixed(_ units: [Range<Data.Index>], in data: Data) -> Data {
@@ -44,7 +47,7 @@ enum AnnexB {
     return output
   }
 
-  static func encoded(from sample: CMSampleBuffer, keyframe: Bool) -> Data? {
+  static func encoded(from sample: CMSampleBuffer, codec: VideoCodec, keyframe: Bool) -> Data? {
     guard let block = CMSampleBufferGetDataBuffer(sample),
       let format = CMSampleBufferGetFormatDescription(sample)
     else {
@@ -52,8 +55,8 @@ enum AnnexB {
     }
     var output = Data()
     if keyframe {
-      for index in 0..<2 {
-        guard let parameters = parameterSet(index, of: format) else {
+      for index in parameterKinds(for: codec).indices {
+        guard let parameters = parameterSet(index, of: format, codec: codec) else {
           return nil
         }
         output.append(startCode)
@@ -83,13 +86,16 @@ enum AnnexB {
     return written ? output : nil
   }
 
-  private static func parameterSet(_ index: Int, of format: CMFormatDescription) -> Data? {
+  private static func parameterSet(
+    _ index: Int, of format: CMFormatDescription, codec: VideoCodec
+  ) -> Data? {
     var pointer: UnsafePointer<UInt8>?
     var size = 0
-    let status = CMVideoFormatDescriptionGetH264ParameterSetAtIndex(
-      format, parameterSetIndex: index, parameterSetPointerOut: &pointer,
-      parameterSetSizeOut: &size, parameterSetCountOut: nil, nalUnitHeaderLengthOut: nil)
-    guard status == noErr, let pointer else {
+    let read =
+      codec == .h265
+      ? CMVideoFormatDescriptionGetHEVCParameterSetAtIndex
+      : CMVideoFormatDescriptionGetH264ParameterSetAtIndex
+    guard read(format, index, &pointer, &size, nil, nil) == noErr, let pointer else {
       return nil
     }
     return Data(bytes: pointer, count: size)

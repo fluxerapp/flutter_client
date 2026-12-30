@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use fluxer_voice_client_core::{AudioSource, VideoTrack};
+use fluxer_voice_client_core::{AudioSource, VideoRtpCodec, VideoTrack};
 use parking_lot::Mutex;
 use tokio::runtime::{Builder, Runtime};
 use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
@@ -18,6 +18,7 @@ use crate::media::hub::AudioHub;
 use crate::media::{MediaCommand, MediaHandle};
 use crate::signalling::{Control, Session, SessionConfig};
 use crate::sound::{Clip, SoundId};
+use crate::video::codec::Direction;
 use crate::video::{DecodeReport, EncodedFrame, VideoSink};
 
 const VOLUME_MAX: f32 = 8.0;
@@ -58,6 +59,19 @@ impl Routes {
         if let Some(connection) = self.0.lock().connections.get(&connection) {
             let track = connection.kind.track();
             connection.media.send(MediaCommand::Decoded(track, report));
+        }
+    }
+
+    pub fn codec_failed(
+        &self,
+        connection: ConnectionHandle,
+        codec: VideoRtpCodec,
+        direction: Direction,
+    ) {
+        if let Some(connection) = self.0.lock().connections.get(&connection) {
+            let _ = connection
+                .controls
+                .send(Control::CodecFailed(codec, direction));
         }
     }
 

@@ -15,6 +15,8 @@ public final class FluxerVoiceNativePlugin: NSObject, FlutterPlugin {
   private let lock = NSLock()
   private var library: EngineLibrary?
   private let streams = VideoStreams()
+  private let displayGrid: DisplayGrid
+  private let microphoneModes: MicrophoneModes
   private var views: [Int64: VideoView] = [:]
   private var captures: [Int64: ActiveCapture] = [:]
   private var trackSnapshot: TrackSnapshot?
@@ -26,8 +28,11 @@ public final class FluxerVoiceNativePlugin: NSObject, FlutterPlugin {
 
   private init(textures: FlutterTextureRegistry, messenger: FlutterBinaryMessenger) {
     self.textures = textures
+    displayGrid = DisplayGrid { textures.textureFrameAvailable($0) }
     events = EngineFlutterApi(binaryMessenger: messenger)
+    microphoneModes = MicrophoneModes(messenger: messenger)
     super.init()
+    _ = AppActivity.shared
     #if os(iOS)
       let willTerminate = UIApplication.willTerminateNotification
     #else
@@ -83,6 +88,15 @@ extension FluxerVoiceNativePlugin: EngineHostApi {
     true
   }
 
+  func videoCodecs(completion: @escaping (Result<[VideoCodecSupport], Error>) -> Void) {
+    DispatchQueue.global(qos: .userInitiated).async {
+      let codecs = VideoCodec.allCases.map(VideoCodecSupport.init)
+      DispatchQueue.main.async {
+        completion(.success(codecs))
+      }
+    }
+  }
+
   func attach(engine: Int64) throws {
     try detach()
     guard let next = EngineLibrary(address: engine) else {
@@ -106,7 +120,10 @@ extension FluxerVoiceNativePlugin: EngineHostApi {
     lock.unlock()
     streams.removeAll()
     stopped.forEach { $0.stop() }
-    closed.forEach { textures.unregisterTexture($0.id) }
+    closed.forEach {
+      displayGrid.leave($0.id)
+      textures.unregisterTexture($0.id)
+    }
   }
 
   func startAudio(speaker: Bool, completion: @escaping (Result<Bool, Error>) -> Void) {
@@ -127,15 +144,10 @@ extension FluxerVoiceNativePlugin: EngineHostApi {
 
   func createView(connection: Int64, sessionId: String) throws -> Int64 {
     let library = try attached()
-    let textures = textures
     let key = VideoStream.Key(connection: connection, sessionId: sessionId)
     let view = VideoView(
       stream: streams.stream(key, library: library),
-      frameAvailable: { id in
-        DispatchQueue.main.async {
-          textures.textureFrameAvailable(id)
-        }
-      },
+      frameAvailable: { [displayGrid] in displayGrid.pictureArrived(for: $0) },
       sizeChanged: { [weak self] id, width, height in
         DispatchQueue.main.async {
           self?.events.onViewSize(
@@ -147,6 +159,7 @@ extension FluxerVoiceNativePlugin: EngineHostApi {
     lock.lock()
     views[view.id] = view
     lock.unlock()
+    displayGrid.enter()
     view.stream.add(view)
     return view.id
   }
@@ -157,6 +170,7 @@ extension FluxerVoiceNativePlugin: EngineHostApi {
     lock.unlock()
     if let view {
       streams.remove(view, from: view.stream.key)
+      displayGrid.leave(viewId)
       textures.unregisterTexture(viewId)
     }
   }
@@ -164,8 +178,10 @@ extension FluxerVoiceNativePlugin: EngineHostApi {
   func startTrack(connection: Int64, trackId: String, settings: CaptureSettings) throws {
     let library = try attached()
     try stopCapture(connection: connection)
-    let capture = ActiveCapture(connection: connection, requested: EncoderLimits(settings))
-    guard capture.start(trackId: trackId, shareAudio: settings.shareAudio, library: library) else {
+    let capture = ActiveCapture(
+      connection: connection, requested: EncoderLimits(settings), screen: settings.screen,
+      library: library)
+    guard capture.start(trackId: trackId, shareAudio: settings.shareAudio) else {
       throw PigeonError(code: "track", message: "No local track \(trackId)", details: nil)
     }
     lock.lock()
@@ -245,7 +261,7 @@ extension FluxerVoiceNativePlugin: EngineLibraryDelegate {
     streams.receive(frame)
   }
 
-  func engineLibrary(_ library: EngineLibrary, changed control: EncoderControl) {
+  func engineLibrary(_ library: EngineLibrary, changed control: LayerControl) {
     capture(for: control.connection)?.apply(control)
   }
 }

@@ -1,7 +1,8 @@
+import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 
-const int voiceAbiVersion = 1;
+const int voiceAbiVersion = 2;
 
 final class NativeEngine extends Opaque {}
 
@@ -289,6 +290,18 @@ external VoiceBuffer _takeEvents(Pointer<NativeEngine> engine);
   symbol: 'fluxer_voice_video_api',
 )
 external Pointer<Void> _videoApi(Pointer<NativeEngine> engine);
+
+@Native<VoiceBuffer Function()>(symbol: 'fluxer_voice_video_codecs')
+external VoiceBuffer _videoCodecs();
+
+String readVideoCodecs() {
+  final VoiceBuffer buffer = _videoCodecs();
+  try {
+    return utf8.decode(buffer.data.asTypedList(buffer.len));
+  } finally {
+    _bufferFree(buffer);
+  }
+}
 
 @Native<Void Function(VoiceBuffer)>(symbol: 'fluxer_voice_buffer_free')
 external void _bufferFree(VoiceBuffer buffer);

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
@@ -85,50 +86,58 @@ void main() {
     );
   });
 
-  testWidgets('explains each noise suppression option', (
-    WidgetTester tester,
-  ) async {
-    final ProviderContainer container = ProviderContainer(
-      overrides: <Override>[
-        voiceSessionProvider.overrideWith(_TestVoiceSession.new),
-        voiceChannelTextChatSupportedProvider(
-          'voice-1',
-        ).overrideWith((Ref ref) => Future<bool>.value(false)),
-      ],
-    );
-    addTearDown(container.dispose);
+  for (final bool apple in <bool>[true, false]) {
+    testWidgets('explains each noise suppression option, Apple: $apple', (
+      WidgetTester tester,
+    ) async {
+      debugSetFluxerAppleOs(value: apple);
+      addTearDown(() => debugSetFluxerAppleOs(value: null));
+      final ProviderContainer container = ProviderContainer(
+        overrides: <Override>[
+          voiceSessionProvider.overrideWith(_TestVoiceSession.new),
+          voiceChannelTextChatSupportedProvider(
+            'voice-1',
+          ).overrideWith((Ref ref) => Future<bool>.value(false)),
+        ],
+      );
+      addTearDown(container.dispose);
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          locale: kTestLocale,
-          localizationsDelegates: fluxerLocalizationsDelegates,
-          supportedLocales: FluxerLocalizations.supportedLocales,
-          theme: buildFluxerTheme(
-            colorTheme: colorTheme,
-            textTheme: FluxerTextTheme.fromColors(colorTheme),
-            layoutTheme: FluxerLayoutTheme.scaled(),
-          ),
-          home: const Scaffold(
-            body: SingleChildScrollView(
-              child: VoiceChannelControlPanelSettings(channelId: 'voice-1'),
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            locale: kTestLocale,
+            localizationsDelegates: fluxerLocalizationsDelegates,
+            supportedLocales: FluxerLocalizations.supportedLocales,
+            theme: buildFluxerTheme(
+              colorTheme: colorTheme,
+              textTheme: FluxerTextTheme.fromColors(colorTheme),
+              layoutTheme: FluxerLayoutTheme.scaled(),
+            ),
+            home: const Scaffold(
+              body: SingleChildScrollView(
+                child: VoiceChannelControlPanelSettings(channelId: 'voice-1'),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    for (final String description in <String>[
-      testL10n.audioAndVideoNoiseSuppressionNoneDescription,
-      testL10n.audioAndVideoNoiseSuppressionStandardDescription,
-      testL10n.audioAndVideoNoiseSuppressionGateDescription,
-      testL10n.audioAndVideoNoiseSuppressionRnnoiseDescription,
-    ]) {
-      expect(find.text(description), findsOneWidget);
-    }
-  });
+      for (final String description in <String>[
+        testL10n.audioAndVideoNoiseSuppressionNoneDescription,
+        testL10n.audioAndVideoNoiseSuppressionStandardDescription,
+        testL10n.audioAndVideoNoiseSuppressionGateDescription,
+        if (apple) ...<String>[
+          testL10n.audioAndVideoNoiseSuppressionRnnoiseAlternativeDescription,
+          testL10n.audioAndVideoNoiseSuppressionAppleDescription,
+        ] else
+          testL10n.audioAndVideoNoiseSuppressionRnnoiseDescription,
+      ]) {
+        expect(find.text(description), findsOneWidget);
+      }
+    });
+  }
 
   testWidgets('shows copy voice diagnostics as the last row', (
     WidgetTester tester,

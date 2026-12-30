@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_signal.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 import '../../../../helpers/track_snapshots.dart';
@@ -103,6 +104,7 @@ void main() {
     return mesh.setMicrophoneEnabled(
       enabled: enabled,
       options: const AudioCaptureOptions(),
+      noiseSuppression: EngineNoiseSuppression.rnnoise,
       inputGain: 1,
       maxBitrate: null,
     );

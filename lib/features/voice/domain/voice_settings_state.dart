@@ -1,4 +1,6 @@
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 
 enum VoiceProcessingMode {
   voice,
@@ -17,24 +19,33 @@ enum NoiseSuppressionBackend {
   none,
   standard,
   gate,
-  rnnoise;
+  rnnoise,
+  apple;
 
   static const Set<NoiseSuppressionBackend> native = <NoiseSuppressionBackend>{
     gate,
     rnnoise,
   };
 
+  static List<NoiseSuppressionBackend> get available =>
+      <NoiseSuppressionBackend>[
+        for (final NoiseSuppressionBackend backend in values)
+          if (backend != apple || isFluxerAppleOs) backend,
+      ];
+
+  static NoiseSuppressionBackend get recommended =>
+      isFluxerAppleOs ? apple : rnnoise;
+
+  NoiseSuppressionBackend get inWebRtc => this == apple ? rnnoise : this;
+
   bool get isNative => native.contains(this);
 
-  bool get isEnhanced => this == rnnoise;
+  bool get isEnhanced => this == rnnoise || this == apple;
 
   static NoiseSuppressionBackend? fromJson(String? value) {
     return NoiseSuppressionBackend.values.asNameMap()[value];
   }
 }
-
-const NoiseSuppressionBackend kDefaultNoiseSuppressionBackend =
-    NoiseSuppressionBackend.rnnoise;
 
 enum CameraResolution {
   low,
@@ -137,6 +148,7 @@ class VoiceSettingsState {
     this.noiseSuppressionBackend,
     this.echoCancellation = true,
     this.autoGainControl = true,
+    this.warnWhenTalkingMuted = true,
     this.outputRoute = VoiceOutputRoute.speaker,
     this.outputRouteOverride,
     this.outputDeviceOverride,
@@ -157,6 +169,7 @@ class VoiceSettingsState {
     this.showVoiceConnectionId = true,
     this.showConnectionVolumeControls = false,
     this.preferredScreenShareCodec = ScreenShareCodecPreference.auto,
+    this.screenShareEncoder = EngineEncoderPreference.automatic,
     this.suppressNewDeviceAlerts = false,
     this.pauseOwnScreenSharePreviewOnUnfocus = true,
     this.prioritizeSpeakingParticipants = false,
@@ -178,6 +191,7 @@ class VoiceSettingsState {
   final NoiseSuppressionBackend? noiseSuppressionBackend;
   final bool echoCancellation;
   final bool autoGainControl;
+  final bool warnWhenTalkingMuted;
   final VoiceOutputRoute outputRoute;
   final VoiceOutputRoute? outputRouteOverride;
   final int? outputDeviceOverride;
@@ -198,6 +212,7 @@ class VoiceSettingsState {
   final bool showVoiceConnectionId;
   final bool showConnectionVolumeControls;
   final ScreenShareCodecPreference preferredScreenShareCodec;
+  final EngineEncoderPreference screenShareEncoder;
   final bool suppressNewDeviceAlerts;
   final bool pauseOwnScreenSharePreviewOnUnfocus;
   final bool prioritizeSpeakingParticipants;
@@ -222,6 +237,7 @@ class VoiceSettingsState {
     NoiseSuppressionBackend? noiseSuppressionBackend,
     bool? echoCancellation,
     bool? autoGainControl,
+    bool? warnWhenTalkingMuted,
     VoiceOutputRoute? outputRoute,
     VoiceOutputRoute? outputRouteOverride,
     int? outputDeviceOverride,
@@ -244,6 +260,7 @@ class VoiceSettingsState {
     bool? showVoiceConnectionId,
     bool? showConnectionVolumeControls,
     ScreenShareCodecPreference? preferredScreenShareCodec,
+    EngineEncoderPreference? screenShareEncoder,
     bool? suppressNewDeviceAlerts,
     bool? pauseOwnScreenSharePreviewOnUnfocus,
     bool? prioritizeSpeakingParticipants,
@@ -266,6 +283,7 @@ class VoiceSettingsState {
           noiseSuppressionBackend ?? this.noiseSuppressionBackend,
       echoCancellation: echoCancellation ?? this.echoCancellation,
       autoGainControl: autoGainControl ?? this.autoGainControl,
+      warnWhenTalkingMuted: warnWhenTalkingMuted ?? this.warnWhenTalkingMuted,
       outputRoute: outputRoute ?? this.outputRoute,
       outputRouteOverride: clearOutputRouteOverride
           ? null
@@ -298,6 +316,7 @@ class VoiceSettingsState {
           showConnectionVolumeControls ?? this.showConnectionVolumeControls,
       preferredScreenShareCodec:
           preferredScreenShareCodec ?? this.preferredScreenShareCodec,
+      screenShareEncoder: screenShareEncoder ?? this.screenShareEncoder,
       suppressNewDeviceAlerts:
           suppressNewDeviceAlerts ?? this.suppressNewDeviceAlerts,
       pauseOwnScreenSharePreviewOnUnfocus:
@@ -328,6 +347,7 @@ class VoiceSettingsState {
       'noiseSuppressionBackend': noiseSuppressionBackend?.name,
       'echoCancellation': echoCancellation,
       'autoGainControl': autoGainControl,
+      'warnWhenTalkingMuted': warnWhenTalkingMuted,
       'outputRoute': outputRoute.name,
       'cameraResolution': cameraResolution.name,
       'cameraFacing': cameraFacing.name,
@@ -346,6 +366,7 @@ class VoiceSettingsState {
       'showVoiceConnectionId': showVoiceConnectionId,
       'showConnectionVolumeControls': showConnectionVolumeControls,
       'preferredScreenShareCodec': preferredScreenShareCodec.name,
+      'screenShareEncoder': screenShareEncoder.name,
       'suppressNewDeviceAlerts': suppressNewDeviceAlerts,
       'pauseOwnScreenSharePreviewOnUnfocus':
           pauseOwnScreenSharePreviewOnUnfocus,
@@ -392,6 +413,7 @@ class VoiceSettingsState {
       noiseSuppressionBackend: _resolveNoiseSuppressionBackend(json),
       echoCancellation: json['echoCancellation'] as bool? ?? true,
       autoGainControl: json['autoGainControl'] as bool? ?? true,
+      warnWhenTalkingMuted: json['warnWhenTalkingMuted'] as bool? ?? true,
       outputRoute: _outputRouteFromJson(json),
       cameraResolution: CameraResolution.fromJson(
         json['cameraResolution'] as String?,
@@ -424,6 +446,10 @@ class VoiceSettingsState {
       preferredScreenShareCodec: _screenShareCodecFromJson(
         json['preferredScreenShareCodec'] as String?,
       ),
+      screenShareEncoder:
+          EngineEncoderPreference.values
+              .asNameMap()[json['screenShareEncoder']] ??
+          EngineEncoderPreference.automatic,
       suppressNewDeviceAlerts:
           json['suppressNewDeviceAlerts'] as bool? ?? false,
       pauseOwnScreenSharePreviewOnUnfocus:

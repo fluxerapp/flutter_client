@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_voice_native/fluxer_voice_native.dart';
+import 'package:fluxer_voice_native/src/video.dart';
 import 'package:fluxer_voice_native/testing.dart';
 
 const String _ownKey = 'guild:1:2:3';
@@ -18,7 +19,7 @@ void main() {
   void open() {
     backend = FakeBackend();
     host = FakeHost();
-    client = EngineClient(backend, host);
+    client = EngineClient(backend, host, videoCodecs: testVideoCodecs);
     gateway = FakeStreamGateway();
     streams = EngineStreams(
       client: client,
@@ -253,12 +254,55 @@ void main() {
     expect(backend.sent('set_video_published').last['connection'], 2);
   });
 
+  test('asks for a stream at the size and speed it is shown', () async {
+    streams.setWatched(_watched);
+    grant(_otherKey);
+    state(1, 'connected');
+    video(1, active: true);
+    Object? wanted() =>
+        (backend.sent('set_video_wants').last['wants']! as List<Object?>)
+            .single;
+    streams
+        .streamOf('owner')!
+        .video!
+        .setExtent(
+          'tile',
+          const EngineViewExtent(pixels: 230400, framerate: 120),
+        );
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    expect(wanted(), containsPair('pixel_count', 230400));
+    expect(wanted(), containsPair('max_framerate', 120));
+    streams.setVideoShown('owner', shown: true, focused: false);
+    expect(wanted(), containsPair('max_framerate', 30));
+    streams.setVideoShown('owner', shown: false);
+    expect(wanted(), isNot(contains('pixel_count')));
+  });
+
+  test('knows what encodes the shared screen', () async {
+    final Future<void> published = streams.publish(FakeScreenCapture());
+    await pumpEventQueue();
+    grant(_ownKey);
+    state(1, 'connected');
+    await published;
+    expect(streams.screenEncoder, isNull);
+    backend.emit('video_encoder', <String, Object?>{
+      'connection': 1,
+      'codec': 4,
+      'hardware': true,
+    });
+    expect(streams.screenEncoder, (
+      codec: EngineVideoCodec.h265,
+      hardware: true,
+    ));
+    await streams.stopPublishing();
+    expect(streams.screenEncoder, isNull);
+  });
+
   test('watches a stream and shows its video and audio', () {
     streams.setWatched(_watched);
     expect(gateway.log, <String>['watch:$_otherKey']);
     grant(_otherKey);
     expect(backend.sent('connect').single['kind'], 'stream_watch');
-    expect(backend.sent('connect').single['video_offers'], isEmpty);
     state(1, 'connected');
     video(1, active: true);
     final EngineStream stream = streams.streamOf('owner')!;

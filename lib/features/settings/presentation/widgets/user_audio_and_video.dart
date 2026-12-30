@@ -21,6 +21,7 @@ import 'package:fluxer_app/features/voice/domain/output_route.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/audio_processing_options.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/change_audio_output_row.dart';
+import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/media_devices_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_app/features/voice/utils/media/device_label.dart';
@@ -266,6 +267,15 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
                 FluxerSettingsSubsection(
                   title: l10n.audioAndVideoInputModeTitle,
                   children: const <Widget>[VoicePushToTalkSettings()],
+                ),
+              if (isFluxerAppleOs && ref.watch(engineSupportedProvider))
+                FluxerSettingsSwitchItem(
+                  label: l10n.audioAndVideoMutedSpeechLabel,
+                  description: l10n.audioAndVideoMutedSpeechDescription,
+                  value: settings.warnWhenTalkingMuted,
+                  onChanged: (bool value) => unawaited(
+                    settingsNotifier.setWarnWhenTalkingMuted(value: value),
+                  ),
                 ),
               FluxerSettingsSubsection(
                 title: l10n.audioAndVideoVoiceProcessingSectionTitle,

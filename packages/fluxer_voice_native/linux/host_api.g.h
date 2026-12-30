@@ -21,13 +21,14 @@ G_DECLARE_FINAL_TYPE(FluxerVoiceNativeCaptureSettings, fluxer_voice_native_captu
  * max_framerate: field in this object.
  * bitrate: field in this object.
  * share_audio: field in this object.
+ * screen: field in this object.
  * audio_track_id: field in this object.
  *
  * Creates a new #CaptureSettings object.
  *
  * Returns: a new #FluxerVoiceNativeCaptureSettings
  */
-FluxerVoiceNativeCaptureSettings* fluxer_voice_native_capture_settings_new(int64_t max_long_edge, int64_t max_framerate, int64_t bitrate, gboolean share_audio, const gchar* audio_track_id);
+FluxerVoiceNativeCaptureSettings* fluxer_voice_native_capture_settings_new(int64_t max_long_edge, int64_t max_framerate, int64_t bitrate, gboolean share_audio, gboolean screen, const gchar* audio_track_id);
 
 /**
  * fluxer_voice_native_capture_settings_get_max_long_edge
@@ -68,6 +69,16 @@ int64_t fluxer_voice_native_capture_settings_get_bitrate(FluxerVoiceNativeCaptur
  * Returns: the field value.
  */
 gboolean fluxer_voice_native_capture_settings_get_share_audio(FluxerVoiceNativeCaptureSettings* object);
+
+/**
+ * fluxer_voice_native_capture_settings_get_screen
+ * @object: a #FluxerVoiceNativeCaptureSettings.
+ *
+ * Gets the value of the screen field of @object.
+ *
+ * Returns: the field value.
+ */
+gboolean fluxer_voice_native_capture_settings_get_screen(FluxerVoiceNativeCaptureSettings* object);
 
 /**
  * fluxer_voice_native_capture_settings_get_audio_track_id
@@ -203,6 +214,108 @@ guint fluxer_voice_native_video_snapshot_hash(FluxerVoiceNativeVideoSnapshot* ob
  */
 gchar* fluxer_voice_native_video_snapshot_to_string(FluxerVoiceNativeVideoSnapshot* object);
 
+/**
+ * FluxerVoiceNativeVideoCodecSupport:
+ *
+ */
+
+G_DECLARE_FINAL_TYPE(FluxerVoiceNativeVideoCodecSupport, fluxer_voice_native_video_codec_support, FLUXER_VOICE_NATIVE, VIDEO_CODEC_SUPPORT, GObject)
+
+/**
+ * fluxer_voice_native_video_codec_support_new:
+ * codec: field in this object.
+ * hardware_encoder: field in this object.
+ * software_encoder: field in this object.
+ * hardware_decoder: field in this object.
+ * software_decoder: field in this object.
+ *
+ * Creates a new #VideoCodecSupport object.
+ *
+ * Returns: a new #FluxerVoiceNativeVideoCodecSupport
+ */
+FluxerVoiceNativeVideoCodecSupport* fluxer_voice_native_video_codec_support_new(int64_t codec, gboolean hardware_encoder, gboolean software_encoder, gboolean hardware_decoder, gboolean software_decoder);
+
+/**
+ * fluxer_voice_native_video_codec_support_get_codec
+ * @object: a #FluxerVoiceNativeVideoCodecSupport.
+ *
+ * Gets the value of the codec field of @object.
+ *
+ * Returns: the field value.
+ */
+int64_t fluxer_voice_native_video_codec_support_get_codec(FluxerVoiceNativeVideoCodecSupport* object);
+
+/**
+ * fluxer_voice_native_video_codec_support_get_hardware_encoder
+ * @object: a #FluxerVoiceNativeVideoCodecSupport.
+ *
+ * Gets the value of the hardwareEncoder field of @object.
+ *
+ * Returns: the field value.
+ */
+gboolean fluxer_voice_native_video_codec_support_get_hardware_encoder(FluxerVoiceNativeVideoCodecSupport* object);
+
+/**
+ * fluxer_voice_native_video_codec_support_get_software_encoder
+ * @object: a #FluxerVoiceNativeVideoCodecSupport.
+ *
+ * Gets the value of the softwareEncoder field of @object.
+ *
+ * Returns: the field value.
+ */
+gboolean fluxer_voice_native_video_codec_support_get_software_encoder(FluxerVoiceNativeVideoCodecSupport* object);
+
+/**
+ * fluxer_voice_native_video_codec_support_get_hardware_decoder
+ * @object: a #FluxerVoiceNativeVideoCodecSupport.
+ *
+ * Gets the value of the hardwareDecoder field of @object.
+ *
+ * Returns: the field value.
+ */
+gboolean fluxer_voice_native_video_codec_support_get_hardware_decoder(FluxerVoiceNativeVideoCodecSupport* object);
+
+/**
+ * fluxer_voice_native_video_codec_support_get_software_decoder
+ * @object: a #FluxerVoiceNativeVideoCodecSupport.
+ *
+ * Gets the value of the softwareDecoder field of @object.
+ *
+ * Returns: the field value.
+ */
+gboolean fluxer_voice_native_video_codec_support_get_software_decoder(FluxerVoiceNativeVideoCodecSupport* object);
+
+/**
+ * fluxer_voice_native_video_codec_support_equals:
+ * @a: a #FluxerVoiceNativeVideoCodecSupport.
+ * @b: another #FluxerVoiceNativeVideoCodecSupport.
+ *
+ * Checks if two #FluxerVoiceNativeVideoCodecSupport objects are equal.
+ *
+ * Returns: TRUE if @a and @b are equal.
+ */
+gboolean fluxer_voice_native_video_codec_support_equals(FluxerVoiceNativeVideoCodecSupport* a, FluxerVoiceNativeVideoCodecSupport* b);
+
+/**
+ * fluxer_voice_native_video_codec_support_hash:
+ * @object: a #FluxerVoiceNativeVideoCodecSupport.
+ *
+ * Calculates a hash code for a #FluxerVoiceNativeVideoCodecSupport object.
+ *
+ * Returns: the hash code.
+ */
+guint fluxer_voice_native_video_codec_support_hash(FluxerVoiceNativeVideoCodecSupport* object);
+
+/**
+ * fluxer_voice_native_video_codec_support_to_string:
+ * @object: a #FluxerVoiceNativeVideoCodecSupport.
+ *
+ * Returns a string representation of a #FluxerVoiceNativeVideoCodecSupport object.
+ *
+ * Returns: (transfer full): a new string, free with g_free().
+ */
+gchar* fluxer_voice_native_video_codec_support_to_string(FluxerVoiceNativeVideoCodecSupport* object);
+
 G_DECLARE_FINAL_TYPE(FluxerVoiceNativeMessageCodec, fluxer_voice_native_message_codec, FLUXER_VOICE_NATIVE, MESSAGE_CODEC, FlStandardMessageCodec)
 
 /**
@@ -214,6 +327,7 @@ G_DECLARE_FINAL_TYPE(FluxerVoiceNativeMessageCodec, fluxer_voice_native_message_
  */
 extern const int fluxer_voice_native_capture_settings_type_id;
 extern const int fluxer_voice_native_video_snapshot_type_id;
+extern const int fluxer_voice_native_video_codec_support_type_id;
 
 G_DECLARE_FINAL_TYPE(FluxerVoiceNativeEngineHostApi, fluxer_voice_native_engine_host_api, FLUXER_VOICE_NATIVE, ENGINE_HOST_API, GObject)
 
@@ -456,6 +570,7 @@ FluxerVoiceNativeEngineHostApiStopCaptureResponse* fluxer_voice_native_engine_ho
  */
 typedef struct {
   FluxerVoiceNativeEngineHostApiPrepareResponse* (*prepare)(gpointer user_data);
+  void (*video_codecs)(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, gpointer user_data);
   FluxerVoiceNativeEngineHostApiAttachResponse* (*attach)(int64_t engine, gpointer user_data);
   FluxerVoiceNativeEngineHostApiDetachResponse* (*detach)(gpointer user_data);
   void (*start_audio)(gboolean speaker, FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, gpointer user_data);
@@ -494,6 +609,26 @@ void fluxer_voice_native_engine_host_api_set_method_handlers(FlBinaryMessenger* 
  * Clears the method handlers in the EngineHostApi API.
  */
 void fluxer_voice_native_engine_host_api_clear_method_handlers(FlBinaryMessenger* messenger, const gchar* suffix);
+
+/**
+ * fluxer_voice_native_engine_host_api_respond_video_codecs:
+ * @response_handle: a #FluxerVoiceNativeEngineHostApiResponseHandle.
+ * @return_value: location to write the value returned by this method.
+ *
+ * Responds to EngineHostApi.videoCodecs. 
+ */
+void fluxer_voice_native_engine_host_api_respond_video_codecs(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, FlValue* return_value);
+
+/**
+ * fluxer_voice_native_engine_host_api_respond_error_video_codecs:
+ * @response_handle: a #FluxerVoiceNativeEngineHostApiResponseHandle.
+ * @code: error code.
+ * @message: error message.
+ * @details: (allow-none): error details or %NULL.
+ *
+ * Responds with an error to EngineHostApi.videoCodecs. 
+ */
+void fluxer_voice_native_engine_host_api_respond_error_video_codecs(FluxerVoiceNativeEngineHostApiResponseHandle* response_handle, const gchar* code, const gchar* message, FlValue* details);
 
 /**
  * fluxer_voice_native_engine_host_api_respond_start_audio:

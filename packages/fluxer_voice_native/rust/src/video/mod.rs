@@ -1,49 +1,33 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+pub mod codec;
+pub mod offer;
+pub mod pressure;
+pub mod publisher;
+#[allow(dead_code)]
+pub mod upstream;
+
 use std::ffi::c_void;
 use std::sync::Arc;
 
-use fluxer_voice_client_core::{EncodeLimits, VideoRtpCodec};
+use fluxer_voice_client_core::{TemporalLayer, VideoRtpCodec};
 use parking_lot::RwLock;
 
-use crate::command::ConnectionHandle;
+use crate::command::{ConnectionHandle, EncoderPreference};
 
-#[derive(Clone, Copy, Debug)]
-pub struct EncoderControl {
-    connection: ConnectionHandle,
-    bitrate_bps: Option<u32>,
-    limits: Option<EncodeLimits>,
-}
-
-impl EncoderControl {
-    pub fn new(connection: ConnectionHandle) -> Self {
-        Self {
-            connection,
-            bitrate_bps: None,
-            limits: None,
-        }
-    }
-
-    pub fn bitrate_bps(&self) -> u32 {
-        self.bitrate_bps.unwrap_or(0)
-    }
-
-    pub fn reset_bitrate(&mut self) {
-        self.bitrate_bps = None;
-    }
-
-    pub fn set_bitrate(&mut self, bps: u32) -> bool {
-        let suspended = self.bitrate_bps.replace(bps) == Some(0);
-        suspended && bps > 0
-    }
-
-    pub fn set_limits(&mut self, limits: EncodeLimits) {
-        self.limits = Some(limits);
-    }
-
-    fn active(&self) -> bool {
-        self.bitrate_bps != Some(0) && self.limits.is_none_or(|limits| limits.active)
-    }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LayerControl {
+    pub connection: ConnectionHandle,
+    pub layer: u8,
+    pub codec: VideoRtpCodec,
+    pub encoder: EncoderPreference,
+    pub scale_permille: u32,
+    pub bitrate_bps: u32,
+    pub max_framerate: u32,
+    pub max_long_edge: u32,
+    pub max_short_edge: u32,
+    pub max_pixels: u64,
+    pub active: bool,
 }
 
 pub type FrameCallback = extern "C" fn(
@@ -51,6 +35,7 @@ pub type FrameCallback = extern "C" fn(
     connection: u32,
     session: *const u8,
     session_len: usize,
+    codec: u8,
     data: *const u8,
     data_len: usize,
     keyframe: bool,
@@ -59,9 +44,14 @@ pub type FrameCallback = extern "C" fn(
 pub type ControlCallback = extern "C" fn(
     context: *mut c_void,
     connection: u32,
+    layer: u8,
+    codec: u8,
+    encoder: u8,
+    scale_permille: u32,
     bitrate_bps: u32,
     max_framerate: u32,
     max_long_edge: u32,
+    max_short_edge: u32,
     max_pixels: u64,
     active: bool,
     keyframe: bool,
@@ -94,15 +84,13 @@ impl VideoSink {
         keyframe: bool,
     ) {
         let callbacks = self.0.read();
-        if codec != VideoRtpCodec::H264 {
-            return;
-        }
         if let Some(callbacks) = callbacks.as_ref() {
             (callbacks.frame)(
                 callbacks.context,
                 connection,
                 session.as_ptr(),
                 session.len(),
+                codec as u8,
                 data.as_ptr(),
                 data.len(),
                 keyframe,
@@ -110,29 +98,41 @@ impl VideoSink {
         }
     }
 
-    pub fn control(&self, control: &EncoderControl, keyframe: bool) {
+    pub fn control(&self, control: &LayerControl, keyframe: bool) {
         let callbacks = self.0.read();
         if let Some(callbacks) = callbacks.as_ref() {
             (callbacks.control)(
                 callbacks.context,
                 control.connection,
-                control.bitrate_bps(),
-                control.limits.map_or(0, |limits| limits.max_framerate),
-                control.limits.map_or(0, |limits| limits.max_long_edge),
-                control.limits.map_or(0, |limits| limits.max_pixels),
-                control.active(),
+                control.layer,
+                control.codec as u8,
+                control.encoder as u8,
+                control.scale_permille,
+                control.bitrate_bps,
+                control.max_framerate,
+                control.max_long_edge,
+                control.max_short_edge,
+                control.max_pixels,
+                control.active,
                 keyframe,
             );
         }
     }
 }
 
+#[derive(Debug, Clone)]
 pub struct EncodedFrame {
+    pub layer: u8,
+    pub codec: VideoRtpCodec,
     pub data: Vec<u8>,
     pub captured_us: u64,
     pub width: u32,
     pub height: u32,
     pub framerate: u32,
+    pub bitrate: u32,
+    pub encode_us: u32,
+    pub temporal: TemporalLayer,
+    pub hardware: bool,
     pub keyframe: bool,
 }
 
@@ -154,21 +154,6 @@ pub fn rtp_timestamp(captured_us: u64) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_zero_bitrate_pauses_the_encoder_until_it_rises() {
-        let mut control = EncoderControl::new(1);
-        assert!(control.active());
-        assert!(!control.set_bitrate(500_000));
-        assert!(!control.set_bitrate(0));
-        assert!(!control.active());
-        assert!(control.set_bitrate(300_000));
-        assert!(control.active());
-        assert_eq!(control.bitrate_bps(), 300_000);
-        control.set_bitrate(0);
-        control.reset_bitrate();
-        assert!(control.active());
-    }
 
     #[test]
     fn capture_time_becomes_a_wrapping_90_khz_clock() {

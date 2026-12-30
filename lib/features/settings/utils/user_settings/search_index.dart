@@ -56,6 +56,9 @@ List<UserSettingsSearchDescriptor> _buildDescriptors() {
   }
 
   for (final _UserSettingsSearchOption option in _userSettingsSearchOptions) {
+    if (option.appleOnly && !isFluxerAppleOs) {
+      continue;
+    }
     add(
       UserSettingsSearchDescriptor(
         id: option.id,
@@ -144,6 +147,7 @@ final class _UserSettingsSearchOption {
     this.keywords = const [],
     this.description,
     this.largeScreensOnly = false,
+    this.appleOnly = false,
   });
 
   final String id;
@@ -153,6 +157,7 @@ final class _UserSettingsSearchOption {
   final List<UserSettingsSearchLabel> keywords;
   final UserSettingsSearchLabel? description;
   final bool largeScreensOnly;
+  final bool appleOnly;
 }
 
 UserSettingsSearchLabel _l(String Function(FluxerLocalizations l10n) label) =>
@@ -731,6 +736,14 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     label: _l((l10n) => l10n.audioAndVideoOutputVolumeLabel),
   ),
   _UserSettingsSearchOption(
+    id: 'av:muted-speech',
+    section: UserSettingsSection.audioAndVideo,
+    fieldId: 'audio',
+    label: _l((l10n) => l10n.audioAndVideoMutedSpeechLabel),
+    description: _l((l10n) => l10n.audioAndVideoMutedSpeechDescription),
+    appleOnly: true,
+  ),
+  _UserSettingsSearchOption(
     id: 'av:voice-processing',
     section: UserSettingsSection.audioAndVideo,
     fieldId: 'audio',
@@ -1020,6 +1033,15 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     fieldId: 'advanced-settings-media',
     label: _l((l10n) => l10n.advancedSettingScreenShareCodecLabel),
     description: _l((l10n) => l10n.advancedSettingScreenShareCodecDescription),
+  ),
+  _UserSettingsSearchOption(
+    id: 'advanced:screen-share-encoder',
+    section: UserSettingsSection.advanced,
+    fieldId: 'advanced-settings-media',
+    label: _l((l10n) => l10n.advancedSettingScreenShareEncoderLabel),
+    description: _l(
+      (l10n) => l10n.advancedSettingScreenShareEncoderDescription,
+    ),
   ),
   _UserSettingsSearchOption(
     id: 'advanced:new-device-alerts',

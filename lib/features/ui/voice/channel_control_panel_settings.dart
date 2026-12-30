@@ -326,7 +326,7 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
                   },
                   items: <FluxerRadioItem<NoiseSuppressionBackend>>[
                     for (final NoiseSuppressionBackend backend
-                        in NoiseSuppressionBackend.values)
+                        in NoiseSuppressionBackend.available)
                       FluxerRadioItem(
                         value: backend,
                         label: noiseSuppressionBackendLabel(l10n, backend),

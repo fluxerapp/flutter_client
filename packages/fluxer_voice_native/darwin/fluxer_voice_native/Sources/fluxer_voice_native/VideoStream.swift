@@ -16,7 +16,7 @@ final class VideoStream {
   let key: Key
 
   private let library: EngineLibrary
-  private let queue = DispatchQueue(label: "com.fluxer.voice.decoder", qos: .userInteractive)
+  private let queue = DispatchQueue(label: "com.fluxer.voice.decoder", qos: .userInitiated)
   private let decoder = VideoDecoder()
   private let lock = NSLock()
   private var outputs: [VideoOutput] = []
@@ -63,14 +63,11 @@ final class VideoStream {
     queue.async { [self] in
       defer { finishWaiting() }
       let started = DispatchTime.now().uptimeNanoseconds
-      do {
-        try decoder.decode(frame) { [weak self] result in
-          let micros = Int((DispatchTime.now().uptimeNanoseconds - started) / 1_000)
-          self?.finish(result, micros: micros)
-        }
-      } catch {
-        requestKeyframe()
+      let failure = decoder.decode(frame) { [weak self] decoder, result in
+        let micros = Int((DispatchTime.now().uptimeNanoseconds - started) / 1_000)
+        self?.finish(result, by: decoder, codec: frame.codec, micros: micros)
       }
+      recover(from: failure, codec: frame.codec)
     }
   }
 
@@ -104,29 +101,44 @@ final class VideoStream {
     }
   }
 
-  private func finish(_ result: VideoDecoder.Output, micros: Int) {
+  private func finish(
+    _ result: DecodeResult, by current: FrameDecoder, codec: VideoCodec, micros: Int
+  ) {
     switch result {
     case .image(let image):
-      show(image, micros: micros)
+      show(image, micros: micros, hardware: current.isHardware)
+      queue.async { [self] in
+        decoder.succeeded(current)
+      }
     case .dropped:
       requestKeyframe()
-    case .failed(let session):
+    case .failed:
       queue.async { [self] in
-        if decoder.discard(session) {
-          requestKeyframe()
-        }
+        recover(from: decoder.failed(current), codec: codec)
       }
     }
   }
 
-  private func show(_ image: CVPixelBuffer, micros: Int) {
+  private func recover(from failure: VideoDecoder.Failure?, codec: VideoCodec) {
+    switch failure {
+    case .needsKeyframe:
+      requestKeyframe()
+    case .codecUnusable:
+      library.codecFailed(codec, connection: key.connection, encodes: false)
+      requestKeyframe()
+    case nil:
+      break
+    }
+  }
+
+  private func show(_ image: CVPixelBuffer, micros: Int, hardware: Bool) {
     lock.lock()
     current = image
     let targets = outputs
     lock.unlock()
     library.reportDecoded(
       key, width: CVPixelBufferGetWidth(image), height: CVPixelBufferGetHeight(image),
-      micros: micros)
+      micros: micros, hardware: hardware)
     targets.forEach { $0.show(image) }
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:fluxer_voice_native/src/codec.dart';
 import 'package:fluxer_voice_native/src/direct.dart';
 
 enum EngineConnectionState { connecting, connected, reconnecting, closed }
@@ -62,6 +63,12 @@ sealed class EngineEvent {
       'local_speaking' => EngineLocalSpeakingEvent(
         speaking: json['speaking'] == true,
       ),
+      'muted_speech' => EngineMutedSpeechEvent(
+        speaking: json['speaking'] == true,
+      ),
+      'system_processing' => EngineSystemProcessingEvent(
+        active: json['active'] == true,
+      ),
       'participant_video' => EngineParticipantVideoEvent(
         connection: connection,
         userId: userId,
@@ -71,6 +78,13 @@ sealed class EngineEvent {
       'encrypted' => EngineEncryptedEvent(
         connection: connection,
         code: json['code'] as String?,
+      ),
+      'video_encoder' => EngineVideoEncoderEvent(
+        connection: connection,
+        encoder: (
+          codec: EngineVideoCodec.of(json['codec']! as int)!,
+          hardware: json['hardware']! as bool,
+        ),
       ),
       'direct' => EngineDirectEvent(
         connection: connection,
@@ -195,6 +209,15 @@ class EngineEncryptedEvent extends EngineConnectionEvent {
   final String? code;
 }
 
+class EngineVideoEncoderEvent extends EngineConnectionEvent {
+  const EngineVideoEncoderEvent({
+    required super.connection,
+    required this.encoder,
+  });
+
+  final EngineVideoEncoder encoder;
+}
+
 class EngineDirectEvent extends EngineConnectionEvent {
   const EngineDirectEvent({required super.connection, required this.direct});
 
@@ -230,6 +253,18 @@ class EngineLocalSpeakingEvent extends EngineEvent {
   const EngineLocalSpeakingEvent({required this.speaking});
 
   final bool speaking;
+}
+
+class EngineMutedSpeechEvent extends EngineEvent {
+  const EngineMutedSpeechEvent({required this.speaking});
+
+  final bool speaking;
+}
+
+class EngineSystemProcessingEvent extends EngineEvent {
+  const EngineSystemProcessingEvent({required this.active});
+
+  final bool active;
 }
 
 class EngineSoundEndedEvent extends EngineEvent {

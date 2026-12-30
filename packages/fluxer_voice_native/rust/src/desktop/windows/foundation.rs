@@ -113,7 +113,8 @@ impl Foundation {
         &self,
         category: GUID,
         flags: MFT_ENUM_FLAG,
-        output: &MFT_REGISTER_TYPE_INFO,
+        input: Option<&MFT_REGISTER_TYPE_INFO>,
+        output: Option<&MFT_REGISTER_TYPE_INFO>,
     ) -> Result<Vec<IMFActivate>> {
         let mut list = std::ptr::null_mut();
         let mut count = 0;
@@ -121,8 +122,8 @@ impl Foundation {
             (self.enum_transforms)(
                 category,
                 flags,
-                std::ptr::null(),
-                output,
+                input.map_or(std::ptr::null(), std::ptr::from_ref),
+                output.map_or(std::ptr::null(), std::ptr::from_ref),
                 &raw mut list,
                 &raw mut count,
             )

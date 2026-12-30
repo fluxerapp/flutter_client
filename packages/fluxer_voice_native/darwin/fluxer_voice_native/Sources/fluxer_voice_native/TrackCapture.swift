@@ -4,20 +4,21 @@ import flutter_webrtc
 
 final class TrackCapture: NSObject, RTCVideoRenderer {
   private let track: LocalVideoTrack
-  private let encoder: VideoEncoder
+  private let output: (CapturedImage) -> Void
   private let pixels = FramePixels()
+  private let conversion = NSLock()
   #if os(iOS)
     private let rotator = PixelRotator()
   #endif
 
-  init?(trackId: String, encoder: VideoEncoder) {
+  init?(trackId: String, output: @escaping (CapturedImage) -> Void) {
     guard
       let track = FlutterWebRTCPlugin.sharedSingleton()?.localTracks?[trackId] as? LocalVideoTrack
     else {
       return nil
     }
     self.track = track
-    self.encoder = encoder
+    self.output = output
     super.init()
     track.add(self)
   }
@@ -34,13 +35,21 @@ final class TrackCapture: NSObject, RTCVideoRenderer {
     }
     let micros = UInt64(max(0, frame.timeStampNs)) / 1_000
     #if os(iOS)
-      encoder.encode(micros: micros) { [pixels, rotator] in
-        pixels.pixels(of: frame).flatMap { rotator.upright($0, rotation: frame.rotation) }
-      }
+      output(
+        CapturedImage(micros: micros) { [pixels, rotator, conversion] in
+          conversion.lock()
+          defer { conversion.unlock() }
+          return pixels.pixels(of: frame).flatMap {
+            rotator.upright($0, rotation: frame.rotation)
+          }
+        })
     #else
-      encoder.encode(micros: micros) { [pixels] in
-        pixels.pixels(of: frame)
-      }
+      output(
+        CapturedImage(micros: micros) { [pixels, conversion] in
+          conversion.lock()
+          defer { conversion.unlock() }
+          return pixels.pixels(of: frame)
+        })
     #endif
   }
 }

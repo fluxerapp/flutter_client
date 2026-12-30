@@ -2,19 +2,24 @@ import 'package:flutter/foundation.dart';
 
 const int kDefaultMicrophoneBitrate = 64000;
 
+enum EngineNoiseSuppression { off, rnnoise, system }
+
 @immutable
 class MicrophoneProcessing {
   const MicrophoneProcessing({
     this.echoCancellation = true,
-    this.noiseSuppression = true,
+    this.noiseSuppression = EngineNoiseSuppression.rnnoise,
     this.autoGain = true,
   });
 
   final bool echoCancellation;
-  final bool noiseSuppression;
+  final EngineNoiseSuppression noiseSuppression;
   final bool autoGain;
 
-  bool get isActive => echoCancellation || noiseSuppression || autoGain;
+  bool get isActive =>
+      echoCancellation ||
+      autoGain ||
+      noiseSuppression != EngineNoiseSuppression.off;
 
   @override
   bool operator ==(Object other) =>
@@ -75,7 +80,7 @@ class MicrophoneState {
     'music': !processing.isActive,
     'echo_cancellation': processing.echoCancellation,
     'auto_gain': processing.autoGain,
-    'noise_suppression': processing.noiseSuppression ? 'rnnoise' : 'off',
+    'noise_suppression': processing.noiseSuppression.name,
     'gain': gain,
     'bitrate': bitrate,
   };

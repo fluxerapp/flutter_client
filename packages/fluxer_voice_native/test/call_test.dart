@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_voice_native/fluxer_voice_native.dart';
+import 'package:fluxer_voice_native/src/video.dart';
 import 'package:fluxer_voice_native/testing.dart';
 
 void main() {
@@ -13,7 +14,7 @@ void main() {
     backend = FakeBackend();
     observer = RecordingObserver();
     host = FakeHost();
-    client = EngineClient(backend, host);
+    client = EngineClient(backend, host, videoCodecs: testVideoCodecs);
     return EngineCall(
       client: client,
       grant: testGrant(stage: stage),
@@ -172,12 +173,42 @@ void main() {
         open: true,
         processing: const MicrophoneProcessing(
           echoCancellation: false,
-          noiseSuppression: false,
+          noiseSuppression: EngineNoiseSuppression.off,
           autoGain: false,
         ),
       ),
     );
     expect(backend.sent('set_microphone').single['music'], isTrue);
+  });
+
+  test('the system can take over noise suppression', () {
+    call.setMicrophone(
+      call.microphone.copyWith(
+        open: true,
+        processing: const MicrophoneProcessing(
+          noiseSuppression: EngineNoiseSuppression.system,
+        ),
+      ),
+    );
+    final Map<String, Object?> sent = backend.sent('set_microphone').single;
+    expect(sent['noise_suppression'], 'system');
+    expect(sent['music'], isFalse);
+  });
+
+  test('reports talking while muted and system processing', () {
+    int changes = 0;
+    call.addListener(() => changes++);
+    backend
+      ..emit('muted_speech', <String, Object?>{'speaking': true})
+      ..emit('system_processing', <String, Object?>{'active': true});
+    expect(call.isTalkingWhileMuted, isTrue);
+    expect(call.usesSystemProcessing, isTrue);
+    expect(changes, 2);
+    backend
+      ..emit('muted_speech', <String, Object?>{'speaking': false})
+      ..emit('system_processing', <String, Object?>{'active': false});
+    expect(call.isTalkingWhileMuted, isFalse);
+    expect(call.usesSystemProcessing, isFalse);
   });
 
   test('a stage switches between listening and speaking', () async {
@@ -238,6 +269,7 @@ void main() {
     maxFramerate: 30,
     bitrate: 2000000,
     shareAudio: false,
+    screen: false,
   );
 
   void video(String sessionId, {required bool active}) =>
@@ -288,11 +320,28 @@ void main() {
     expect(backend.sent('set_video_published'), isEmpty);
   });
 
-  test('offers a camera', () {
-    expect(backend.sent('connect').single['decodable_codecs'], <String>[
-      'H264',
+  test('offers every codec this device can use', () {
+    expect(backend.sent('connect').single['video_codecs'], <Object?>[
+      <String, Object?>{
+        'name': 'VP8',
+        'encode': true,
+        'decode': true,
+        'preferred': false,
+      },
+      <String, Object?>{
+        'name': 'VP9',
+        'encode': false,
+        'decode': true,
+        'preferred': false,
+      },
+      <String, Object?>{
+        'name': 'H264',
+        'encode': true,
+        'decode': true,
+        'preferred': true,
+      },
     ]);
-    expect(backend.sent('connect').single['video_offers'], hasLength(1));
+    expect(backend.sent('connect').single['screen_encoder'], 'automatic');
   });
 
   test('a camera opens and closes', () {
@@ -323,6 +372,39 @@ void main() {
     ]);
   });
 
+  test('asks for a camera at the size it is shown', () async {
+    join('10', 'a');
+    video('a', active: true);
+    call.setCameraWants(<String, int>{'a': 100});
+    final EngineVideo camera = call.remote['a']!.camera!
+      ..setExtent('grid', const EngineViewExtent(pixels: 90000, framerate: 120))
+      ..setExtent(
+        'main',
+        const EngineViewExtent(pixels: 921600, framerate: 120),
+      );
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    expect(backend.sent('set_video_wants').last['wants'], <Object?>[
+      <String, Object?>{
+        'user_id': '10',
+        'session_id': 'a',
+        'quality': 100,
+        'pixel_count': 921600,
+        'max_framerate': 120,
+      },
+    ]);
+    call.setCameraWants(<String, int>{'a': 25});
+    expect(
+      (backend.sent('set_video_wants').last['wants']! as List<Object?>).single,
+      containsPair('max_framerate', 30),
+    );
+    camera.setExtent('main', null);
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    expect(
+      (backend.sent('set_video_wants').last['wants']! as List<Object?>).single,
+      containsPair('pixel_count', 90000),
+    );
+  });
+
   test('a camera wanted before its owner joins is asked for later', () {
     call.setCameraWants(<String, int>{'a': 50});
     expect(backend.sent('set_video_wants'), isEmpty);
@@ -337,6 +419,23 @@ void main() {
     await call.stopCamera();
     expect(host.log.last, 'stopCapture:1');
     expect(backend.sent('set_video_published').last['published'], isFalse);
+  });
+
+  test('knows what encodes the camera while it is on', () async {
+    void encoder({required bool hardware}) =>
+        backend.emit('video_encoder', <String, Object?>{
+          'connection': 1,
+          'codec': 3,
+          'hardware': hardware,
+        });
+    await call.startCamera('track', settings);
+    expect(call.cameraEncoder, isNull);
+    encoder(hardware: true);
+    expect(call.cameraEncoder, (codec: EngineVideoCodec.h264, hardware: true));
+    encoder(hardware: false);
+    expect(call.cameraEncoder?.hardware, isFalse);
+    await call.stopCamera();
+    expect(call.cameraEncoder, isNull);
   });
 
   test('a camera that fails to start is not published', () async {

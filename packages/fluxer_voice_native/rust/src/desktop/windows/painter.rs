@@ -2,15 +2,14 @@
 
 use std::sync::{Arc, OnceLock};
 
+use fluxer_voice_client_core::VideoRtpCodec;
 use parking_lot::Mutex;
 use windows::core::Result;
 
+use super::super::attempts::HardwareAttempts;
 use super::super::colour::Colour;
 use super::decoder::HardwareDecoder;
 use super::gpu::{Adapter, Gpu, SharedTexture, Source};
-
-const HARDWARE_ATTEMPTS: u32 = 2;
-const HEALTHY_FRAMES: u32 = 600;
 
 #[derive(Default)]
 struct Textures {
@@ -51,9 +50,8 @@ impl Screen {
 pub struct Painter {
     screen: Arc<Screen>,
     gpu: Option<Gpu>,
-    decoder: Option<HardwareDecoder>,
-    attempts: u32,
-    healthy: u32,
+    decoder: Option<(VideoRtpCodec, HardwareDecoder)>,
+    attempts: HardwareAttempts,
     any_decoder: bool,
 }
 
@@ -63,42 +61,51 @@ impl Painter {
             screen,
             gpu: None,
             decoder: None,
-            attempts: HARDWARE_ATTEMPTS,
-            healthy: 0,
+            attempts: HardwareAttempts::default(),
             any_decoder: false,
         }
     }
 
-    pub fn uses_hardware(&self, keyframe: bool) -> bool {
-        self.decoder.is_some() || keyframe && self.attempts > 0
+    pub fn uses_hardware(&self, codec: VideoRtpCodec, keyframe: bool) -> bool {
+        self.decoder
+            .as_ref()
+            .is_some_and(|(open, _)| *open == codec)
+            || keyframe && self.attempts.allow(codec)
     }
 
-    pub fn decode(&mut self, access_unit: &[u8], colour: Colour) -> Result<Option<(u32, u32)>> {
-        let decoded = self.try_decode(access_unit, colour);
+    pub fn decode(
+        &mut self,
+        codec: VideoRtpCodec,
+        access_unit: &[u8],
+        colour: Colour,
+    ) -> Result<Option<(u32, u32)>> {
+        let decoded = self.try_decode(codec, access_unit, colour);
         if decoded.is_ok() {
-            self.healthy = self.healthy.saturating_add(1);
-            if self.healthy >= HEALTHY_FRAMES {
-                self.attempts = HARDWARE_ATTEMPTS;
-            }
+            self.attempts.succeeded(codec);
         } else {
-            self.healthy = 0;
-            self.attempts = self.attempts.saturating_sub(1);
+            self.attempts.failed(codec);
             self.decoder = None;
             self.gpu = None;
         }
         decoded
     }
 
-    fn try_decode(&mut self, access_unit: &[u8], colour: Colour) -> Result<Option<(u32, u32)>> {
+    fn try_decode(
+        &mut self,
+        codec: VideoRtpCodec,
+        access_unit: &[u8],
+        colour: Colour,
+    ) -> Result<Option<(u32, u32)>> {
         let gpu = gpu(&mut self.gpu, &self.screen)?;
-        let decoder = match self.decoder.as_mut() {
-            Some(decoder) => decoder,
-            None => {
-                if !self.any_decoder && !gpu.decodes_h264() {
-                    self.attempts = 0;
+        let decoder = match &mut self.decoder {
+            Some((open, decoder)) if *open == codec => decoder,
+            slot => {
+                if !self.any_decoder && !gpu.decodes(codec) {
+                    self.attempts.refuse(codec);
                     return Err(windows::Win32::Foundation::E_NOTIMPL.into());
                 }
-                self.decoder.insert(HardwareDecoder::open(gpu)?)
+                *slot = None;
+                &mut slot.insert((codec, HardwareDecoder::open(gpu, codec)?)).1
             }
         };
         let Some(decoded) = decoder.decode(access_unit)? else {
@@ -108,7 +115,11 @@ impl Painter {
             texture: &decoded.texture,
             slice: decoded.slice,
             visible: decoded.visible,
-            colour,
+            colour: if codec == VideoRtpCodec::H264 {
+                colour
+            } else {
+                decoded.colour
+            },
         })?;
         let size = (texture.width, texture.height);
         self.screen.show(texture);

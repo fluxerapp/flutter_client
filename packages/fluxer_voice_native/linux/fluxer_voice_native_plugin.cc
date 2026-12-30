@@ -95,6 +95,13 @@ static FluxerVoiceNativeEngineHostApiPrepareResponse* handle_prepare(
   return fluxer_voice_native_engine_host_api_prepare_response_new(TRUE);
 }
 
+static void handle_video_codecs(
+    FluxerVoiceNativeEngineHostApiResponseHandle* response,
+    gpointer user_data) {
+  g_autoptr(FlValue) codecs = fl_value_new_list();
+  fluxer_voice_native_engine_host_api_respond_video_codecs(response, codecs);
+}
+
 static FluxerVoiceNativeEngineHostApiAttachResponse* handle_attach(
     int64_t engine, gpointer user_data) {
   Plugin* plugin = plugin_of(user_data);
@@ -245,6 +252,7 @@ static void handle_snapshot_screen(
 
 static FluxerVoiceNativeEngineHostApiVTable host_api_vtable = {
     .prepare = handle_prepare,
+    .video_codecs = handle_video_codecs,
     .attach = handle_attach,
     .detach = handle_detach,
     .start_audio = handle_start_audio,

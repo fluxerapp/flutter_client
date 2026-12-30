@@ -2,15 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_voice_native/src/client.dart';
+import 'package:fluxer_voice_native/src/codec.dart';
 import 'package:fluxer_voice_native/src/event.dart';
 import 'package:fluxer_voice_native/src/video.dart';
+import 'package:fluxer_voice_native/src/want.dart';
 
 const Duration _kPublishTimeout = Duration(seconds: 20);
 const Duration _kRetryInterval = Duration(seconds: 2);
 const int _kRetriesMax = 15;
 const int _kReconnectsMax = 5;
 const String _kUserRequested = 'user_requested';
-const int _kShownQuality = 100;
 const int _kHiddenQuality = 0;
 
 abstract interface class EngineStreamGateway {
@@ -61,6 +62,7 @@ class EngineStream {
   int _reconnects = 0;
   bool _watching = false;
   EngineVideo? _video;
+  EngineVideoEncoder? _encoder;
   Timer? _retry;
 
   int? get connection => _connection;
@@ -89,6 +91,8 @@ class EngineStreams extends ChangeNotifier {
   late final StreamSubscription<EngineEvent> _subscription;
   final Map<String, EngineStream> _streams = <String, EngineStream>{};
   final Set<String> _hidden = <String>{};
+  final Set<String> _unfocused = <String>{};
+  final Map<int, Timer> _wantsTimers = <int, Timer>{};
   final Set<String> _sharingOnLane = <String>{};
   bool _sharesOnLane = false;
   EngineScreenCapture? _capture;
@@ -132,6 +136,8 @@ class EngineStreams extends ChangeNotifier {
   EngineStream? get _own => streamOf(_voice.sessionId);
 
   bool get isPublishing => _own?.isConnected ?? false;
+
+  EngineVideoEncoder? get screenEncoder => _own?._encoder;
 
   Future<void> publish(EngineScreenCapture capture) async {
     await stopPublishing();
@@ -215,11 +221,18 @@ class EngineStreams extends ChangeNotifier {
     }
   }
 
-  void setVideoShown(String ownerSessionId, {required bool shown}) {
-    final bool changed = shown
+  void setVideoShown(
+    String ownerSessionId, {
+    required bool shown,
+    bool focused = true,
+  }) {
+    final bool shownChanged = shown
         ? _hidden.remove(ownerSessionId)
         : _hidden.add(ownerSessionId);
-    if (changed) {
+    final bool focusChanged = focused
+        ? _unfocused.remove(ownerSessionId)
+        : _unfocused.add(ownerSessionId);
+    if (shownChanged || focusChanged) {
       _sendVideoWant(streamOf(ownerSessionId));
     }
   }
@@ -230,17 +243,27 @@ class EngineStreams extends ChangeNotifier {
     }
   }
 
+  void _scheduleVideoWants(int connection) {
+    _wantsTimers[connection] ??= Timer(
+      kWantsDelay,
+      () => _sendVideoWants(connection),
+    );
+  }
+
   void _sendVideoWants(int connection) {
+    _wantsTimers.remove(connection)?.cancel();
     _client.setVideoWants(connection, <EngineVideoWant>[
       for (final EngineStream stream in _streams.values)
         if (stream._video case final EngineVideo video
             when video.connection == connection)
-          EngineVideoWant(
+          wantFor(
+            video,
             userId: stream.ownerId,
             sessionId: video.sessionId,
             quality: _hidden.contains(stream.ownerSessionId)
                 ? _kHiddenQuality
-                : _kShownQuality,
+                : kFullQuality,
+            focused: !_unfocused.contains(stream.ownerSessionId),
           ),
     ]);
   }
@@ -316,6 +339,13 @@ class EngineStreams extends ChangeNotifier {
     if (event is EngineCaptureEndedEvent) {
       if (_own?._capturedFor == event.connection) {
         unawaited(stopPublishing());
+      }
+      return;
+    }
+    if (event is EngineVideoEncoderEvent) {
+      if (_own case final EngineStream own
+          when own._connection == event.connection) {
+        own._encoder = event.encoder;
       }
       return;
     }
@@ -475,8 +505,10 @@ class EngineStreams extends ChangeNotifier {
       stream._video?.close();
       stream._video = null;
     } else if (stream._video == null) {
-      stream._video = _client.openVideo(connection, sessionId)
+      final EngineVideo video = _client.openVideo(connection, sessionId)
         ..addListener(_changed);
+      video.extent.addListener(() => _scheduleVideoWants(video.connection));
+      stream._video = video;
       _sendVideoWant(stream);
     }
     stream._connected = active;
@@ -586,6 +618,9 @@ class EngineStreams extends ChangeNotifier {
     _closed = true;
     _failPublish('closed');
     _streams.values.toList().forEach(_end);
+    for (final Timer timer in _wantsTimers.values) {
+      timer.cancel();
+    }
     await _subscription.cancel();
   }
 }

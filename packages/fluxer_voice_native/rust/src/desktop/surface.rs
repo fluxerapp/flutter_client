@@ -3,7 +3,11 @@
 use std::sync::Arc;
 
 use super::colour::Colour;
-use super::picture::{Picture, PictureScreen, PixelOrder, SoftwareDecoder};
+#[cfg(feature = "ffmpeg")]
+use super::linux::HardwareVideo;
+use super::picture::{Picture, PictureScreen, PixelOrder};
+use super::software::SoftwareDecoder;
+use super::view::Input;
 #[cfg(windows)]
 use super::windows::{Adapter, Painter, Screen};
 
@@ -25,6 +29,8 @@ impl Surface {
 
     pub fn decoder(&self) -> SurfaceDecoder {
         SurfaceDecoder {
+            #[cfg(feature = "ffmpeg")]
+            hardware: HardwareVideo::default(),
             software: SoftwareDecoder::default(),
             picture: Picture::default(),
             target: match self {
@@ -47,9 +53,12 @@ pub struct Shown {
     pub width: u32,
     pub height: u32,
     pub hardware: bool,
+    pub displayed: bool,
 }
 
 pub struct SurfaceDecoder {
+    #[cfg(feature = "ffmpeg")]
+    hardware: HardwareVideo,
     software: SoftwareDecoder,
     picture: Picture,
     target: Target,
@@ -58,34 +67,31 @@ pub struct SurfaceDecoder {
 impl SurfaceDecoder {
     pub fn decode(
         &mut self,
-        access_unit: &[u8],
-        keyframe: bool,
+        input: &Input,
         colour: Colour,
         superseded: bool,
     ) -> Result<Option<Shown>, ()> {
         #[cfg(windows)]
         if let Target::Texture(painter) = &mut self.target
-            && painter.uses_hardware(keyframe)
+            && painter.uses_hardware(input.codec, input.keyframe)
         {
-            match painter.decode(access_unit, colour) {
-                Ok(size) => return Ok(size.map(|size| shown(size, true))),
-                Err(_) if !keyframe => return Err(()),
+            match painter.decode(input.codec, &input.data, colour) {
+                Ok(size) => return Ok(size.map(|size| shown(size, true, true))),
+                Err(_) if !input.keyframe => return Err(()),
                 Err(_) => self.software = SoftwareDecoder::default(),
             }
         }
-        #[cfg(not(windows))]
-        let _ = keyframe;
         let order = match &self.target {
             Target::Pixels(_) => PixelOrder::Rgba,
             #[cfg(windows)]
             Target::Texture(_) => PixelOrder::Bgra,
         };
-        let picture = (!superseded).then_some((&mut self.picture, order));
-        let Some(size) = self.software.decode(access_unit, colour, picture)? else {
+        let (decoded, hardware) = self.decode_to_memory(input, colour, order, superseded)?;
+        let Some(size) = decoded else {
             return Ok(None);
         };
         if superseded {
-            return Ok(Some(shown(size, false)));
+            return Ok(Some(shown(size, hardware, false)));
         }
         match &mut self.target {
             Target::Pixels(screen) => screen.show(&mut self.picture),
@@ -99,14 +105,38 @@ impl SurfaceDecoder {
                 }
             }
         }
-        Ok(Some(shown(size, false)))
+        Ok(Some(shown(size, hardware, true)))
+    }
+
+    fn decode_to_memory(
+        &mut self,
+        input: &Input,
+        colour: Colour,
+        order: PixelOrder,
+        superseded: bool,
+    ) -> Result<(Option<(u32, u32)>, bool), ()> {
+        #[cfg(feature = "ffmpeg")]
+        if self.hardware.uses(input.codec, input.keyframe) {
+            let picture = (!superseded).then_some((&mut self.picture, order));
+            match self.hardware.decode(&input.data, picture) {
+                Ok(size) => return Ok((size, true)),
+                Err(()) if !input.keyframe => return Err(()),
+                Err(()) => self.software = SoftwareDecoder::default(),
+            }
+        }
+        let picture = (!superseded).then_some((&mut self.picture, order));
+        let size = self
+            .software
+            .decode(input.codec, &input.data, colour, picture)?;
+        Ok((size, false))
     }
 }
 
-fn shown((width, height): (u32, u32), hardware: bool) -> Shown {
+fn shown((width, height): (u32, u32), hardware: bool, displayed: bool) -> Shown {
     Shown {
         width,
         height,
         hardware,
+        displayed,
     }
 }
