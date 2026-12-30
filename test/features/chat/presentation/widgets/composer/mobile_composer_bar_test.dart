@@ -347,6 +347,41 @@ void main() {
     await _release(tester);
   });
 
+  testWidgets('send dims immediately and resets when a swipe wins', (
+    tester,
+  ) async {
+    final ProviderContainer container =
+        await pumpComposerChannelTextareaHarness(
+          tester,
+          home: Scaffold(
+            body: GestureDetector(
+              onHorizontalDragStart: (_) {},
+              child: const ChannelTextarea(),
+            ),
+          ),
+        );
+    await tester.enterText(channelComposerField(), 'hi');
+    await tester.pumpAndSettle();
+    final Finder fade = find
+        .ancestor(of: _send(), matching: find.byType(FadeTransition))
+        .first;
+    double opacity() => tester.widget<FadeTransition>(fade).opacity.value;
+
+    final TestGesture gesture = await tester.startGesture(
+      tester.getCenter(_send()),
+    );
+    await tester.pump();
+    expect(opacity(), lessThan(0.5));
+
+    await gesture.moveBy(const Offset(-50, 0));
+    await tester.pumpAndSettle();
+    expect(opacity(), 1);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(readMutableChatViewModel(container).sentTexts, isEmpty);
+    await _release(tester);
+  });
+
   testWidgets('pending attachments sit inside the bar above the text row', (
     tester,
   ) async {
