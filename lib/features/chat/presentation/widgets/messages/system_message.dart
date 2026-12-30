@@ -35,7 +35,6 @@ const Color _kSystemMessageOnlineIconColor = Color(0xFF22C55E);
 const Color _kSystemMessageRemoveIconColor = Color(0xFFEF4444);
 const double _kSystemMessageIconOpacity = 0.6;
 const Duration _kSystemMessageLongPressDuration = Duration(milliseconds: 500);
-const double _kSystemMessageLongPressMoveTolerance = 18;
 
 class SystemMessage extends ConsumerWidget {
   final Message message;
@@ -545,9 +544,8 @@ class _PointerLongPressDetector extends StatefulWidget {
 
 class _PointerLongPressDetectorState extends State<_PointerLongPressDetector> {
   Timer? _holdTimer;
-  Offset? _pointerDownPosition;
   bool _absorbPointers = false;
-  final ValueNotifier<bool> _pressHighlight = ValueNotifier<bool>(false);
+  final _pressHighlight = MessagePressHighlightController();
 
   @override
   void dispose() {
@@ -556,15 +554,10 @@ class _PointerLongPressDetectorState extends State<_PointerLongPressDetector> {
     super.dispose();
   }
 
-  void _cancelHold() {
-    _holdTimer?.cancel();
-    _holdTimer = null;
-    _pointerDownPosition = null;
-  }
-
   void _handlePointerDown(PointerDownEvent event) {
-    _cancelHold();
-    _pointerDownPosition = event.position;
+    if (!_pressHighlight.start(context, event)) {
+      return;
+    }
     _holdTimer = Timer(_kSystemMessageLongPressDuration, () {
       _holdTimer = null;
       unawaited(_fireLongPress());
@@ -578,7 +571,7 @@ class _PointerLongPressDetectorState extends State<_PointerLongPressDetector> {
   }
 
   Future<void> _fireLongPress() async {
-    _pressHighlight.value = true;
+    _pressHighlight.showForActions();
     try {
       await widget.onLongPress();
     } finally {
@@ -588,14 +581,9 @@ class _PointerLongPressDetectorState extends State<_PointerLongPressDetector> {
     }
   }
 
-  void _handlePointerMove(PointerMoveEvent event) {
-    final Offset? origin = _pointerDownPosition;
-    if (origin == null) {
-      return;
-    }
-    if ((event.position - origin).distance >
-        _kSystemMessageLongPressMoveTolerance) {
-      _cancelHold();
+  void _updateHold(PointerEvent event) {
+    if (_pressHighlight.cancelIfNeeded(event)) {
+      _holdTimer?.cancel();
     }
   }
 
@@ -615,9 +603,9 @@ class _PointerLongPressDetectorState extends State<_PointerLongPressDetector> {
       child: Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: _handlePointerDown,
-        onPointerMove: _handlePointerMove,
-        onPointerUp: (_) => _cancelHold(),
-        onPointerCancel: (_) => _cancelHold(),
+        onPointerMove: _updateHold,
+        onPointerUp: _updateHold,
+        onPointerCancel: _updateHold,
         child: Stack(
           children: [
             AbsorbPointer(absorbing: _absorbPointers, child: widget.child),

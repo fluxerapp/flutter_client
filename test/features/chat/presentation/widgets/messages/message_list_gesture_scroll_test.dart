@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/features/chat/presentation/widgets/messages/long_press_highlight.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_item.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_list.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/messages/message_row_layout.dart';
@@ -415,17 +416,23 @@ void main() {
   });
 
   group('competing recognizers', () {
-    testWidgets('drag before long-press timeout still scrolls', (
+    testWidgets('dragging a held message clears its highlight and scrolls', (
       WidgetTester tester,
     ) async {
-      await _pumpList(tester);
+      await _pumpList(tester, touchSlop: 8);
       await _jumpToMid(tester);
       final double before = messageListScrollPosition(tester).pixels;
       final TestGesture gesture = await tester.startGesture(
         _messageBodyStart(tester),
       );
-      await tester.pump(const Duration(milliseconds: 100));
-      await gesture.moveBy(const Offset(0, 40));
+      final Finder highlight = find.byWidgetPredicate(
+        (widget) => widget is MessageLongPressHighlight && widget.active,
+      );
+      await tester.pump(kPressTimeout);
+      expect(highlight, findsOneWidget);
+      await gesture.moveBy(const Offset(0, 12));
+      await tester.pump();
+      expect(highlight, findsNothing);
       await gesture.moveBy(const Offset(0, 40));
       await gesture.moveBy(const Offset(0, 80));
       await gesture.up();
