@@ -41,7 +41,11 @@ String? noiseSuppressionFallbackMessage(
   required VoiceSettingsState settings,
   required Set<NoiseSuppressionBackend> unavailableBackends,
   bool inEngine = false,
+  bool systemReducesNoise = false,
 }) {
+  if (inEngine && engineCapture(settings).stereo) {
+    return l10n.audioAndVideoNoiseSuppressionStereo;
+  }
   final NoiseSuppressionBackend requested = requestedNoiseSuppressionBackend(
     settings,
   );
@@ -50,7 +54,9 @@ String? noiseSuppressionFallbackMessage(
     return l10n.audioAndVideoNoiseSuppressionAppleNeedsEcho;
   }
   if (inEngine) {
-    return null;
+    return systemReducesNoise && requested != NoiseSuppressionBackend.none
+        ? l10n.audioAndVideoNoiseSuppressionWindowsActive
+        : null;
   }
   final NoiseSuppressionBackend effective = resolveVoiceProcessing(
     settings: settings,

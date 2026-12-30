@@ -71,6 +71,7 @@ class EngineCall extends ChangeNotifier {
   EngineDirectConsent? _directConsent;
   bool _isTalkingWhileMuted = false;
   bool _usesSystemProcessing = false;
+  bool _systemReducesNoise = false;
 
   EngineGrant get grant => _grant;
 
@@ -103,6 +104,8 @@ class EngineCall extends ChangeNotifier {
   bool get isTalkingWhileMuted => _isTalkingWhileMuted;
 
   bool get usesSystemProcessing => _usesSystemProcessing;
+
+  bool get systemReducesNoise => _systemReducesNoise;
 
   late final Map<String, EngineParticipant> remote = UnmodifiableMapView(
     _remote,
@@ -191,6 +194,12 @@ class EngineCall extends ChangeNotifier {
     }
   }
 
+  void setBalance(String userId, double balance) {
+    if (!_closed) {
+      _client.setBalance(userId, balance);
+    }
+  }
+
   void setCameraWants(Map<String, int> qualities) {
     _cameraWants = Map<String, int>.of(qualities);
     _sendCameraWants();
@@ -253,15 +262,24 @@ class EngineCall extends ChangeNotifier {
     await _client.stopCapture(connection);
   }
 
-  void setInputDevice(String? label) {
+  void setInputDevice(
+    String? label, {
+    EngineInputChannels channels = EngineInputChannels.firstTwo,
+  }) {
     if (!_closed) {
-      _client.setInputDevice(label);
+      _client.setInputDevice(label, channels: channels);
     }
   }
 
   void setOutputDevice(String? label) {
     if (!_closed) {
       _client.setOutputDevice(label);
+    }
+  }
+
+  void setStreamOutput(String? label, {required bool sameAsVoice}) {
+    if (!_closed) {
+      _client.setStreamOutput(label, sameAsVoice: sameAsVoice);
     }
   }
 
@@ -307,6 +325,9 @@ class EngineCall extends ChangeNotifier {
       case final EngineSystemProcessingEvent event:
         _usesSystemProcessing = event.active;
         notifyListeners();
+      case final EngineSystemNoiseReductionEvent event:
+        _systemReducesNoise = event.active;
+        notifyListeners();
       case final EngineEncryptedEvent event:
         _privacyCode = event.code;
       case final EngineVideoEncoderEvent event:
@@ -321,6 +342,7 @@ class EngineCall extends ChangeNotifier {
         _onVideo(event);
       case EngineCaptureEndedEvent() ||
           EngineViewSizeEvent() ||
+          EngineInputChannelsEvent() ||
           EngineSoundEndedEvent():
         break;
     }

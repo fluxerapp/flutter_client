@@ -551,6 +551,38 @@ void main() {
       expect(microphone()['priority'], isFalse);
     });
 
+    test('a member can be louder than 200 percent and off center', () async {
+      open();
+      await join();
+      state('connected');
+      member('10', 'phone', existing: true);
+      backend.commands.clear();
+      final VoiceSettings settings = container.read(
+        voiceSettingsProvider.notifier,
+      );
+      await settings.setParticipantVolume('10', 800);
+      await settings.setParticipantBalance('10', -50);
+      await pumpEventQueue();
+      expect(backend.sent('set_volume').last['volume'], closeTo(8, 0.0001));
+      expect(backend.sent('set_balance').last['balance'], -0.5);
+      await settings.setParticipantBalance('10', 0);
+      await pumpEventQueue();
+      expect(backend.sent('set_balance').last['balance'], 0);
+    });
+
+    test('streams move to their own output during the call', () async {
+      open();
+      await join();
+      state('connected');
+      await pumpEventQueue();
+      expect(backend.sent('set_stream_output').last['same_as_voice'], isTrue);
+      await container
+          .read(voiceSettingsProvider.notifier)
+          .setStreamOutputDeviceId(kDefaultVoiceDeviceId);
+      await pumpEventQueue();
+      expect(backend.sent('set_stream_output').last['same_as_voice'], isFalse);
+    });
+
     test('one device of a member gets its own volume', () async {
       open();
       await join();

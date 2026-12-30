@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/voice/services/engine/transport.dart';
 typedef MicrophoneStatus = ({
   bool isTalkingWhileMuted,
   bool usesSystemProcessing,
+  bool systemReducesNoise,
 });
 
 final microphoneStatusProvider =
@@ -20,11 +21,16 @@ class MicrophoneStatusNotifier extends Notifier<MicrophoneStatus> {
       voiceSessionProvider.select((VoiceSessionState s) => s.engine),
     );
     if (engine == null) {
-      return (isTalkingWhileMuted: false, usesSystemProcessing: false);
+      return (
+        isTalkingWhileMuted: false,
+        usesSystemProcessing: false,
+        systemReducesNoise: false,
+      );
     }
     MicrophoneStatus read() => (
       isTalkingWhileMuted: engine.call.isTalkingWhileMuted,
       usesSystemProcessing: engine.call.usesSystemProcessing,
+      systemReducesNoise: engine.call.systemReducesNoise,
     );
     void onChanged() => state = read();
     engine.addListener(onChanged);

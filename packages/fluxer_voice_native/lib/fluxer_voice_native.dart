@@ -14,6 +14,7 @@ export 'src/event.dart'
         EngineCloseReason,
         EngineConnectionState;
 export 'src/host.dart' show CaptureSettings;
+export 'src/mic_test.dart';
 export 'src/microphone.dart';
 export 'src/microphone_mode.dart';
 export 'src/participant.dart';

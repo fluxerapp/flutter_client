@@ -11,6 +11,13 @@ typedef VoiceMicrophoneGate = ({
   int? activityThreshold,
 });
 
+typedef VoiceEngineCapture = ({
+  EngineNoiseSuppression noiseSuppression,
+  EngineInputChannels inputChannels,
+  bool stereo,
+  bool systemEffects,
+});
+
 abstract interface class VoiceTransport implements VoiceMediaRoom, Listenable {
   String get connectionId;
 
@@ -39,20 +46,22 @@ abstract interface class VoiceTransport implements VoiceMediaRoom, Listenable {
   Future<void> setMicrophoneEnabled({
     required bool enabled,
     required AudioCaptureOptions options,
-    required EngineNoiseSuppression noiseSuppression,
+    required VoiceEngineCapture engine,
     required double inputGain,
     required int? maxBitrate,
   });
 
   Future<void> refreshMicrophone({
     required AudioCaptureOptions options,
-    required EngineNoiseSuppression noiseSuppression,
+    required VoiceEngineCapture engine,
     required double inputGain,
   });
 
   Future<void> applyInputGain(double inputGain);
 
   Future<void> selectOutput(String deviceId);
+
+  Future<void> selectStreamOutput(String deviceId);
 
   Future<void> setCamera(CameraCaptureOptions? options);
 

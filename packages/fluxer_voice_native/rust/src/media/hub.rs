@@ -5,7 +5,10 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use crate::audio::io::{EchoCanceller, InputChannels, RemotePacket};
+use crate::audio::io::{
+    DeviceDirection, EchoCanceller, InputChannels, RemotePacket, list_devices, resolve_device,
+};
+use cpal::traits::DeviceTrait;
 use fluxer_voice_client_core::playout::PlayoutStreamConfig;
 use parking_lot::Mutex;
 
@@ -16,7 +19,9 @@ use super::muted_speech::SpeechReport;
 use super::playout::RemoteKey;
 use crate::command::ConnectionHandle;
 use crate::event::{AudioFault, Event, EventSink};
-use crate::host::audio::{AudioDevices, AudioFailure, AudioProcessing, DeviceChoice, NativeAudio};
+use crate::host::audio::{
+    AudioDevices, AudioFailure, AudioProcessing, DeviceChoice, NativeAudio, StreamsChoice,
+};
 use crate::host::capture::DeviceFrame;
 use crate::sound::{Clip, Mixer, SAMPLE_RATE, SoundId};
 
@@ -49,11 +54,13 @@ struct HubState {
     next_stream: u32,
     capturer: Option<ConnectionHandle>,
     system_processing: bool,
+    system_effects: bool,
+    system_noise_reduction: bool,
     suspended: bool,
     sounds: Mixer,
     sounds_running: bool,
     #[cfg(test)]
-    gains: HashMap<RemoteKey, f32>,
+    levels: HashMap<RemoteKey, (f32, f32)>,
 }
 
 impl AudioHub {
@@ -76,11 +83,13 @@ impl AudioHub {
                 next_stream: 0,
                 capturer: None,
                 system_processing: false,
+                system_effects: false,
+                system_noise_reduction: false,
                 suspended: false,
                 sounds: Mixer::default(),
                 sounds_running: false,
                 #[cfg(test)]
-                gains: HashMap::new(),
+                levels: HashMap::new(),
             }),
             #[cfg(target_os = "macos")]
             input_device: InputDevice::new(Arc::clone(&muted_speech)),
@@ -153,7 +162,7 @@ impl AudioHub {
             }
         });
         if let Some(fault) = fault {
-            self.events.post(Event::AudioFault { fault });
+            self.report_fault(fault);
         }
         let canceller = state.echo_canceller();
         let system = canceller == EchoCanceller::AppleVoiceProcessing && state.capturer.is_some();
@@ -161,7 +170,28 @@ impl AudioHub {
             state.system_processing = system;
             self.events.post(Event::SystemProcessing { active: system });
         }
+        let reduces_noise = state.system_effects && state.capturer.is_some() && {
+            let effects = state.audio.capture_processing().os_effects;
+            effects.noise_suppression || effects.deep_noise_suppression
+        };
+        if state.system_noise_reduction != reduces_noise {
+            state.system_noise_reduction = reduces_noise;
+            self.events.post(Event::SystemNoiseReduction {
+                active: reduces_noise,
+            });
+        }
         canceller
+    }
+
+    pub fn report_fault(&self, fault: AudioFault) {
+        self.events.post(Event::AudioFault { fault });
+    }
+
+    pub fn play_monitor(&self, connection: ConnectionHandle, channels: u8, samples: &[i16]) {
+        let mut state = self.state.lock();
+        if state.capturer == Some(connection) {
+            state.audio.push_local(channels, samples);
+        }
     }
 
     pub fn play_sound(self: &Arc<Self>, id: SoundId, clip: Clip, gain: f32) -> bool {
@@ -243,30 +273,39 @@ impl AudioHub {
         cpal::voice::set_muted(muted);
     }
 
-    pub fn set_processing(&self, echo_cancellation: bool, auto_gain: bool) {
+    pub fn set_processing(&self, processing: AudioProcessing) {
         #[cfg(target_os = "ios")]
-        cpal::voice::set_processing(echo_cancellation, auto_gain);
+        cpal::voice::set_processing(processing.echo_reference, processing.auto_gain);
         #[cfg(target_os = "android")]
-        crate::android::set_echo_cancellation(echo_cancellation);
-        self.state.lock().audio.set_processing(AudioProcessing {
-            echo_reference: echo_cancellation,
-            auto_gain,
-            os_effects: false,
-        });
+        crate::android::set_echo_cancellation(processing.echo_reference);
+        let mut state = self.state.lock();
+        state.system_effects = processing.os_effects;
+        state.audio.set_processing(processing);
     }
 
     pub fn set_input_gain_q12(&self, gain: u32) {
         self.state.lock().audio.set_input_gain_q12(gain);
     }
 
-    pub fn set_input_device(&self, device: Option<String>) {
+    pub fn set_input_device(&self, device: Option<String>, channels: InputChannels) {
         let choice = device_choice(device);
         #[cfg(target_os = "macos")]
         self.input_device.select(&choice);
-        self.state
-            .lock()
-            .audio
-            .set_input_device(choice, InputChannels::default());
+        self.state.lock().audio.set_input_device(choice, channels);
+    }
+
+    pub fn count_input_channels(&self, device: Option<String>) {
+        let channels = input_channels(device.clone());
+        self.events.post(Event::InputChannels { device, channels });
+    }
+
+    pub fn set_stream_output(&self, same_as_voice: bool, device: Option<String>) {
+        let choice = match device {
+            _ if same_as_voice => StreamsChoice::SameAsVoice,
+            Some(label) => StreamsChoice::Device(DeviceChoice::Label(label)),
+            None => StreamsChoice::SystemDefault,
+        };
+        self.state.lock().audio.set_streams_output(choice);
     }
 
     pub fn set_output_device(&self, device: Option<String>) {
@@ -317,18 +356,18 @@ impl AudioHub {
         held
     }
 
-    pub fn set_gain(&self, stream: u32, gain: f32) {
+    pub fn set_level(&self, stream: u32, gain: f32, balance: f32) {
         let mut state = self.state.lock();
         #[cfg(test)]
         if let Some((_, key)) = state.owners.get(&stream).copied() {
-            state.gains.insert(key, gain);
+            state.levels.insert(key, (gain, balance));
         }
-        state.audio.set_remote_gain(stream, gain, 0.0);
+        state.audio.set_remote_gain(stream, gain, balance);
     }
 
     #[cfg(test)]
-    pub fn gain_of(&self, key: RemoteKey) -> Option<f32> {
-        self.state.lock().gains.get(&key).copied()
+    pub fn level_of(&self, key: RemoteKey) -> Option<(f32, f32)> {
+        self.state.lock().levels.get(&key).copied()
     }
 
     pub fn set_minimum_delay(&self, stream: u32, delay: Duration) {
@@ -456,4 +495,17 @@ impl HubState {
 
 fn device_choice(device: Option<String>) -> DeviceChoice {
     device.map_or(DeviceChoice::Default, DeviceChoice::Label)
+}
+
+fn input_channels(device: Option<String>) -> Option<u16> {
+    let id = match device_choice(device) {
+        DeviceChoice::Default => None,
+        choice => Some(choice.resolve(&list_devices(DeviceDirection::Input).ok()?)?),
+    };
+    resolve_device(DeviceDirection::Input, id.as_deref())
+        .ok()?
+        .supported_input_configs()
+        .ok()?
+        .map(|range| range.channels())
+        .max()
 }

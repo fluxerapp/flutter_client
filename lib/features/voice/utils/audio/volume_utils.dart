@@ -4,30 +4,38 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 
 const int _unityGainPercent = 100;
 const int _quietRangeExponent = 3;
+const int _loudRangeGain = 4;
+const int _engineRangeGain = 2;
 const double _legacyQuietRangeDecades = 1.2;
-const double kMaxVoiceTrackVolume = 3;
+const double kMaxVoiceTrackVolume = 10;
 
-double inputVoiceVolumePercentToGain(int value) {
-  return clampVoiceVolumePercent(value) / _unityGainPercent;
-}
+double inputVoiceVolumePercentToGain(int value) =>
+    boostedVoiceVolumePercentToTrackVolume(clampVoiceVolumePercent(value));
 
 double boostedVoiceVolumePercentToTrackVolume(int value) {
-  final int clamped = clampVoiceVolumePercent(value);
-  if (clamped == 0) {
-    return 0;
-  }
+  final int clamped = clampRemoteVolumePercent(value);
   if (clamped <= _unityGainPercent) {
     return math
         .pow(clamped / _unityGainPercent, _quietRangeExponent)
         .toDouble();
   }
-  return math
-      .pow(
-        2,
-        (clamped - _unityGainPercent) /
-            (kMaxVoiceVolumePercent - _unityGainPercent),
-      )
-      .toDouble();
+  if (clamped <= kMaxVoiceVolumePercent) {
+    return math
+        .pow(
+          _loudRangeGain,
+          (clamped - _unityGainPercent) /
+              (kMaxVoiceVolumePercent - _unityGainPercent),
+        )
+        .toDouble();
+  }
+  return _loudRangeGain *
+      math
+          .pow(
+            _engineRangeGain,
+            (clamped - kMaxVoiceVolumePercent) /
+                (kMaxEngineVolumePercent - kMaxVoiceVolumePercent),
+          )
+          .toDouble();
 }
 
 int cubicVoiceVolumePercent(int legacy) {
@@ -41,18 +49,27 @@ int cubicVoiceVolumePercent(int legacy) {
       .round();
 }
 
-int composeVoiceVolumePercent(Iterable<int> volumeParts) {
-  var composed = 100.0;
-  for (final int part in volumeParts) {
-    composed *= clampVoiceVolumePercent(part) / _unityGainPercent;
+int widerVoiceVolumePercent(int legacy) => legacy <= _unityGainPercent
+    ? legacy
+    : _unityGainPercent + (legacy - _unityGainPercent) ~/ 2;
+
+int curvedInputVolumePercent(int legacy) {
+  if (legacy <= 0 || legacy == _unityGainPercent) {
+    return legacy;
   }
-  return clampVoiceVolumePercent(composed.round());
+  final double gain = legacy / _unityGainPercent;
+  final double percent = gain < 1
+      ? _unityGainPercent * math.pow(gain, 1 / _quietRangeExponent).toDouble()
+      : _unityGainPercent * (1 + math.log(gain) / math.log(_loudRangeGain));
+  return clampVoiceVolumePercent(percent.round());
 }
 
 double composedBoostedVoiceTrackVolume(Iterable<int> volumeParts) {
   return clampVoiceTrackVolume(
-    boostedVoiceVolumePercentToTrackVolume(
-      composeVoiceVolumePercent(volumeParts),
+    volumeParts.fold(
+      1,
+      (double gain, int part) =>
+          gain * boostedVoiceVolumePercentToTrackVolume(part),
     ),
   );
 }

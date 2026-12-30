@@ -4,17 +4,31 @@ const int kDefaultMicrophoneBitrate = 64000;
 
 enum EngineNoiseSuppression { off, rnnoise, system }
 
+enum EngineInputChannels {
+  first('first'),
+  second('second'),
+  firstTwo('first_two');
+
+  const EngineInputChannels(this.wireName);
+
+  final String wireName;
+}
+
 @immutable
 class MicrophoneProcessing {
   const MicrophoneProcessing({
     this.echoCancellation = true,
     this.noiseSuppression = EngineNoiseSuppression.rnnoise,
     this.autoGain = true,
+    this.stereo = false,
+    this.systemEffects = false,
   });
 
   final bool echoCancellation;
   final EngineNoiseSuppression noiseSuppression;
   final bool autoGain;
+  final bool stereo;
+  final bool systemEffects;
 
   bool get isActive =>
       echoCancellation ||
@@ -26,10 +40,18 @@ class MicrophoneProcessing {
       other is MicrophoneProcessing &&
       other.echoCancellation == echoCancellation &&
       other.noiseSuppression == noiseSuppression &&
-      other.autoGain == autoGain;
+      other.autoGain == autoGain &&
+      other.stereo == stereo &&
+      other.systemEffects == systemEffects;
 
   @override
-  int get hashCode => Object.hash(echoCancellation, noiseSuppression, autoGain);
+  int get hashCode => Object.hash(
+    echoCancellation,
+    noiseSuppression,
+    autoGain,
+    stereo,
+    systemEffects,
+  );
 }
 
 @immutable
@@ -106,6 +128,8 @@ class MicrophoneState {
     'echo_cancellation': processing.echoCancellation,
     'auto_gain': processing.autoGain,
     'noise_suppression': processing.noiseSuppression.name,
+    'stereo': processing.stereo,
+    'system_effects': processing.systemEffects,
     'gain': gain,
     'bitrate': bitrate,
   };

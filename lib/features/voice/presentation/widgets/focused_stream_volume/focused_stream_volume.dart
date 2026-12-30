@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,10 +10,10 @@ import 'package:fluxer_app/features/accessibility/providers/semantics_enabled_pr
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
-import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_corner_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/focused_stream_volume/vertical_slider.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
+import 'package:fluxer_app/features/voice/providers/remote_volume_max_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stream_audio_provider.dart';
@@ -141,18 +142,20 @@ class _VoiceFocusedStreamVolumeControlState
     if (event is KeyUpEvent) {
       return KeyEventResult.ignored;
     }
-    final int volume = ref
-        .read(voiceStreamAudioProvider)
-        .volumeFor(widget.streamKey);
+    final int maxVolume = ref.read(remoteVolumeMaxProvider);
+    final int volume = math.min(
+      ref.read(voiceStreamAudioProvider).volumeFor(widget.streamKey),
+      maxVolume,
+    );
     final LogicalKeyboardKey key = event.logicalKey;
     if (key == LogicalKeyboardKey.arrowUp ||
         key == LogicalKeyboardKey.arrowRight) {
-      _setVolume((volume + 10).clamp(0, kMaxVoiceVolumePercent).toDouble());
+      _setVolume((volume + 10).clamp(0, maxVolume).toDouble());
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.arrowDown ||
         key == LogicalKeyboardKey.arrowLeft) {
-      _setVolume((volume - 10).clamp(0, kMaxVoiceVolumePercent).toDouble());
+      _setVolume((volume - 10).clamp(0, maxVolume).toDouble());
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.keyM) {
@@ -169,7 +172,8 @@ class _VoiceFocusedStreamVolumeControlState
       voiceStreamAudioProvider,
     );
     final bool muted = prefs.isMuted(widget.streamKey);
-    final int volume = prefs.volumeFor(widget.streamKey);
+    final int maxVolume = ref.watch(remoteVolumeMaxProvider);
+    final int volume = math.min(prefs.volumeFor(widget.streamKey), maxVolume);
     final colors = context.colors;
     final String? ownerName = ref.watch(semanticsEnabledProvider)
         ? _watchStreamOwnerName(ref)
@@ -177,8 +181,8 @@ class _VoiceFocusedStreamVolumeControlState
     final String muteLabel = ownerName == null || ownerName.isEmpty
         ? l10n.voiceA11yMuteStream
         : l10n.voiceA11yMuteStreamOf(ownerName);
-    final int increased = (volume + 10).clamp(0, kMaxVoiceVolumePercent);
-    final int decreased = (volume - 10).clamp(0, kMaxVoiceVolumePercent);
+    final int increased = (volume + 10).clamp(0, maxVolume);
+    final int decreased = (volume - 10).clamp(0, maxVolume);
     return FluxerHoverPopout(
       forceOpen: _dragging || _focused,
       targetAnchor: Alignment.topCenter,
@@ -202,7 +206,7 @@ class _VoiceFocusedStreamVolumeControlState
         child: Center(
           child: VoiceVerticalVolumeSlider(
             value: muted ? 0 : volume.toDouble(),
-            maxValue: kMaxVoiceVolumePercent.toDouble(),
+            maxValue: maxVolume.toDouble(),
             semanticLabel: l10n.voiceParticipantMenuStreamVolume,
             onChanged: _setVolume,
             onDragChanged: (bool dragging) =>

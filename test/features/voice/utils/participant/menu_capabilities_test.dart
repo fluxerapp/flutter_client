@@ -13,10 +13,13 @@ import 'package:fluxer_app/features/voice/providers/channel_participants_provide
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/services/engine/transport.dart';
 import 'package:fluxer_app/features/voice/utils/participant/menu_capabilities.dart';
 import 'package:fluxer_app/features/voice/utils/participant/menu_target.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
+import 'package:fluxer_voice_native/testing.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
 const String _moderatorId = 'moderator';
@@ -72,6 +75,22 @@ class _ConnectedSelfVoiceSession extends VoiceSession {
     isConnected: true,
     channelId: _channelId,
     guildId: _guildId,
+  );
+}
+
+class _EngineVoiceSession extends VoiceSession {
+  @override
+  VoiceSessionState build() => VoiceSessionState(
+    isConnected: true,
+    channelId: _channelId,
+    guildId: _guildId,
+    activeConnectionId: 'conn-local',
+    transport: EngineTransport(
+      client: EngineClient(FakeBackend(), FakeHost()),
+      grant: testGrant(),
+      observer: RecordingObserver(),
+      streamGateway: FakeStreamGateway(),
+    ),
   );
 }
 
@@ -252,6 +271,32 @@ void main() {
     expect(capabilities.isWatching, isFalse);
     expect(capabilities.showStreamControls, isFalse);
   });
+
+  for (final bool engine in <bool>[true, false]) {
+    testWidgets('balance and the loud range with the engine $engine', (
+      WidgetTester tester,
+    ) async {
+      final VoiceParticipantMenuCapabilities capabilities =
+          await _pumpCapabilities(
+            tester,
+            overrides: <Override>[
+              currentUserIdProvider.overrideWithValue(_moderatorId),
+              voiceSessionProvider.overrideWith(
+                engine ? _EngineVoiceSession.new : _ConnectedVoiceSession.new,
+              ),
+              voiceCallLayoutProvider.overrideWith(VoiceCallLayout.new),
+              voiceSettingsProvider.overrideWith(VoiceSettings.new),
+            ],
+            target: _target(),
+          );
+      expect(capabilities.showVolume, isTrue);
+      expect(capabilities.showBalance, engine);
+      expect(
+        capabilities.maxVolumePercent,
+        engine ? kMaxEngineVolumePercent : kMaxVoiceVolumePercent,
+      );
+    });
+  }
 
   for (final (String viewer, bool enabled, bool shown)
       in const <(String, bool, bool)>[

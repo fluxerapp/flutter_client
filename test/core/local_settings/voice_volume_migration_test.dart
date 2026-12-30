@@ -69,7 +69,7 @@ void main() {
     for (int starts = 0; starts < 2; starts++) {
       final LocalSettingsStore store = await load();
       expect(store.read(LocalSettingKeys.voiceDevice), <String, Object?>{
-        'inputVolume': 50,
+        'inputVolume': 79,
         'outputVolume': 63,
         'inputDeviceId': 'mic',
       });
@@ -80,7 +80,7 @@ void main() {
       expect(
         store.readAccount(LocalSettingKeys.voiceAccount, userId: '1'),
         <String, Object?>{
-          'participantVolumes': <String, int>{'10': 63, '11': 150},
+          'participantVolumes': <String, int>{'10': 63, '11': 125},
           'streamAudioVolumes': <String, int>{'guild:1:2:10': 63},
           'entranceSoundVolumes': <String, int>{'10': 50},
         },
@@ -105,8 +105,26 @@ void main() {
   test('a document that cannot be read is left alone', () {
     final LocalSettingId id = deviceSettingId(LocalSettingKeys.voiceDevice);
     expect(
-      cubicVoiceVolumes(<LocalSettingId, String>{id: 'broken'}).keys,
-      <LocalSettingId>[kCubicVoiceVolumesId],
+      convertVoiceVolumes(<LocalSettingId, String>{id: 'broken'}).keys,
+      <LocalSettingId>[kCubicVoiceVolumesId, kWiderVoiceVolumesId],
     );
+  });
+
+  test('volumes already on the quiet curve only get the wider range', () {
+    final LocalSettingId id = deviceSettingId(LocalSettingKeys.voiceDevice);
+    final Map<LocalSettingId, String> converted = convertVoiceVolumes(
+      <LocalSettingId, String>{
+        kCubicVoiceVolumesId: '1',
+        id: jsonEncode(<String, Object?>{
+          'inputVolume': 200,
+          'outputVolume': 50,
+        }),
+      },
+    );
+    expect(jsonDecode(converted[id]!), <String, Object?>{
+      'inputVolume': 150,
+      'outputVolume': 50,
+    });
+    expect(converted.keys, isNot(contains(kCubicVoiceVolumesId)));
   });
 }

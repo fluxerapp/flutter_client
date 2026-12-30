@@ -10614,6 +10614,30 @@ abstract class FluxerLocalizations {
   /// **'User volume'**
   String get voiceParticipantMenuUserVolume;
 
+  /// Slider in a voice participant's menu that moves their voice to the left or right speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'User balance'**
+  String get voiceParticipantMenuUserBalance;
+
+  /// Value of the user balance slider when a voice plays equally from both speakers.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get voiceBalanceCenter;
+
+  /// Value of the user balance slider when a voice is moved to the left speaker. {percent} is a percentage such as 40%.
+  ///
+  /// In en, this message translates to:
+  /// **'Left {percent}'**
+  String voiceBalanceLeft(String percent);
+
+  /// Value of the user balance slider when a voice is moved to the right speaker. {percent} is a percentage such as 40%.
+  ///
+  /// In en, this message translates to:
+  /// **'Right {percent}'**
+  String voiceBalanceRight(String percent);
+
   /// Slider in a voice participant's menu that sets the volume of one of their devices.
   ///
   /// In en, this message translates to:
@@ -18554,6 +18578,90 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Output device'**
   String get audioAndVideoOutputDeviceLabel;
+
+  /// Label for the device that plays the sound of streams, apart from voices.
+  ///
+  /// In en, this message translates to:
+  /// **'Stream output'**
+  String get audioAndVideoStreamOutputLabel;
+
+  /// Help text under the stream output device picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick another device to hear streams apart from voices.'**
+  String get audioAndVideoStreamOutputDescription;
+
+  /// Option that plays streams on the same device as voices.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as voice'**
+  String get audioAndVideoStreamOutputSameAsVoice;
+
+  /// Label of the picker for which channels of an audio interface are sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Input channels'**
+  String get audioAndVideoInputChannelsLabel;
+
+  /// Help text under the input channels picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these channels are sent. Other channels, like the loopback of an audio interface, stay out of your mic.'**
+  String get audioAndVideoInputChannelsDescription;
+
+  /// Input channels option that sends only the first channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel 1'**
+  String get audioAndVideoInputChannelFirst;
+
+  /// Input channels option that sends only the second channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel 2'**
+  String get audioAndVideoInputChannelSecond;
+
+  /// Input channels option that sends the first two channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Channels 1 and 2'**
+  String get audioAndVideoInputChannelFirstTwo;
+
+  /// Switch that lets Windows and microphone driver effects process the microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Windows audio effects'**
+  String get audioAndVideoWindowsEffectsLabel;
+
+  /// Help text under the Windows audio effects switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the effects Windows and your microphone software add, like an equalizer, noise removal or boost. Applies to this microphone only.'**
+  String get audioAndVideoWindowsEffectsDescription;
+
+  /// Switch that sends both channels of a stereo microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Stereo microphone'**
+  String get audioAndVideoStereoMicrophoneLabel;
+
+  /// Help text under the stereo microphone switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends both channels of a stereo microphone. Needs all processing off and a channel at 64 kbps or higher.'**
+  String get audioAndVideoStereoMicrophoneDescription;
+
+  /// Shown under the noise suppression picker while the stereo microphone is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available with stereo input'**
+  String get audioAndVideoNoiseSuppressionStereo;
+
+  /// Shown under the noise suppression picker when Windows already removes noise. None is the option that turns noise suppression off.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows audio effects already reduce noise on this microphone. None is recommended.'**
+  String get audioAndVideoNoiseSuppressionWindowsActive;
 
   /// Label for the system default audio or video device.
   ///

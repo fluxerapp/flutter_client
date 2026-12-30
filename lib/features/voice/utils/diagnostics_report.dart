@@ -417,7 +417,18 @@ Map<String, Object?> _settingsJson(VoiceSettingsState settings) {
     final Object? value = json[key];
     json[key] = value == kDefaultVoiceDeviceId ? value : 'custom';
   }
+  json['streamOutputDeviceId'] = switch (settings.streamOutputDeviceId) {
+    final String id
+        when id == kSameAsVoiceDeviceId || id == kDefaultVoiceDeviceId =>
+      id,
+    _ => 'custom',
+  };
+  json['inputChannels'] = settings.activeInputChannels.name;
+  json['systemEffects'] = settings.usesSystemEffects;
   json['participantVolumes'] = settings.participantVolumes.length;
+  json['participantBalances'] = settings.participantBalances.length;
+  json['entranceSoundVolumes'] = settings.entranceSoundVolumes.length;
+  json['entranceSoundMutes'] = settings.entranceSoundMutes.length;
   json['participantLocalMutes'] = settings.participantLocalMutes.length;
   json['streamAudioVolumes'] = settings.streamAudioVolumes.length;
   json['streamAudioMuted'] = settings.streamAudioMuted.length;

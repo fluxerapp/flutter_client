@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 mod controls;
+mod mic_test;
 mod recovery;
 mod video;
 
@@ -42,6 +43,7 @@ const KEY: &str = "test-key";
 const SECRET: &str = "0123456789abcdef0123456789abcdef";
 const GUILD: &str = "111";
 const SCREEN_LANE: u32 = 100;
+const INTERFACE: &str = "interface";
 const WAIT: Duration = Duration::from_secs(15);
 
 static VIRTUAL_AUDIO: Once = Once::new();
@@ -55,6 +57,13 @@ fn install_virtual_audio() {
         .flat_map(f32::to_le_bytes)
         .collect();
     std::fs::write(&voice, samples).expect("the virtual microphone recording");
+    let interface = directory.join("interface.f32");
+    let samples: Vec<u8> = voiced(3_000)
+        .into_iter()
+        .flat_map(|sample| [sample, 0.0, 0.8, 0.8])
+        .flat_map(f32::to_le_bytes)
+        .collect();
+    std::fs::write(&interface, samples).expect("the virtual interface recording");
     let config = directory.join("devices.json");
     let devices = json!({
         "inputs": [{
@@ -64,6 +73,12 @@ fn install_virtual_audio() {
             "sampleRate": 48_000,
             "channels": 1,
             "default": true,
+        }, {
+            "id": INTERFACE,
+            "file": interface,
+            "format": "f32",
+            "sampleRate": 48_000,
+            "channels": 4,
         }],
         "outputs": [{"id": "speaker", "default": true, "record": speaker_recording()}],
     });
@@ -77,14 +92,21 @@ fn speaker_recording() -> PathBuf {
         .join("speaker.f32")
 }
 
-fn heard_from_speaker() -> Vec<f32> {
+fn speaker_frames() -> Vec<[f32; 2]> {
     std::fs::read(speaker_recording())
         .unwrap_or_default()
-        .as_chunks::<8>()
+        .as_chunks::<4>()
         .0
         .iter()
-        .map(|frame| f32::from_le_bytes([frame[0], frame[1], frame[2], frame[3]]))
-        .collect()
+        .map(|sample| f32::from_le_bytes(*sample))
+        .collect::<Vec<f32>>()
+        .as_chunks::<2>()
+        .0
+        .to_vec()
+}
+
+fn heard_from_speaker() -> Vec<f32> {
+    speaker_frames().into_iter().map(|frame| frame[0]).collect()
 }
 
 static ONE_CALL_AT_A_TIME: Mutex<()> = Mutex::new(());

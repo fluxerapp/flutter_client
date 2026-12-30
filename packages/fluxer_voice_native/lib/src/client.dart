@@ -93,6 +93,8 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
         onViewSize(event.viewId, event.width, event.height);
       } else if (event is EngineSoundEndedEvent) {
         _sounds.remove(event.sound)?._ended.complete();
+      } else if (event is EngineInputChannelsEvent) {
+        _channelCounts.remove(event.device)?.complete(event.channels);
       } else if (event != null) {
         _events.add(event);
       }
@@ -144,6 +146,8 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
       StreamController<EngineEvent>.broadcast(sync: true);
   late final StreamSubscription<Map<String, Object?>> _subscription;
   final Map<int, EngineSound> _sounds = <int, EngineSound>{};
+  final Map<String?, Completer<int?>> _channelCounts =
+      <String?, Completer<int?>>{};
   int _lastConnection = 0;
   int _lastSound = 0;
 
@@ -264,12 +268,50 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
     _send('set_deafened', <String, Object?>{'deafened': deafened});
   }
 
-  void setInputDevice(String? label) {
-    _send('set_input_device', <String, Object?>{'device': label});
+  void setMicTest(MicrophoneState microphone, {required double monitorGain}) {
+    _send('set_mic_test', <String, Object?>{
+      'microphone': microphone.toJson(),
+      'monitor_gain': monitorGain,
+    });
+  }
+
+  void stopMicTest() => _send('stop_mic_test', const <String, Object?>{});
+
+  void setInputDevice(
+    String? label, {
+    EngineInputChannels channels = EngineInputChannels.firstTwo,
+  }) {
+    _send('set_input_device', <String, Object?>{
+      'device': label,
+      'channels': channels.wireName,
+    });
+  }
+
+  Future<int?> countInputChannels(String? label) {
+    if (_channelCounts[label] case final Completer<int?> counting) {
+      return counting.future;
+    }
+    final Completer<int?> counting = _channelCounts[label] = Completer<int?>();
+    _send('count_input_channels', <String, Object?>{'device': label});
+    return counting.future;
   }
 
   void setOutputDevice(String? label) {
     _send('set_output_device', <String, Object?>{'device': label});
+  }
+
+  void setStreamOutput(String? label, {required bool sameAsVoice}) {
+    _send('set_stream_output', <String, Object?>{
+      'same_as_voice': sameAsVoice,
+      'device': label,
+    });
+  }
+
+  void setBalance(String userId, double balance) {
+    _send('set_balance', <String, Object?>{
+      'user_id': userId,
+      'balance': balance,
+    });
   }
 
   void setVolume({
@@ -371,6 +413,10 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
       sound._ended.complete();
     }
     _sounds.clear();
+    for (final Completer<int?> counting in _channelCounts.values) {
+      counting.complete(null);
+    }
+    _channelCounts.clear();
     await _host.detach();
     _backend.dispose();
     await _events.close();

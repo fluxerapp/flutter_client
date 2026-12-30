@@ -6639,6 +6639,22 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
   String get voiceParticipantMenuUserVolume => 'User volume';
 
   @override
+  String get voiceParticipantMenuUserBalance => 'User balance';
+
+  @override
+  String get voiceBalanceCenter => 'Center';
+
+  @override
+  String voiceBalanceLeft(String percent) {
+    return 'Left $percent';
+  }
+
+  @override
+  String voiceBalanceRight(String percent) {
+    return 'Right $percent';
+  }
+
+  @override
   String get voiceParticipantMenuConnectionVolume => 'Connection volume';
 
   @override
@@ -11562,6 +11578,54 @@ class FluxerLocalizationsArt extends FluxerLocalizations {
 
   @override
   String get audioAndVideoOutputDeviceLabel => 'Output device';
+
+  @override
+  String get audioAndVideoStreamOutputLabel => 'Stream output';
+
+  @override
+  String get audioAndVideoStreamOutputDescription =>
+      'Pick another device to hear streams apart from voices.';
+
+  @override
+  String get audioAndVideoStreamOutputSameAsVoice => 'Same as voice';
+
+  @override
+  String get audioAndVideoInputChannelsLabel => 'Input channels';
+
+  @override
+  String get audioAndVideoInputChannelsDescription =>
+      'Only these channels are sent. Other channels, like the loopback of an audio interface, stay out of your mic.';
+
+  @override
+  String get audioAndVideoInputChannelFirst => 'Channel 1';
+
+  @override
+  String get audioAndVideoInputChannelSecond => 'Channel 2';
+
+  @override
+  String get audioAndVideoInputChannelFirstTwo => 'Channels 1 and 2';
+
+  @override
+  String get audioAndVideoWindowsEffectsLabel => 'Use Windows audio effects';
+
+  @override
+  String get audioAndVideoWindowsEffectsDescription =>
+      'Keeps the effects Windows and your microphone software add, like an equalizer, noise removal or boost. Applies to this microphone only.';
+
+  @override
+  String get audioAndVideoStereoMicrophoneLabel => 'Stereo microphone';
+
+  @override
+  String get audioAndVideoStereoMicrophoneDescription =>
+      'Sends both channels of a stereo microphone. Needs all processing off and a channel at 64 kbps or higher.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionStereo =>
+      'Not available with stereo input';
+
+  @override
+  String get audioAndVideoNoiseSuppressionWindowsActive =>
+      'Windows audio effects already reduce noise on this microphone. None is recommended.';
 
   @override
   String get audioAndVideoDefaultDeviceLabel => 'Default';

@@ -467,11 +467,16 @@ class EngineLink {
         outputVolumePercent: settings.outputVolume,
         connectionVolumePercent:
             connectionVolumes[sessionId] ?? kDefaultVoiceVolumePercent,
+        maxVolumePercent: kMaxEngineVolumePercent,
         locallyMuted: localMutes[userId] ?? false,
       ),
       sessionId: sessionId,
     );
     for (final String userId in userIds) {
+      engine.call.setBalance(
+        userId,
+        (settings.participantBalances[userId] ?? 0) / kMaxBalancePercent,
+      );
       apply(userId);
       for (final EngineParticipant participant in engine.call.remote.values) {
         if (participant.userId == userId &&
@@ -513,6 +518,7 @@ class EngineLink {
               : resolveStreamTrackVolume(
                   streamVolumePercent: preferences.volumeFor(key),
                   outputVolumePercent: outputVolume,
+                  maxVolumePercent: kMaxEngineVolumePercent,
                 ),
           source: EngineAudioSource.screenAudio,
         );

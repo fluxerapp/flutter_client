@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 
@@ -28,6 +31,25 @@ NoiseSuppressionBackend requestedNoiseSuppressionBackend(
 NoiseSuppressionBackend selectedNoiseSuppressionBackend(
   VoiceSettingsState settings,
 ) => settings.noiseSuppressionBackend ?? NoiseSuppressionBackend.recommended;
+
+VoiceEngineCapture engineCapture(VoiceSettingsState settings) => (
+  noiseSuppression: engineNoiseSuppression(settings),
+  inputChannels: settings.activeInputChannels,
+  stereo:
+      settings.stereoMicrophone &&
+      isFluxerDesktopOs &&
+      supportsStereoMicrophone(settings),
+  systemEffects:
+      settings.usesSystemEffects &&
+      defaultTargetPlatform == TargetPlatform.windows,
+);
+
+bool supportsStereoMicrophone(VoiceSettingsState settings) {
+  final ResolvedVoiceProcessing processing = resolveVoiceProcessing(
+    settings: settings,
+  );
+  return !processing.echoCancellation && !processing.autoGainControl;
+}
 
 EngineNoiseSuppression engineNoiseSuppression(VoiceSettingsState settings) {
   return switch (requestedNoiseSuppressionBackend(settings).inEngine) {

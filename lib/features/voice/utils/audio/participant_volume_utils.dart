@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
@@ -25,14 +27,15 @@ double resolveParticipantTrackVolume({
   required int participantVolumePercent,
   required int outputVolumePercent,
   int connectionVolumePercent = kDefaultVoiceVolumePercent,
+  int maxVolumePercent = kMaxVoiceVolumePercent,
   bool locallyMuted = false,
 }) {
   if (locallyMuted) {
     return 0;
   }
   return composedBoostedVoiceTrackVolume(<int>[
-    participantVolumePercent,
-    connectionVolumePercent,
+    math.min(participantVolumePercent, maxVolumePercent),
+    math.min(connectionVolumePercent, maxVolumePercent),
     outputVolumePercent,
   ]);
 }

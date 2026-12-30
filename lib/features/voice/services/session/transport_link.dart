@@ -168,7 +168,7 @@ class TransportLink {
     if (audioChanged) {
       await transport.refreshMicrophone(
         options: applicator.buildAudioCaptureOptions(next),
-        noiseSuppression: engineNoiseSuppression(next),
+        engine: engineCapture(next),
         inputGain: inputGain,
       );
     } else if (inputVolumeChanged) {

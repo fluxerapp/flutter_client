@@ -83,6 +83,10 @@ pub enum MediaCommand {
         remote: RemoteKey,
         gain: f32,
     },
+    Balance {
+        user_id: u64,
+        balance: f32,
+    },
     Priority(PeerConnection, bool),
     Video(VideoTrack, EncodedFrame),
     Decoded(VideoTrack, DecodeReport),
@@ -397,6 +401,7 @@ impl Pump {
                     | MediaCommand::Microphone(_)
                     | MediaCommand::Volume { .. }
                     | MediaCommand::SessionVolume { .. }
+                    | MediaCommand::Balance { .. }
                     | MediaCommand::AudioDtx(_)
                     | MediaCommand::ReceiveOnly(_)
             )
@@ -426,6 +431,9 @@ impl Pump {
             } => self.playout.set_gain(user_id, source, gain),
             MediaCommand::SessionVolume { remote, gain } => {
                 self.playout.set_session_gain(remote, gain);
+            }
+            MediaCommand::Balance { user_id, balance } => {
+                self.playout.set_balance(user_id, balance);
             }
             MediaCommand::Codecs(codecs) => {
                 for track in TRACKS {
@@ -512,6 +520,7 @@ impl Pump {
             | MediaCommand::Microphone(_)
             | MediaCommand::Volume { .. }
             | MediaCommand::SessionVolume { .. }
+            | MediaCommand::Balance { .. }
             | MediaCommand::Codecs(_)
             | MediaCommand::AudioDtx(_) => {}
         }
@@ -541,6 +550,14 @@ impl Pump {
     fn configure_microphone(&mut self, settings: MicrophoneSettings) {
         if !self.publishes_voice() {
             return;
+        }
+        if self
+            .microphone
+            .as_ref()
+            .is_some_and(|open| settings.enabled && !open.fits(&settings))
+            && let Some(stale) = self.microphone.take()
+        {
+            stale.close(&self.hub);
         }
         match (self.microphone.take(), settings.enabled) {
             (Some(mut microphone), true) => {

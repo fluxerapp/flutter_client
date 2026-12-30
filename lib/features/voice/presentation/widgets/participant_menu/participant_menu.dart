@@ -227,6 +227,7 @@ List<Widget> buildVoiceParticipantMenuItems(
       voiceVolumeSliderItem(
         label: l10n.voiceParticipantMenuUserVolume,
         value: capabilities.volumePercent,
+        maxValue: capabilities.maxVolumePercent,
         commitOnEnd: true,
         onChanged: (int value) => unawaited(
           ref
@@ -234,10 +235,21 @@ List<Widget> buildVoiceParticipantMenuItems(
               .setVolume(userId, value),
         ),
       ),
+    if (capabilities.showBalance)
+      voiceBalanceSliderItem(
+        l10n,
+        value: capabilities.balancePercent,
+        onChanged: (int value) => unawaited(
+          ref
+              .read(voiceSettingsProvider.notifier)
+              .setParticipantBalance(userId, value),
+        ),
+      ),
     if (capabilities.showConnectionVolume && connectionId != null)
       voiceVolumeSliderItem(
         label: l10n.voiceParticipantMenuConnectionVolume,
         value: capabilities.connectionVolumePercent,
+        maxValue: capabilities.maxVolumePercent,
         commitOnEnd: true,
         onChanged: (int value) => ref
             .read(connectionVolumesProvider.notifier)

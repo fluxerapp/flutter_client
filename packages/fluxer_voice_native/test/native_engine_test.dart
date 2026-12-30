@@ -98,6 +98,10 @@ void main() {
       ..setDeafened(deafened: true)
       ..setInputDevice('Mic')
       ..setOutputDevice(null)
+      ..setStreamOutput(null, sameAsVoice: true)
+      ..setBalance('10', 0.5)
+      ..setMicTest(const MicrophoneState(open: true), monitorGain: 0)
+      ..stopMicTest()
       ..setVolume(
         userId: '10',
         source: EngineAudioSource.screenAudio,
@@ -119,6 +123,10 @@ void main() {
       'set_deafened',
       'set_input_device',
       'set_output_device',
+      'set_stream_output',
+      'set_balance',
+      'set_mic_test',
+      'stop_mic_test',
       'set_volume',
       'set_receive_only',
       'set_video_wants',

@@ -12,7 +12,7 @@ class ConnectionVolumesNotifier extends Notifier<Map<String, int>> {
 
   void setVolume(String connectionId, int percent) => state = <String, int>{
     ...state,
-    connectionId: clampVoiceVolumePercent(percent),
+    connectionId: clampRemoteVolumePercent(percent),
   };
 
   void clear() {

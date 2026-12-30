@@ -82,6 +82,11 @@ void main() {
       settings: const VoiceSettingsState(
         inputDeviceId: 'secret-mic-id',
         participantVolumes: <String, int>{'u1': 50, 'u2': 80},
+        participantBalances: <String, int>{'u1': 50},
+        entranceSoundVolumes: <String, int>{'u1': 50},
+        entranceSoundMutes: <String, bool>{'u1': true},
+        streamOutputDeviceId: 'speaker-guid',
+        systemEffects: <String, bool>{'mic-guid': true},
       ),
       devices: () async => <MediaDevice>[
         const MediaDevice('secret-mic-id', 'USB Mic', 'audioinput', null),
@@ -93,6 +98,10 @@ void main() {
     expect(settings['inputDeviceId'], 'custom');
     expect(settings['outputDeviceId'], kDefaultVoiceDeviceId);
     expect(settings['participantVolumes'], 2);
+    expect(settings['participantBalances'], 1);
+    expect(settings['streamOutputDeviceId'], 'custom');
+    expect('$settings', isNot(contains('u1')));
+    expect('$settings', isNot(contains('guid')));
     final Map<String, Object?> devices =
         json['mediaDevices']! as Map<String, Object?>;
     final Map<String, Object?> device =

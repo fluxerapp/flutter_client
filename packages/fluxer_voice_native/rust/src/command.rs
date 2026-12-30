@@ -4,6 +4,7 @@ use fluxer_voice_client_core::{AudioSource, VideoTrack};
 use serde::Deserialize;
 use zeroize::Zeroizing;
 
+use crate::audio::io::InputChannels;
 use crate::sound::SoundId;
 use crate::video::codec::CodecSupport;
 
@@ -84,6 +85,25 @@ pub enum NoiseSuppression {
     System,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InputChannelChoice {
+    First,
+    Second,
+    #[default]
+    FirstTwo,
+}
+
+impl From<InputChannelChoice> for InputChannels {
+    fn from(choice: InputChannelChoice) -> Self {
+        match choice {
+            InputChannelChoice::First => Self::First,
+            InputChannelChoice::Second => Self::Second,
+            InputChannelChoice::FirstTwo => Self::FirstTwo,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
 #[serde(default)]
 pub struct MicrophoneSettings {
@@ -97,27 +117,41 @@ pub struct MicrophoneSettings {
     pub echo_cancellation: bool,
     pub auto_gain: bool,
     pub noise_suppression: NoiseSuppression,
+    pub stereo: bool,
+    pub system_effects: bool,
     pub gain: f32,
     pub bitrate: u32,
 }
 
+impl MicrophoneSettings {
+    pub const DEFAULT: Self = Self {
+        enabled: false,
+        muted: false,
+        push_to_talk: false,
+        push_to_talk_held: false,
+        priority: false,
+        activity_threshold: None,
+        music: false,
+        echo_cancellation: true,
+        auto_gain: true,
+        noise_suppression: NoiseSuppression::Rnnoise,
+        stereo: false,
+        system_effects: false,
+        gain: 1.0,
+        bitrate: 64_000,
+    };
+}
+
 impl Default for MicrophoneSettings {
     fn default() -> Self {
-        Self {
-            enabled: false,
-            muted: false,
-            push_to_talk: false,
-            push_to_talk_held: false,
-            priority: false,
-            activity_threshold: None,
-            music: false,
-            echo_cancellation: true,
-            auto_gain: true,
-            noise_suppression: NoiseSuppression::default(),
-            gain: 1.0,
-            bitrate: 64_000,
-        }
+        Self::DEFAULT
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+pub struct MicTestSettings {
+    pub microphone: MicrophoneSettings,
+    pub monitor_gain: f32,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
@@ -174,10 +208,21 @@ pub enum Command {
     SetDeafened {
         deafened: bool,
     },
+    SetMicTest(MicTestSettings),
+    StopMicTest,
     SetInputDevice {
+        device: Option<String>,
+        #[serde(default)]
+        channels: InputChannelChoice,
+    },
+    CountInputChannels {
         device: Option<String>,
     },
     SetOutputDevice {
+        device: Option<String>,
+    },
+    SetStreamOutput {
+        same_as_voice: bool,
         device: Option<String>,
     },
     SetVolume {
@@ -186,6 +231,10 @@ pub enum Command {
         session_id: Option<String>,
         source: AudioSourceName,
         volume: f32,
+    },
+    SetBalance {
+        user_id: String,
+        balance: f32,
     },
     SetSoundGain {
         sound: SoundId,

@@ -73,6 +73,13 @@ sealed class EngineEvent {
       'system_processing' => EngineSystemProcessingEvent(
         active: json['active'] == true,
       ),
+      'system_noise_reduction' => EngineSystemNoiseReductionEvent(
+        active: json['active'] == true,
+      ),
+      'input_channels' => EngineInputChannelsEvent(
+        device: json['device'] as String?,
+        channels: json['channels'] as int?,
+      ),
       'participant_video' => EngineParticipantVideoEvent(
         connection: connection,
         userId: userId,
@@ -279,6 +286,22 @@ class EngineSystemProcessingEvent extends EngineEvent {
   const EngineSystemProcessingEvent({required this.active});
 
   final bool active;
+}
+
+class EngineSystemNoiseReductionEvent extends EngineEvent {
+  const EngineSystemNoiseReductionEvent({required this.active});
+
+  final bool active;
+}
+
+class EngineInputChannelsEvent extends EngineEvent {
+  const EngineInputChannelsEvent({
+    required this.device,
+    required this.channels,
+  });
+
+  final String? device;
+  final int? channels;
 }
 
 class EngineSoundEndedEvent extends EngineEvent {

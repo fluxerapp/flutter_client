@@ -112,7 +112,7 @@ class LocalAudio {
       await transport.setMicrophoneEnabled(
         enabled: enabled,
         options: applicator.buildAudioCaptureOptions(settings),
-        noiseSuppression: engineNoiseSuppression(settings),
+        engine: engineCapture(settings),
         inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
         maxBitrate: channelBitrate,
       );
@@ -178,7 +178,7 @@ class LocalAudio {
     if (transport != null) {
       await transport.refreshMicrophone(
         options: applicator.buildAudioCaptureOptions(settings),
-        noiseSuppression: engineNoiseSuppression(settings),
+        engine: engineCapture(settings),
         inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
       );
       return;
@@ -213,6 +213,7 @@ class LocalAudio {
         .voiceSettingsApplicator();
     await applicator.applySpeakerOutput(settings: settings);
     await applyAudioOutputDevice(settings.outputDeviceId);
+    await state.transport?.selectStreamOutput(settings.streamOutputDeviceId);
   }
 
   Future<void> applyAudioOutputDevice(String outputDeviceId) async {
@@ -245,6 +246,7 @@ class LocalAudio {
     final bool outputRoutingChanged =
         previous == null ||
         previous.outputDeviceId != next.outputDeviceId ||
+        previous.streamOutputDeviceId != next.streamOutputDeviceId ||
         ((previous.outputRoute != next.outputRoute ||
                 previous.outputRouteOverride != next.outputRouteOverride ||
                 previous.outputDeviceOverride != next.outputDeviceOverride) &&
@@ -286,8 +288,7 @@ class LocalAudio {
         audioChanged:
             audioChanged ||
             (state.engine != null &&
-                engineNoiseSuppression(previous) !=
-                    engineNoiseSuppression(next)),
+                engineCapture(previous) != engineCapture(next)),
         inputVolumeChanged: inputVolumeChanged,
         cameraChanged: cameraChanged,
         screenShareQualityChanged: screenShareQualityChanged,
@@ -349,10 +350,14 @@ class LocalAudio {
     final bool participantLocalMutesChanged =
         previous == null ||
         previous.participantLocalMutes != next.participantLocalMutes;
+    final bool participantBalancesChanged =
+        previous == null ||
+        previous.participantBalances != next.participantBalances;
     final bool outputVolumeChanged =
         previous == null || previous.outputVolume != next.outputVolume;
     if (participantVolumesChanged ||
         participantLocalMutesChanged ||
+        participantBalancesChanged ||
         outputVolumeChanged) {
       await _ctx.remoteAudio.applyAllParticipantVolumes();
     }

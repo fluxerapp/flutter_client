@@ -1,13 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
 import 'package:livekit_client/livekit_client.dart';
 
 double resolveStreamTrackVolume({
   required int streamVolumePercent,
   required int outputVolumePercent,
+  int maxVolumePercent = kMaxVoiceVolumePercent,
 }) {
   return composedBoostedVoiceTrackVolume(<int>[
-    streamVolumePercent,
+    math.min(streamVolumePercent, maxVolumePercent),
     outputVolumePercent,
   ]);
 }

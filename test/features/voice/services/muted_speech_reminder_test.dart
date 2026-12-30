@@ -18,12 +18,23 @@ import '../../../helpers/test_l10n.dart';
 
 class _Status extends MicrophoneStatusNotifier {
   @override
-  MicrophoneStatus build() =>
-      (isTalkingWhileMuted: false, usesSystemProcessing: true);
+  MicrophoneStatus build() => (
+    isTalkingWhileMuted: false,
+    usesSystemProcessing: true,
+    systemReducesNoise: false,
+  );
 
   void talk() {
-    state = (isTalkingWhileMuted: true, usesSystemProcessing: true);
-    state = (isTalkingWhileMuted: false, usesSystemProcessing: true);
+    state = (
+      isTalkingWhileMuted: true,
+      usesSystemProcessing: true,
+      systemReducesNoise: false,
+    );
+    state = (
+      isTalkingWhileMuted: false,
+      usesSystemProcessing: true,
+      systemReducesNoise: false,
+    );
   }
 }
 

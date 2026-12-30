@@ -57,6 +57,7 @@ pub struct Playout {
     members: HashSet<PeerConnection>,
     gains: HashMap<(u64, AudioSource), f32>,
     session_gains: HashMap<RemoteKey, f32>,
+    balances: HashMap<u64, f32>,
     prioritized: HashSet<PeerConnection>,
     floor: Duration,
     spent: Vec<Vec<u8>>,
@@ -71,6 +72,7 @@ impl Playout {
             members: HashSet::new(),
             gains: HashMap::new(),
             session_gains: HashMap::new(),
+            balances: HashMap::new(),
             prioritized: HashSet::new(),
             floor: Duration::ZERO,
             spent: Vec::with_capacity(SPENT_FRAMES_MAX),
@@ -134,12 +136,17 @@ impl Playout {
 
     pub fn set_gain(&mut self, user_id: u64, source: AudioSource, gain: f32) {
         self.gains.insert((user_id, source), gain);
-        self.apply_gains(|(peer, kind)| peer.user_id == user_id && kind == source);
+        self.apply_levels(|(peer, kind)| peer.user_id == user_id && kind == source);
     }
 
     pub fn set_session_gain(&mut self, key: RemoteKey, gain: f32) {
         self.session_gains.insert(key, gain);
-        self.apply_gains(|remote| remote == key);
+        self.apply_levels(|remote| remote == key);
+    }
+
+    pub fn set_balance(&mut self, user_id: u64, balance: f32) {
+        self.balances.insert(user_id, balance);
+        self.apply_levels(|(peer, _)| peer.user_id == user_id);
     }
 
     pub fn set_priority(&mut self, peer: PeerConnection, priority: bool) {
@@ -149,18 +156,24 @@ impl Playout {
             self.prioritized.remove(&peer)
         };
         if changed {
-            self.apply_gains(|(_, source)| source == AudioSource::Microphone);
+            self.apply_levels(|(_, source)| source == AudioSource::Microphone);
         }
     }
 
-    fn apply_gains(&self, concerns: impl Fn(RemoteKey) -> bool) {
+    fn apply_levels(&self, concerns: impl Fn(RemoteKey) -> bool) {
         for (key, remote) in &self.remotes {
             if concerns(*key)
                 && let Some(stream) = remote.stream
             {
-                self.hub.set_gain(stream, self.gain_of(*key));
+                self.set_level(stream, *key);
             }
         }
+    }
+
+    fn set_level(&self, stream: u32, key: RemoteKey) {
+        let balance = self.balances.get(&key.0.user_id).copied();
+        self.hub
+            .set_level(stream, self.gain_of(key), balance.unwrap_or(0.0));
     }
 
     fn gain_of(&self, key: RemoteKey) -> f32 {
@@ -301,7 +314,7 @@ impl Playout {
             return false;
         };
         remote.channels = channels;
-        self.hub.set_gain(stream, self.gain_of(key));
+        self.set_level(stream, key);
         true
     }
 

@@ -110,6 +110,28 @@ void main() {
     expect(call.speaking, isEmpty);
   });
 
+  test('tells when the system already reduces noise', () {
+    expect(call.systemReducesNoise, isFalse);
+    backend.emit('system_noise_reduction', <String, Object?>{'active': true});
+    expect(call.systemReducesNoise, isTrue);
+  });
+
+  test('counts the channels of a device once per question', () async {
+    final Future<int?> first = client.countInputChannels('Interface');
+    final Future<int?> second = client.countInputChannels('Interface');
+    final Future<int?> unplugged = client.countInputChannels('Gone');
+    expect(backend.sent('count_input_channels'), hasLength(2));
+    backend
+      ..emit('input_channels', <String, Object?>{
+        'device': 'Interface',
+        'channels': 4,
+      })
+      ..emit('input_channels', <String, Object?>{'device': 'Gone'});
+    expect(await first, 4);
+    expect(await second, 4);
+    expect(await unplugged, isNull);
+  });
+
   test('ignores another connection', () {
     backend.emit('state', <String, Object?>{
       'connection': 2,
@@ -305,7 +327,9 @@ void main() {
       ..setDeafened(deafened: true)
       ..setVolume('10', 1)
       ..setInputDevice('Mic')
-      ..setOutputDevice('Speaker');
+      ..setOutputDevice('Speaker')
+      ..setStreamOutput(null, sameAsVoice: true)
+      ..setBalance('10', 1);
     await call.close();
     expect(backend.commands, hasLength(sent));
     expect(observer.log, <String>['joined:10']);
@@ -515,7 +539,25 @@ void main() {
       ..setVolume('10', 0, source: EngineAudioSource.screenAudio)
       ..setDeafened(deafened: true)
       ..setInputDevice('Mic')
-      ..setOutputDevice(null);
+      ..setInputDevice('Interface', channels: EngineInputChannels.second)
+      ..setOutputDevice(null)
+      ..setStreamOutput('Speakers', sameAsVoice: false)
+      ..setBalance('10', -0.5);
+    expect(backend.sent('set_balance').single['balance'], -0.5);
+    expect(backend.sent('set_stream_output').single, <String, Object?>{
+      'type': 'set_stream_output',
+      'same_as_voice': false,
+      'device': 'Speakers',
+    });
+    expect(
+      <Object?>[
+        for (final Map<String, Object?> sent in backend.sent(
+          'set_input_device',
+        ))
+          (sent['device'], sent['channels']),
+      ],
+      <Object?>[('Mic', 'first_two'), ('Interface', 'second')],
+    );
     expect(backend.sent('set_volume'), <Map<String, Object?>>[
       <String, Object?>{
         'type': 'set_volume',
@@ -531,7 +573,6 @@ void main() {
       },
     ]);
     expect(backend.sent('set_deafened').single['deafened'], isTrue);
-    expect(backend.sent('set_input_device').single['device'], 'Mic');
     expect(backend.sent('set_output_device').single['device'], isNull);
   });
 

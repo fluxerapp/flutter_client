@@ -104,7 +104,12 @@ void main() {
     return mesh.setMicrophoneEnabled(
       enabled: enabled,
       options: const AudioCaptureOptions(),
-      noiseSuppression: EngineNoiseSuppression.rnnoise,
+      engine: const (
+        noiseSuppression: EngineNoiseSuppression.rnnoise,
+        inputChannels: EngineInputChannels.firstTwo,
+        stereo: false,
+        systemEffects: false,
+      ),
       inputGain: 1,
       maxBitrate: null,
     );

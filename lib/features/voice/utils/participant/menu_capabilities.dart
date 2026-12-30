@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
+import 'package:fluxer_app/features/voice/providers/remote_volume_max_provider.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
@@ -39,6 +40,9 @@ class VoiceParticipantMenuCapabilities {
     required this.isWatching,
     required this.showVolume,
     required this.volumePercent,
+    required this.maxVolumePercent,
+    required this.showBalance,
+    required this.balancePercent,
     required this.showConnectionVolume,
     required this.connectionVolumePercent,
     required this.isLocallyMuted,
@@ -67,6 +71,9 @@ class VoiceParticipantMenuCapabilities {
   final bool isWatching;
   final bool showVolume;
   final int volumePercent;
+  final int maxVolumePercent;
+  final bool showBalance;
+  final int balancePercent;
   final bool showConnectionVolume;
   final int connectionVolumePercent;
   final bool isLocallyMuted;
@@ -236,6 +243,9 @@ VoiceParticipantMenuCapabilities buildVoiceParticipantMenuCapabilities({
     isWatching: isWatching,
     showVolume: showVolume,
     volumePercent: volumePercent,
+    maxVolumePercent: ref.watch(remoteVolumeMaxProvider),
+    showBalance: showVolume && session.engine != null,
+    balancePercent: settings.participantBalances[userId] ?? 0,
     showConnectionVolume: showConnectionVolume,
     connectionVolumePercent: connectionVolumePercent,
     isLocallyMuted: isLocallyMuted,

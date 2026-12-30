@@ -8517,6 +8517,32 @@
     "description": "Voice participant context menu item to community-deafen another member."
   },
   "voiceParticipantMenuUserVolume": "User volume",
+  "voiceParticipantMenuUserBalance": "User balance",
+  "@voiceParticipantMenuUserBalance": {
+    "description": "Slider in a voice participant's menu that moves their voice to the left or right speaker."
+  },
+  "voiceBalanceCenter": "Center",
+  "@voiceBalanceCenter": {
+    "description": "Value of the user balance slider when a voice plays equally from both speakers."
+  },
+  "voiceBalanceLeft": "Left {percent}",
+  "@voiceBalanceLeft": {
+    "description": "Value of the user balance slider when a voice is moved to the left speaker. {percent} is a percentage such as 40%.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceBalanceRight": "Right {percent}",
+  "@voiceBalanceRight": {
+    "description": "Value of the user balance slider when a voice is moved to the right speaker. {percent} is a percentage such as 40%.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "voiceParticipantMenuConnectionVolume": "Connection volume",
   "@voiceParticipantMenuConnectionVolume": {
     "description": "Slider in a voice participant's menu that sets the volume of one of their devices."
@@ -14562,6 +14588,62 @@
   "audioAndVideoOutputDeviceLabel": "Output device",
   "@audioAndVideoOutputDeviceLabel": {
     "description": "Label for speaker output device selection."
+  },
+  "audioAndVideoStreamOutputLabel": "Stream output",
+  "@audioAndVideoStreamOutputLabel": {
+    "description": "Label for the device that plays the sound of streams, apart from voices."
+  },
+  "audioAndVideoStreamOutputDescription": "Pick another device to hear streams apart from voices.",
+  "@audioAndVideoStreamOutputDescription": {
+    "description": "Help text under the stream output device picker."
+  },
+  "audioAndVideoStreamOutputSameAsVoice": "Same as voice",
+  "@audioAndVideoStreamOutputSameAsVoice": {
+    "description": "Option that plays streams on the same device as voices."
+  },
+  "audioAndVideoInputChannelsLabel": "Input channels",
+  "@audioAndVideoInputChannelsLabel": {
+    "description": "Label of the picker for which channels of an audio interface are sent."
+  },
+  "audioAndVideoInputChannelsDescription": "Only these channels are sent. Other channels, like the loopback of an audio interface, stay out of your mic.",
+  "@audioAndVideoInputChannelsDescription": {
+    "description": "Help text under the input channels picker."
+  },
+  "audioAndVideoInputChannelFirst": "Channel 1",
+  "@audioAndVideoInputChannelFirst": {
+    "description": "Input channels option that sends only the first channel."
+  },
+  "audioAndVideoInputChannelSecond": "Channel 2",
+  "@audioAndVideoInputChannelSecond": {
+    "description": "Input channels option that sends only the second channel."
+  },
+  "audioAndVideoInputChannelFirstTwo": "Channels 1 and 2",
+  "@audioAndVideoInputChannelFirstTwo": {
+    "description": "Input channels option that sends the first two channels."
+  },
+  "audioAndVideoWindowsEffectsLabel": "Use Windows audio effects",
+  "@audioAndVideoWindowsEffectsLabel": {
+    "description": "Switch that lets Windows and microphone driver effects process the microphone."
+  },
+  "audioAndVideoWindowsEffectsDescription": "Keeps the effects Windows and your microphone software add, like an equalizer, noise removal or boost. Applies to this microphone only.",
+  "@audioAndVideoWindowsEffectsDescription": {
+    "description": "Help text under the Windows audio effects switch."
+  },
+  "audioAndVideoStereoMicrophoneLabel": "Stereo microphone",
+  "@audioAndVideoStereoMicrophoneLabel": {
+    "description": "Switch that sends both channels of a stereo microphone."
+  },
+  "audioAndVideoStereoMicrophoneDescription": "Sends both channels of a stereo microphone. Needs all processing off and a channel at 64 kbps or higher.",
+  "@audioAndVideoStereoMicrophoneDescription": {
+    "description": "Help text under the stereo microphone switch."
+  },
+  "audioAndVideoNoiseSuppressionStereo": "Not available with stereo input",
+  "@audioAndVideoNoiseSuppressionStereo": {
+    "description": "Shown under the noise suppression picker while the stereo microphone is on."
+  },
+  "audioAndVideoNoiseSuppressionWindowsActive": "Windows audio effects already reduce noise on this microphone. None is recommended.",
+  "@audioAndVideoNoiseSuppressionWindowsActive": {
+    "description": "Shown under the noise suppression picker when Windows already removes noise. None is the option that turns noise suppression off."
   },
   "audioAndVideoDefaultDeviceLabel": "Default",
   "@audioAndVideoDefaultDeviceLabel": {

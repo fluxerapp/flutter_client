@@ -7,7 +7,9 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/transport.dart';
+import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/services/capture_queue.dart';
+import 'package:fluxer_app/features/voice/services/engine/microphone_processing.dart';
 import 'package:fluxer_app/features/voice/services/engine/participant.dart';
 import 'package:fluxer_app/features/voice/utils/audio/engine_device_names.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_resolution_presets.dart';
@@ -162,7 +164,7 @@ class EngineTransport implements VoiceTransport {
   Future<void> setMicrophoneEnabled({
     required bool enabled,
     required AudioCaptureOptions options,
-    required EngineNoiseSuppression noiseSuppression,
+    required VoiceEngineCapture engine,
     required double inputGain,
     required int? maxBitrate,
   }) async {
@@ -173,7 +175,7 @@ class EngineTransport implements VoiceTransport {
       );
       return;
     }
-    await _selectInput(options.deviceId);
+    await _selectInput(options.deviceId, engine.inputChannels);
     if (!_microphoneWanted) {
       return;
     }
@@ -181,7 +183,7 @@ class EngineTransport implements VoiceTransport {
       call.microphone.copyWith(
         open: true,
         muted: false,
-        processing: _processing(options, noiseSuppression),
+        processing: engineMicrophoneProcessing(options, engine),
         gain: inputGain,
         bitrate: maxBitrate,
       ),
@@ -191,24 +193,36 @@ class EngineTransport implements VoiceTransport {
   @override
   Future<void> refreshMicrophone({
     required AudioCaptureOptions options,
-    required EngineNoiseSuppression noiseSuppression,
+    required VoiceEngineCapture engine,
     required double inputGain,
   }) async {
-    await _selectInput(options.deviceId);
+    await _selectInput(options.deviceId, engine.inputChannels);
     call.setMicrophone(
       call.microphone.copyWith(
-        processing: _processing(options, noiseSuppression),
+        processing: engineMicrophoneProcessing(options, engine),
         gain: inputGain,
       ),
     );
   }
 
-  Future<void> _selectInput(String? deviceId) async =>
-      call.setInputDevice(await engineInputDeviceName(deviceId));
+  Future<void> _selectInput(
+    String? deviceId,
+    EngineInputChannels channels,
+  ) async => call.setInputDevice(
+    await engineInputDeviceName(deviceId),
+    channels: channels,
+  );
 
   @override
   Future<void> selectOutput(String deviceId) async =>
       call.setOutputDevice(await engineOutputDeviceName(deviceId));
+
+  @override
+  Future<void> selectStreamOutput(String deviceId) async =>
+      call.setStreamOutput(
+        await engineOutputDeviceName(deviceId),
+        sameAsVoice: deviceId == kSameAsVoiceDeviceId,
+      );
 
   @override
   Future<void> applyInputGain(double inputGain) async =>
@@ -457,15 +471,6 @@ class _ScreenCapture implements EngineScreenCapture {
     await track?.dispose();
   }
 }
-
-MicrophoneProcessing _processing(
-  AudioCaptureOptions options,
-  EngineNoiseSuppression noiseSuppression,
-) => MicrophoneProcessing(
-  echoCancellation: options.echoCancellation,
-  noiseSuppression: noiseSuppression,
-  autoGain: options.autoGainControl,
-);
 
 CaptureSettings _captureSettings(
   VideoParameters params, {

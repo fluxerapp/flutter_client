@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/media_devices_provider.dart';
 import 'package:fluxer_app/features/voice/providers/microphone_mode_provider.dart';
+import 'package:fluxer_app/features/voice/providers/microphone_status_provider.dart';
 import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/external_audio_processor.dart';
 import 'package:fluxer_app/features/voice/utils/audio/microphone_mode_label.dart';
@@ -38,7 +39,9 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
         ref,
         settings: settings,
       ),
-      VoiceProcessingMode.studio => const <Widget>[],
+      VoiceProcessingMode.studio => <Widget>[
+        ?_stereoMicrophoneItem(context, ref, settings: settings),
+      ],
       VoiceProcessingMode.custom => _customOptions(
         context,
         ref,
@@ -112,9 +115,11 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
       voiceSettingsProvider.notifier,
     );
     final bool mobile = isMobileLayout(context);
-    final NoiseSuppressionBackend selected = selectedNoiseSuppressionBackend(
-      settings,
-    );
+    final bool usesEngine = ref.watch(expectsEngineProvider);
+    final bool stereo = usesEngine && engineCapture(settings).stereo;
+    final NoiseSuppressionBackend selected = stereo
+        ? NoiseSuppressionBackend.none
+        : selectedNoiseSuppressionBackend(settings);
     return <Widget>[
       FluxerSettingsSwitchItem(
         label: l10n.audioAndVideoAutoActivityThresholdLabel,
@@ -148,23 +153,27 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
       FluxerSettingsSelectRow<NoiseSuppressionBackend>(
         label: l10n.audioAndVideoNoiseSuppressionSectionTitle,
         description: _fallbackMessage(context, ref, settings: settings),
-        value: ref.watch(expectsEngineProvider) ? selected.inEngine : selected,
+        value: usesEngine ? selected.inEngine : selected,
         items: <FluxerSelectItem<NoiseSuppressionBackend>>[
           for (final NoiseSuppressionBackend backend in ref.watch(
             noiseSuppressionChoicesProvider,
           ))
-            FluxerSelectItem<NoiseSuppressionBackend>(
-              value: backend,
-              label: noiseSuppressionBackendLabel(l10n, backend),
-              description: mobile
-                  ? noiseSuppressionBackendDescription(l10n, backend)
-                  : null,
-            ),
+            if (!stereo || backend == NoiseSuppressionBackend.none)
+              FluxerSelectItem<NoiseSuppressionBackend>(
+                value: backend,
+                label: noiseSuppressionBackendLabel(l10n, backend),
+                description: mobile
+                    ? noiseSuppressionBackendDescription(l10n, backend)
+                    : null,
+              ),
         ],
         onChanged: (NoiseSuppressionBackend value) {
-          unawaited(settingsNotifier.setNoiseSuppressionBackend(value));
+          if (!stereo) {
+            unawaited(settingsNotifier.setNoiseSuppressionBackend(value));
+          }
         },
       ),
+      ?_stereoMicrophoneItem(context, ref, settings: settings),
       FluxerSettingsSwitchItem(
         label: l10n.audioAndVideoEchoCancellationLabel,
         description: l10n.audioAndVideoEchoCancellationDescription,
@@ -195,6 +204,29 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
               .setAutoGainControl(value: value),
         );
       },
+    );
+  }
+
+  FluxerSettingsSwitchItem? _stereoMicrophoneItem(
+    BuildContext context,
+    WidgetRef ref, {
+    required VoiceSettingsState settings,
+  }) {
+    if (!isFluxerDesktopOs ||
+        !ref.watch(expectsEngineProvider) ||
+        !supportsStereoMicrophone(settings)) {
+      return null;
+    }
+    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+    return FluxerSettingsSwitchItem(
+      label: l10n.audioAndVideoStereoMicrophoneLabel,
+      description: l10n.audioAndVideoStereoMicrophoneDescription,
+      value: settings.stereoMicrophone,
+      onChanged: (bool value) => unawaited(
+        ref
+            .read(voiceSettingsProvider.notifier)
+            .setStereoMicrophone(value: value),
+      ),
     );
   }
 
@@ -229,6 +261,11 @@ class VoiceAudioProcessingOptions extends ConsumerWidget {
       settings: settings,
       unavailableBackends: ref.watch(voiceNoiseFilterProvider),
       inEngine: ref.watch(expectsEngineProvider),
+      systemReducesNoise: ref.watch(
+        microphoneStatusProvider.select(
+          (MicrophoneStatus status) => status.systemReducesNoise,
+        ),
+      ),
     );
   }
 }

@@ -156,6 +156,13 @@ pub enum Event {
     SystemProcessing {
         active: bool,
     },
+    SystemNoiseReduction {
+        active: bool,
+    },
+    InputChannels {
+        device: Option<String>,
+        channels: Option<u16>,
+    },
     ParticipantVideo {
         connection: ConnectionHandle,
         #[serde(flatten)]

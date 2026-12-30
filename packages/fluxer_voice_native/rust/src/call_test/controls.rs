@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use fluxer_voice_client_core::AudioSource;
 use serde_json::{Value, json};
 
-use super::{Client, Room, Server, WAIT, speech};
+use super::{Client, Room, Server, WAIT, speech, two_members};
 use crate::event::Event;
 use crate::signalling::peer;
 
@@ -25,18 +25,19 @@ fn microphone(changes: &Value) -> Value {
 
 impl Client {
     fn hears_at(&self, other: &Client, gain: f32) {
-        let key = (
-            peer(other.user, other.session).expect("a member"),
-            AudioSource::Microphone,
-        );
+        self.hears(other, AudioSource::Microphone, (gain, 0.0));
+    }
+
+    fn hears(&self, other: &Client, source: AudioSource, level: (f32, f32)) {
+        let key = (peer(other.user, other.session).expect("a member"), source);
         let deadline = Instant::now() + WAIT;
-        while self.engine.hub().gain_of(key) != Some(gain) {
+        while self.engine.hub().level_of(key) != Some(level) {
             assert!(
                 Instant::now() < deadline,
-                "{} hears {} at {:?}, not {gain}",
+                "{} hears {} at {:?}, not {level:?}",
                 self.user,
                 other.user,
-                self.engine.hub().gain_of(key)
+                self.engine.hub().level_of(key)
             );
             thread::sleep(Duration::from_millis(10));
         }
@@ -136,5 +137,51 @@ fn the_input_level_follows_the_microphone() {
             .seen
             .iter()
             .any(|event| matches!(event, Event::InputLevel { .. }))
+    );
+}
+
+#[test]
+fn a_member_can_be_moved_to_one_side() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let (alice, mut bob) = two_members(server.http, &server, &Room::voice("423"));
+    let balance =
+        |balance: f32| json!({"type": "set_balance", "user_id": alice.user, "balance": balance});
+    bob.command(balance(-0.5));
+    alice.talk(&speech(600));
+    bob.wait_heard(&alice);
+    bob.hears(&alice, AudioSource::Microphone, (1.0, -0.5));
+    bob.turn(&alice, None, 6.0);
+    bob.hears(&alice, AudioSource::Microphone, (6.0, -0.5));
+    bob.command(balance(0.0));
+    bob.hears(&alice, AudioSource::Microphone, (6.0, 0.0));
+}
+
+#[test]
+fn switching_to_stereo_keeps_the_microphone_on() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let (mut alice, mut bob) = two_members(server.http, &server, &Room::voice("424"));
+    let direct = json!({"auto_gain": false, "music": true});
+    let stereo = json!({"auto_gain": false, "music": true, "stereo": true});
+    for settings in [&direct, &stereo, &direct] {
+        alice.command(microphone(settings));
+        bob.wait_heard(&alice);
+        alice.command(microphone(&json!({"enabled": false})));
+        bob.wait_quiet(&alice);
+    }
+    alice.command(microphone(&direct));
+    bob.wait_heard(&alice);
+    alice.seen.clear();
+    alice.command(microphone(&stereo));
+    thread::sleep(Duration::from_secs(1));
+    alice.seen.extend(alice.engine.events().drain());
+    assert!(
+        !alice
+            .seen
+            .iter()
+            .any(|event| matches!(event, Event::AudioFault { .. }))
     );
 }
