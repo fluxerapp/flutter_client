@@ -29,22 +29,26 @@ class EngineTransport implements VoiceTransport {
     required EngineGrant grant,
     required EngineCallObserver observer,
     required EngineStreamGateway streamGateway,
+    EngineStreamObserver? streamObserver,
   }) : this._(
          client: client,
          call: EngineCall(client: client, grant: grant, observer: observer),
          streamGateway: streamGateway,
+         streamObserver: streamObserver,
        );
 
   EngineTransport._({
     required EngineClient client,
     required this.call,
     required EngineStreamGateway streamGateway,
+    required EngineStreamObserver? streamObserver,
   }) : _client = client,
        streams = EngineStreams(
          client: client,
          voice: call.grant,
          gateway: streamGateway,
          voiceConnection: () => call.connection,
+         observer: streamObserver,
        );
 
   final EngineClient _client;
@@ -65,6 +69,7 @@ class EngineTransport implements VoiceTransport {
   final CaptureQueue _screenQueue = CaptureQueue();
   bool _microphoneWanted = false;
   LocalVideoTrack? _camera;
+  String? region;
   CameraCaptureOptions? _cameraOptions;
   Set<String> _watched = const <String>{};
   _ScreenCapture? _screen;
@@ -396,7 +401,10 @@ class EngineTransport implements VoiceTransport {
   }
 
   @override
-  Future<int?> roundTripMs() async => call.roundTripMs;
+  Future<int?> roundTripMs() async => call.quality.roundTripMs;
+
+  @override
+  EngineCallQuality get quality => call.quality.withVideoOf(streams.qualities);
 
   @override
   EngineVideoEncoder? get cameraEncoder => call.cameraEncoder;

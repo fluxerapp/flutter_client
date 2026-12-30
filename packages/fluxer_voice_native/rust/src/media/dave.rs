@@ -3,7 +3,7 @@
 use fluxer_voice_client_core::DaveInbound;
 
 const PRIVACY_CODE_GROUPS: usize = 6;
-const PRIVACY_CODE_GROUP_BYTES: usize = 5;
+const CODE_GROUP_BYTES: usize = 5;
 
 pub enum DaveMessage {
     ExternalSender(Vec<u8>),
@@ -62,9 +62,13 @@ impl DaveMessage {
 }
 
 pub fn privacy_code(authenticator: &[u8]) -> Option<String> {
-    let bytes = authenticator.get(..PRIVACY_CODE_GROUPS * PRIVACY_CODE_GROUP_BYTES)?;
+    displayable_code(authenticator, PRIVACY_CODE_GROUPS)
+}
+
+pub fn displayable_code(bytes: &[u8], groups: usize) -> Option<String> {
     let groups: Vec<String> = bytes
-        .as_chunks::<PRIVACY_CODE_GROUP_BYTES>()
+        .get(..groups * CODE_GROUP_BYTES)?
+        .as_chunks::<CODE_GROUP_BYTES>()
         .0
         .iter()
         .map(|group| {

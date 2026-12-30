@@ -998,6 +998,9 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceTransport {
   EngineVideoEncoder? get screenEncoder => null;
 
   @override
+  EngineCallQuality? get quality => null;
+
+  @override
   Future<int?> roundTripMs() async {
     int? worst;
     for (final VoiceMeshPeer peer in _peers.values.toList()) {

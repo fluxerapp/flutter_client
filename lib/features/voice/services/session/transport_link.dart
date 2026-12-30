@@ -151,6 +151,7 @@ class TransportLink {
       await waitForVoiceMediaWidgetsToRelease();
       await drainVoiceMediaHandoffs(_ref);
     }
+    _ctx.engine.onCallEnded();
     await transport.close();
   }
 

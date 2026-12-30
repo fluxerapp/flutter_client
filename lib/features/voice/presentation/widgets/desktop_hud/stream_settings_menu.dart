@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_quality_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_quality_submenu.dart';
+import 'package:fluxer_app/features/voice/providers/lowered_framerate_provider.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_settings_view_provider.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_labels.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
@@ -50,6 +51,10 @@ class VoiceStreamSettingsMenu extends ConsumerWidget {
         FluxerMenuSectionHeader(
           label: l10n.audioAndVideoStreamingModeSectionTitle,
         ),
+        if (ref.watch(loweredFramerateProvider) case final int framerate)
+          FluxerMenuSectionHeader(
+            label: l10n.voiceShareFramerateLowered(framerate),
+          ),
         for (final StreamingMode mode in StreamingMode.values)
           FluxerMenuRadioItem(
             label: streamingModeLabel(l10n, mode),

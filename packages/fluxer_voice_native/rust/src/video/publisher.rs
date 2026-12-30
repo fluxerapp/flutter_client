@@ -56,6 +56,7 @@ pub struct Publisher {
     pressure: PressureStepDown,
     short_edge: Option<u32>,
     shown_encoder: Option<(VideoRtpCodec, bool)>,
+    shown_framerate: Option<u32>,
 }
 
 impl Publisher {
@@ -76,6 +77,7 @@ impl Publisher {
             pressure: PressureStepDown::default(),
             short_edge: None,
             shown_encoder: None,
+            shown_framerate: None,
         }
     }
 
@@ -175,6 +177,14 @@ impl Publisher {
         let encoder = (frame.codec, frame.hardware);
         self.top_layer() == Some(usize::from(frame.layer))
             && self.shown_encoder.replace(encoder) != Some(encoder)
+    }
+
+    pub fn take_lowered_framerate(&mut self) -> Option<Option<u32>> {
+        let lowered = self
+            .step_down
+            .frame_rate_cap()
+            .filter(|_| self.published && self.track == VideoTrack::Screen);
+        (std::mem::replace(&mut self.shown_framerate, lowered) != lowered).then_some(lowered)
     }
 
     pub fn take_idle(&mut self) -> Vec<u8> {
@@ -491,12 +501,15 @@ mod tests {
             lowered.last().map(|control| control.max_short_edge),
             Some(0)
         );
+        assert_eq!(publisher.take_lowered_framerate(), Some(Some(30)));
+        assert_eq!(publisher.take_lowered_framerate(), None);
         send(&mut publisher, 9_000_000, 14);
         let restored = controls(&mut publisher);
         assert_eq!(
             restored.last().map(|control| control.max_framerate),
             Some(60)
         );
+        assert_eq!(publisher.take_lowered_framerate(), Some(None));
     }
 
     #[test]

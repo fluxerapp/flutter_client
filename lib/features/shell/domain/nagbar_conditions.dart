@@ -15,6 +15,7 @@ class NagbarConditions {
     required this.canShowLinuxInputAccess,
     required this.canShowDesktopDownload,
     required this.canShowSoftwareEncoder,
+    required this.canShowVoiceQuality,
     required this.canShowStreamerMode,
   });
 
@@ -33,5 +34,6 @@ class NagbarConditions {
   final bool canShowLinuxInputAccess;
   final bool canShowDesktopDownload;
   final bool canShowSoftwareEncoder;
+  final bool canShowVoiceQuality;
   final bool canShowStreamerMode;
 }

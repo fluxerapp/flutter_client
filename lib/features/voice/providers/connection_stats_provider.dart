@@ -17,6 +17,8 @@ typedef VoiceEncoders = ({
 
 const VoiceEncoders kNoVoiceEncoders = (camera: null, screen: null);
 
+const int _kLatencyHistoryMax = 60;
+
 class VoiceConnectionStats {
   const VoiceConnectionStats({
     this.currentLatencyMs,
@@ -27,6 +29,7 @@ class VoiceConnectionStats {
     this.sendBandwidthBps,
     this.receiveBandwidthBps,
     this.encoders = kNoVoiceEncoders,
+    this.quality,
   });
 
   final int? currentLatencyMs;
@@ -37,6 +40,12 @@ class VoiceConnectionStats {
   final double? sendBandwidthBps;
   final double? receiveBandwidthBps;
   final VoiceEncoders encoders;
+  final EngineCallQuality? quality;
+
+  int? get averageLatencyMs => latencyHistory.isEmpty
+      ? null
+      : (latencyHistory.reduce((int a, int b) => a + b) / latencyHistory.length)
+            .round();
 
   Duration? get sessionDuration {
     final DateTime? start = connectedAt;
@@ -53,6 +62,7 @@ class VoiceConnectionStats {
     double? sendBandwidthBps,
     double? receiveBandwidthBps,
     VoiceEncoders? encoders,
+    EngineCallQuality? quality,
   }) {
     return VoiceConnectionStats(
       currentLatencyMs: currentLatencyMs ?? this.currentLatencyMs,
@@ -63,6 +73,7 @@ class VoiceConnectionStats {
       sendBandwidthBps: sendBandwidthBps ?? this.sendBandwidthBps,
       receiveBandwidthBps: receiveBandwidthBps ?? this.receiveBandwidthBps,
       encoders: encoders ?? this.encoders,
+      quality: quality ?? this.quality,
     );
   }
 }
@@ -204,6 +215,7 @@ class VoiceConnectionStatsNotifier extends _$VoiceConnectionStatsNotifier {
         camera: transport.cameraEncoder,
         screen: transport.screenEncoder,
       ),
+      quality: transport.quality,
     );
   }
 
@@ -219,6 +231,7 @@ class VoiceConnectionStatsNotifier extends _$VoiceConnectionStatsNotifier {
     required int? rtt,
     required int participantCount,
     VoiceEncoders encoders = kNoVoiceEncoders,
+    EngineCallQuality? quality,
   }) {
     if (!ref.mounted) {
       return;
@@ -231,14 +244,16 @@ class VoiceConnectionStatsNotifier extends _$VoiceConnectionStatsNotifier {
     final bool signalChanged =
         latency != state.currentLatencyMs ||
         participantCount != state.participantCount ||
-        encoders != state.encoders;
+        encoders != state.encoders ||
+        quality != null;
     if (!signalChanged) {
       return;
     }
     List<int> history = state.latencyHistory;
-    if (rtt != null && (history.isEmpty || history.last != rtt)) {
+    if (rtt != null &&
+        (quality != null || history.isEmpty || history.last != rtt)) {
       history = List<int>.from(history)..add(rtt);
-      if (history.length > 30) {
+      if (history.length > _kLatencyHistoryMax) {
         history.removeAt(0);
       }
     }
@@ -247,6 +262,7 @@ class VoiceConnectionStatsNotifier extends _$VoiceConnectionStatsNotifier {
       latencyHistory: history,
       participantCount: participantCount,
       encoders: encoders,
+      quality: quality,
     );
   }
 

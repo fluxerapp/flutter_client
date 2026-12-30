@@ -5,6 +5,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/hud_stream_status_badge.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_card_data.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/stream_status_badge.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stream_viewers/viewers_pill.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_tile_aspect_host.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_tile_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_tile_controls.dart';
@@ -26,6 +27,7 @@ class VoiceTouchTileHud extends StatelessWidget {
 
   static const double _kNameplateInset = 8;
   static const double _kCompactWidth = 240;
+  static const double _kBadgeGap = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +70,16 @@ class VoiceTouchTileHud extends StatelessWidget {
     );
   }
 
+  Widget _buildBadges(Widget status) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.end,
+    spacing: _kBadgeGap,
+    children: <Widget>[
+      status,
+      VoiceStreamViewersPill(stream: data.voice, dense: true),
+    ],
+  );
+
   Widget _buildHud(
     BuildContext context, {
     required double inset,
@@ -83,14 +95,18 @@ class VoiceTouchTileHud extends StatelessWidget {
             end: inset,
             child: data.isFullscreen
                 ? VoiceHudVisibility(
-                    child: VoiceHudStreamStatusBadge(
+                    child: _buildBadges(
+                      VoiceHudStreamStatusBadge(
+                        participant: data.participant,
+                        collectQuality: data.isWatching,
+                      ),
+                    ),
+                  )
+                : _buildBadges(
+                    VoiceStreamStatusBadge(
                       participant: data.participant,
                       collectQuality: data.isWatching,
                     ),
-                  )
-                : VoiceStreamStatusBadge(
-                    participant: data.participant,
-                    collectQuality: data.isWatching,
                   ),
           ),
         Positioned.fill(

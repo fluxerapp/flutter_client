@@ -375,7 +375,13 @@ Map<String, Object?> _engineJson(EngineTransport engine) {
   return <String, Object?>{
     'connectionState': engine.call.state.name,
     'stage': engine.call.grant.stage,
-    'roundTripMs': engine.call.roundTripMs,
+    'region': engine.region,
+    'roundTripMs': engine.quality.roundTripMs,
+    'packetLossPercent': engine.quality.packetLoss,
+    'audioDropoutsPercent': engine.quality.audioDropouts,
+    'audioDelayMs': engine.quality.audioDelayMs,
+    'videoFreezes': engine.quality.video?.freezes,
+    'videoFramerate': engine.quality.video?.framerate?.round(),
     'participantCount': engine.participantCount,
     'isCameraOn': engine.isCameraOn,
     'hasScreenShare': engine.hasScreenShare,
@@ -388,6 +394,7 @@ Map<String, Object?> _engineJson(EngineTransport engine) {
 Map<String, Object?> _connectionStatsJson(VoiceConnectionStats stats) {
   return <String, Object?>{
     'currentLatencyMs': stats.currentLatencyMs,
+    'averageLatencyMs': stats.averageLatencyMs,
     'latencyHistory': stats.latencyHistory,
     'sessionDurationSeconds': stats.sessionDuration?.inSeconds,
     'participantCount': stats.participantCount,

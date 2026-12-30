@@ -25,6 +25,8 @@ class LocalSettingsStore extends ChangeNotifier {
 
   bool get isPersistent => _dao != null;
 
+  bool get hasUnsavedChanges => _pending.isNotEmpty;
+
   Future<void> load() async {
     if (isPersistent) {
       return;

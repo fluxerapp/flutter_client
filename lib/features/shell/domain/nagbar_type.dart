@@ -14,5 +14,6 @@ enum NagbarType {
   linuxInputAccess,
   desktopDownload,
   softwareEncoder,
+  voiceQuality,
   streamerMode,
 }

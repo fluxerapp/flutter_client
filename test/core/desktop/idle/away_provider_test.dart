@@ -117,6 +117,24 @@ void main() {
     });
   });
 
+  test('tells how long nobody was active and whether it can know', () {
+    Duration? idle = Duration.zero;
+    run(() async => idle, (FakeAsync async, ProviderContainer container) {
+      final DesktopAway away = container.read(desktopAwayProvider.notifier);
+      idle = const Duration(seconds: 30);
+      async.elapse(const Duration(seconds: 30));
+      expect(away.inactiveFor, const Duration(seconds: 30));
+      expect(away.knowsSystemIdle, isTrue);
+      idle = null;
+      async.elapse(const Duration(seconds: 30));
+      expect(away.knowsSystemIdle, isFalse);
+      idle = const Duration(seconds: 5);
+      async.elapse(const Duration(minutes: 1));
+      expect(away.knowsSystemIdle, isTrue);
+      expect(away.inactiveFor, const Duration(seconds: 5));
+    });
+  });
+
   test('stays active while another app is being used', () {
     run(() async => const Duration(seconds: 2), (
       FakeAsync async,

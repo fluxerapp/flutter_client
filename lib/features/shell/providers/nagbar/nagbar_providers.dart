@@ -22,6 +22,7 @@ import 'package:fluxer_app/features/shell/providers/service_status/maintenance_p
 import 'package:fluxer_app/features/shell/providers/service_status/scheduled_maintenance_dismissal_provider.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
 import 'package:fluxer_app/features/shell/utils/nagbar_selection.dart';
+import 'package:fluxer_app/features/voice/providers/call_notices_provider.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -224,7 +225,16 @@ Future<NagbarConditions> nagbarConditions(Ref ref) async {
     canShowPushNotification: canShowPushNotification,
     canShowLinuxInputAccess: false,
     canShowDesktopDownload: false,
-    canShowSoftwareEncoder: false,
+    canShowSoftwareEncoder: ref.watch(
+      callNoticesProvider.select(
+        (CallNotices notices) => notices.softwareEncoder != null,
+      ),
+    ),
+    canShowVoiceQuality: ref.watch(
+      callNoticesProvider.select(
+        (CallNotices notices) => notices.quality != null,
+      ),
+    ),
     canShowStreamerMode: ref.watch(
       streamerModeProvider.select(
         (StreamerModeState state) => state.shouldShowNagbar,
@@ -327,6 +337,12 @@ Future<List<NagbarState>> visibleNagbars(Ref ref) async {
       type: NagbarType.softwareEncoder,
       priority: -2,
       visible: conditions.canShowSoftwareEncoder,
+      dismissible: true,
+    ),
+    NagbarState(
+      type: NagbarType.voiceQuality,
+      priority: -1.5,
+      visible: conditions.canShowVoiceQuality,
       dismissible: true,
     ),
     NagbarState(

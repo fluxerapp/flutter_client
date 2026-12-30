@@ -26,6 +26,7 @@ import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/features/voice/utils/media/track_snapshot.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/android_screen_share_background.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/cursor_visibility.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_presets.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_macos/fluxer_macos.dart';
@@ -142,6 +143,12 @@ class ScreenShare {
         final VoiceSettingsApplicator applicator = _ctx.hotSwap
             .voiceSettingsApplicator();
         final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+        if (nextSelfStream) {
+          await applyScreenShareCursor(
+            settings.screenShareCursor,
+            source?.kind,
+          );
+        }
         if (transport != null) {
           awaitingBroadcast = await transport.setScreenShare(
             nextSelfStream
@@ -259,6 +266,7 @@ class ScreenShare {
       final VoiceSettingsApplicator applicator = _ctx.hotSwap
           .voiceSettingsApplicator();
       final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+      await applyScreenShareCursor(settings.screenShareCursor, source.kind);
       if (transport != null) {
         await transport.setScreenShare(
           applicator.buildScreenShareCaptureOptions(
@@ -288,6 +296,11 @@ class ScreenShare {
     } finally {
       togglingScreenShare = false;
     }
+  }
+
+  void onShareEnded() {
+    ref.read(activeScreenShareSourceProvider.notifier).set(null);
+    _playScreenShareSound(FluxerSfxClip.streamStop);
   }
 
   void _playScreenShareSound(FluxerSfxClip clip) {

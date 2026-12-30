@@ -14,6 +14,7 @@ use crate::command::{
 #[cfg(feature = "desktop-video")]
 use crate::desktop::{Desktop, api::VideoApi};
 use crate::event::{AudioFault, CloseReason, ConnectionState, Event, EventSink, Wake};
+use crate::identity::verification_code;
 use crate::media::hub::AudioHub;
 use crate::media::{MediaCommand, MediaHandle, MicTest};
 use crate::signalling::{Control, Session, SessionConfig, peer};
@@ -234,6 +235,24 @@ impl Engine {
                 self.hub.set_sound_gain(sound, clamped_gain(gain));
             }
             Command::StopSound { sound } => self.hub.stop_sound(sound),
+            Command::CompareIdentities {
+                request,
+                user_id,
+                public_key,
+                peer_user_id,
+                peer_public_key,
+            } => {
+                if let Some(runtime) = &self.runtime {
+                    let events = self.events.clone();
+                    runtime.spawn_blocking(move || {
+                        let code = verification_code(
+                            (&user_id, &public_key),
+                            (&peer_user_id, &peer_public_key),
+                        );
+                        events.post(Event::VerificationCode { request, code });
+                    });
+                }
+            }
             Command::SetReceiveOnly {
                 connection,
                 receive_only,

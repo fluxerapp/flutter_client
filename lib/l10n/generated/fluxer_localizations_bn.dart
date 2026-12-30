@@ -24718,4 +24718,283 @@ class FluxerLocalizationsBn extends FluxerLocalizations {
   @override
   String get joinSoundDisabled =>
       'Entrance sounds are not enabled on this instance.';
+
+  @override
+  String voiceStreamViewersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count watching',
+      one: '1 watching',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceStreamSpectators => 'Spectators';
+
+  @override
+  String voiceStreamSpectatorsHeader(int count) {
+    return 'Spectators - $count';
+  }
+
+  @override
+  String voiceStreamSpectatorOpenProfile(String displayName) {
+    return 'View profile for $displayName';
+  }
+
+  @override
+  String get voiceStreamSpectatorOnPhone => 'On a phone';
+
+  @override
+  String get voiceDetailsTabs => 'Voice connection details';
+
+  @override
+  String get voiceDetailsConnection => 'Connection';
+
+  @override
+  String get voiceDetailsPrivacy => 'Privacy';
+
+  @override
+  String get voiceDetailsOpen => 'Connection stats';
+
+  @override
+  String get voicePrivacyEncrypted => 'End-to-end encrypted';
+
+  @override
+  String get voicePrivacySettingUp => 'Setting up encryption';
+
+  @override
+  String get voicePrivacyCode => 'Privacy code';
+
+  @override
+  String get voicePrivacyCodeHint => 'Everyone in the call sees the same code.';
+
+  @override
+  String get voicePrivacyCodeWaiting =>
+      'Your privacy code shows up here once encryption is set up.';
+
+  @override
+  String get voicePrivacyCopyCode => 'Copy code';
+
+  @override
+  String get voicePrivacyStreams => 'Streams';
+
+  @override
+  String get voicePrivacyStreamSecuring => 'Securing stream';
+
+  @override
+  String get voicePrivacyStreamNotWatched => 'Watch to see the code';
+
+  @override
+  String get voicePrivacyStreamNoViewers => 'No viewers yet';
+
+  @override
+  String get voicePrivacyPreviewsNote =>
+      'Preview images aren\'t end-to-end encrypted.';
+
+  @override
+  String get voicePrivacyPeople => 'People';
+
+  @override
+  String get voicePrivacyCallMember => 'Call member';
+
+  @override
+  String get voiceVerifyAction => 'Verify';
+
+  @override
+  String get voiceVerified => 'Verified';
+
+  @override
+  String get voiceVerifyEncryption => 'Verify encryption';
+
+  @override
+  String voiceVerifyCompare(String name) {
+    return 'Compare these numbers with $name.';
+  }
+
+  @override
+  String get voiceVerifyMark => 'Mark as verified';
+
+  @override
+  String get voiceVerifyRotationNote =>
+      'The code changes every call unless you both use a saved identity.';
+
+  @override
+  String get voiceVerifyOnlyThisCall => 'Verified for this call only.';
+
+  @override
+  String get voiceVerifyFailed =>
+      'Couldn\'t save this verification. Try again.';
+
+  @override
+  String get privacyVoiceEncryptionTitle => 'Voice encryption';
+
+  @override
+  String get privacySavedIdentityLabel => 'Use a saved identity on this device';
+
+  @override
+  String privacySavedIdentityDescription(String productName) {
+    return 'Keeps your verification codes the same between calls. This device\'s public key is stored with $productName.';
+  }
+
+  @override
+  String get voiceStatsAveragePing => 'Average ping';
+
+  @override
+  String get voiceStatsPacketLoss => 'Packet loss';
+
+  @override
+  String get voiceStatsRegion => 'Region';
+
+  @override
+  String get voiceStatsAudioDelay => 'Audio delay';
+
+  @override
+  String get voiceStatsAudioDropouts => 'Audio dropouts';
+
+  @override
+  String get voiceStatsVideoFreezes => 'Video freezes';
+
+  @override
+  String get voiceStatsVideoFramerate => 'Video frame rate';
+
+  @override
+  String voiceStatsFramerate(int framerate) {
+    return '$framerate FPS';
+  }
+
+  @override
+  String voiceStatsPercent(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get voiceStatsUnavailable => 'Not available';
+
+  @override
+  String get voiceStatsPingGraph => 'Latency graph';
+
+  @override
+  String get voiceStatsPingGraphEmpty => 'No ping data yet';
+
+  @override
+  String get voiceVideoPaused => 'Video paused to keep the call smooth';
+
+  @override
+  String get voiceVideoUndecodable =>
+      'Can\'t play this video on your device. Switching to a format that works.';
+
+  @override
+  String get voiceVideoFrozen => 'Video is frozen';
+
+  @override
+  String get voiceVideoOpening => 'Opening stream';
+
+  @override
+  String get voiceShareEndedTitle => 'Screen share ended';
+
+  @override
+  String get voiceShareEndedDescription =>
+      'The screen share source stopped sending video, so your screen share was stopped.';
+
+  @override
+  String get voiceShareEndedEncodeFailed =>
+      'Your screen share stopped because your computer couldn\'t encode it. Try sharing again.';
+
+  @override
+  String get voiceShareEndedCallFull =>
+      'Your screen share stopped because this call can\'t take more video right now. Try again in a few minutes.';
+
+  @override
+  String get voiceShareEndedNotSecured =>
+      'Your screen share stopped because it couldn\'t be encrypted. Try sharing again.';
+
+  @override
+  String get voiceShareEndedFailed =>
+      'Your screen share stopped and couldn\'t restart. Try sharing again.';
+
+  @override
+  String get voiceCameraEncodeFailed =>
+      'Your camera turned off because your computer couldn\'t encode its video. Try turning it on again.';
+
+  @override
+  String get voiceShareEndedEncodeFailedPhone =>
+      'Your screen share stopped because your device couldn\'t encode it. Try sharing again.';
+
+  @override
+  String get voiceCameraEncodeFailedPhone =>
+      'Your camera turned off because your device couldn\'t encode its video. Try turning it on again.';
+
+  @override
+  String get voiceWatchNotSecured =>
+      'Couldn\'t secure this stream. Try watching again.';
+
+  @override
+  String get voiceWatchFailed =>
+      'Couldn\'t keep this stream playing. Try watching again.';
+
+  @override
+  String voiceShareFramerateLowered(int framerate) {
+    return 'Lowered to $framerate FPS to keep up';
+  }
+
+  @override
+  String get voiceQualityEntitlement =>
+      'Your stream quality changed to match your plan.';
+
+  @override
+  String get voiceQualityChannel =>
+      'Quality is limited by this channel\'s settings.';
+
+  @override
+  String get voiceQualityCommunity =>
+      'Quality is limited by this community\'s settings.';
+
+  @override
+  String voiceQualityStaff(String productName) {
+    return 'Quality for this call is limited by $productName staff.';
+  }
+
+  @override
+  String voiceQualityNodeBusy(String productName) {
+    return '$productName\'s voice service is busy, so quality is lowered for now.';
+  }
+
+  @override
+  String get voiceQualityOverLimit =>
+      'Your video went over its quality limit and has been paused.';
+
+  @override
+  String get voiceQualityRestored => 'Quality is back to normal.';
+
+  @override
+  String voiceSoftwareEncoderPhone(String codec) {
+    return 'Your device can\'t use its video hardware for this screen share ($codec). Quality may be lower and the battery may drain faster.';
+  }
+
+  @override
+  String voiceSoftwareEncoder(String codec) {
+    return 'Screen share is using software encoding ($codec). Quality may be reduced and CPU usage increased. Your GPU may not support hardware encoding for this codec.';
+  }
+
+  @override
+  String get voiceShareWindowMinimized =>
+      'The window you\'re sharing is minimized. Restore it so others can see it.';
+
+  @override
+  String get screenShareCursor => 'Show cursor';
+
+  @override
+  String get screenShareCursorDescription =>
+      'Automatic shows the cursor when you share a screen and hides it when you share a window. Pick Never if a game\'s own cursor disappears while you share it.';
+
+  @override
+  String get screenShareCursorAutomatic => 'Automatic';
+
+  @override
+  String get screenShareCursorAlways => 'Always';
+
+  @override
+  String get screenShareCursorNever => 'Never';
 }

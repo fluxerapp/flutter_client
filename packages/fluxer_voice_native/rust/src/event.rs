@@ -115,6 +115,50 @@ pub struct DirectSnapshot {
     pub links: Vec<DirectPeerLink>,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VideoStatus {
+    #[default]
+    Playing,
+    Paused,
+    Frozen,
+    Undecodable,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum QualityNotice {
+    Entitlement,
+    Channel,
+    Community,
+    Staff,
+    NodeBusy,
+    OverLimit,
+    Restored,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
+pub struct AudioQuality {
+    pub packet_loss: Option<f64>,
+    pub audio_dropouts: Option<f64>,
+    pub audio_delay_ms: Option<u64>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
+pub struct VideoWindow {
+    pub freezes: u64,
+    pub delay_us: u64,
+    pub squared_delay: f64,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
+pub struct CallQuality {
+    pub rtt_ms: Option<u64>,
+    #[serde(flatten)]
+    pub audio: AudioQuality,
+    pub video: Option<VideoWindow>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Event {
@@ -169,14 +213,46 @@ pub enum Event {
         participant: ParticipantKey,
         active: bool,
     },
+    ParticipantVideoStatus {
+        connection: ConnectionHandle,
+        #[serde(flatten)]
+        participant: ParticipantKey,
+        status: VideoStatus,
+    },
     Encrypted {
         connection: ConnectionHandle,
+        code: Option<String>,
+    },
+    LocalIdentity {
+        connection: ConnectionHandle,
+        public_key: String,
+        signature: Option<String>,
+    },
+    PeerIdentity {
+        connection: ConnectionHandle,
+        #[serde(flatten)]
+        participant: ParticipantKey,
+        public_key: String,
+    },
+    VerificationCode {
+        request: u64,
         code: Option<String>,
     },
     VideoEncoder {
         connection: ConnectionHandle,
         codec: u8,
         hardware: bool,
+    },
+    EncodeFailed {
+        connection: ConnectionHandle,
+    },
+    FramerateLowered {
+        connection: ConnectionHandle,
+        framerate: Option<u32>,
+    },
+    Quality {
+        connection: ConnectionHandle,
+        notice: QualityNotice,
     },
     Direct {
         connection: ConnectionHandle,
@@ -191,7 +267,8 @@ pub enum Event {
     },
     Stats {
         connection: ConnectionHandle,
-        rtt_ms: u64,
+        #[serde(flatten)]
+        quality: CallQuality,
     },
     #[cfg(feature = "desktop-video")]
     ViewSize {

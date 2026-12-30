@@ -2,8 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/stage_session_effects_provider.dart';
 import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider.dart';
+import 'package:fluxer_app/features/voice/services/afk_mover.dart';
+import 'package:fluxer_app/features/voice/services/minimized_window_notice.dart';
 import 'package:fluxer_app/features/voice/services/muted_speech_reminder.dart';
 import 'package:fluxer_app/features/voice/services/stream_preview_uploader.dart';
+import 'package:fluxer_app/features/voice/services/viewer_sounds.dart';
 import 'package:fluxer_app/features/voice/services/viewer_stream_coordinator.dart';
 
 final sessionBindingsProvider = Provider<void>((Ref ref) {
@@ -25,5 +28,8 @@ final sessionBindingsProvider = Provider<void>((Ref ref) {
       }
     })
     ..read(viewerStreamCoordinatorProvider)
+    ..read(viewerSoundsProvider)
+    ..read(afkMoverProvider)
+    ..read(minimizedWindowNoticeProvider)
     ..read(streamPreviewUploaderProvider);
 });

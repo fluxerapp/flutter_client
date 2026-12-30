@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
+import 'package:fluxer_app/features/voice/domain/screen_share_cursor.dart';
 import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 
 enum VoiceProcessingMode {
@@ -185,6 +186,8 @@ class VoiceSettingsState {
     this.showConnectionVolumeControls = false,
     this.preferredScreenShareCodec = ScreenShareCodecPreference.auto,
     this.screenShareEncoder = EngineEncoderPreference.automatic,
+    this.screenShareCursor = ScreenShareCursor.automatic,
+    this.warnAboutSoftwareEncoder = true,
     this.suppressNewDeviceAlerts = false,
     this.pauseOwnScreenSharePreviewOnUnfocus = true,
     this.prioritizeSpeakingParticipants = false,
@@ -233,6 +236,8 @@ class VoiceSettingsState {
   final bool showConnectionVolumeControls;
   final ScreenShareCodecPreference preferredScreenShareCodec;
   final EngineEncoderPreference screenShareEncoder;
+  final ScreenShareCursor screenShareCursor;
+  final bool warnAboutSoftwareEncoder;
   final bool suppressNewDeviceAlerts;
   final bool pauseOwnScreenSharePreviewOnUnfocus;
   final bool prioritizeSpeakingParticipants;
@@ -291,6 +296,8 @@ class VoiceSettingsState {
     bool? showConnectionVolumeControls,
     ScreenShareCodecPreference? preferredScreenShareCodec,
     EngineEncoderPreference? screenShareEncoder,
+    ScreenShareCursor? screenShareCursor,
+    bool? warnAboutSoftwareEncoder,
     bool? suppressNewDeviceAlerts,
     bool? pauseOwnScreenSharePreviewOnUnfocus,
     bool? prioritizeSpeakingParticipants,
@@ -352,6 +359,9 @@ class VoiceSettingsState {
       preferredScreenShareCodec:
           preferredScreenShareCodec ?? this.preferredScreenShareCodec,
       screenShareEncoder: screenShareEncoder ?? this.screenShareEncoder,
+      screenShareCursor: screenShareCursor ?? this.screenShareCursor,
+      warnAboutSoftwareEncoder:
+          warnAboutSoftwareEncoder ?? this.warnAboutSoftwareEncoder,
       suppressNewDeviceAlerts:
           suppressNewDeviceAlerts ?? this.suppressNewDeviceAlerts,
       pauseOwnScreenSharePreviewOnUnfocus:
@@ -410,6 +420,8 @@ class VoiceSettingsState {
       'showConnectionVolumeControls': showConnectionVolumeControls,
       'preferredScreenShareCodec': preferredScreenShareCodec.name,
       'screenShareEncoder': screenShareEncoder.name,
+      'screenShareCursor': screenShareCursor.name,
+      'warnAboutSoftwareEncoder': warnAboutSoftwareEncoder,
       'suppressNewDeviceAlerts': suppressNewDeviceAlerts,
       'pauseOwnScreenSharePreviewOnUnfocus':
           pauseOwnScreenSharePreviewOnUnfocus,
@@ -503,6 +515,11 @@ class VoiceSettingsState {
           EngineEncoderPreference.values
               .asNameMap()[json['screenShareEncoder']] ??
           EngineEncoderPreference.automatic,
+      screenShareCursor:
+          ScreenShareCursor.values.asNameMap()[json['screenShareCursor']] ??
+          ScreenShareCursor.automatic,
+      warnAboutSoftwareEncoder:
+          json['warnAboutSoftwareEncoder'] as bool? ?? true,
       suppressNewDeviceAlerts:
           json['suppressNewDeviceAlerts'] as bool? ?? false,
       pauseOwnScreenSharePreviewOnUnfocus:

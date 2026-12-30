@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 mod controls;
+mod identity;
 mod mic_test;
+mod quality;
 mod recovery;
 mod video;
 
@@ -482,19 +484,29 @@ impl Client {
         session: &'static str,
         codecs: &'static [&'static str],
     ) -> Self {
-        let engine = Engine::new(None).expect("engine");
         let client = Self {
-            engine,
-            user,
-            session,
             codecs,
-            seen: Vec::new(),
+            ..Self::idle(user, session)
         };
         client.connect(1, server, room);
         client
     }
 
+    fn idle(user: &'static str, session: &'static str) -> Self {
+        Self {
+            engine: Engine::new(None).expect("engine"),
+            user,
+            session,
+            codecs: &["H264"],
+            seen: Vec::new(),
+        }
+    }
+
     fn connect(&self, connection: u32, server: SocketAddr, room: &Room) {
+        self.command(self.connect_command(connection, server, room));
+    }
+
+    fn connect_command(&self, connection: u32, server: SocketAddr, room: &Room) -> Value {
         let (user, session) = (self.user, self.session);
         let codecs: Vec<Value> = self
             .codecs
@@ -502,7 +514,7 @@ impl Client {
             .filter(|_| room.video)
             .map(|name| json!({"name": name, "encode": true, "decode": true}))
             .collect();
-        self.command(json!({
+        json!({
             "type": "connect",
             "connection": connection,
             "kind": room.connection,
@@ -515,7 +527,7 @@ impl Client {
             "stage": room.stage,
             "video_codecs": codecs,
             "screen_connection": connection + SCREEN_LANE,
-        }));
+        })
     }
 
     fn command(&self, command: Value) {

@@ -28,6 +28,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/move_to_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/stage_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/stream_items.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/verification_item.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/volume_items.dart';
 import 'package:fluxer_app/features/voice/providers/call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
@@ -367,6 +368,20 @@ List<Widget> buildVoiceParticipantMenuItems(
       includeNickname: true,
       includeModerationActions: false,
     );
+  }
+  if (!isSelf) {
+    final Widget? verification = voiceVerificationItem(
+      l10n,
+      ref,
+      hostContext: hostContext,
+      close: close,
+      userId: userId,
+      connectionId: connectionId,
+      displayName: userState.displayName,
+    );
+    if (verification != null) {
+      auxiliary.add(verification);
+    }
   }
   if (!isSelf && !isBot) {
     final Widget? invite = buildInviteToCommunityItem(scope);

@@ -133,6 +133,10 @@ impl Ready {
         })
     }
 
+    pub fn negotiates_limits(&self) -> bool {
+        self.qos_limits.is_some()
+    }
+
     pub fn qos(&self) -> VoiceQosNegotiation {
         self.qos_limits
             .map_or(VoiceQosNegotiation::Legacy, |version| {

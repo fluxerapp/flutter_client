@@ -14,6 +14,7 @@ import 'package:fluxer_app/features/voice/providers/channel_participants_provide
 import 'package:fluxer_app/features/voice/providers/pip_providers.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/providers/stream_viewers_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -220,7 +221,13 @@ class _PipDesktopContent extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    if (!isScreenShare)
+                    if (isScreenShare)
+                      _PipViewers(
+                        connectionId: parseVoiceParticipantTileId(
+                          tileId,
+                        )!.identity,
+                      )
+                    else
                       FluxerButton.desktop(
                         icon: PhosphorIconsFill.phoneX,
                         semanticLabel: l10n.voiceControlDisconnect,
@@ -242,6 +249,51 @@ class _PipDesktopContent extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _PipViewers extends ConsumerWidget {
+  const _PipViewers({required this.connectionId});
+
+  static const Color _kColor = Color(0xB8FFFFFF);
+  static const double _kIconSize = 14;
+  static const double _kGap = 3;
+
+  final String connectionId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final StreamViewers viewers = ref.watch(
+      streamViewersProvider(connectionId),
+    );
+    if (viewers.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Semantics(
+      label: FluxerLocalizations.of(
+        context,
+      ).voiceStreamViewersCount(viewers.count),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: _kGap,
+        children: <Widget>[
+          const PhosphorIcon(
+            PhosphorIconsFill.eye,
+            size: _kIconSize,
+            color: _kColor,
+          ),
+          Text(
+            '${viewers.count}',
+            style: context.textStyles.bodyMedium.copyWith(
+              color: _kColor,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

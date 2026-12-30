@@ -15,4 +15,16 @@ void main() {
     container.read(fluxerAuthTokenProvider.notifier).setToken('token-b');
     expect(container.read(currentAuthSessionIdHashProvider), isNull);
   });
+
+  test('a new token clears the static session id', () {
+    final ProviderContainer container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    container.read(fluxerAuthTokenProvider.notifier).setToken('token-a');
+    container.read(staticClientSessionIdProvider.notifier).update('device');
+    expect(container.read(staticClientSessionIdProvider), 'device');
+
+    container.read(fluxerAuthTokenProvider.notifier).setToken('token-b');
+    expect(container.read(staticClientSessionIdProvider), isNull);
+  });
 }

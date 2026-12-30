@@ -7,9 +7,11 @@ import 'package:fluxer_voice_native/src/codec.dart';
 import 'package:fluxer_voice_native/src/direct.dart';
 import 'package:fluxer_voice_native/src/event.dart';
 import 'package:fluxer_voice_native/src/host.dart';
+import 'package:fluxer_voice_native/src/identity.dart';
 import 'package:fluxer_voice_native/src/input_level.dart';
 import 'package:fluxer_voice_native/src/microphone.dart';
 import 'package:fluxer_voice_native/src/participant.dart';
+import 'package:fluxer_voice_native/src/quality.dart';
 import 'package:fluxer_voice_native/src/want.dart';
 
 abstract interface class EngineCallObserver {
@@ -24,6 +26,12 @@ abstract interface class EngineCallObserver {
   void onClosed(EngineCloseReason reason);
 
   void onAudioFault(EngineAudioFault fault);
+
+  void onCameraEncodeFailed();
+
+  void onQualityNotice(EngineQualityNotice notice);
+
+  void onIdentity(EngineIdentity identity);
 
   void onParticipantJoined(
     EngineParticipant participant, {
@@ -66,7 +74,7 @@ class EngineCall extends ChangeNotifier {
   bool _everConnected = false;
   bool _closed = false;
   String? _privacyCode;
-  int? _roundTripMs;
+  EngineCallQuality _quality = const EngineCallQuality();
   EngineDirect? _direct;
   EngineDirectConsent? _directConsent;
   bool _isTalkingWhileMuted = false;
@@ -93,7 +101,7 @@ class EngineCall extends ChangeNotifier {
 
   String? get privacyCode => _privacyCode;
 
-  int? get roundTripMs => _roundTripMs;
+  EngineCallQuality get quality => _quality;
 
   EngineVideoEncoder? get cameraEncoder => _cameraEncoder;
 
@@ -262,6 +270,20 @@ class EngineCall extends ChangeNotifier {
     await _client.stopCapture(connection);
   }
 
+  Future<String?> verificationCode(EngineParticipant peer) async {
+    final String? publicKey = local.publicKey;
+    final String? peerPublicKey = peer.publicKey;
+    if (_closed || publicKey == null || peerPublicKey == null) {
+      return null;
+    }
+    return _client.verificationCode(
+      userId: local.userId,
+      publicKey: publicKey,
+      peerUserId: peer.userId,
+      peerPublicKey: peerPublicKey,
+    );
+  }
+
   void setInputDevice(
     String? label, {
     EngineInputChannels channels = EngineInputChannels.firstTwo,
@@ -306,7 +328,9 @@ class EngineCall extends ChangeNotifier {
         final EngineParticipant? participant = _remote.remove(event.sessionId);
         _speaking.remove(event.sessionId);
         if (participant != null) {
-          participant.camera = null;
+          participant
+            ..camera = null
+            ..publicKey = null;
           notifyListeners();
           _observer.onParticipantLeft(participant);
         }
@@ -330,20 +354,41 @@ class EngineCall extends ChangeNotifier {
         notifyListeners();
       case final EngineEncryptedEvent event:
         _privacyCode = event.code;
+        notifyListeners();
+      case final EngineLocalIdentityEvent event:
+        local.publicKey = event.identity.publicKey;
+        notifyListeners();
+        _observer.onIdentity(event.identity);
+      case final EnginePeerIdentityEvent event:
+        participant(
+          userId: event.userId,
+          sessionId: event.sessionId,
+        ).publicKey = event.publicKey;
+        notifyListeners();
+      case final EngineVideoStatusEvent event:
+        _remote[event.sessionId]?.camera?.status = event.status;
+      case EngineEncodeFailedEvent():
+        if (_cameraOn) {
+          _observer.onCameraEncodeFailed();
+        }
+      case final EngineQualityEvent event:
+        _observer.onQualityNotice(event.notice);
       case final EngineVideoEncoderEvent event:
         _cameraEncoder = _cameraOn ? event.encoder : null;
       case final EngineDirectEvent event:
         _onDirect(event.direct);
       case final EngineStatsEvent event:
-        _roundTripMs = event.roundTripMs;
+        _quality = event.quality;
       case final EngineAudioFaultEvent event:
         _observer.onAudioFault(event.fault);
       case final EngineParticipantVideoEvent event:
         _onVideo(event);
       case EngineCaptureEndedEvent() ||
+          EngineFramerateLoweredEvent() ||
           EngineViewSizeEvent() ||
           EngineInputChannelsEvent() ||
-          EngineSoundEndedEvent():
+          EngineSoundEndedEvent() ||
+          EngineVerificationCodeEvent():
         break;
     }
   }

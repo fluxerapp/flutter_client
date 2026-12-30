@@ -141,12 +141,130 @@ void main() {
     expect(observer.log, isEmpty);
   });
 
-  test('keeps the privacy code and round trip', () {
+  test('keeps the privacy code and the call quality', () {
+    int changes = 0;
+    call.addListener(() => changes++);
     backend
       ..emit('encrypted', <String, Object?>{'code': '12345 67890'})
-      ..emit('stats', <String, Object?>{'rtt_ms': 12});
+      ..emit('stats', <String, Object?>{
+        'rtt_ms': 12,
+        'packet_loss': 1.5,
+        'audio_dropouts': 0,
+        'audio_delay_ms': 95,
+        'video': <String, Object?>{
+          'freezes': 2,
+          'delay_us': 1000000,
+          'squared_delay': 40000000000.0,
+        },
+      });
     expect(call.privacyCode, '12345 67890');
-    expect(call.roundTripMs, 12);
+    expect(changes, 1);
+    final EngineCallQuality quality = call.quality;
+    expect(quality.roundTripMs, 12);
+    expect(quality.packetLoss, 1.5);
+    expect(quality.audioDropouts, 0);
+    expect(quality.audioDelayMs, 95);
+    expect(quality.video?.freezes, 2);
+    expect(quality.video?.framerate, 25);
+    backend
+      ..emit('encrypted', <String, Object?>{'code': null})
+      ..emit('stats', <String, Object?>{'rtt_ms': null, 'video': null});
+    expect(call.privacyCode, isNull);
+    expect(call.quality, const EngineCallQuality());
+  });
+
+  test('keeps the keys people are verified with', () async {
+    join('10', 'phone');
+    expect(await call.verificationCode(call.remote['phone']!), isNull);
+    backend
+      ..emit('local_identity', <String, Object?>{
+        'public_key': 'own',
+        'signature': 'signed',
+      })
+      ..emit('peer_identity', <String, Object?>{
+        'user_id': '10',
+        'session_id': 'phone',
+        'public_key': 'theirs',
+      });
+    expect(observer.log, contains('identity:own'));
+    final EngineParticipant person = call.remote['phone']!;
+    expect(person.publicKey, 'theirs');
+    final Future<String?> code = call.verificationCode(person);
+    final Map<String, Object?> asked = backend
+        .sent('compare_identities')
+        .single;
+    expect(asked['user_id'], '3');
+    expect(asked['public_key'], 'own');
+    expect(asked['peer_user_id'], '10');
+    expect(asked['peer_public_key'], 'theirs');
+    backend.emit('verification_code', <String, Object?>{
+      'request': asked['request'],
+      'code': '12345 67890',
+    });
+    expect(await code, '12345 67890');
+    backend.emit('participant_left', <String, Object?>{'session_id': 'phone'});
+    expect(person.publicKey, isNull);
+  });
+
+  test('keeps a key that arrives before the member does', () {
+    backend.emit('peer_identity', <String, Object?>{
+      'user_id': '10',
+      'session_id': 'phone',
+      'public_key': 'theirs',
+    });
+    expect(call.remote, isEmpty);
+    join('10', 'phone');
+    expect(call.remote['phone']!.publicKey, 'theirs');
+  });
+
+  test('only sends a saved identity when there is one', () {
+    expect(backend.sent('connect').single, isNot(contains('identity')));
+    client.connect(
+      const EngineGrant(
+        kind: EngineConnectionKind.voice,
+        endpoint: 'wss://voice.example.com',
+        token: 'token',
+        serverId: '1',
+        channelId: '2',
+        userId: '3',
+        sessionId: 'self',
+        identity: EngineSavedIdentity(privateKey: 'key', sessionId: 'device'),
+      ),
+    );
+    expect(backend.sent('connect').last['identity'], <String, Object?>{
+      'private_key': 'key',
+      'session_id': 'device',
+    });
+  });
+
+  test('tells how the video of a member is doing', () {
+    backend
+      ..emit('participant_joined', <String, Object?>{
+        'user_id': '10',
+        'session_id': 'phone',
+        'existing': true,
+      })
+      ..emit('participant_video', <String, Object?>{
+        'user_id': '10',
+        'session_id': 'phone',
+        'active': true,
+      })
+      ..emit('participant_video_status', <String, Object?>{
+        'user_id': '10',
+        'session_id': 'phone',
+        'status': 'undecodable',
+      });
+    expect(
+      call.remote['phone']?.camera?.status,
+      EngineVideoStatus.undecodable,
+    );
+  });
+
+  test('passes on why the quality changed', () {
+    backend
+      ..emit('quality', <String, Object?>{'notice': 'node_busy'})
+      ..emit('encode_failed');
+    expect(observer.log, <String>['quality:nodeBusy']);
   });
 
   test('reports audio faults', () {

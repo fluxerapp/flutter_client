@@ -87,6 +87,8 @@ abstract interface class VoiceTransport implements VoiceMediaRoom, Listenable {
 
   Future<int?> roundTripMs();
 
+  EngineCallQuality? get quality;
+
   EngineVideoEncoder? get cameraEncoder;
 
   EngineVideoEncoder? get screenEncoder;

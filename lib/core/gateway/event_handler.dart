@@ -96,6 +96,7 @@ class GatewayEventHandler {
     this.onRelationshipsChanged,
     this.onAuthSessionChange,
     this.onAuthSessionIdHashChanged,
+    this.onStaticClientSessionId,
     this.onConnectionsUpdate,
     this.onWebauthnCredentialsUpdate,
     this.onUserSettingsHydrate,
@@ -291,6 +292,8 @@ class GatewayEventHandler {
   final AuthSessionChangeCallback? onAuthSessionChange;
 
   final void Function(String? idHash)? onAuthSessionIdHashChanged;
+
+  final void Function(String? sessionId)? onStaticClientSessionId;
 
   final ConnectionsUpdateCallback? onConnectionsUpdate;
 

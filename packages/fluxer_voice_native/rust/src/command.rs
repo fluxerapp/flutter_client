@@ -55,6 +55,12 @@ impl From<AudioSourceName> for AudioSource {
 }
 
 #[derive(Clone, Deserialize)]
+pub struct SavedIdentity {
+    pub private_key: Zeroizing<String>,
+    pub session_id: String,
+}
+
+#[derive(Clone, Deserialize)]
 pub struct ConnectRequest {
     pub connection: ConnectionHandle,
     pub kind: ConnectionKind,
@@ -74,6 +80,8 @@ pub struct ConnectRequest {
     pub video_codecs: Vec<CodecSupport>,
     #[serde(default)]
     pub screen_encoder: EncoderPreference,
+    #[serde(default)]
+    pub identity: Option<SavedIdentity>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
@@ -242,6 +250,13 @@ pub enum Command {
     },
     StopSound {
         sound: SoundId,
+    },
+    CompareIdentities {
+        request: u64,
+        user_id: String,
+        public_key: String,
+        peer_user_id: String,
+        peer_public_key: String,
     },
     SetReceiveOnly {
         connection: ConnectionHandle,

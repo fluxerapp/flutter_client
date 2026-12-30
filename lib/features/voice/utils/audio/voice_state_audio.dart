@@ -26,5 +26,8 @@ VoiceState voiceStateWithLocalAudio(
     suppress: voice.suppress,
     isMobile: voice.isMobile,
     e2eeCapable: voice.e2eeCapable,
+    p2p: voice.p2p,
+    fluxerVoice: voice.fluxerVoice,
+    viewerStreamKeys: voice.viewerStreamKeys,
   );
 }

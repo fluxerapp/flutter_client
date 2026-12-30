@@ -10,6 +10,7 @@ use fluxer_voice_client_core::{
     AudioSource, ClientSession, MediaSession, Micros, PeerConnection, PlayoutStream,
 };
 
+use super::call_stats::PlayingStream;
 use super::hub::AudioHub;
 use crate::command::ConnectionHandle;
 
@@ -348,6 +349,22 @@ impl Playout {
         for frame in self.spent.drain(..) {
             session.recycle_frame(frame);
         }
+    }
+
+    pub fn playing(&self) -> Vec<PlayingStream> {
+        self.remotes
+            .iter()
+            .filter_map(|(key, remote)| {
+                let id = remote.stream?;
+                let quality = self.hub.playout_quality(id)?;
+                Some(PlayingStream {
+                    id,
+                    key: *key,
+                    stats: quality.stats,
+                    latency: quality.latency,
+                })
+            })
+            .collect()
     }
 
     pub fn report(&self, session: &mut ClientSession, now: Micros) {

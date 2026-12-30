@@ -2,6 +2,7 @@ import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
+import 'package:fluxer_app/features/voice/domain/screen_share_cursor.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -190,6 +191,14 @@ class VoiceSettings extends _$VoiceSettings {
 
   Future<void> setScreenShareEncoder(EngineEncoderPreference value) async {
     _update(state.copyWith(screenShareEncoder: value));
+  }
+
+  Future<void> setScreenShareCursor(ScreenShareCursor value) async {
+    _update(state.copyWith(screenShareCursor: value));
+  }
+
+  Future<void> setWarnAboutSoftwareEncoder({required bool value}) async {
+    _update(state.copyWith(warnAboutSoftwareEncoder: value));
   }
 
   Future<void> setSuppressNewDeviceAlerts({required bool value}) async {

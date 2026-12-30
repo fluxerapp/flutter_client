@@ -35,6 +35,7 @@ use super::outbox::{DaveSent, Outbox};
 use super::payload::{
     self, Client, Clients, Description, NamedCodecs, PrepareEpoch, Speaking, Transition, Video,
 };
+use super::quality::Quality;
 use super::ready::{self, Ready};
 use super::recovery::Recovery;
 use super::roster::{self, Roster, SPEAKING_PRIORITY, SPEAKING_SOUNDSHARE, SPEAKING_VOICE};
@@ -178,6 +179,7 @@ pub struct Session {
     close_reason_due: Option<Instant>,
     silence: Silence,
     keys: Keys,
+    quality: Quality,
     known: BTreeMap<PeerConnection, PerTrack<bool>>,
     returned: Vec<(PeerConnection, PerTrack<bool>)>,
     listing_due: Option<Instant>,
@@ -241,6 +243,7 @@ impl Session {
             close_reason_due: None,
             silence: Silence::new(deafened),
             keys: Keys::default(),
+            quality: Quality::default(),
             known: BTreeMap::new(),
             returned: Vec::new(),
             listing_due: None,
@@ -401,6 +404,7 @@ impl Session {
         }
         self.silence.restart();
         self.keys.restart();
+        self.quality.restart();
         self.direct.restart(direct_claim(&self.request));
     }
 
@@ -644,6 +648,14 @@ impl Session {
             }
             VoiceOpcode::MediaLimits => {
                 if let (Ok(limits), Some(ready)) = (MediaLimits::from_value(&d), &self.ready) {
+                    if ready.negotiates_limits()
+                        && let Some(notice) = self.quality.observe(&limits)
+                    {
+                        self.events.post(Event::Quality {
+                            connection: self.request.connection,
+                            notice,
+                        });
+                    }
                     self.media
                         .send(MediaCommand::Limits(Box::new(ready.limits(&limits))));
                 }
@@ -810,6 +822,21 @@ impl Session {
             let earliest = self.codecs_sent.map(|sent| sent + CODEC_UPDATE_INTERVAL);
             let now = Instant::now();
             self.codecs_due = Some(earliest.map_or(now, |earliest| earliest.max(now)));
+            match direction {
+                Direction::Decode => self.media.send(MediaCommand::Undecodable(codec)),
+                Direction::Encode if !self.codecs.encodes_any() => self.report_encode_failure(),
+                Direction::Encode => {}
+            }
+        }
+    }
+
+    fn report_encode_failure(&self) {
+        for track in TRACKS {
+            if *self.published.get(track)
+                && let Some(connection) = self.handle_of(track)
+            {
+                self.events.post(Event::EncodeFailed { connection });
+            }
         }
     }
 

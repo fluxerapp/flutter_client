@@ -73,6 +73,7 @@ import 'package:fluxer_app/features/shell/providers/user/current_user_private_pr
 import 'package:fluxer_app/features/soundboard/services/gateway.dart';
 import 'package:fluxer_app/features/threads/providers/thread_member_list_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
+import 'package:fluxer_app/features/voice/providers/afk_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
@@ -496,6 +497,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
           ref
               .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
               .handleReady();
+          ref
+              .read(afkChannelsProvider(readAccountUserId(ref)).notifier)
+              .replaceAll(guilds);
         }),
     onStageGuildCreate: (guild) => ifMounted(() {
       ref
@@ -504,6 +508,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref
           .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
           .handleGuildCreate(guild.guild.id);
+      ref
+          .read(afkChannelsProvider(readAccountUserId(ref)).notifier)
+          .update(guild.guild);
       final StageWatches watches = ref.read(stageWatchesProvider.notifier);
       scheduleMicrotask(() => watches.resendGuild(guild.guild.id));
     }),
@@ -511,6 +518,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref
           .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
           .handleGuildUpdate(guild);
+      ref
+          .read(afkChannelsProvider(readAccountUserId(ref)).notifier)
+          .update(guild);
     }),
     onStageGuildDelete: (guildId) => ifMounted(() {
       ref
@@ -519,6 +529,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref
           .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
           .handleGuildDelete(guildId);
+      ref
+          .read(afkChannelsProvider(readAccountUserId(ref)).notifier)
+          .remove(guildId);
     }),
     onStageChannelDelete: (channelId) => ifMounted(() {
       ref
@@ -825,6 +838,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     }),
     onAuthSessionIdHashChanged: (idHash) => ifMounted(() {
       ref.read(currentAuthSessionIdHashProvider.notifier).update(idHash);
+    }),
+    onStaticClientSessionId: (sessionId) => ifMounted(() {
+      ref.read(staticClientSessionIdProvider.notifier).update(sessionId);
     }),
     onConnectionsUpdate: (connections) => ifMounted(() {
       ref

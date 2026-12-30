@@ -39325,6 +39325,462 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Entrance sounds are not enabled on this instance.'**
   String get joinSoundDisabled;
+
+  /// Screen reader label of the eye badge on a screen share tile. {count} is how many people are watching.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 watching} other{{count} watching}}'**
+  String voiceStreamViewersCount(int count);
+
+  /// Name of the list of people watching a screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Spectators'**
+  String get voiceStreamSpectators;
+
+  /// Header of the list of people watching a screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Spectators - {count}'**
+  String voiceStreamSpectatorsHeader(int count);
+
+  /// Screen reader label of a person in the list of people watching a screen share. Activating it opens their profile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile for {displayName}'**
+  String voiceStreamSpectatorOpenProfile(String displayName);
+
+  /// Screen reader note for a person who is watching a screen share on a phone.
+  ///
+  /// In en, this message translates to:
+  /// **'On a phone'**
+  String get voiceStreamSpectatorOnPhone;
+
+  /// Screen reader name of the tabs in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connection details'**
+  String get voiceDetailsTabs;
+
+  /// Tab in the voice connection details with ping, packet loss and other call statistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get voiceDetailsConnection;
+
+  /// Tab in the voice connection details with the encryption state and privacy code.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get voiceDetailsPrivacy;
+
+  /// Button in a call that opens the voice connection details, and the title of the sheet it opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection stats'**
+  String get voiceDetailsOpen;
+
+  /// State line in the Privacy tab when the call is encrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encrypted'**
+  String get voicePrivacyEncrypted;
+
+  /// State line in the Privacy tab while the call is not encrypted yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting up encryption'**
+  String get voicePrivacySettingUp;
+
+  /// Label above the code that people in a call compare to check that nobody listens in.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy code'**
+  String get voicePrivacyCode;
+
+  /// Hint below the privacy code of a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the call sees the same code.'**
+  String get voicePrivacyCodeHint;
+
+  /// Hint shown instead of the privacy code while encryption is being set up.
+  ///
+  /// In en, this message translates to:
+  /// **'Your privacy code shows up here once encryption is set up.'**
+  String get voicePrivacyCodeWaiting;
+
+  /// Button that copies the privacy code of a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get voicePrivacyCopyCode;
+
+  /// Heading of the list of screen shares and their privacy codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Streams'**
+  String get voicePrivacyStreams;
+
+  /// Shown for a screen share whose encryption is being set up.
+  ///
+  /// In en, this message translates to:
+  /// **'Securing stream'**
+  String get voicePrivacyStreamSecuring;
+
+  /// Shown instead of the privacy code of a screen share that you are not watching.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch to see the code'**
+  String get voicePrivacyStreamNotWatched;
+
+  /// Shown instead of the privacy code of your own screen share while nobody watches it.
+  ///
+  /// In en, this message translates to:
+  /// **'No viewers yet'**
+  String get voicePrivacyStreamNoViewers;
+
+  /// Note below the list of screen shares in the Privacy tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview images aren\'t end-to-end encrypted.'**
+  String get voicePrivacyPreviewsNote;
+
+  /// Heading of the list of other people in the call in the Privacy tab. Each row has a Verify button.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get voicePrivacyPeople;
+
+  /// Name shown for someone in the call whose real name is not known yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Call member'**
+  String get voicePrivacyCallMember;
+
+  /// Button next to a person in the Privacy tab. Opens the window with the code to compare.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get voiceVerifyAction;
+
+  /// Shown with a check mark once you have verified a person in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get voiceVerified;
+
+  /// Menu item, profile button and window title for comparing a code with someone in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify encryption'**
+  String get voiceVerifyEncryption;
+
+  /// First line of the verification window.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare these numbers with {name}.'**
+  String voiceVerifyCompare(String name);
+
+  /// Button that saves that the numbers match.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as verified'**
+  String get voiceVerifyMark;
+
+  /// Note below the code. A saved identity is a setting under Privacy, Voice encryption.
+  ///
+  /// In en, this message translates to:
+  /// **'The code changes every call unless you both use a saved identity.'**
+  String get voiceVerifyRotationNote;
+
+  /// Note after verifying someone while this device could not save its own identity to the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified for this call only.'**
+  String get voiceVerifyOnlyThisCall;
+
+  /// Error shown when saving a verified person fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save this verification. Try again.'**
+  String get voiceVerifyFailed;
+
+  /// Section title in the privacy settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice encryption'**
+  String get privacyVoiceEncryptionTitle;
+
+  /// Switch in the privacy settings. When on, this device keeps one encryption identity for all calls.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a saved identity on this device'**
+  String get privacySavedIdentityLabel;
+
+  /// Description of the saved identity switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps your verification codes the same between calls. This device\'s public key is stored with {productName}.'**
+  String privacySavedIdentityDescription(String productName);
+
+  /// Label of the average round trip time in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Average ping'**
+  String get voiceStatsAveragePing;
+
+  /// Label of the share of incoming audio that was lost in the last second.
+  ///
+  /// In en, this message translates to:
+  /// **'Packet loss'**
+  String get voiceStatsPacketLoss;
+
+  /// Label of the voice server region in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get voiceStatsRegion;
+
+  /// Label of the estimated time from someone speaking to you hearing it.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio delay'**
+  String get voiceStatsAudioDelay;
+
+  /// Label of the share of audio that had to be filled in because it was missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio dropouts'**
+  String get voiceStatsAudioDropouts;
+
+  /// Label of how often received video froze during the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Video freezes'**
+  String get voiceStatsVideoFreezes;
+
+  /// Label of the frame rate of received video.
+  ///
+  /// In en, this message translates to:
+  /// **'Video frame rate'**
+  String get voiceStatsVideoFramerate;
+
+  /// Frame rate of video, in frames per second.
+  ///
+  /// In en, this message translates to:
+  /// **'{framerate} FPS'**
+  String voiceStatsFramerate(int framerate);
+
+  /// A percentage in the voice connection details, already formatted with one decimal.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String voiceStatsPercent(String percent);
+
+  /// Shown when a value in the voice connection details is unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get voiceStatsUnavailable;
+
+  /// Screen reader name of the ping graph in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency graph'**
+  String get voiceStatsPingGraph;
+
+  /// Shown in the ping graph before the first measurement.
+  ///
+  /// In en, this message translates to:
+  /// **'No ping data yet'**
+  String get voiceStatsPingGraphEmpty;
+
+  /// Shown over a camera or screen share that the voice server paused to save bandwidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Video paused to keep the call smooth'**
+  String get voiceVideoPaused;
+
+  /// Shown over a camera or screen share that this device cannot decode.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t play this video on your device. Switching to a format that works.'**
+  String get voiceVideoUndecodable;
+
+  /// Screen reader label of the spinner on a camera or screen share whose picture stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Video is frozen'**
+  String get voiceVideoFrozen;
+
+  /// Screen reader label of the hourglass shown until the first picture of a screen share arrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stream'**
+  String get voiceVideoOpening;
+
+  /// Title of the dialog shown when a screen share stopped on its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share ended'**
+  String get voiceShareEndedTitle;
+
+  /// Body of the dialog shown when the shared window or screen went away.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen share source stopped sending video, so your screen share was stopped.'**
+  String get voiceShareEndedDescription;
+
+  /// Error toast when a screen share stops because of the video encoder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share stopped because your computer couldn\'t encode it. Try sharing again.'**
+  String get voiceShareEndedEncodeFailed;
+
+  /// Error toast when the voice server has no room for a screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share stopped because this call can\'t take more video right now. Try again in a few minutes.'**
+  String get voiceShareEndedCallFull;
+
+  /// Error toast when encryption of a screen share fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share stopped because it couldn\'t be encrypted. Try sharing again.'**
+  String get voiceShareEndedNotSecured;
+
+  /// Error toast when a screen share loses its connection for good.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share stopped and couldn\'t restart. Try sharing again.'**
+  String get voiceShareEndedFailed;
+
+  /// Error toast when the camera stops because of the video encoder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your camera turned off because your computer couldn\'t encode its video. Try turning it on again.'**
+  String get voiceCameraEncodeFailed;
+
+  /// Error toast on phones and tablets when a screen share stops because of the video encoder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share stopped because your device couldn\'t encode it. Try sharing again.'**
+  String get voiceShareEndedEncodeFailedPhone;
+
+  /// Error toast on phones and tablets when the camera stops because of the video encoder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your camera turned off because your device couldn\'t encode its video. Try turning it on again.'**
+  String get voiceCameraEncodeFailedPhone;
+
+  /// Error toast when encryption of a watched screen share fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t secure this stream. Try watching again.'**
+  String get voiceWatchNotSecured;
+
+  /// Error toast when the connection to a watched screen share is lost for good.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t keep this stream playing. Try watching again.'**
+  String get voiceWatchFailed;
+
+  /// Shown in the screen share settings while the frame rate is reduced because the computer or network is too slow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowered to {framerate} FPS to keep up'**
+  String voiceShareFramerateLowered(int framerate);
+
+  /// Notice bar when the video quality of a call is lowered.
+  ///
+  /// In en, this message translates to:
+  /// **'Your stream quality changed to match your plan.'**
+  String get voiceQualityEntitlement;
+
+  /// Notice bar when the video quality of a call is lowered.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality is limited by this channel\'s settings.'**
+  String get voiceQualityChannel;
+
+  /// Notice bar when the video quality of a call is lowered.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality is limited by this community\'s settings.'**
+  String get voiceQualityCommunity;
+
+  /// Notice bar when the video quality of a call is lowered.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality for this call is limited by {productName} staff.'**
+  String voiceQualityStaff(String productName);
+
+  /// Notice bar when the video quality of a call is lowered.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName}\'s voice service is busy, so quality is lowered for now.'**
+  String voiceQualityNodeBusy(String productName);
+
+  /// Notice bar when the voice server stopped a video that was larger than allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your video went over its quality limit and has been paused.'**
+  String get voiceQualityOverLimit;
+
+  /// Notice bar when the video quality of a call is no longer lowered.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality is back to normal.'**
+  String get voiceQualityRestored;
+
+  /// Banner on phones and tablets when a screen share is encoded in software. {codec} is a video codec name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device can\'t use its video hardware for this screen share ({codec}). Quality may be lower and the battery may drain faster.'**
+  String voiceSoftwareEncoderPhone(String codec);
+
+  /// Notice bar when a screen share could not use the graphics card for encoding.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share is using software encoding ({codec}). Quality may be reduced and CPU usage increased. Your GPU may not support hardware encoding for this codec.'**
+  String voiceSoftwareEncoder(String codec);
+
+  /// Toast on Windows when the window you share gets minimized.
+  ///
+  /// In en, this message translates to:
+  /// **'The window you\'re sharing is minimized. Restore it so others can see it.'**
+  String get voiceShareWindowMinimized;
+
+  /// Setting for whether the mouse pointer is visible in your screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Show cursor'**
+  String get screenShareCursor;
+
+  /// Description of the setting for the mouse pointer in screen shares.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic shows the cursor when you share a screen and hides it when you share a window. Pick Never if a game\'s own cursor disappears while you share it.'**
+  String get screenShareCursorDescription;
+
+  /// Option that shows the mouse pointer for screens and hides it for windows.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get screenShareCursorAutomatic;
+
+  /// Option that always shows the mouse pointer in screen shares.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get screenShareCursorAlways;
+
+  /// Option that never shows the mouse pointer in screen shares.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get screenShareCursorNever;
 }
 
 class _FluxerLocalizationsDelegate

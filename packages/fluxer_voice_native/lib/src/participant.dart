@@ -20,6 +20,17 @@ class EngineParticipant extends ChangeNotifier {
     }
   }
 
+  String? _publicKey;
+
+  String? get publicKey => _publicKey;
+
+  set publicKey(String? publicKey) {
+    if (publicKey != _publicKey) {
+      _publicKey = publicKey;
+      notifyListeners();
+    }
+  }
+
   EngineVideo? _camera;
 
   EngineVideo? get camera => _camera;

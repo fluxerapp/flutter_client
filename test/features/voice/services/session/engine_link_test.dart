@@ -14,19 +14,25 @@ import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
+import 'package:fluxer_app/features/voice/domain/call_privacy.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/providers/call_notices_provider.dart';
+import 'package:fluxer_app/features/voice/providers/call_privacy_provider.dart';
 import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
 import 'package:fluxer_app/features/voice/providers/direct_connection_provider.dart';
 import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
 import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/priority_speaker_provider.dart';
+import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/features/voice/utils/connection/transport_recovery.dart';
+import 'package:fluxer_app/l10n/app_locale_provider.dart';
 import 'package:fluxer_dart/constants.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_dart/models/channel_response.dart';
@@ -36,6 +42,7 @@ import 'package:fluxer_voice_native/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/open_test_database.dart';
+import '../../../../helpers/test_l10n.dart';
 
 class _Gateway extends Fake implements GatewayConnection {
   final List<String> streams = <String>[];
@@ -139,6 +146,7 @@ void main() {
       overrides: [
         gatewayConnectionProvider.overrideWithValue(gateway),
         fluxerSfxProvider.overrideWithValue(sfx),
+        appLocalizationsProvider.overrideWithValue(testL10n),
         fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
         voiceSessionProvider.overrideWith(_Session.new),
         channelPermissionCacheProvider.overrideWith2(
@@ -442,6 +450,126 @@ void main() {
     member('11', 'b');
     await pumpEventQueue();
     expect(sfx.played, contains(FluxerSfxClip.userJoin));
+  });
+
+  Iterable<String> toasts() => <String>[
+    for (final ToastEntry entry in container.read(toastProvider))
+      if (entry.isVisible) entry.toast.message,
+  ];
+
+  group('notices', () {
+    void voice(String user, String connection, {List<String>? watches}) =>
+        container
+            .read(voiceStatesMapProvider('3').notifier)
+            .update(
+              VoiceState(
+                userId: user,
+                guildId: '1',
+                channelId: '2',
+                connectionId: connection,
+                selfStream: user == '10',
+                viewerStreamKeys: watches ?? const <String>[],
+              ),
+            );
+
+    Future<void> watchStream() async {
+      open();
+      container.listen(callPrivacyProvider, (_, _) {});
+      await join();
+      state('connected');
+      member('10', 'a');
+      voice('3', 'self');
+      voice('10', 'a');
+      container
+          .read(voiceScreenShareWatchTileProvider.notifier)
+          .watch('a|screen');
+      session
+        ..updateViewerStreamKeys(<String>['1:2:a'])
+        ..handleStreamServerUpdate(
+          const StreamServerUpdateEvent(
+            streamKey: 'guild:1:2:10',
+            token: 'stream',
+            endpoint: 'wss://stream.example.com',
+          ),
+        );
+      await pumpEventQueue();
+    }
+
+    test('a stream that cannot be secured is no longer watched', () async {
+      await watchStream();
+      backend.emit('state', <String, Object?>{
+        'connection': 2,
+        'state': 'closed',
+        'reason': 'encryption_unsupported',
+      });
+      expect(toasts(), <String>[testL10n.voiceWatchNotSecured]);
+      expect(container.read(voiceScreenShareWatchTileProvider), isEmpty);
+    });
+
+    test('the call and each watched stream have a privacy code', () async {
+      await watchStream();
+      CallPrivacy privacy() => container.read(callPrivacyProvider)!;
+      expect(privacy().code, isNull);
+      expect(privacy().streams.single.state, StreamPrivacyState.securing);
+      backend
+        ..emit('encrypted', <String, Object?>{'code': '11111 22222'})
+        ..emit('encrypted', <String, Object?>{
+          'connection': 2,
+          'code': '33333 44444',
+        });
+      expect(privacy().code, '11111 22222');
+      expect(privacy().streams.single.code, '33333 44444');
+      expect(privacy().sharesPreviews, isTrue);
+      session.updateViewerStreamKeys(const <String>[]);
+      expect(privacy().streams.single.state, StreamPrivacyState.notWatched);
+      backend.emit('encrypted', <String, Object?>{'code': null});
+      expect(privacy().code, isNull);
+    });
+
+    test(
+      'lowered quality is shown until it is back or the call ends',
+      () async {
+        open();
+        await join();
+        state('connected');
+        EngineQualityNotice? shown() =>
+            container.read(callNoticesProvider).quality;
+        backend.emit('quality', <String, Object?>{'notice': 'channel'});
+        expect(shown(), EngineQualityNotice.channel);
+        container.read(callNoticesProvider.notifier).dismissQuality();
+        expect(shown(), isNull);
+        backend.emit('quality', <String, Object?>{'notice': 'node_busy'});
+        await session.leaveVoice();
+        expect(shown(), isNull);
+      },
+    );
+
+    test('the region and the quality of the call are known', () async {
+      open();
+      expect(
+        await session.connectToVoiceChannel(guildId: '1', channelId: '2'),
+        isTrue,
+      );
+      session.handleVoiceServerFluxerUpdate(
+        const VoiceServerFluxerUpdateEvent(
+          token: 'token',
+          endpoint: 'wss://voice.example.com',
+          connectionId: 'self',
+          guildId: '1',
+          channelId: '2',
+          regionId: 'us-east',
+        ),
+      );
+      await pumpEventQueue();
+      state('connected');
+      backend.emit('stats', <String, Object?>{
+        'rtt_ms': 40,
+        'packet_loss': 0.5,
+      });
+      expect(session.current.engine?.region, 'us-east');
+      expect(session.current.engine?.quality.packetLoss, 0.5);
+      expect(await session.current.engine?.roundTripMs(), 40);
+    });
   });
 
   test('going over the media limit leaves with a reason', () async {

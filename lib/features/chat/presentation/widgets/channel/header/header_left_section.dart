@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,6 +41,7 @@ class ChannelHeaderLeftSection extends ConsumerStatefulWidget {
     required this.dm,
     required this.isPersonalNotes,
     required this.highContrast,
+    this.callInfo,
     super.key,
   });
 
@@ -48,6 +50,9 @@ class ChannelHeaderLeftSection extends ConsumerStatefulWidget {
   final DmConversation? dm;
   final bool isPersonalNotes;
   final bool highContrast;
+  final Widget? callInfo;
+
+  static const double _kCallInfoMaxWidth = 416;
 
   @override
   ConsumerState<ChannelHeaderLeftSection> createState() =>
@@ -225,6 +230,26 @@ class _ChannelHeaderLeftSectionState
     );
     if (!usesDesktopPointerUi(context)) {
       return titleRegion;
+    }
+    final Widget? callInfo = widget.callInfo;
+    if (callInfo != null) {
+      return LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) => Row(
+          spacing: 8,
+          children: <Widget>[
+            Flexible(child: titleRegion),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: math.min(
+                  constraints.maxWidth / 2,
+                  ChannelHeaderLeftSection._kCallInfoMaxWidth,
+                ),
+              ),
+              child: callInfo,
+            ),
+          ],
+        ),
+      );
     }
     return Align(
       alignment: AlignmentDirectional.centerStart,

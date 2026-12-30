@@ -75,6 +75,41 @@ void main() {
     expect(event['reason'], 'rejected');
   });
 
+  test('takes an identity key made in Dart', () async {
+    final EngineClient client = EngineClient(engine, FakeHost());
+    final Future<Map<String, Object?>> identity = engine.events.firstWhere(
+      (Map<String, Object?> event) => event['type'] == 'local_identity',
+    );
+    final EngineCall call = EngineCall(
+      client: client,
+      grant: EngineGrant(
+        kind: EngineConnectionKind.voice,
+        endpoint: 'ws://127.0.0.1:9',
+        token: 'a.b.c',
+        serverId: '1',
+        channelId: '2',
+        userId: '3',
+        sessionId: 'abc',
+        identity: EngineSavedIdentity(
+          privateKey: createIdentityKey(),
+          sessionId: '0190a5c6-7b1e-8f00-8000-000000000001',
+        ),
+      ),
+      observer: RecordingObserver(),
+    )..connect();
+    final Map<String, Object?> event = await identity.timeout(
+      const Duration(seconds: 10),
+    );
+    expect(event['signature'], isNotNull);
+    final EngineParticipant person = call.participant(
+      userId: '10',
+      sessionId: 'phone',
+    )..publicKey = event['public_key']! as String;
+    final String? code = await call.verificationCode(person);
+    expect(code, matches(RegExp(r'^(\d{5} ){8}\d{5}$')));
+    await call.close();
+  });
+
   test('ignores commands after dispose', () {
     const Map<String, Object?> command = <String, Object?>{
       'type': 'set_deafened',
@@ -99,6 +134,12 @@ void main() {
       ..setInputDevice('Mic')
       ..setOutputDevice(null)
       ..setStreamOutput(null, sameAsVoice: true)
+      ..verificationCode(
+        userId: '3',
+        publicKey: '',
+        peerUserId: '10',
+        peerPublicKey: '',
+      ).ignore()
       ..setBalance('10', 0.5)
       ..setMicTest(const MicrophoneState(open: true), monitorGain: 0)
       ..stopMicTest()
@@ -124,6 +165,7 @@ void main() {
       'set_input_device',
       'set_output_device',
       'set_stream_output',
+      'compare_identities',
       'set_balance',
       'set_mic_test',
       'stop_mic_test',

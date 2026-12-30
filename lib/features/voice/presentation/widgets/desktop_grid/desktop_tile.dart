@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desk
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_watch_overlay.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_control_button.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_visibility.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stream_viewers/viewers_pill.dart';
 import 'package:fluxer_app/features/voice/utils/menu_anchor.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -161,6 +162,15 @@ class _VoiceDesktopTileState extends State<VoiceDesktopTile> {
             top: kVoiceDesktopTileHudInset,
             end: kVoiceDesktopTileHudInset,
             child: IgnorePointer(child: widget.streamBadge),
+          ),
+        if (_isGrid && widget.isScreenShare)
+          PositionedDirectional(
+            top: inset,
+            start: inset,
+            child: VoiceStreamViewersPill(
+              stream: widget.voice,
+              compact: compact,
+            ),
           ),
         if (devicePill != null)
           PositionedDirectional(

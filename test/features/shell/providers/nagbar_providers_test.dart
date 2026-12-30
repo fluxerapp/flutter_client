@@ -273,6 +273,7 @@ NagbarConditions _emptyConditions({
     canShowLinuxInputAccess: false,
     canShowDesktopDownload: false,
     canShowSoftwareEncoder: false,
+    canShowVoiceQuality: false,
     canShowStreamerMode: false,
   );
 }

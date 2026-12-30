@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-use std::collections::VecDeque;
+use std::collections::{HashSet, VecDeque};
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
 use fluxer_voice_client_core as core;
 use fluxer_voice_client_core::recv::budget::DecodeTiming;
 use fluxer_voice_client_core::session::direct::{DirectInput, DirectOutput};
@@ -15,23 +17,27 @@ use fluxer_voice_client_core::voice::OpusSettings;
 use fluxer_voice_client_core::{
     AudioSource, ClientConfig, ClientSession, DaveOutbound, GroupFailure, LayerLimit, LimitsAck,
     MediaReceiveBudget, MediaSession, MediaSinkState, MediaTrack, Micros, PeerConnection,
-    ReceiveReport, ResizeKeyframe, SessionDescription, SessionEvent, SinkWant, SsrcAssignment,
-    SsrcKind, TransportEnd, VideoFrame, VideoTrack, VoiceQosNegotiation,
+    ReceiveReport, RemoteVideoSinkState, ResizeKeyframe, SessionDescription, SessionEvent,
+    SessionStats, SinkWant, SsrcAssignment, SsrcKind, TransportEnd, VideoFrame, VideoRtpCodec,
+    VideoTrack, VoiceQosNegotiation,
 };
 use parking_lot::Mutex;
 use tokio::runtime::Handle;
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::time::sleep;
 
+use super::call_stats::CallStats;
 use super::dave::{DaveMessage, privacy_code};
 use super::hub::AudioHub;
 use super::microphone::Microphone;
 use super::pacer::CapturePacer;
 use super::playout::{AudioFrame, Playout, RemoteKey};
+use super::remote_videos::{RemoteVideos, VideoKey};
 use super::route::Route;
 use crate::command::{ConnectionHandle, ConnectionKind, EncoderPreference, MicrophoneSettings};
-use crate::event::{AudioFault, Event, EventSink};
+use crate::event::{AudioFault, CallQuality, Event, EventSink, VideoStatus};
 use crate::host::capture::FrameWaker;
+use crate::identity::CallIdentity;
 use crate::screen_audio::{
     ScreenAudioEncode, ScreenAudioEncoder, ScreenAudioPacket, ScreenAudioPcm,
 };
@@ -90,6 +96,7 @@ pub enum MediaCommand {
     Priority(PeerConnection, bool),
     Video(VideoTrack, EncodedFrame),
     Decoded(VideoTrack, DecodeReport),
+    Undecodable(VideoRtpCodec),
     ScreenAudio(ScreenAudioPcm),
     Direct(DirectInput),
     #[cfg(test)]
@@ -170,7 +177,11 @@ pub struct Pump {
     receive_only_wanted: Option<bool>,
     publish_generation: u64,
     next_report: Micros,
-    round_trip_ms: Option<u64>,
+    started: Instant,
+    videos: RemoteVideos,
+    stats: CallStats,
+    quality: CallQuality,
+    encrypted: bool,
     direct_inputs: Vec<DirectInput>,
     ended: bool,
 }
@@ -247,7 +258,11 @@ impl Pump {
             receive_only_wanted: None,
             publish_generation: 0,
             next_report: Micros::ZERO,
-            round_trip_ms: None,
+            started: Instant::now(),
+            videos: RemoteVideos::default(),
+            stats: CallStats::default(),
+            quality: CallQuality::default(),
+            encrypted: false,
             direct_inputs: Vec::new(),
             ended: false,
         }
@@ -293,6 +308,11 @@ impl Pump {
         for peer in self.playout.clear() {
             self.post_speaking(peer, false);
         }
+        for video in self.videos.clear() {
+            self.post_video_status(video, VideoStatus::Playing);
+        }
+        self.stats.restart();
+        self.lose_encryption();
         if let Some(session) = session {
             self.closing = true;
             self.ended = true;
@@ -468,6 +488,9 @@ impl Pump {
             MediaCommand::Left(member) => {
                 let _ = session.member_left(member);
                 self.playout.leave(member);
+                for track in TRACKS {
+                    self.videos.stop((member, track));
+                }
             }
             MediaCommand::Ssrcs(member, ssrcs) => {
                 for assignment in &ssrcs {
@@ -475,6 +498,14 @@ impl Pump {
                         && self.playout.set_ssrc((member, source), assignment.ssrc)
                     {
                         self.post_speaking((member, source), false);
+                    }
+                }
+                for track in TRACKS {
+                    let shows = ssrcs.iter().any(
+                        |assignment| matches!(assignment.kind, SsrcKind::Video { track: shown, .. } if shown == track),
+                    );
+                    if !shows && self.videos.stop((member, track)) {
+                        self.post_video_status((member, track), VideoStatus::Playing);
                     }
                 }
                 let _ = session.peer_ssrcs(member, &ssrcs);
@@ -511,6 +542,10 @@ impl Pump {
             MediaCommand::Video(track, frame) => self.push_video(track, &frame, session, now),
             MediaCommand::Decoded(track, report) => {
                 self.report_decoded(track, &report, session, now);
+            }
+            MediaCommand::Undecodable(codec) => {
+                self.videos.refuse_codec(codec);
+                self.report_video_status();
             }
             MediaCommand::Direct(input) => self.direct_inputs.push(input),
             MediaCommand::ScreenAudio(pcm) => self.push_screen_audio(&pcm, session, now),
@@ -623,6 +658,12 @@ impl Pump {
             let _ = session.set_camera_backup(backup);
         }
         for track in TRACKS {
+            if let Some(framerate) = self.publishers.get_mut(track).take_lowered_framerate() {
+                self.events.post(Event::FramerateLowered {
+                    connection: self.handle_of(track),
+                    framerate,
+                });
+            }
             for layer in self.publishers.get_mut(track).take_idle() {
                 let _ = session.encoder_configured(track, layer, None, ResizeKeyframe::Forced);
             }
@@ -695,6 +736,9 @@ impl Pump {
             session.decoder_needs_keyframe(peer, track, now);
             return;
         }
+        self.videos
+            .decoded((peer, track), u64::from(report.decode_us), self.elapsed());
+        self.report_video_status();
         session.video_decoded(
             peer,
             track,
@@ -812,12 +856,57 @@ impl Pump {
         }
     }
 
-    fn report_round_trip(&mut self, rtt_ms: u64) {
-        if self.round_trip_ms != Some(rtt_ms) {
-            self.round_trip_ms = Some(rtt_ms);
+    fn elapsed(&self) -> Micros {
+        Micros(u64::try_from(self.started.elapsed().as_micros()).unwrap_or(u64::MAX))
+    }
+
+    fn report_video_status(&mut self) {
+        for (video, status) in self.videos.take_changes() {
+            self.post_video_status(video, status);
+        }
+    }
+
+    fn post_video_status(&self, (peer, track): VideoKey, status: VideoStatus) {
+        self.events.post(Event::ParticipantVideoStatus {
+            connection: self.handle_of(track),
+            participant: peer.into(),
+            status,
+        });
+    }
+
+    fn lose_encryption(&mut self) {
+        if std::mem::take(&mut self.encrypted) {
+            self.events.post(Event::Encrypted {
+                connection: self.connection,
+                code: None,
+            });
+        }
+    }
+
+    fn report_quality(&mut self, stats: &SessionStats) {
+        if self.kind == ConnectionKind::StreamPublish {
+            return;
+        }
+        let quality = CallQuality {
+            rtt_ms: (stats.path_rtt_micros > 0).then_some(stats.path_rtt_micros / 1_000),
+            audio: self.stats.sample(stats, &self.playout.playing()),
+            video: self.videos.window(),
+        };
+        if self.quality != quality {
+            self.quality = quality;
             self.events.post(Event::Stats {
                 connection: self.connection,
-                rtt_ms,
+                quality,
+            });
+        }
+    }
+
+    pub fn report_identity(&self, identity: &CallIdentity) {
+        if self.kind == ConnectionKind::Voice {
+            self.events.post(Event::LocalIdentity {
+                connection: self.connection,
+                public_key: identity.public_key.clone(),
+                signature: identity.signature.clone(),
             });
         }
     }
@@ -856,6 +945,7 @@ impl DriverHost for Pump {
                 opus,
             } => {
                 self.heard = true;
+                self.stats.heard_frame();
                 self.playout.accept(
                     (peer, source),
                     AudioFrame {
@@ -914,31 +1004,57 @@ impl DriverHost for Pump {
                 data,
                 keyframe,
                 ..
-            } => self.video.deliver(
-                self.handle_of(track),
-                peer.session_id.as_str(),
-                codec,
-                &data,
-                keyframe,
-            ),
+            } => {
+                self.videos.received((peer, track), codec, self.elapsed());
+                self.report_video_status();
+                self.video.deliver(
+                    self.handle_of(track),
+                    peer.session_id.as_str(),
+                    codec,
+                    &data,
+                    keyframe,
+                );
+            }
+            SessionEvent::RemoteVideoSinks { sinks, .. } => {
+                let paused: HashSet<VideoKey> = sinks
+                    .iter()
+                    .filter(|sink| sink.state == RemoteVideoSinkState::Paused)
+                    .map(|sink| (sink.peer, sink.track))
+                    .collect();
+                self.videos.set_paused(&paused);
+                self.report_video_status();
+            }
             SessionEvent::DaveOutbound { message } => self.notify(MediaNotice::Dave(message)),
-            SessionEvent::EpochAuthenticator { bytes } => self.events.post(Event::Encrypted {
-                connection: self.connection,
-                code: privacy_code(&bytes),
-            }),
+            SessionEvent::EpochAuthenticator { bytes } => {
+                self.encrypted = true;
+                self.events.post(Event::Encrypted {
+                    connection: self.connection,
+                    code: privacy_code(&bytes),
+                });
+            }
+            SessionEvent::PeerIdentity { peer, public_key }
+                if self.kind == ConnectionKind::Voice =>
+            {
+                self.events.post(Event::PeerIdentity {
+                    connection: self.connection,
+                    participant: peer.into(),
+                    public_key: STANDARD.encode(public_key),
+                });
+            }
             SessionEvent::LimitsAck(ack) => self.notify(MediaNotice::LimitsAck(ack)),
             SessionEvent::ReceiveReports(reports) => {
                 self.notify(MediaNotice::ReceiveReports(reports));
             }
             SessionEvent::ReceiveBudget(budget) => self.notify(MediaNotice::ReceiveBudget(budget)),
             SessionEvent::Stats(stats) => {
-                if self.publishes_voice() {
-                    self.report_round_trip(stats.path_rtt_micros / 1_000);
-                }
+                self.report_quality(&stats);
                 self.follow_route();
             }
             SessionEvent::GroupKeyed => self.notify(MediaNotice::GroupKeyed),
-            SessionEvent::GroupFailed { reason } => self.notify(MediaNotice::GroupLost(reason)),
+            SessionEvent::GroupFailed { reason } => {
+                self.lose_encryption();
+                self.notify(MediaNotice::GroupLost(reason));
+            }
             _ => {}
         }
     }

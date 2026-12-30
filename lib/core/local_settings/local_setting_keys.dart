@@ -224,6 +224,16 @@ abstract final class LocalSettingKeys {
         codec: JsonSettingCodec(),
       );
 
+  static const DeviceFlag voiceSavedIdentity = DeviceFlag(
+    'voice_saved_identity',
+  );
+  static const AccountSettingKey<LocalSettingJson> voiceVerifiedPeople =
+      AccountSettingKey<LocalSettingJson>(
+        'voice_verified_people',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+
   static const AccountFlag spellcheckEnabled = AccountFlag(
     'synced_extras_spellcheck_enabled',
     defaultValue: true,

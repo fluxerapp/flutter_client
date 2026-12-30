@@ -225,6 +225,10 @@ impl Client {
         }
     }
 
+    pub(super) fn film_frame(&self, pictures: &Pictures) {
+        pictures.film.lock().shoot(&self.engine, 1, pictures);
+    }
+
     fn film_while(&self, pictures: &Pictures, what: &str, waiting: impl Fn() -> bool) {
         let mut film = pictures.film.lock();
         let deadline = Instant::now() + WAIT;

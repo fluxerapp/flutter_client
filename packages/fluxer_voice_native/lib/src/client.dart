@@ -6,6 +6,7 @@ import 'package:fluxer_voice_native/src/codec.dart';
 import 'package:fluxer_voice_native/src/direct.dart';
 import 'package:fluxer_voice_native/src/event.dart';
 import 'package:fluxer_voice_native/src/host.dart';
+import 'package:fluxer_voice_native/src/identity.dart';
 import 'package:fluxer_voice_native/src/microphone.dart';
 import 'package:fluxer_voice_native/src/native/engine.dart';
 import 'package:fluxer_voice_native/src/probe.dart';
@@ -34,6 +35,7 @@ class EngineGrant {
     required this.sessionId,
     this.stage = false,
     this.receiveOnly = false,
+    this.identity,
   });
 
   final EngineConnectionKind kind;
@@ -45,6 +47,7 @@ class EngineGrant {
   final String sessionId;
   final bool stage;
   final bool receiveOnly;
+  final EngineSavedIdentity? identity;
 
   EngineGrant renewed({required String endpoint, required String token}) =>
       EngineGrant(
@@ -57,6 +60,7 @@ class EngineGrant {
         sessionId: sessionId,
         stage: stage,
         receiveOnly: receiveOnly,
+        identity: identity,
       );
 }
 
@@ -95,6 +99,8 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
         _sounds.remove(event.sound)?._ended.complete();
       } else if (event is EngineInputChannelsEvent) {
         _channelCounts.remove(event.device)?.complete(event.channels);
+      } else if (event is EngineVerificationCodeEvent) {
+        _comparisons.remove(event.request)?.complete(event.code);
       } else if (event != null) {
         _events.add(event);
       }
@@ -148,7 +154,9 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
   final Map<int, EngineSound> _sounds = <int, EngineSound>{};
   final Map<String?, Completer<int?>> _channelCounts =
       <String?, Completer<int?>>{};
+  final Map<int, Completer<String?>> _comparisons = <int, Completer<String?>>{};
   int _lastConnection = 0;
+  int _lastComparison = 0;
   int _lastSound = 0;
 
   Stream<EngineEvent> get events => _events.stream;
@@ -236,6 +244,11 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
       'screen_encoder': screenEncoder.name,
       if (grant.kind == EngineConnectionKind.voice)
         'screen_connection': screenLaneOf(connection),
+      if (grant.identity case final EngineSavedIdentity identity)
+        'identity': <String, Object?>{
+          'private_key': identity.privateKey,
+          'session_id': identity.sessionId,
+        },
     });
     return connection;
   }
@@ -294,6 +307,25 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
     final Completer<int?> counting = _channelCounts[label] = Completer<int?>();
     _send('count_input_channels', <String, Object?>{'device': label});
     return counting.future;
+  }
+
+  Future<String?> verificationCode({
+    required String userId,
+    required String publicKey,
+    required String peerUserId,
+    required String peerPublicKey,
+  }) {
+    final int request = ++_lastComparison;
+    final Completer<String?> comparing = _comparisons[request] =
+        Completer<String?>();
+    _send('compare_identities', <String, Object?>{
+      'request': request,
+      'user_id': userId,
+      'public_key': publicKey,
+      'peer_user_id': peerUserId,
+      'peer_public_key': peerPublicKey,
+    });
+    return comparing.future;
   }
 
   void setOutputDevice(String? label) {
@@ -417,6 +449,10 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
       counting.complete(null);
     }
     _channelCounts.clear();
+    for (final Completer<String?> comparing in _comparisons.values) {
+      comparing.complete(null);
+    }
+    _comparisons.clear();
     await _host.detach();
     _backend.dispose();
     await _events.close();

@@ -4,6 +4,7 @@ import 'dart:ui' show Display, FlutterView;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:fluxer_voice_native/src/quality.dart';
 
 abstract interface class EngineVideoViews {
   Future<int> openView(EngineVideo video);
@@ -53,6 +54,19 @@ class EngineVideo extends ChangeNotifier {
   int? get viewId => _viewId;
 
   Size? get size => _size;
+
+  bool get hasPicture => _viewId != null && _size != null;
+
+  EngineVideoStatus _status = EngineVideoStatus.playing;
+
+  EngineVideoStatus get status => _status;
+
+  set status(EngineVideoStatus status) {
+    if (status != _status) {
+      _status = status;
+      notifyListeners();
+    }
+  }
 
   final Map<Object, EngineViewExtent> _extents = <Object, EngineViewExtent>{};
   final ValueNotifier<EngineViewExtent?> _extent =

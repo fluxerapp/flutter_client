@@ -14,11 +14,14 @@ export 'src/event.dart'
         EngineCloseReason,
         EngineConnectionState;
 export 'src/host.dart' show CaptureSettings;
+export 'src/identity.dart';
 export 'src/mic_test.dart';
 export 'src/microphone.dart';
 export 'src/microphone_mode.dart';
 export 'src/participant.dart';
 export 'src/probe.dart' show deviceVideoCodecs;
+export 'src/quality.dart';
+export 'src/screen_cursor.dart';
 export 'src/snapshot.dart' show VideoSnapshot, snapshotLocalTrack;
 export 'src/sound.dart' show SoundClip, SoundSource, SoundWaveform;
 export 'src/streams.dart';

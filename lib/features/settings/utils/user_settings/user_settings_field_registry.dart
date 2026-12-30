@@ -82,6 +82,7 @@ Set<String> knownUserSettingsFieldIdsForTab(String tab) {
         'communication',
         'active-now',
         'sensitive-content',
+        'voice-encryption',
         'data-export',
         'data-deletion',
       };
@@ -232,6 +233,8 @@ String? _scrollFieldLabel(FluxerLocalizations l10n, String scrollId) {
       return l10n.privacyDashboardCommunicationSection;
     case 'sensitive-content':
       return l10n.privacyDashboardSensitiveContentSection;
+    case 'voice-encryption':
+      return l10n.privacyVoiceEncryptionTitle;
     case 'data-export':
       return l10n.privacyDashboardDataExportSection;
     case 'data-deletion':

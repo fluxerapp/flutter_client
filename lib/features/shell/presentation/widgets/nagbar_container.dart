@@ -9,9 +9,11 @@ import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/premium_g
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/premium_onboarding_nagbar.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/push_notification_nagbar.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/scheduled_maintenance_nagbar.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/software_encoder_nagbar.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/streamer_mode_nagbar.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/unclaimed_account_nagbar.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/visionary_mfa_nagbar.dart';
+import 'package:fluxer_app/features/shell/presentation/widgets/nagbars/voice_quality_nagbar.dart';
 import 'package:fluxer_app/features/shell/providers/nagbar/nagbar_providers.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -54,6 +56,8 @@ class NagbarContainer extends ConsumerWidget {
       NagbarType.visionaryMfa => const VisionaryMfaNagbar(),
       NagbarType.pushNotification => const PushNotificationNagbar(),
       NagbarType.streamerMode => const StreamerModeNagbar(),
+      NagbarType.softwareEncoder => const SoftwareEncoderNagbar(),
+      NagbarType.voiceQuality => const VoiceQualityNagbar(),
       _ => const SizedBox.shrink(),
     };
   }

@@ -20,6 +20,9 @@ public final class FluxerVoiceNativePlugin: NSObject, FlutterPlugin {
   private var views: [Int64: VideoView] = [:]
   private var captures: [Int64: ActiveCapture] = [:]
   private var trackSnapshot: TrackSnapshot?
+  #if os(macOS)
+    private let screenCursor: ScreenCursor
+  #endif
   #if os(iOS)
     private lazy var audioSession = CallAudioSession { [weak self] active in
       self?.events.onAudioActive(active: active) { _ in }
@@ -31,6 +34,9 @@ public final class FluxerVoiceNativePlugin: NSObject, FlutterPlugin {
     displayGrid = DisplayGrid { textures.textureFrameAvailable($0) }
     events = EngineFlutterApi(binaryMessenger: messenger)
     microphoneModes = MicrophoneModes(messenger: messenger)
+    #if os(macOS)
+      screenCursor = ScreenCursor(messenger: messenger)
+    #endif
     super.init()
     _ = AppActivity.shared
     #if os(iOS)

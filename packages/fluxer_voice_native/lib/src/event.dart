@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_voice_native/src/codec.dart';
 import 'package:fluxer_voice_native/src/direct.dart';
+import 'package:fluxer_voice_native/src/identity.dart';
+import 'package:fluxer_voice_native/src/quality.dart';
 
 enum EngineConnectionState { connecting, connected, reconnecting, closed }
 
@@ -86,8 +88,39 @@ sealed class EngineEvent {
         sessionId: sessionId,
         active: json['active'] == true,
       ),
+      'participant_video_status' => EngineVideoStatusEvent(
+        connection: connection,
+        sessionId: sessionId,
+        status: _enumValue(EngineVideoStatus.values, json['status']),
+      ),
+      'encode_failed' => EngineEncodeFailedEvent(connection: connection),
+      'framerate_lowered' => EngineFramerateLoweredEvent(
+        connection: connection,
+        framerate: json['framerate'] as int?,
+      ),
+      'quality' => EngineQualityEvent(
+        connection: connection,
+        notice: _enumValue(EngineQualityNotice.values, json['notice']),
+      ),
       'encrypted' => EngineEncryptedEvent(
         connection: connection,
+        code: json['code'] as String?,
+      ),
+      'local_identity' => EngineLocalIdentityEvent(
+        connection: connection,
+        identity: EngineIdentity(
+          publicKey: json['public_key']! as String,
+          signature: json['signature'] as String?,
+        ),
+      ),
+      'peer_identity' => EnginePeerIdentityEvent(
+        connection: connection,
+        userId: userId,
+        sessionId: sessionId,
+        publicKey: json['public_key']! as String,
+      ),
+      'verification_code' => EngineVerificationCodeEvent(
+        request: json['request']! as int,
         code: json['code'] as String?,
       ),
       'video_encoder' => EngineVideoEncoderEvent(
@@ -112,7 +145,7 @@ sealed class EngineEvent {
       ),
       'stats' => EngineStatsEvent(
         connection: connection,
-        roundTripMs: json['rtt_ms']! as int,
+        quality: EngineCallQuality.parse(json),
       ),
       _ => null,
     };
@@ -224,6 +257,28 @@ class EngineEncryptedEvent extends EngineConnectionEvent {
   final String? code;
 }
 
+class EngineLocalIdentityEvent extends EngineConnectionEvent {
+  const EngineLocalIdentityEvent({
+    required super.connection,
+    required this.identity,
+  });
+
+  final EngineIdentity identity;
+}
+
+class EnginePeerIdentityEvent extends EngineConnectionEvent {
+  const EnginePeerIdentityEvent({
+    required super.connection,
+    required this.userId,
+    required this.sessionId,
+    required this.publicKey,
+  });
+
+  final String userId;
+  final String sessionId;
+  final String publicKey;
+}
+
 class EngineVideoEncoderEvent extends EngineConnectionEvent {
   const EngineVideoEncoderEvent({
     required super.connection,
@@ -242,10 +297,40 @@ class EngineDirectEvent extends EngineConnectionEvent {
 class EngineStatsEvent extends EngineConnectionEvent {
   const EngineStatsEvent({
     required super.connection,
-    required this.roundTripMs,
+    required this.quality,
   });
 
-  final int roundTripMs;
+  final EngineCallQuality quality;
+}
+
+class EngineVideoStatusEvent extends EngineConnectionEvent {
+  const EngineVideoStatusEvent({
+    required super.connection,
+    required this.sessionId,
+    required this.status,
+  });
+
+  final String sessionId;
+  final EngineVideoStatus status;
+}
+
+class EngineEncodeFailedEvent extends EngineConnectionEvent {
+  const EngineEncodeFailedEvent({required super.connection});
+}
+
+class EngineFramerateLoweredEvent extends EngineConnectionEvent {
+  const EngineFramerateLoweredEvent({
+    required super.connection,
+    required this.framerate,
+  });
+
+  final int? framerate;
+}
+
+class EngineQualityEvent extends EngineConnectionEvent {
+  const EngineQualityEvent({required super.connection, required this.notice});
+
+  final EngineQualityNotice notice;
 }
 
 class EngineCaptureEndedEvent extends EngineConnectionEvent {
@@ -302,6 +387,13 @@ class EngineInputChannelsEvent extends EngineEvent {
 
   final String? device;
   final int? channels;
+}
+
+class EngineVerificationCodeEvent extends EngineEvent {
+  const EngineVerificationCodeEvent({required this.request, this.code});
+
+  final int request;
+  final String? code;
 }
 
 class EngineSoundEndedEvent extends EngineEvent {

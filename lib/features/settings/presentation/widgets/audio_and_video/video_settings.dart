@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/premium/should_show_premium_commerce_provider.da
 import 'package:fluxer_app/core/providers/instance/runtime_config_provider.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/audio_and_video/advanced_video_settings_row.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/audio_and_video/cursor_select.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/audio_and_video/video_control_group.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/audio_and_video/video_quality_note.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/audio_and_video/video_quality_rows.dart';
@@ -148,6 +149,7 @@ class VoiceVideoSettings extends ConsumerWidget {
             rows.frameRate(),
             ...notes,
             if (view.showBitrate) rows.bitrate(),
+            if (isFluxerDesktopOs) const ScreenShareCursorSelect(),
           ],
         ),
         if (onOpenAdvancedSettings case final VoidCallback open)

@@ -81,6 +81,9 @@ class ReadyHandler {
     _ctx.emit(
       () => _gateway.onAuthSessionIdHashChanged?.call(event.authSessionIdHash),
     );
+    _ctx.emit(
+      () => _gateway.onStaticClientSessionId?.call(event.staticClientSessionId),
+    );
 
     final readStatesByChannelId = <String, GatewayReadState>{
       for (final readState in event.readStates) readState.id: readState,

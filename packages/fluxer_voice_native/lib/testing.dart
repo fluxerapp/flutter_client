@@ -181,6 +181,17 @@ class FakeStreamGateway implements EngineStreamGateway {
   }
 }
 
+class RecordingStreamObserver implements EngineStreamObserver {
+  final List<String> log = <String>[];
+
+  @override
+  void onShareEnded(EngineShareEnd end) => log.add('share:${end.name}');
+
+  @override
+  void onWatchFailed(String ownerSessionId, {required bool secured}) =>
+      log.add('watch:$ownerSessionId:$secured');
+}
+
 class FakeScreenCapture implements EngineScreenCapture {
   FakeScreenCapture({this.failure});
 
@@ -224,6 +235,17 @@ class RecordingObserver implements EngineCallObserver {
 
   @override
   void onAudioFault(EngineAudioFault fault) => log.add('fault:${fault.name}');
+
+  @override
+  void onCameraEncodeFailed() => log.add('camera_encode_failed');
+
+  @override
+  void onQualityNotice(EngineQualityNotice notice) =>
+      log.add('quality:${notice.name}');
+
+  @override
+  void onIdentity(EngineIdentity identity) =>
+      log.add('identity:${identity.publicKey}');
 
   @override
   void onParticipantJoined(

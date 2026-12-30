@@ -6,6 +6,7 @@ mod frame;
 mod health;
 mod outbox;
 mod payload;
+mod quality;
 mod ready;
 mod recovery;
 mod roster;

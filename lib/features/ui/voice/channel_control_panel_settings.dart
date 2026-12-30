@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/ui/voice/panel_setting_row.dart';
 import 'package:fluxer_app/features/voice/domain/menu_device_kind.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/presentation/sheets/call_details_sheet.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/channel_chat_sheet.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/change_audio_output_row.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/direct_controls.dart';
@@ -47,6 +48,7 @@ const Key kVoiceControlPanelViewModeKey = Key('voice-control-panel-view-mode');
 const Key kVoiceControlPanelSwitchToStandardKey = Key(
   'voice-control-panel-switch-to-standard',
 );
+const Key kVoiceControlPanelDetailsKey = Key('voice-control-panel-details');
 const Key kVoiceControlPanelCopyDiagnosticsKey = Key(
   'voice-control-panel-copy-diagnostics',
 );
@@ -348,6 +350,19 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
           SizedBox(height: layout.s4),
           FluxerListSection(
             children: <Widget>[
+              if (ref.watch(
+                voiceSessionProvider.select(
+                  (VoiceSessionState s) => s.engine != null,
+                ),
+              ))
+                FluxerListRow(
+                  key: kVoiceControlPanelDetailsKey,
+                  leading: const VoicePanelListIcon(
+                    icon: PhosphorIconsFill.chartBar,
+                  ),
+                  title: l10n.voiceDetailsOpen,
+                  onTap: () => unawaited(showCallDetailsSheet(context)),
+                ),
               FluxerListRow(
                 key: kVoiceControlPanelCopyDiagnosticsKey,
                 leading: const VoicePanelListIcon(

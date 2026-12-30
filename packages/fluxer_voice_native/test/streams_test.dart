@@ -15,16 +15,19 @@ void main() {
   late EngineClient client;
   late FakeStreamGateway gateway;
   late EngineStreams streams;
+  late RecordingStreamObserver observer;
 
   void open() {
     backend = FakeBackend();
     host = FakeHost();
     client = EngineClient(backend, host, videoCodecs: testVideoCodecs);
     gateway = FakeStreamGateway();
+    observer = RecordingStreamObserver();
     streams = EngineStreams(
       client: client,
       voice: testGrant(),
       gateway: gateway,
+      observer: observer,
     );
   }
 
@@ -137,6 +140,108 @@ void main() {
     await pumpEventQueue();
     expect(gateway.log.last, 'delete:$_ownKey');
     expect(streams.isPublishing, isFalse);
+    expect(observer.log, <String>['share:sourceEnded']);
+  });
+
+  for (final (String reason, String? end) in <(String, String?)>[
+    ('ingress_full', 'callFull'),
+    ('qos_limit', 'overLimit'),
+    ('encryption_unsupported', 'notSecured'),
+    ('rejected', 'failed'),
+    ('removed', null),
+  ]) {
+    test('a share the server closes with $reason says so', () async {
+      final Future<void> published = streams.publish(FakeScreenCapture());
+      await pumpEventQueue();
+      grant(_ownKey);
+      state(1, 'connected');
+      await published;
+      state(1, 'closed', reason);
+      expect(observer.log, <String>[if (end != null) 'share:$end']);
+    });
+  }
+
+  test('a share without an encoder ends and says so once', () async {
+    final Future<void> published = streams.publish(FakeScreenCapture());
+    await pumpEventQueue();
+    grant(_ownKey);
+    state(1, 'connected');
+    await published;
+    backend
+      ..emit('encode_failed')
+      ..emit('encode_failed');
+    await pumpEventQueue();
+    expect(streams.isPublishing, isFalse);
+    expect(observer.log, <String>['share:encodeFailed']);
+  });
+
+  test('a share the user stops needs no reason', () async {
+    final Future<void> published = streams.publish(FakeScreenCapture());
+    await pumpEventQueue();
+    grant(_ownKey);
+    state(1, 'connected');
+    await published;
+    await streams.stopPublishing();
+    expect(observer.log, isEmpty);
+  });
+
+  test('knows when a share is slowed down or encoded in software', () async {
+    final Future<void> published = streams.publish(FakeScreenCapture());
+    await pumpEventQueue();
+    grant(_ownKey);
+    state(1, 'connected');
+    await published;
+    backend.emit('framerate_lowered', <String, Object?>{'framerate': 30});
+    expect(streams.loweredFramerate, 30);
+    backend.emit('framerate_lowered', <String, Object?>{'framerate': null});
+    expect(streams.loweredFramerate, isNull);
+    void encoder(int codec, {required bool hardware}) => backend.emit(
+      'video_encoder',
+      <String, Object?>{'codec': codec, 'hardware': hardware},
+    );
+    encoder(3, hardware: true);
+    expect(streams.fellBackToSoftware, isFalse);
+    encoder(3, hardware: false);
+    expect(streams.fellBackToSoftware, isTrue);
+    encoder(1, hardware: false);
+    expect(streams.fellBackToSoftware, isFalse);
+    client.screenEncoder = EngineEncoderPreference.software;
+    encoder(3, hardware: false);
+    expect(streams.fellBackToSoftware, isFalse);
+  });
+
+  test('a watched stream has its own code, picture state and quality', () {
+    streams.setWatched(_watched);
+    grant(_otherKey);
+    state(1, 'connected');
+    video(1, active: true);
+    backend
+      ..emit('encrypted', <String, Object?>{'code': '11111 22222'})
+      ..emit('participant_video_status', <String, Object?>{
+        'user_id': '10',
+        'session_id': 'owner',
+        'status': 'paused',
+      })
+      ..emit('stats', <String, Object?>{
+        'video': <String, Object?>{
+          'freezes': 1,
+          'delay_us': 1000000,
+          'squared_delay': 20000000000,
+        },
+      });
+    final EngineStream stream = streams.streamOf('owner')!;
+    expect(stream.privacyCode, '11111 22222');
+    expect(streams.sharesCallKeys(stream), isFalse);
+    expect(stream.video?.status, EngineVideoStatus.paused);
+    final EngineCallQuality total = const EngineCallQuality(
+      roundTripMs: 9,
+    ).withVideoOf(streams.qualities);
+    expect(total.roundTripMs, 9);
+    expect(total.video?.freezes, 1);
+    expect(total.video?.framerate, 50);
+    state(1, 'closed', 'encryption_unsupported');
+    expect(observer.log, <String>['watch:owner:false']);
+    expect(stream.privacyCode, isNull);
   });
 
   test('ends the stream when the captured window closes', () async {

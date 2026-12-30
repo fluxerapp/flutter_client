@@ -6,8 +6,11 @@ import 'package:fluxer_app/features/shell/providers/layout/sidebar_width_provide
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/call_details/call_details.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/direct_controls.dart';
 import 'package:fluxer_app/features/voice/providers/connection_stats_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -82,6 +85,11 @@ class _VoiceConnectionDetailsPopoutState
 
   @override
   Widget build(BuildContext context) {
+    if (ref.watch(
+      voiceSessionProvider.select((VoiceSessionState s) => s.engine != null),
+    )) {
+      return VoiceCallDetails(onClose: widget.onClose);
+    }
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final colors = context.colors;
     final layout = context.layout;

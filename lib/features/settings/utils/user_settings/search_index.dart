@@ -804,6 +804,15 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     label: _l((l10n) => l10n.sensitiveContentFriendDmLabel),
   ),
   _UserSettingsSearchOption(
+    id: 'privacy:saved-identity',
+    section: UserSettingsSection.privacyDashboard,
+    fieldId: 'voice-encryption',
+    label: _l((l10n) => l10n.privacySavedIdentityLabel),
+    description: _lp(
+      (l10n, productName) => l10n.privacySavedIdentityDescription(productName),
+    ),
+  ),
+  _UserSettingsSearchOption(
     id: 'privacy:voice-activity',
     section: UserSettingsSection.privacyDashboard,
     fieldId: 'active-now',

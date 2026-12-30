@@ -5,11 +5,13 @@ use std::sync::Arc;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use crate::audio::io::playout_pull::RemotePlayoutStats;
 use crate::audio::io::{
     DeviceDirection, EchoCanceller, InputChannels, RemotePacket, list_devices, resolve_device,
 };
 use cpal::traits::DeviceTrait;
 use fluxer_voice_client_core::playout::PlayoutStreamConfig;
+use fluxer_voice_client_core::qoe::AudioPlayoutStats;
 use parking_lot::Mutex;
 
 #[cfg(target_os = "macos")]
@@ -43,14 +45,19 @@ pub struct PlayoutTiming {
     pub delay: Duration,
 }
 
+pub struct PlayoutQuality {
+    pub stats: AudioPlayoutStats,
+    pub latency: Duration,
+}
+
 struct HubState {
     audio: NativeAudio,
     users: BTreeSet<ConnectionHandle>,
     owners: HashMap<u32, (ConnectionHandle, RemoteKey)>,
     speaking: HashMap<ConnectionHandle, Vec<(RemoteKey, bool)>>,
-    delays: HashMap<u32, Duration>,
+    played: HashMap<u32, RemotePlayoutStats>,
     edges: Vec<fluxer_voice_client_core::playout::SpeakingEdge>,
-    stats: Vec<crate::audio::io::playout_pull::RemotePlayoutStats>,
+    stats: Vec<RemotePlayoutStats>,
     next_stream: u32,
     capturer: Option<ConnectionHandle>,
     system_processing: bool,
@@ -77,7 +84,7 @@ impl AudioHub {
                 users: BTreeSet::new(),
                 owners: HashMap::new(),
                 speaking: HashMap::new(),
-                delays: HashMap::new(),
+                played: HashMap::new(),
                 edges: Vec::new(),
                 stats: Vec::new(),
                 next_stream: 0,
@@ -389,7 +396,7 @@ impl AudioHub {
 
     pub fn playout_timing(&self, stream: u32) -> Option<PlayoutTiming> {
         let mut state = self.state.lock();
-        let target = state.delays.get(&stream).copied()?;
+        let target = state.played.get(&stream)?.target;
         let latency = state
             .audio
             .playout_device_for(stream)
@@ -400,6 +407,18 @@ impl AudioHub {
             target,
             delay: target + latency,
         })
+    }
+
+    pub fn playout_quality(&self, stream: u32) -> Option<PlayoutQuality> {
+        let mut state = self.state.lock();
+        let stats = state.played.get(&stream)?.stats;
+        let latency = state
+            .audio
+            .playout_device_for(stream)
+            .map_or(Duration::ZERO, |device| {
+                Duration::from_micros(device.output_latency_micros.max(device.period_micros))
+            });
+        Some(PlayoutQuality { stats, latency })
     }
 }
 
@@ -473,7 +492,7 @@ impl HubState {
         }
         for update in &self.stats {
             if self.owners.contains_key(&update.stream) {
-                self.delays.insert(update.stream, update.target);
+                self.played.insert(update.stream, *update);
             }
         }
     }
@@ -482,12 +501,12 @@ impl HubState {
         for (owner, key) in self.owners.drain().map(|(_, owner)| owner) {
             self.speaking.entry(owner).or_default().push((key, false));
         }
-        self.delays.clear();
+        self.played.clear();
     }
 
     fn release(&mut self, stream: u32) {
         if self.owners.remove(&stream).is_some() {
-            self.delays.remove(&stream);
+            self.played.remove(&stream);
             self.audio.remove_remote(stream);
         }
     }
