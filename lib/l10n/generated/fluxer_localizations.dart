@@ -10500,30 +10500,6 @@ abstract class FluxerLocalizations {
   /// **'Receive'**
   String get voiceConnectionReceiveLabel;
 
-  /// Row label for the video codec that encodes the user's camera in the voice connection details popout.
-  ///
-  /// In en, this message translates to:
-  /// **'Camera encoder'**
-  String get voiceConnectionCameraEncoderLabel;
-
-  /// Row label for the video codec that encodes the user's screen share in the voice connection details popout.
-  ///
-  /// In en, this message translates to:
-  /// **'Screen encoder'**
-  String get voiceConnectionScreenEncoderLabel;
-
-  /// A video codec that is encoded by the graphics hardware. Codec is a name such as H.265.
-  ///
-  /// In en, this message translates to:
-  /// **'{codec} (hardware)'**
-  String voiceConnectionEncoderHardware(String codec);
-
-  /// A video codec that is encoded by the processor. Codec is a name such as VP8.
-  ///
-  /// In en, this message translates to:
-  /// **'{codec} (software)'**
-  String voiceConnectionEncoderSoftware(String codec);
-
   /// Placeholder when a voice connection stat is not available.
   ///
   /// In en, this message translates to:
@@ -39530,53 +39506,11 @@ abstract class FluxerLocalizations {
   /// **'Keeps your verification codes the same between calls. This device\'s public key is stored with {productName}.'**
   String privacySavedIdentityDescription(String productName);
 
-  /// Label of the average round trip time in the voice connection details.
-  ///
-  /// In en, this message translates to:
-  /// **'Average ping'**
-  String get voiceStatsAveragePing;
-
   /// Label of the share of incoming audio that was lost in the last second.
   ///
   /// In en, this message translates to:
   /// **'Packet loss'**
   String get voiceStatsPacketLoss;
-
-  /// Label of the voice server region in the voice connection details.
-  ///
-  /// In en, this message translates to:
-  /// **'Region'**
-  String get voiceStatsRegion;
-
-  /// Label of the estimated time from someone speaking to you hearing it.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio delay'**
-  String get voiceStatsAudioDelay;
-
-  /// Label of the share of audio that had to be filled in because it was missing.
-  ///
-  /// In en, this message translates to:
-  /// **'Audio dropouts'**
-  String get voiceStatsAudioDropouts;
-
-  /// Label of how often received video froze during the call.
-  ///
-  /// In en, this message translates to:
-  /// **'Video freezes'**
-  String get voiceStatsVideoFreezes;
-
-  /// Label of the frame rate of received video.
-  ///
-  /// In en, this message translates to:
-  /// **'Video frame rate'**
-  String get voiceStatsVideoFramerate;
-
-  /// Frame rate of video, in frames per second.
-  ///
-  /// In en, this message translates to:
-  /// **'{framerate} FPS'**
-  String voiceStatsFramerate(int framerate);
 
   /// A percentage in the voice connection details, already formatted with one decimal.
   ///
@@ -39584,23 +39518,11 @@ abstract class FluxerLocalizations {
   /// **'{percent}%'**
   String voiceStatsPercent(String percent);
 
-  /// Shown when a value in the voice connection details is unknown.
-  ///
-  /// In en, this message translates to:
-  /// **'Not available'**
-  String get voiceStatsUnavailable;
-
   /// Screen reader name of the ping graph in the voice connection details.
   ///
   /// In en, this message translates to:
   /// **'Latency graph'**
   String get voiceStatsPingGraph;
-
-  /// Shown in the ping graph before the first measurement.
-  ///
-  /// In en, this message translates to:
-  /// **'No ping data yet'**
-  String get voiceStatsPingGraphEmpty;
 
   /// Shown over a camera or screen share that the voice server paused to save bandwidth.
   ///
@@ -39787,6 +39709,462 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Never'**
   String get screenShareCursorNever;
+
+  /// Status in the voice panel above the user area. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting...'**
+  String get voicePanelConnecting;
+
+  /// Status in the voice panel while the call sets up end-to-end encryption, right before audio starts. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Securing...'**
+  String get voicePanelSecuring;
+
+  /// Status in the voice panel above the user area. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting...'**
+  String get voicePanelReconnecting;
+
+  /// Status in the voice panel above the user area. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connected'**
+  String get voicePanelConnected;
+
+  /// Status in the voice panel and headline of the voice connection details when audio is very late or much of it is lost. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor connection'**
+  String get voicePanelPoorConnection;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get voicePanelFailedTimeout;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'No reply'**
+  String get voicePanelFailedNoReply;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t join'**
+  String get voicePanelFailedRefused;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'No route'**
+  String get voicePanelFailedNoRoute;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice unavailable'**
+  String get voicePanelFailedUnavailable;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get voicePanelFailedLost;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice error'**
+  String get voicePanelFailedEngine;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice server took too long to answer.'**
+  String get voicePanelReasonTimeout;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer didn\'t reply to the join in time.'**
+  String get voicePanelReasonNoReply;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice server turned down the join.'**
+  String get voicePanelReasonRefused;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Your network seems to block UDP.'**
+  String get voicePanelReasonNoRoute;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'No voice server can take the call.'**
+  String get voicePanelReasonUnavailable;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection kept dropping.'**
+  String get voicePanelReasonLost;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice engine hit an error.'**
+  String get voicePanelReasonEngine;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer couldn\'t reach the voice server.'**
+  String get voicePanelReasonTransport;
+
+  /// Screen reader text for the megaphone icon in the voice panel while you hold the priority speaker key.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority speaker on'**
+  String get voicePanelPriorityOn;
+
+  /// Title of the row in the voice panel while you share your screen. The shared window or screen is shown under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming'**
+  String get voicePanelStreaming;
+
+  /// Shown under Streaming while you share a whole screen and its name is hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen'**
+  String get voicePanelYourScreen;
+
+  /// Shown under Streaming while you share one window and its title is hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'A window'**
+  String get voicePanelWindow;
+
+  /// Shown under Streaming while your camera is on too. {sourceName} is the shared window title, or Your screen, or A window.
+  ///
+  /// In en, this message translates to:
+  /// **'{sourceName} and camera'**
+  String voicePanelSourceAndCamera(String sourceName);
+
+  /// Button that stops sending the sound of your screen share. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute stream audio'**
+  String get voicePanelMuteStreamAudio;
+
+  /// Button that sends the sound of your screen share again. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute stream audio'**
+  String get voicePanelUnmuteStreamAudio;
+
+  /// Button in the voice panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on camera'**
+  String get voicePanelTurnOnCamera;
+
+  /// Button in the voice panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off camera'**
+  String get voicePanelTurnOffCamera;
+
+  /// Label of the megaphone icon next to a person in a call while they talk as priority speaker, so everyone else sounds quieter.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking with priority'**
+  String get voiceSpeakingWithPriority;
+
+  /// Headline of the voice connection details when audio arrives quickly and nothing is lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent connection'**
+  String get voiceDetailsExcellent;
+
+  /// Headline of the voice connection details when audio is a little slower than usual.
+  ///
+  /// In en, this message translates to:
+  /// **'Good connection'**
+  String get voiceDetailsGood;
+
+  /// Headline of the voice connection details when audio is late or some of it is lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstable connection'**
+  String get voiceDetailsUnstable;
+
+  /// Explains the headline of the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaching the voice server.'**
+  String get voiceDetailsConnectingHint;
+
+  /// Explains the headline of the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchanging end-to-end encryption keys with everyone in the call.'**
+  String get voiceDetailsSecuringHint;
+
+  /// Explains the headline of the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped for a moment. Fluxer is getting you back in.'**
+  String get voiceDetailsReconnectingHint;
+
+  /// Explains the headline of the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is connected. Measuring the connection quality.'**
+  String get voiceDetailsMeasuringHint;
+
+  /// Explains the headline of the voice connection details. {ping} is a duration such as 42 ms.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is flowing smoothly at {ping}.'**
+  String voiceDetailsSmoothHint(String ping);
+
+  /// Explains the headline of the voice connection details. {loss} is a percentage such as 12.0%.
+  ///
+  /// In en, this message translates to:
+  /// **'{loss} of incoming audio is getting lost, so people may sound choppy.'**
+  String voiceDetailsLossHint(String loss);
+
+  /// Explains the headline of the voice connection details. {ping} is a duration such as 320 ms.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio takes {ping} to make the round trip, so replies may feel delayed.'**
+  String voiceDetailsLatencyHint(String ping);
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'The server may be busy. Wait a moment, then try again.'**
+  String get voiceDetailsAdviceTimeout;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection, then try again.'**
+  String get voiceDetailsAdviceCheckConnection;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'The channel may be full, or it may need a newer version of Fluxer.'**
+  String get voiceDetailsAdviceRefused;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice calls need UDP. Try another network, or ask whoever runs this one to allow UDP.'**
+  String get voiceDetailsAdviceNoRoute;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'This usually clears up within a minute.'**
+  String get voiceDetailsAdviceUnavailable;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection, then join again.'**
+  String get voiceDetailsAdviceLost;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again. If it keeps happening, copy the voice diagnostics for a bug report.'**
+  String get voiceDetailsAdviceEngine;
+
+  /// Label in the voice connection details. The value below it is the average round trip time. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get voiceDetailsAverage;
+
+  /// Section heading in the voice connection details. Holds the microphone processing and input mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get voiceDetailsAudio;
+
+  /// Shown under Audio processing in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct input, raw'**
+  String get voiceDetailsProcessingRaw;
+
+  /// Shown under Audio processing in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused voice'**
+  String get voiceDetailsProcessingFocused;
+
+  /// Shown under Audio processing in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom, enhanced noise suppression'**
+  String get voiceDetailsProcessingEnhanced;
+
+  /// Shown under Audio processing in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom, standard noise suppression'**
+  String get voiceDetailsProcessingStandard;
+
+  /// Shown under Audio processing in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom, no noise suppression'**
+  String get voiceDetailsProcessingNone;
+
+  /// Row in the voice connection details when your microphone only sends while you hold a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Push to talk'**
+  String get voiceDetailsPushToTalk;
+
+  /// Shown under Push to talk. {key} is the key the person set, such as F or Ctrl+Space.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {key} to talk'**
+  String voiceDetailsPushToTalkHint(String key);
+
+  /// Shown under Push to talk when the key has no name to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your push to talk key to talk'**
+  String get voiceDetailsPushToTalkNoKey;
+
+  /// Row in the voice connection details when your microphone sends whenever it hears you speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice activity'**
+  String get voiceDetailsVoiceActivity;
+
+  /// Shown under Voice activity. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends when you speak'**
+  String get voiceDetailsVoiceActivityHint;
+
+  /// Shown under the input mode in the voice connection details. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Your microphone is muted'**
+  String get voiceDetailsSelfMuted;
+
+  /// Shown under the input mode in the voice connection details. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'You are deafened and muted'**
+  String get voiceDetailsSelfDeafened;
+
+  /// Shown under Muted by moderators in the voice connection details. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Others cannot hear you until a moderator unmutes you'**
+  String get voiceDetailsModeratorMuted;
+
+  /// Shown under Deafened by moderators in the voice connection details. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot hear or speak until a moderator lets you'**
+  String get voiceDetailsModeratorDeafened;
+
+  /// Row in the voice connection details when you may use priority speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority speaker'**
+  String get voiceDetailsPriority;
+
+  /// Shown under Priority speaker while you hold its key. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'On, other people sound quieter'**
+  String get voiceDetailsPriorityActive;
+
+  /// Shown under Priority speaker while you are not holding its key. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your priority speaker key to talk over others'**
+  String get voiceDetailsPriorityAvailable;
+
+  /// Section heading in the voice connection details. Lists what you share in the call right now.
+  ///
+  /// In en, this message translates to:
+  /// **'Your streams'**
+  String get voiceDetailsStreams;
+
+  /// Row for your screen share in the voice connection details. {sourceName} is the shared window title or display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming {sourceName}'**
+  String voiceDetailsStreamingSource(String sourceName);
+
+  /// Row for your screen share in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming your screen'**
+  String get voiceDetailsStreamingScreen;
+
+  /// Row for your screen share in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming a window'**
+  String get voiceDetailsStreamingWindow;
+
+  /// Shown under your screen share when it includes its sound. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing audio'**
+  String get voiceDetailsStreamAudioShared;
+
+  /// Shown under your screen share when you muted its sound for everyone. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio muted'**
+  String get voiceDetailsStreamAudioMuted;
+
+  /// Shown under your screen share when it has no sound. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'No audio'**
+  String get voiceDetailsStreamAudioNone;
+
+  /// Row in the voice connection details while your camera is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get voiceDetailsCamera;
+
+  /// Shown under Camera in the voice connection details. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the call can see you'**
+  String get voiceDetailsCameraHint;
+
+  /// Shown under End-to-end encrypted. {verified} is how many people you verified.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{verified} of 1 person verified} other{{verified} of {total} people verified}}'**
+  String voiceDetailsVerified(int verified, int total);
 }
 
 class _FluxerLocalizationsDelegate

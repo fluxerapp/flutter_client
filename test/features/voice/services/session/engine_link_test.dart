@@ -16,16 +16,20 @@ import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/domain/call_privacy.dart';
+import 'package:fluxer_app/features/voice/domain/connect_failure.dart';
+import 'package:fluxer_app/features/voice/domain/connection_display.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/call_notices_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_privacy_provider.dart';
+import 'package:fluxer_app/features/voice/providers/connection_display_provider.dart';
 import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
 import 'package:fluxer_app/features/voice/providers/direct_connection_provider.dart';
 import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
 import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/priority_speaker_provider.dart';
+import 'package:fluxer_app/features/voice/providers/priority_speaking_provider.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
@@ -181,6 +185,9 @@ void main() {
     <String, Object?>{'state': state, 'reason': reason},
   );
 
+  VoiceConnectFailure? failure() =>
+      session.current.connectFailedTarget?.failure;
+
   test('a grant joins the call on the engine', () async {
     open();
     await join();
@@ -222,6 +229,76 @@ void main() {
     await pumpEventQueue();
     expect(session.current.isConnected, isFalse);
     expect(session.current.errorMessage, kVoiceSessionErrorUdpBlocked);
+    expect(failure(), VoiceConnectFailure.mediaUnreachable);
+  });
+
+  for (final (String reason, VoiceConnectFailure expected)
+      in <(String, VoiceConnectFailure)>[
+        ('rejected', VoiceConnectFailure.refused),
+        ('ingress_full', VoiceConnectFailure.engineUnavailable),
+        ('internal', VoiceConnectFailure.transport),
+      ]) {
+    test('a join closed with $reason knows what went wrong', () async {
+      open();
+      await join();
+      state('closed', reason);
+      await pumpEventQueue();
+      expect(failure(), expected);
+    });
+  }
+
+  test('the panel waits for encryption when others are there', () async {
+    open();
+    container.listen(connectionDisplayProvider, (_, _) {});
+    await join();
+    backend.emit('participant_joined', <String, Object?>{
+      'user_id': '10',
+      'session_id': 'phone',
+    });
+    state('connected');
+    await pumpEventQueue();
+    ConnectionStatus? status() =>
+        container.read(connectionDisplayProvider)?.status;
+    expect(status(), ConnectionStatus.securing);
+    backend.emit('encrypted', <String, Object?>{'code': '12345 67890'});
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    expect(status(), ConnectionStatus.connected);
+    backend.emit('encrypted', <String, Object?>{'code': null});
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    expect(status(), ConnectionStatus.connected);
+  });
+
+  test('muting the sound of a share reaches the engine', () async {
+    open();
+    await join();
+    await container
+        .read(voiceSettingsProvider.notifier)
+        .setShareAudioMuted(value: true);
+    await pumpEventQueue();
+    expect(
+      backend
+          .sent('set_share_audio_muted')
+          .map((Map<String, Object?> command) => command['muted']),
+      <Object?>[false, true],
+    );
+  });
+
+  test('people who speak with priority are known', () async {
+    open();
+    await join();
+    container.listen(speaksWithPriorityProvider('phone'), (_, _) {});
+    backend
+      ..emit('participant_joined', <String, Object?>{
+        'user_id': '10',
+        'session_id': 'phone',
+      })
+      ..emit('priority_speaking', <String, Object?>{
+        'session_id': 'phone',
+        'speaking': true,
+      });
+    await pumpEventQueue();
+    expect(container.read(speaksWithPriorityProvider('phone')), isTrue);
+    expect(container.read(speaksWithPriorityProvider('self')), isFalse);
   });
 
   test('an engine that cannot start fails the join', () async {
@@ -231,6 +308,7 @@ void main() {
     expect(backend.sent('connect'), isEmpty);
     expect(session.current.isConnecting, isFalse);
     expect(session.current.errorMessage, kVoiceSessionErrorTransportFailed);
+    expect(failure(), VoiceConnectFailure.engine);
     engineStarts = true;
     await Future<void>.delayed(const Duration(milliseconds: 1100));
     await join();

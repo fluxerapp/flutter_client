@@ -72,6 +72,7 @@ class EngineCallQuality {
     this.packetLoss,
     this.audioDropouts,
     this.audioDelayMs,
+    this.jitterMs,
     this.video,
   });
 
@@ -81,6 +82,7 @@ class EngineCallQuality {
         packetLoss: (json['packet_loss'] as num?)?.toDouble(),
         audioDropouts: (json['audio_dropouts'] as num?)?.toDouble(),
         audioDelayMs: json['audio_delay_ms'] as int?,
+        jitterMs: json['jitter_ms'] as int?,
         video: EngineVideoQuality.parse(json['video']),
       );
 
@@ -88,6 +90,7 @@ class EngineCallQuality {
   final double? packetLoss;
   final double? audioDropouts;
   final int? audioDelayMs;
+  final int? jitterMs;
   final EngineVideoQuality? video;
 
   EngineCallQuality withVideoOf(Iterable<EngineCallQuality?> streams) =>
@@ -96,6 +99,7 @@ class EngineCallQuality {
         packetLoss: packetLoss,
         audioDropouts: audioDropouts,
         audioDelayMs: audioDelayMs,
+        jitterMs: jitterMs,
         video: EngineVideoQuality.combine(<EngineVideoQuality?>[
           video,
           for (final EngineCallQuality? stream in streams) stream?.video,
@@ -109,9 +113,16 @@ class EngineCallQuality {
       other.packetLoss == packetLoss &&
       other.audioDropouts == audioDropouts &&
       other.audioDelayMs == audioDelayMs &&
+      other.jitterMs == jitterMs &&
       other.video == video;
 
   @override
-  int get hashCode =>
-      Object.hash(roundTripMs, packetLoss, audioDropouts, audioDelayMs, video);
+  int get hashCode => Object.hash(
+    roundTripMs,
+    packetLoss,
+    audioDropouts,
+    audioDelayMs,
+    jitterMs,
+    video,
+  );
 }

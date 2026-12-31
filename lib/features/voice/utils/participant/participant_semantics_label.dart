@@ -9,6 +9,7 @@ String voiceParticipantSemanticsLabel({
   bool isSelf = false,
   bool isScreenShare = false,
   bool focused = false,
+  bool hasPriority = false,
 }) {
   final String name = isSelf ? '$display, ${l10n.voiceA11yYou}' : display;
   if (isScreenShare) {
@@ -19,7 +20,10 @@ String voiceParticipantSemanticsLabel({
   }
   return <String>[
     name,
-    if (speaking) l10n.voiceParticipantSpeaking,
+    if (hasPriority)
+      l10n.voiceSpeakingWithPriority
+    else if (speaking)
+      l10n.voiceParticipantSpeaking,
     if (voice.mute || voice.suppress)
       l10n.voiceParticipantTooltipCommunityMuted
     else if (voice.selfMute)

@@ -277,6 +277,10 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
     _send('set_input_meter', <String, Object?>{'enabled': enabled});
   }
 
+  void setShareAudioMuted({required bool muted}) {
+    _send('set_share_audio_muted', <String, Object?>{'muted': muted});
+  }
+
   void setDeafened({required bool deafened}) {
     _send('set_deafened', <String, Object?>{'deafened': deafened});
   }

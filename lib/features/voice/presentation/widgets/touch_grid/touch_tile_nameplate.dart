@@ -1,12 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/tile_scope.dart';
+import 'package:fluxer_app/features/voice/providers/priority_speaking_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/voice_state_audio.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart';
 
-class VoiceTouchTileNameplate extends StatelessWidget {
+class VoiceTouchTileNameplate extends ConsumerWidget {
   const VoiceTouchTileNameplate({
     required this.voice,
     required this.display,
@@ -19,7 +21,7 @@ class VoiceTouchTileNameplate extends StatelessWidget {
   static const double _kIconSize = 14;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool serverMuted = voice.mute || voice.suppress;
     final Color dangerColor = context.colors.statusDanger;
@@ -47,6 +49,13 @@ class VoiceTouchTileNameplate extends StatelessWidget {
                     icon: PhosphorIconsFill.shieldStar,
                     tooltip: l10n.stageModerator,
                     color: context.colors.brandPrimaryLight,
+                  ),
+                if (!stream &&
+                    ref.watch(speaksWithPriorityProvider(voice.connectionId)))
+                  _statusIcon(
+                    icon: PhosphorIconsFill.megaphoneSimple,
+                    tooltip: l10n.voiceSpeakingWithPriority,
+                    color: Colors.white,
                   ),
                 if (stream)
                   const PhosphorIcon(

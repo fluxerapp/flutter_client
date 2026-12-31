@@ -18,7 +18,9 @@ import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widget
 import 'package:fluxer_app/features/ui/tooltip/fluxer_tooltip.dart';
 import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/connection_panel/connection_panel.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/connection_status/connection_status.dart';
+import 'package:fluxer_app/features/voice/providers/connection_display_provider.dart';
 import 'package:fluxer_app/features/voice/providers/connection_stats_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
@@ -30,7 +32,10 @@ import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart' show VoiceState;
 import 'package:riverpod/src/framework.dart' show Override;
 
+import '../../../helpers/connection_panel_harness.dart';
 import '../../../helpers/input_modality_override.dart';
+import '../../../helpers/open_test_database.dart';
+import '../../../helpers/pump_fluxer_app.dart';
 import '../../../helpers/test_l10n.dart';
 
 List<Override> _userAreaOverrides({
@@ -242,6 +247,58 @@ void main() {
     expect(ended, findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 1));
+  });
+
+  testWidgets('UserArea lets the engine panel slide away after the call', (
+    WidgetTester tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1280, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      pumpFluxerApp(
+        disableAnimations: false,
+        overrides: <Override>[
+          ...connectionPanelOverrides(session: _EngineVoiceSession()),
+          showsEnginePanelProvider.overrideWithValue(true),
+          userSettingsViewModelProvider.overrideWith(_FakeUserSettings.new),
+          userPresenceProvider(
+            '1',
+          ).overrideWithBuild((Ref ref, UserPresenceNotifier notifier) => null),
+          localVoiceStateProvider.overrideWith(_FakeLocalVoiceState.new),
+          accountManagerProvider.overrideWith(_FakeAccountManager.new),
+        ],
+        child: const MediaQuery(
+          data: MediaQueryData(size: Size(1280, 800)),
+          child: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomLeft,
+              child: SizedBox(width: 342, child: UserArea()),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final Finder panel = find.byType(VoiceConnectionPanel);
+    expect(find.byType(VoiceConnectionStatus), findsNothing);
+    final double open = tester.getSize(find.byType(UserArea)).height;
+    final ProviderContainer container = ProviderScope.containerOf(
+      tester.element(panel),
+    );
+    (container.read(connectionDisplayProvider.notifier) as PanelDisplay).shown =
+        null;
+    (container.read(voiceSessionProvider.notifier) as _EngineVoiceSession)
+        .drop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(testL10n.voicePanelConnected), findsOneWidget);
+    expect(tester.getSize(find.byType(UserArea)).height, lessThan(open));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump();
+    expect(panel, findsNothing);
+    await releaseTestWidgetTree(tester);
   });
 
   testWidgets('UserArea uses panel control background and divider', (
@@ -501,6 +558,10 @@ class _StageVoiceSession extends VoiceSession {
     activeConnectionId: 'conn-1',
   );
 
+  void drop() => state = const VoiceSessionState();
+}
+
+class _EngineVoiceSession extends PanelSession {
   void drop() => state = const VoiceSessionState();
 }
 

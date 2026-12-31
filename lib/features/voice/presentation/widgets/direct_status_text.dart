@@ -11,13 +11,8 @@ import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 
 class DirectStatusText extends ConsumerWidget {
-  const DirectStatusText({
-    this.detailed = false,
-    this.padding = EdgeInsets.zero,
-    super.key,
-  });
+  const DirectStatusText({required this.padding, super.key});
 
-  final bool detailed;
   final EdgeInsets padding;
 
   @override
@@ -59,7 +54,7 @@ class DirectStatusText extends ConsumerWidget {
       TextSpan(
         children: <InlineSpan>[
           TextSpan(text: label),
-          if (detailed && details.isNotEmpty)
+          if (details.isNotEmpty)
             TextSpan(
               text: '\n$details',
               style: TextStyle(color: colors.textSecondary),
@@ -67,25 +62,15 @@ class DirectStatusText extends ConsumerWidget {
         ],
       ),
       style: style,
-      maxLines: detailed ? null : 1,
-      overflow: detailed ? null : TextOverflow.ellipsis,
-    );
-    final Widget status = Semantics(
-      container: true,
-      liveRegion: !detailed,
-      label: details.isEmpty ? label : '$label. $details',
-      excludeSemantics: true,
-      child: text,
     );
     return Padding(
       padding: padding,
-      child: detailed || details.isEmpty
-          ? status
-          : Tooltip(
-              message: details,
-              excludeFromSemantics: true,
-              child: status,
-            ),
+      child: Semantics(
+        container: true,
+        label: details.isEmpty ? label : '$label. $details',
+        excludeSemantics: true,
+        child: text,
+      ),
     );
   }
 }

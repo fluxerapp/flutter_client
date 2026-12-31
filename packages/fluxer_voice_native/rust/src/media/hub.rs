@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -35,6 +36,7 @@ pub struct AudioHub {
     state: Mutex<HubState>,
     muted_speech: Arc<SpeechReport>,
     input_meter: Arc<InputMeter>,
+    share_audio_muted: AtomicBool,
     #[cfg(target_os = "macos")]
     input_device: InputDevice,
     events: EventSink,
@@ -102,6 +104,7 @@ impl AudioHub {
             input_device: InputDevice::new(Arc::clone(&muted_speech)),
             muted_speech,
             input_meter: Arc::new(InputMeter::new(events.clone())),
+            share_audio_muted: AtomicBool::new(false),
             events,
         })
     }
@@ -320,6 +323,14 @@ impl AudioHub {
             .lock()
             .audio
             .set_output_device(device_choice(device));
+    }
+
+    pub fn set_share_audio_muted(&self, muted: bool) {
+        self.share_audio_muted.store(muted, Ordering::Relaxed);
+    }
+
+    pub fn is_share_audio_muted(&self) -> bool {
+        self.share_audio_muted.load(Ordering::Relaxed)
     }
 
     pub fn set_deafened(&self, deafened: bool) {

@@ -243,6 +243,10 @@ class VoiceSettings extends _$VoiceSettings {
     _update(state.copyWith(shareScreenAudio: value));
   }
 
+  Future<void> setShareAudioMuted({required bool value}) async {
+    _update(state.copyWith(shareAudioMuted: value));
+  }
+
   Future<void> setParticipantVolume(String userId, int value) async {
     final int clamped = clampRemoteVolumePercent(value);
     final Map<String, int> nextVolumes = Map<String, int>.from(

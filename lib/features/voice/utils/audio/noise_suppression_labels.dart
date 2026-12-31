@@ -86,3 +86,17 @@ String voiceAudioProcessingTooltip(
     VoiceProcessingMode.custom => l10n.voiceAudioProcessingCustom,
   };
 }
+
+String voiceAudioProcessingDetail(
+  FluxerLocalizations l10n, {
+  required VoiceProcessingMode mode,
+  required NoiseSuppressionBackend backend,
+}) => switch (mode) {
+  VoiceProcessingMode.studio => l10n.voiceDetailsProcessingRaw,
+  VoiceProcessingMode.voice => l10n.voiceDetailsProcessingFocused,
+  VoiceProcessingMode.custom when backend.isEnhanced =>
+    l10n.voiceDetailsProcessingEnhanced,
+  VoiceProcessingMode.custom when backend == NoiseSuppressionBackend.none =>
+    l10n.voiceDetailsProcessingNone,
+  VoiceProcessingMode.custom => l10n.voiceDetailsProcessingStandard,
+};

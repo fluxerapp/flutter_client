@@ -12,10 +12,12 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/mature_content/utils/channel_gate_navigator.dart';
 import 'package:fluxer_app/features/ui/system_permissions/media_permission_blocked_modal.dart';
 import 'package:fluxer_app/features/voice/domain/connect_failed_target.dart';
+import 'package:fluxer_app/features/voice/domain/connect_failure.dart';
 import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/providers/callkit_engine_gate_provider.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
+import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/join_eligibility_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
@@ -160,6 +162,7 @@ class VoiceConnection {
     required String errorMessage,
     required String reason,
     String? failedChannelId,
+    VoiceConnectFailure? failure,
   }) async {
     if (generation != _ctx.connectGeneration) {
       return;
@@ -170,7 +173,7 @@ class VoiceConnection {
     }
     _ctx.watchdogs.cancelLiveKitConnectWatchdog();
     _ctx.watchdogs.cancelConnectWatchdog();
-    final int failure = ++_ctx.connectGeneration;
+    final int failedGeneration = ++_ctx.connectGeneration;
     _ctx.expectedGuildId = null;
     _ctx.expectedChannelId = null;
     _ctx.pendingRingAfterConnect = false;
@@ -204,8 +207,8 @@ class VoiceConnection {
           reason: reason,
         );
       }
-      await _ctx.teardown.releaseAndroidRouteIfCurrent(failure);
-      if (!ref.mounted || failure != _ctx.connectGeneration) {
+      await _ctx.teardown.releaseAndroidRouteIfCurrent(failedGeneration);
+      if (!ref.mounted || failedGeneration != _ctx.connectGeneration) {
         return;
       }
     }
@@ -220,11 +223,18 @@ class VoiceConnection {
       connectFailed: true,
       connectFailedTarget: channelId == null
           ? null
-          : VoiceConnectFailedTarget(channelId: channelId, guildId: guildId),
+          : VoiceConnectFailedTarget(
+              channelId: channelId,
+              guildId: guildId,
+              failure: failure,
+            ),
       guildId: guildId,
       channelId: channelId,
     );
   }
+
+  VoiceConnectFailure? failureOnEngine(VoiceConnectFailure failure) =>
+      ref.read(expectsEngineProvider) ? failure : null;
 
   void resetPendingSelfAudioFlags() {
     final local = ref.read(localVoiceStateProvider);
@@ -696,6 +706,7 @@ class VoiceConnection {
         generation: _ctx.connectGeneration,
         errorMessage: kVoiceSessionErrorTransportFailed,
         reason: 'missing_server_details',
+        failure: failureOnEngine(VoiceConnectFailure.engineUnavailable),
         failedChannelId: channelId,
       ),
       label: 'voice server update missing details',

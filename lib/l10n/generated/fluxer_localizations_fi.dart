@@ -6613,22 +6613,6 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
   String get voiceConnectionReceiveLabel => 'Vastaanota';
 
   @override
-  String get voiceConnectionCameraEncoderLabel => 'Camera encoder';
-
-  @override
-  String get voiceConnectionScreenEncoderLabel => 'Screen encoder';
-
-  @override
-  String voiceConnectionEncoderHardware(String codec) {
-    return '$codec (hardware)';
-  }
-
-  @override
-  String voiceConnectionEncoderSoftware(String codec) {
-    return '$codec (software)';
-  }
-
-  @override
   String get voiceConnectionUnavailable => '—';
 
   @override
@@ -24987,30 +24971,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
   }
 
   @override
-  String get voiceStatsAveragePing => 'Average ping';
-
-  @override
   String get voiceStatsPacketLoss => 'Packet loss';
-
-  @override
-  String get voiceStatsRegion => 'Region';
-
-  @override
-  String get voiceStatsAudioDelay => 'Audio delay';
-
-  @override
-  String get voiceStatsAudioDropouts => 'Audio dropouts';
-
-  @override
-  String get voiceStatsVideoFreezes => 'Video freezes';
-
-  @override
-  String get voiceStatsVideoFramerate => 'Video frame rate';
-
-  @override
-  String voiceStatsFramerate(int framerate) {
-    return '$framerate FPS';
-  }
 
   @override
   String voiceStatsPercent(String percent) {
@@ -25018,13 +24979,7 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
   }
 
   @override
-  String get voiceStatsUnavailable => 'Not available';
-
-  @override
   String get voiceStatsPingGraph => 'Latency graph';
-
-  @override
-  String get voiceStatsPingGraphEmpty => 'No ping data yet';
 
   @override
   String get voiceVideoPaused => 'Video paused to keep the call smooth';
@@ -25145,4 +25100,273 @@ class FluxerLocalizationsFi extends FluxerLocalizations {
 
   @override
   String get screenShareCursorNever => 'Never';
+
+  @override
+  String get voicePanelConnecting => 'Connecting...';
+
+  @override
+  String get voicePanelSecuring => 'Securing...';
+
+  @override
+  String get voicePanelReconnecting => 'Reconnecting...';
+
+  @override
+  String get voicePanelConnected => 'Voice connected';
+
+  @override
+  String get voicePanelPoorConnection => 'Poor connection';
+
+  @override
+  String get voicePanelFailedTimeout => 'Timed out';
+
+  @override
+  String get voicePanelFailedNoReply => 'No reply';
+
+  @override
+  String get voicePanelFailedRefused => 'Couldn\'t join';
+
+  @override
+  String get voicePanelFailedNoRoute => 'No route';
+
+  @override
+  String get voicePanelFailedUnavailable => 'Voice unavailable';
+
+  @override
+  String get voicePanelFailedLost => 'Disconnected';
+
+  @override
+  String get voicePanelFailedEngine => 'Voice error';
+
+  @override
+  String get voicePanelReasonTimeout =>
+      'The voice server took too long to answer.';
+
+  @override
+  String get voicePanelReasonNoReply =>
+      'Fluxer didn\'t reply to the join in time.';
+
+  @override
+  String get voicePanelReasonRefused =>
+      'The voice server turned down the join.';
+
+  @override
+  String get voicePanelReasonNoRoute => 'Your network seems to block UDP.';
+
+  @override
+  String get voicePanelReasonUnavailable =>
+      'No voice server can take the call.';
+
+  @override
+  String get voicePanelReasonLost => 'The connection kept dropping.';
+
+  @override
+  String get voicePanelReasonEngine => 'The voice engine hit an error.';
+
+  @override
+  String get voicePanelReasonTransport =>
+      'Fluxer couldn\'t reach the voice server.';
+
+  @override
+  String get voicePanelPriorityOn => 'Priority speaker on';
+
+  @override
+  String get voicePanelStreaming => 'Streaming';
+
+  @override
+  String get voicePanelYourScreen => 'Your screen';
+
+  @override
+  String get voicePanelWindow => 'A window';
+
+  @override
+  String voicePanelSourceAndCamera(String sourceName) {
+    return '$sourceName and camera';
+  }
+
+  @override
+  String get voicePanelMuteStreamAudio => 'Mute stream audio';
+
+  @override
+  String get voicePanelUnmuteStreamAudio => 'Unmute stream audio';
+
+  @override
+  String get voicePanelTurnOnCamera => 'Turn on camera';
+
+  @override
+  String get voicePanelTurnOffCamera => 'Turn off camera';
+
+  @override
+  String get voiceSpeakingWithPriority => 'Speaking with priority';
+
+  @override
+  String get voiceDetailsExcellent => 'Excellent connection';
+
+  @override
+  String get voiceDetailsGood => 'Good connection';
+
+  @override
+  String get voiceDetailsUnstable => 'Unstable connection';
+
+  @override
+  String get voiceDetailsConnectingHint => 'Reaching the voice server.';
+
+  @override
+  String get voiceDetailsSecuringHint =>
+      'Exchanging end-to-end encryption keys with everyone in the call.';
+
+  @override
+  String get voiceDetailsReconnectingHint =>
+      'The connection dropped for a moment. Fluxer is getting you back in.';
+
+  @override
+  String get voiceDetailsMeasuringHint =>
+      'Audio is connected. Measuring the connection quality.';
+
+  @override
+  String voiceDetailsSmoothHint(String ping) {
+    return 'Audio is flowing smoothly at $ping.';
+  }
+
+  @override
+  String voiceDetailsLossHint(String loss) {
+    return '$loss of incoming audio is getting lost, so people may sound choppy.';
+  }
+
+  @override
+  String voiceDetailsLatencyHint(String ping) {
+    return 'Audio takes $ping to make the round trip, so replies may feel delayed.';
+  }
+
+  @override
+  String get voiceDetailsAdviceTimeout =>
+      'The server may be busy. Wait a moment, then try again.';
+
+  @override
+  String get voiceDetailsAdviceCheckConnection =>
+      'Check your internet connection, then try again.';
+
+  @override
+  String get voiceDetailsAdviceRefused =>
+      'The channel may be full, or it may need a newer version of Fluxer.';
+
+  @override
+  String get voiceDetailsAdviceNoRoute =>
+      'Voice calls need UDP. Try another network, or ask whoever runs this one to allow UDP.';
+
+  @override
+  String get voiceDetailsAdviceUnavailable =>
+      'This usually clears up within a minute.';
+
+  @override
+  String get voiceDetailsAdviceLost =>
+      'Check your internet connection, then join again.';
+
+  @override
+  String get voiceDetailsAdviceEngine =>
+      'Try again. If it keeps happening, copy the voice diagnostics for a bug report.';
+
+  @override
+  String get voiceDetailsAverage => 'Average';
+
+  @override
+  String get voiceDetailsAudio => 'Audio';
+
+  @override
+  String get voiceDetailsProcessingRaw => 'Direct input, raw';
+
+  @override
+  String get voiceDetailsProcessingFocused => 'Focused voice';
+
+  @override
+  String get voiceDetailsProcessingEnhanced =>
+      'Custom, enhanced noise suppression';
+
+  @override
+  String get voiceDetailsProcessingStandard =>
+      'Custom, standard noise suppression';
+
+  @override
+  String get voiceDetailsProcessingNone => 'Custom, no noise suppression';
+
+  @override
+  String get voiceDetailsPushToTalk => 'Push to talk';
+
+  @override
+  String voiceDetailsPushToTalkHint(String key) {
+    return 'Hold $key to talk';
+  }
+
+  @override
+  String get voiceDetailsPushToTalkNoKey =>
+      'Hold your push to talk key to talk';
+
+  @override
+  String get voiceDetailsVoiceActivity => 'Voice activity';
+
+  @override
+  String get voiceDetailsVoiceActivityHint => 'Sends when you speak';
+
+  @override
+  String get voiceDetailsSelfMuted => 'Your microphone is muted';
+
+  @override
+  String get voiceDetailsSelfDeafened => 'You are deafened and muted';
+
+  @override
+  String get voiceDetailsModeratorMuted =>
+      'Others cannot hear you until a moderator unmutes you';
+
+  @override
+  String get voiceDetailsModeratorDeafened =>
+      'You cannot hear or speak until a moderator lets you';
+
+  @override
+  String get voiceDetailsPriority => 'Priority speaker';
+
+  @override
+  String get voiceDetailsPriorityActive => 'On, other people sound quieter';
+
+  @override
+  String get voiceDetailsPriorityAvailable =>
+      'Hold your priority speaker key to talk over others';
+
+  @override
+  String get voiceDetailsStreams => 'Your streams';
+
+  @override
+  String voiceDetailsStreamingSource(String sourceName) {
+    return 'Streaming $sourceName';
+  }
+
+  @override
+  String get voiceDetailsStreamingScreen => 'Streaming your screen';
+
+  @override
+  String get voiceDetailsStreamingWindow => 'Streaming a window';
+
+  @override
+  String get voiceDetailsStreamAudioShared => 'Sharing audio';
+
+  @override
+  String get voiceDetailsStreamAudioMuted => 'Audio muted';
+
+  @override
+  String get voiceDetailsStreamAudioNone => 'No audio';
+
+  @override
+  String get voiceDetailsCamera => 'Camera';
+
+  @override
+  String get voiceDetailsCameraHint => 'Everyone in the call can see you';
+
+  @override
+  String voiceDetailsVerified(int verified, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$verified of $total people verified',
+      one: '$verified of 1 person verified',
+    );
+    return '$_temp0';
+  }
 }

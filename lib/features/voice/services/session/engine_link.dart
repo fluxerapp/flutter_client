@@ -11,6 +11,7 @@ import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/soundboard/services/actions.dart';
+import 'package:fluxer_app/features/voice/domain/connect_failure.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
 import 'package:fluxer_app/features/voice/domain/transport.dart';
@@ -110,10 +111,14 @@ class EngineLink {
         attempt,
         kVoiceSessionErrorTransportFailed,
         reason: 'engine_unavailable',
+        failure: VoiceConnectFailure.engine,
       );
       return;
     }
-    client.screenEncoder = ref.read(voiceSettingsProvider).screenShareEncoder;
+    final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+    client
+      ..screenEncoder = settings.screenShareEncoder
+      ..setShareAudioMuted(muted: settings.shareAudioMuted);
     final VoiceTransport? previous = state.transport;
     if (previous != null &&
         previous.isCameraOn &&
@@ -226,6 +231,10 @@ class EngineLink {
           ),
         );
   }
+
+  void applyShareAudio() => state.engine?.setShareAudioMuted(
+    muted: ref.read(voiceSettingsProvider).shareAudioMuted,
+  );
 
   void applyDirectConsent() {
     if (state.engine case final EngineTransport engine) {
@@ -344,6 +353,7 @@ class EngineLink {
               attempt,
               kVoiceSessionErrorTransportFailed,
               reason: 'engine_${reason.name}',
+              failure: VoiceConnectFailure.transport,
             ),
           );
         }
@@ -362,6 +372,7 @@ class EngineLink {
             attempt,
             kVoiceSessionErrorUdpBlocked,
             reason: 'engine_${reason.name}',
+            failure: VoiceConnectFailure.mediaUnreachable,
           ),
         );
       case EngineCloseReason.encryptionUnsupported:
@@ -374,6 +385,11 @@ class EngineLink {
             attempt,
             kVoiceSessionErrorTransportFailed,
             reason: 'engine_${reason.name}',
+            failure: switch (reason) {
+              EngineCloseReason.encryptionUnsupported ||
+              EngineCloseReason.rejected => VoiceConnectFailure.refused,
+              _ => VoiceConnectFailure.engineUnavailable,
+            },
           ),
         );
     }
@@ -395,11 +411,13 @@ class EngineLink {
     int attempt,
     String errorMessage, {
     required String reason,
+    required VoiceConnectFailure failure,
   }) {
     return _ctx.connection.handleLiveKitConnectFailure(
       generation: attempt,
       errorMessage: errorMessage,
       reason: reason,
+      failure: failure,
     );
   }
 

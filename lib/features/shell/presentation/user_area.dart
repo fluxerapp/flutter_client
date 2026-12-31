@@ -12,9 +12,12 @@ import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/user_area_popout.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_area_controls/user_area_controls.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
+import 'package:fluxer_app/features/ui/animation/fluxer_reveal.dart';
 import 'package:fluxer_app/features/ui/input_hold/fluxer_cleared_on_input.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/connection_panel/connection_panel.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/connection_status/connection_status.dart';
+import 'package:fluxer_app/features/voice/providers/connection_display_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
@@ -39,6 +42,7 @@ class _UserAreaState extends ConsumerState<UserArea> {
   double? _voiceHeight;
   String? _lastStage;
   bool _endedStageSlot = false;
+  bool _showsEngine = false;
 
   double? _currentVoiceHeight() {
     final RenderObject? box = _voiceKey.currentContext?.findRenderObject();
@@ -57,7 +61,12 @@ class _UserAreaState extends ConsumerState<UserArea> {
   Widget? _voicePanel({required bool connected}) {
     if (connected) {
       _measureVoice();
-      return KeyedSubtree(key: _voiceKey, child: const VoiceConnectionStatus());
+      return KeyedSubtree(
+        key: _voiceKey,
+        child: _showsEngine
+            ? const VoiceConnectionPanel()
+            : const VoiceConnectionStatus(),
+      );
     }
     if (!_endedStageSlot) {
       return null;
@@ -83,6 +92,7 @@ class _UserAreaState extends ConsumerState<UserArea> {
     final bool wide = isWideLayout(context);
     final bool hasVoiceConnection = wide && session.shown && !draftHidden;
     if (hasVoiceConnection) {
+      _showsEngine = ref.watch(showsEnginePanelProvider);
       _lastStage = stageSession ? channelId : null;
       _endedStageSlot = false;
     } else if (_lastStage case final String ended) {
@@ -103,6 +113,7 @@ class _UserAreaState extends ConsumerState<UserArea> {
         onCleared: () => setState(() => _endedStageSlot = false),
         child: _DesktopUserArea(
           voicePanel: voicePanel,
+          animates: _showsEngine,
           controls: UserAreaControls(onSettingsTap: onSettingsTap),
         ),
       );
@@ -124,12 +135,12 @@ class _UserAreaState extends ConsumerState<UserArea> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              if (voicePanel != null) ...<Widget>[
-                const UserAreaDivider(),
-                voicePanel,
-                const UserAreaDivider(),
-              ] else
-                const UserAreaDivider(),
+              const UserAreaDivider(),
+              _VoicePanelSlot(
+                panel: voicePanel,
+                animates: _showsEngine,
+                divider: const UserAreaDivider(),
+              ),
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   layout.s4,
@@ -200,9 +211,14 @@ class _UserAreaState extends ConsumerState<UserArea> {
 }
 
 class _DesktopUserArea extends StatelessWidget {
-  const _DesktopUserArea({required this.voicePanel, required this.controls});
+  const _DesktopUserArea({
+    required this.voicePanel,
+    required this.animates,
+    required this.controls,
+  });
 
   final Widget? voicePanel;
+  final bool animates;
   final Widget controls;
 
   @override
@@ -237,13 +253,14 @@ class _DesktopUserArea extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  if (voicePanel case final Widget panel) ...<Widget>[
-                    panel,
-                    Container(
+                  _VoicePanelSlot(
+                    panel: voicePanel,
+                    animates: animates,
+                    divider: Container(
                       height: 1,
                       color: colors.floatingSurfaceRingColorStrong,
                     ),
-                  ],
+                  ),
                   ConstrainedBox(
                     constraints: const BoxConstraints(
                       minHeight: kUserAreaDesktopBoxHeight,
@@ -271,6 +288,33 @@ class _DesktopUserArea extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _VoicePanelSlot extends StatelessWidget {
+  const _VoicePanelSlot({
+    required this.panel,
+    required this.animates,
+    required this.divider,
+  });
+
+  final Widget? panel;
+  final bool animates;
+  final Widget divider;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget? panel = this.panel;
+    final Widget? content = panel == null
+        ? null
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[panel, divider],
+          );
+    return animates
+        ? FluxerReveal(alignment: Alignment.bottomCenter, child: content)
+        : content ?? const SizedBox.shrink();
   }
 }
 

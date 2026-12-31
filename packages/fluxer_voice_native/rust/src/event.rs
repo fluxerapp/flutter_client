@@ -142,6 +142,7 @@ pub struct AudioQuality {
     pub packet_loss: Option<f64>,
     pub audio_dropouts: Option<f64>,
     pub audio_delay_ms: Option<u64>,
+    pub jitter_ms: Option<u64>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
@@ -186,6 +187,12 @@ pub enum Event {
         #[serde(flatten)]
         participant: ParticipantKey,
         source: AudioSourceName,
+        speaking: bool,
+    },
+    PrioritySpeaking {
+        connection: ConnectionHandle,
+        #[serde(flatten)]
+        participant: ParticipantKey,
         speaking: bool,
     },
     LocalSpeaking {

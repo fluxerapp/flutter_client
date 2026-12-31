@@ -151,6 +151,7 @@ void main() {
         'packet_loss': 1.5,
         'audio_dropouts': 0,
         'audio_delay_ms': 95,
+        'jitter_ms': 6,
         'video': <String, Object?>{
           'freezes': 2,
           'delay_us': 1000000,
@@ -164,6 +165,7 @@ void main() {
     expect(quality.packetLoss, 1.5);
     expect(quality.audioDropouts, 0);
     expect(quality.audioDelayMs, 95);
+    expect(quality.jitterMs, 6);
     expect(quality.video?.freezes, 2);
     expect(quality.video?.framerate, 25);
     backend
@@ -287,6 +289,28 @@ void main() {
     expect(sent['muted'], isFalse);
     expect(sent['push_to_talk'], isFalse);
     expect(sent['noise_suppression'], 'rnnoise');
+  });
+
+  test('knows who speaks with priority until they leave', () {
+    void priority(String sessionId, {required bool speaking}) =>
+        backend.emit('priority_speaking', <String, Object?>{
+          'session_id': sessionId,
+          'speaking': speaking,
+        });
+    join('10', 'phone');
+    priority('phone', speaking: true);
+    priority('stranger', speaking: true);
+    expect(call.prioritySpeaking, <String>{'phone'});
+    priority('phone', speaking: false);
+    expect(call.prioritySpeaking, isEmpty);
+    priority('phone', speaking: true);
+    backend.emit('participant_left', <String, Object?>{'session_id': 'phone'});
+    expect(call.prioritySpeaking, isEmpty);
+  });
+
+  test('the sound of your share can be muted', () {
+    client.setShareAudioMuted(muted: true);
+    expect(backend.sent('set_share_audio_muted').single['muted'], isTrue);
   });
 
   test('the threshold and priority reach the microphone', () {

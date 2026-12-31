@@ -24,6 +24,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_
 import 'package:fluxer_app/features/voice/providers/active_speakers_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
+import 'package:fluxer_app/features/voice/providers/priority_speaking_provider.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/voice_state_audio.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';
@@ -81,6 +82,9 @@ class VoiceParticipantCard extends ConsumerWidget {
         isSelf: tile.data.userId == call.currentUserId,
         isScreenShare: data.isScreenShare,
         focused: pinned || slot.isFocusMain,
+        hasPriority: ref.watch(
+          speaksWithPriorityProvider(data.voice.connectionId),
+        ),
       ),
       onTap: () => _tapFromSemantics(context, data),
       customSemanticsActions: <CustomSemanticsAction, VoidCallback>{

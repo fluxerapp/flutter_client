@@ -91,7 +91,8 @@ class VoiceSessionState {
         other.connectFailed == connectFailed &&
         other.connectFailedTarget?.channelId ==
             connectFailedTarget?.channelId &&
-        other.connectFailedTarget?.guildId == connectFailedTarget?.guildId;
+        other.connectFailedTarget?.guildId == connectFailedTarget?.guildId &&
+        other.connectFailedTarget?.failure == connectFailedTarget?.failure;
   }
 
   @override
@@ -110,6 +111,7 @@ class VoiceSessionState {
     connectFailed,
     connectFailedTarget?.channelId,
     connectFailedTarget?.guildId,
+    connectFailedTarget?.failure,
   );
 
   VoiceSessionState copyWith({

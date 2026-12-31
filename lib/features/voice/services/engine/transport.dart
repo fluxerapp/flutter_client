@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/voice/utils/audio/engine_device_names.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_resolution_presets.dart';
 import 'package:fluxer_app/features/voice/utils/media/track_snapshot.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/broadcast_request.dart';
+import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_labels.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_target.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:fluxer_voice_native/fluxer_voice_native.dart';
@@ -412,6 +413,12 @@ class EngineTransport implements VoiceTransport {
   @override
   EngineVideoEncoder? get screenEncoder => streams.screenEncoder;
 
+  bool get sharesAudio =>
+      screenShareAudioToggleAvailable && (_screen?.sharesAudio ?? false);
+
+  void setShareAudioMuted({required bool muted}) =>
+      _client.setShareAudioMuted(muted: muted);
+
   @override
   Future<void> close() async {
     _wantsTimer?.cancel();
@@ -433,6 +440,8 @@ class _ScreenCapture implements EngineScreenCapture {
   VoidCallback? _stopWatching;
 
   LocalVideoTrack? get track => _track;
+
+  bool get sharesAudio => _settings.shareAudio;
 
   @override
   Future<void> start(int connection, {required VoidCallback onEnded}) async {

@@ -86,6 +86,40 @@ void main() {
       expect(find.text('Popout Content'), findsOneWidget);
     });
 
+    testWidgets('a rising popout never covers its anchor', (tester) async {
+      tester.view
+        ..physicalSize = const Size(800, 600)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        buildTestApp(
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: FluxerPopout(
+              rises: true,
+              position: FluxerPopoutPosition.above,
+              anchorBuilder: (context, toggle) =>
+                  TextButton(onPressed: toggle, child: const Text('Anchor')),
+              contentBuilder: (context, close) => const SingleChildScrollView(
+                child: SizedBox(height: 2000, child: Text('Tall')),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Anchor'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getBottomLeft(find.byType(SingleChildScrollView)).dy,
+        lessThanOrEqualTo(tester.getTopLeft(find.byType(TextButton)).dy),
+      );
+      expect(
+        tester.getTopLeft(find.byType(SingleChildScrollView)).dy,
+        greaterThanOrEqualTo(0),
+      );
+    });
+
     testWidgets('dismiss barrier closes the popout', (tester) async {
       await tester.pumpWidget(
         buildTestApp(

@@ -150,7 +150,7 @@ impl Playout {
         self.apply_levels(|(peer, _)| peer.user_id == user_id);
     }
 
-    pub fn set_priority(&mut self, peer: PeerConnection, priority: bool) {
+    pub fn set_priority(&mut self, peer: PeerConnection, priority: bool) -> bool {
         let changed = if priority {
             self.members.contains(&peer) && self.prioritized.insert(peer)
         } else {
@@ -159,6 +159,7 @@ impl Playout {
         if changed {
             self.apply_levels(|(_, source)| source == AudioSource::Microphone);
         }
+        changed
     }
 
     fn apply_levels(&self, concerns: impl Fn(RemoteKey) -> bool) {
@@ -416,11 +417,12 @@ mod tests {
         let mut playout = playout();
         let (leader, other) = (microphone("7", "a"), microphone("8", "b"));
         let screen = (other.0, AudioSource::ScreenAudio);
-        playout.set_priority(leader.0, true);
+        assert!(!playout.set_priority(leader.0, true));
         assert_eq!(playout.gain_of(other), 1.0);
         playout.join(leader.0);
         playout.join(other.0);
-        playout.set_priority(leader.0, true);
+        assert!(playout.set_priority(leader.0, true));
+        assert!(!playout.set_priority(leader.0, true));
         assert_eq!(playout.gain_of(leader), 1.0);
         assert_eq!(playout.gain_of(other), PRIORITY_ATTENUATION);
         assert_eq!(playout.gain_of(screen), 1.0);

@@ -216,6 +216,9 @@ pub enum Command {
     SetDeafened {
         deafened: bool,
     },
+    SetShareAudioMuted {
+        muted: bool,
+    },
     SetMicTest(MicTestSettings),
     StopMicTest,
     SetInputDevice {

@@ -64,6 +64,7 @@ impl CallStats {
             packet_loss: percent(lost, frames + lost),
             audio_dropouts: percent(concealed, voiced),
             audio_delay_ms: (!delays.is_empty()).then(|| delays[(delays.len() - 1) / 2] / 1_000),
+            jitter_ms: mean_jitter(session),
         }
     }
 
@@ -89,6 +90,17 @@ fn transit(session: &SessionStats, (peer, source): RemoteKey) -> Option<u64> {
         .find(|stream| stream.peer == peer && stream.kind == SsrcKind::Audio(source))
         .and_then(|stream| stream.transit_micros)
         .or((session.path_rtt_micros > 0).then_some(session.path_rtt_micros))
+}
+
+fn mean_jitter(session: &SessionStats) -> Option<u64> {
+    let (count, total) = session
+        .streams
+        .iter()
+        .filter(|stream| matches!(stream.kind, SsrcKind::Audio(_)))
+        .fold((0, 0), |(count, total), stream| {
+            (count + 1, total + stream.jitter_micros)
+        });
+    u64::checked_div(total, count).map(|mean| (mean + 500) / 1_000)
 }
 
 fn percent(part: u64, whole: u64) -> Option<f64> {
@@ -166,6 +178,19 @@ mod tests {
         let second = stats.sample(&session(5, None), &[playing(1, "a", 97_000, 2_400)]);
         assert_eq!(second.packet_loss, Some(0.0));
         assert_eq!(second.audio_dropouts, Some(0.0));
+    }
+
+    #[test]
+    fn the_jitter_is_the_mean_of_all_voices() {
+        let mut session = session(0, None);
+        session.streams[0].jitter_micros = 4_000;
+        let mut other = session.streams[0];
+        other.jitter_micros = 9_000;
+        session.streams.push(other);
+        assert_eq!(
+            CallStats::default().sample(&session, &[]).jitter_ms,
+            Some(7)
+        );
     }
 
     #[test]

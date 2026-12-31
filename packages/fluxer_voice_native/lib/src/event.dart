@@ -63,6 +63,11 @@ sealed class EngineEvent {
         source: _enumValue(EngineAudioSource.values, json['source']),
         speaking: json['speaking'] == true,
       ),
+      'priority_speaking' => EnginePrioritySpeakingEvent(
+        connection: connection,
+        sessionId: sessionId,
+        speaking: json['speaking'] == true,
+      ),
       'local_speaking' => EngineLocalSpeakingEvent(
         speaking: json['speaking'] == true,
       ),
@@ -235,6 +240,17 @@ class EngineSpeakingEvent extends EngineConnectionEvent {
 
   final String sessionId;
   final EngineAudioSource source;
+  final bool speaking;
+}
+
+class EnginePrioritySpeakingEvent extends EngineConnectionEvent {
+  const EnginePrioritySpeakingEvent({
+    required super.connection,
+    required this.sessionId,
+    required this.speaking,
+  });
+
+  final String sessionId;
   final bool speaking;
 }
 

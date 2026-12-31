@@ -8411,32 +8411,6 @@
   "@voiceConnectionReceiveLabel": {
     "description": "Row label for inbound bandwidth in the voice connection details popout."
   },
-  "voiceConnectionCameraEncoderLabel": "Camera encoder",
-  "@voiceConnectionCameraEncoderLabel": {
-    "description": "Row label for the video codec that encodes the user's camera in the voice connection details popout."
-  },
-  "voiceConnectionScreenEncoderLabel": "Screen encoder",
-  "@voiceConnectionScreenEncoderLabel": {
-    "description": "Row label for the video codec that encodes the user's screen share in the voice connection details popout."
-  },
-  "voiceConnectionEncoderHardware": "{codec} (hardware)",
-  "@voiceConnectionEncoderHardware": {
-    "description": "A video codec that is encoded by the graphics hardware. Codec is a name such as H.265.",
-    "placeholders": {
-      "codec": {
-        "type": "String"
-      }
-    }
-  },
-  "voiceConnectionEncoderSoftware": "{codec} (software)",
-  "@voiceConnectionEncoderSoftware": {
-    "description": "A video codec that is encoded by the processor. Codec is a name such as VP8.",
-    "placeholders": {
-      "codec": {
-        "type": "String"
-      }
-    }
-  },
   "voiceConnectionUnavailable": "—",
   "@voiceConnectionUnavailable": {
     "description": "Placeholder when a voice connection stat is not available."
@@ -30734,43 +30708,9 @@
       }
     }
   },
-  "voiceStatsAveragePing": "Average ping",
-  "@voiceStatsAveragePing": {
-    "description": "Label of the average round trip time in the voice connection details."
-  },
   "voiceStatsPacketLoss": "Packet loss",
   "@voiceStatsPacketLoss": {
     "description": "Label of the share of incoming audio that was lost in the last second."
-  },
-  "voiceStatsRegion": "Region",
-  "@voiceStatsRegion": {
-    "description": "Label of the voice server region in the voice connection details."
-  },
-  "voiceStatsAudioDelay": "Audio delay",
-  "@voiceStatsAudioDelay": {
-    "description": "Label of the estimated time from someone speaking to you hearing it."
-  },
-  "voiceStatsAudioDropouts": "Audio dropouts",
-  "@voiceStatsAudioDropouts": {
-    "description": "Label of the share of audio that had to be filled in because it was missing."
-  },
-  "voiceStatsVideoFreezes": "Video freezes",
-  "@voiceStatsVideoFreezes": {
-    "description": "Label of how often received video froze during the call."
-  },
-  "voiceStatsVideoFramerate": "Video frame rate",
-  "@voiceStatsVideoFramerate": {
-    "description": "Label of the frame rate of received video."
-  },
-  "voiceStatsFramerate": "{framerate} FPS",
-  "@voiceStatsFramerate": {
-    "description": "Frame rate of video, in frames per second.",
-    "placeholders": {
-      "framerate": {
-        "type": "int",
-        "example": "30"
-      }
-    }
   },
   "voiceStatsPercent": "{percent}%",
   "@voiceStatsPercent": {
@@ -30782,17 +30722,9 @@
       }
     }
   },
-  "voiceStatsUnavailable": "Not available",
-  "@voiceStatsUnavailable": {
-    "description": "Shown when a value in the voice connection details is unknown."
-  },
   "voiceStatsPingGraph": "Latency graph",
   "@voiceStatsPingGraph": {
     "description": "Screen reader name of the ping graph in the voice connection details."
-  },
-  "voiceStatsPingGraphEmpty": "No ping data yet",
-  "@voiceStatsPingGraphEmpty": {
-    "description": "Shown in the ping graph before the first measurement."
   },
   "voiceVideoPaused": "Video paused to keep the call smooth",
   "@voiceVideoPaused": {
@@ -30946,5 +30878,347 @@
   "screenShareCursorNever": "Never",
   "@screenShareCursorNever": {
     "description": "Option that never shows the mouse pointer in screen shares."
+  },
+  "voicePanelConnecting": "Connecting...",
+  "@voicePanelConnecting": {
+    "description": "Status in the voice panel above the user area. Keep it short, the panel is narrow."
+  },
+  "voicePanelSecuring": "Securing...",
+  "@voicePanelSecuring": {
+    "description": "Status in the voice panel while the call sets up end-to-end encryption, right before audio starts. Keep it short."
+  },
+  "voicePanelReconnecting": "Reconnecting...",
+  "@voicePanelReconnecting": {
+    "description": "Status in the voice panel above the user area. Keep it short, the panel is narrow."
+  },
+  "voicePanelConnected": "Voice connected",
+  "@voicePanelConnected": {
+    "description": "Status in the voice panel above the user area. Keep it short, the panel is narrow."
+  },
+  "voicePanelPoorConnection": "Poor connection",
+  "@voicePanelPoorConnection": {
+    "description": "Status in the voice panel and headline of the voice connection details when audio is very late or much of it is lost. Keep it short."
+  },
+  "voicePanelFailedTimeout": "Timed out",
+  "@voicePanelFailedTimeout": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelFailedNoReply": "No reply",
+  "@voicePanelFailedNoReply": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelFailedRefused": "Couldn't join",
+  "@voicePanelFailedRefused": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelFailedNoRoute": "No route",
+  "@voicePanelFailedNoRoute": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelFailedUnavailable": "Voice unavailable",
+  "@voicePanelFailedUnavailable": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelFailedLost": "Disconnected",
+  "@voicePanelFailedLost": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelFailedEngine": "Voice error",
+  "@voicePanelFailedEngine": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelReasonTimeout": "The voice server took too long to answer.",
+  "@voicePanelReasonTimeout": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonNoReply": "Fluxer didn't reply to the join in time.",
+  "@voicePanelReasonNoReply": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonRefused": "The voice server turned down the join.",
+  "@voicePanelReasonRefused": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonNoRoute": "Your network seems to block UDP.",
+  "@voicePanelReasonNoRoute": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonUnavailable": "No voice server can take the call.",
+  "@voicePanelReasonUnavailable": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonLost": "The connection kept dropping.",
+  "@voicePanelReasonLost": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonEngine": "The voice engine hit an error.",
+  "@voicePanelReasonEngine": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonTransport": "Fluxer couldn't reach the voice server.",
+  "@voicePanelReasonTransport": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelPriorityOn": "Priority speaker on",
+  "@voicePanelPriorityOn": {
+    "description": "Screen reader text for the megaphone icon in the voice panel while you hold the priority speaker key."
+  },
+  "voicePanelStreaming": "Streaming",
+  "@voicePanelStreaming": {
+    "description": "Title of the row in the voice panel while you share your screen. The shared window or screen is shown under it."
+  },
+  "voicePanelYourScreen": "Your screen",
+  "@voicePanelYourScreen": {
+    "description": "Shown under Streaming while you share a whole screen and its name is hidden."
+  },
+  "voicePanelWindow": "A window",
+  "@voicePanelWindow": {
+    "description": "Shown under Streaming while you share one window and its title is hidden."
+  },
+  "voicePanelSourceAndCamera": "{sourceName} and camera",
+  "@voicePanelSourceAndCamera": {
+    "description": "Shown under Streaming while your camera is on too. {sourceName} is the shared window title, or Your screen, or A window.",
+    "placeholders": {
+      "sourceName": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePanelMuteStreamAudio": "Mute stream audio",
+  "@voicePanelMuteStreamAudio": {
+    "description": "Button that stops sending the sound of your screen share. Keep it short."
+  },
+  "voicePanelUnmuteStreamAudio": "Unmute stream audio",
+  "@voicePanelUnmuteStreamAudio": {
+    "description": "Button that sends the sound of your screen share again. Keep it short."
+  },
+  "voicePanelTurnOnCamera": "Turn on camera",
+  "@voicePanelTurnOnCamera": {
+    "description": "Button in the voice panel."
+  },
+  "voicePanelTurnOffCamera": "Turn off camera",
+  "@voicePanelTurnOffCamera": {
+    "description": "Button in the voice panel."
+  },
+  "voiceSpeakingWithPriority": "Speaking with priority",
+  "@voiceSpeakingWithPriority": {
+    "description": "Label of the megaphone icon next to a person in a call while they talk as priority speaker, so everyone else sounds quieter."
+  },
+  "voiceDetailsExcellent": "Excellent connection",
+  "@voiceDetailsExcellent": {
+    "description": "Headline of the voice connection details when audio arrives quickly and nothing is lost."
+  },
+  "voiceDetailsGood": "Good connection",
+  "@voiceDetailsGood": {
+    "description": "Headline of the voice connection details when audio is a little slower than usual."
+  },
+  "voiceDetailsUnstable": "Unstable connection",
+  "@voiceDetailsUnstable": {
+    "description": "Headline of the voice connection details when audio is late or some of it is lost."
+  },
+  "voiceDetailsConnectingHint": "Reaching the voice server.",
+  "@voiceDetailsConnectingHint": {
+    "description": "Explains the headline of the voice connection details."
+  },
+  "voiceDetailsSecuringHint": "Exchanging end-to-end encryption keys with everyone in the call.",
+  "@voiceDetailsSecuringHint": {
+    "description": "Explains the headline of the voice connection details."
+  },
+  "voiceDetailsReconnectingHint": "The connection dropped for a moment. Fluxer is getting you back in.",
+  "@voiceDetailsReconnectingHint": {
+    "description": "Explains the headline of the voice connection details."
+  },
+  "voiceDetailsMeasuringHint": "Audio is connected. Measuring the connection quality.",
+  "@voiceDetailsMeasuringHint": {
+    "description": "Explains the headline of the voice connection details."
+  },
+  "voiceDetailsSmoothHint": "Audio is flowing smoothly at {ping}.",
+  "@voiceDetailsSmoothHint": {
+    "description": "Explains the headline of the voice connection details. {ping} is a duration such as 42 ms.",
+    "placeholders": {
+      "ping": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDetailsLossHint": "{loss} of incoming audio is getting lost, so people may sound choppy.",
+  "@voiceDetailsLossHint": {
+    "description": "Explains the headline of the voice connection details. {loss} is a percentage such as 12.0%.",
+    "placeholders": {
+      "loss": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDetailsLatencyHint": "Audio takes {ping} to make the round trip, so replies may feel delayed.",
+  "@voiceDetailsLatencyHint": {
+    "description": "Explains the headline of the voice connection details. {ping} is a duration such as 320 ms.",
+    "placeholders": {
+      "ping": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDetailsAdviceTimeout": "The server may be busy. Wait a moment, then try again.",
+  "@voiceDetailsAdviceTimeout": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAdviceCheckConnection": "Check your internet connection, then try again.",
+  "@voiceDetailsAdviceCheckConnection": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAdviceRefused": "The channel may be full, or it may need a newer version of Fluxer.",
+  "@voiceDetailsAdviceRefused": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAdviceNoRoute": "Voice calls need UDP. Try another network, or ask whoever runs this one to allow UDP.",
+  "@voiceDetailsAdviceNoRoute": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAdviceUnavailable": "This usually clears up within a minute.",
+  "@voiceDetailsAdviceUnavailable": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAdviceLost": "Check your internet connection, then join again.",
+  "@voiceDetailsAdviceLost": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAdviceEngine": "Try again. If it keeps happening, copy the voice diagnostics for a bug report.",
+  "@voiceDetailsAdviceEngine": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAverage": "Average",
+  "@voiceDetailsAverage": {
+    "description": "Label in the voice connection details. The value below it is the average round trip time. Keep it short."
+  },
+  "voiceDetailsAudio": "Audio",
+  "@voiceDetailsAudio": {
+    "description": "Section heading in the voice connection details. Holds the microphone processing and input mode."
+  },
+  "voiceDetailsProcessingRaw": "Direct input, raw",
+  "@voiceDetailsProcessingRaw": {
+    "description": "Shown under Audio processing in the voice connection details."
+  },
+  "voiceDetailsProcessingFocused": "Focused voice",
+  "@voiceDetailsProcessingFocused": {
+    "description": "Shown under Audio processing in the voice connection details."
+  },
+  "voiceDetailsProcessingEnhanced": "Custom, enhanced noise suppression",
+  "@voiceDetailsProcessingEnhanced": {
+    "description": "Shown under Audio processing in the voice connection details."
+  },
+  "voiceDetailsProcessingStandard": "Custom, standard noise suppression",
+  "@voiceDetailsProcessingStandard": {
+    "description": "Shown under Audio processing in the voice connection details."
+  },
+  "voiceDetailsProcessingNone": "Custom, no noise suppression",
+  "@voiceDetailsProcessingNone": {
+    "description": "Shown under Audio processing in the voice connection details."
+  },
+  "voiceDetailsPushToTalk": "Push to talk",
+  "@voiceDetailsPushToTalk": {
+    "description": "Row in the voice connection details when your microphone only sends while you hold a key."
+  },
+  "voiceDetailsPushToTalkHint": "Hold {key} to talk",
+  "@voiceDetailsPushToTalkHint": {
+    "description": "Shown under Push to talk. {key} is the key the person set, such as F or Ctrl+Space.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDetailsPushToTalkNoKey": "Hold your push to talk key to talk",
+  "@voiceDetailsPushToTalkNoKey": {
+    "description": "Shown under Push to talk when the key has no name to show."
+  },
+  "voiceDetailsVoiceActivity": "Voice activity",
+  "@voiceDetailsVoiceActivity": {
+    "description": "Row in the voice connection details when your microphone sends whenever it hears you speak."
+  },
+  "voiceDetailsVoiceActivityHint": "Sends when you speak",
+  "@voiceDetailsVoiceActivityHint": {
+    "description": "Shown under Voice activity. Keep it short."
+  },
+  "voiceDetailsSelfMuted": "Your microphone is muted",
+  "@voiceDetailsSelfMuted": {
+    "description": "Shown under the input mode in the voice connection details. Keep it short."
+  },
+  "voiceDetailsSelfDeafened": "You are deafened and muted",
+  "@voiceDetailsSelfDeafened": {
+    "description": "Shown under the input mode in the voice connection details. Keep it short."
+  },
+  "voiceDetailsModeratorMuted": "Others cannot hear you until a moderator unmutes you",
+  "@voiceDetailsModeratorMuted": {
+    "description": "Shown under Muted by moderators in the voice connection details. Keep it short."
+  },
+  "voiceDetailsModeratorDeafened": "You cannot hear or speak until a moderator lets you",
+  "@voiceDetailsModeratorDeafened": {
+    "description": "Shown under Deafened by moderators in the voice connection details. Keep it short."
+  },
+  "voiceDetailsPriority": "Priority speaker",
+  "@voiceDetailsPriority": {
+    "description": "Row in the voice connection details when you may use priority speaker."
+  },
+  "voiceDetailsPriorityActive": "On, other people sound quieter",
+  "@voiceDetailsPriorityActive": {
+    "description": "Shown under Priority speaker while you hold its key. Keep it short."
+  },
+  "voiceDetailsPriorityAvailable": "Hold your priority speaker key to talk over others",
+  "@voiceDetailsPriorityAvailable": {
+    "description": "Shown under Priority speaker while you are not holding its key. Keep it short."
+  },
+  "voiceDetailsStreams": "Your streams",
+  "@voiceDetailsStreams": {
+    "description": "Section heading in the voice connection details. Lists what you share in the call right now."
+  },
+  "voiceDetailsStreamingSource": "Streaming {sourceName}",
+  "@voiceDetailsStreamingSource": {
+    "description": "Row for your screen share in the voice connection details. {sourceName} is the shared window title or display name.",
+    "placeholders": {
+      "sourceName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDetailsStreamingScreen": "Streaming your screen",
+  "@voiceDetailsStreamingScreen": {
+    "description": "Row for your screen share in the voice connection details."
+  },
+  "voiceDetailsStreamingWindow": "Streaming a window",
+  "@voiceDetailsStreamingWindow": {
+    "description": "Row for your screen share in the voice connection details."
+  },
+  "voiceDetailsStreamAudioShared": "Sharing audio",
+  "@voiceDetailsStreamAudioShared": {
+    "description": "Shown under your screen share when it includes its sound. Keep it short."
+  },
+  "voiceDetailsStreamAudioMuted": "Audio muted",
+  "@voiceDetailsStreamAudioMuted": {
+    "description": "Shown under your screen share when you muted its sound for everyone. Keep it short."
+  },
+  "voiceDetailsStreamAudioNone": "No audio",
+  "@voiceDetailsStreamAudioNone": {
+    "description": "Shown under your screen share when it has no sound. Keep it short."
+  },
+  "voiceDetailsCamera": "Camera",
+  "@voiceDetailsCamera": {
+    "description": "Row in the voice connection details while your camera is on."
+  },
+  "voiceDetailsCameraHint": "Everyone in the call can see you",
+  "@voiceDetailsCameraHint": {
+    "description": "Shown under Camera in the voice connection details. Keep it short."
+  },
+  "voiceDetailsVerified": "{total, plural, =1{{verified} of 1 person verified} other{{verified} of {total} people verified}}",
+  "@voiceDetailsVerified": {
+    "description": "Shown under End-to-end encrypted. {verified} is how many people you verified.",
+    "placeholders": {
+      "verified": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

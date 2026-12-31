@@ -198,6 +198,7 @@ class VoiceSettingsState {
     this.disableScreenSharePip = false,
     this.alwaysShowCallControls = false,
     this.shareScreenAudio = true,
+    this.shareAudioMuted = false,
   });
 
   final String inputDeviceId;
@@ -248,6 +249,7 @@ class VoiceSettingsState {
   final bool disableScreenSharePip;
   final bool alwaysShowCallControls;
   final bool shareScreenAudio;
+  final bool shareAudioMuted;
 
   bool get shouldMirrorOwnCamera =>
       mirrorCamera && cameraFacing == VoiceCameraFacing.front;
@@ -308,6 +310,7 @@ class VoiceSettingsState {
     bool? disableScreenSharePip,
     bool? alwaysShowCallControls,
     bool? shareScreenAudio,
+    bool? shareAudioMuted,
   }) {
     return VoiceSettingsState(
       inputDeviceId: inputDeviceId ?? this.inputDeviceId,
@@ -378,6 +381,7 @@ class VoiceSettingsState {
       alwaysShowCallControls:
           alwaysShowCallControls ?? this.alwaysShowCallControls,
       shareScreenAudio: shareScreenAudio ?? this.shareScreenAudio,
+      shareAudioMuted: shareAudioMuted ?? this.shareAudioMuted,
     );
   }
 
@@ -433,6 +437,7 @@ class VoiceSettingsState {
       'disableScreenSharePip': disableScreenSharePip,
       'alwaysShowCallControls': alwaysShowCallControls,
       'shareScreenAudio': shareScreenAudio,
+      'shareAudioMuted': shareAudioMuted,
     };
   }
 
@@ -535,6 +540,7 @@ class VoiceSettingsState {
       disableScreenSharePip: json['disableScreenSharePip'] as bool? ?? false,
       alwaysShowCallControls: json['alwaysShowCallControls'] as bool? ?? false,
       shareScreenAudio: json['shareScreenAudio'] as bool? ?? true,
+      shareAudioMuted: json['shareAudioMuted'] as bool? ?? false,
     );
   }
 }

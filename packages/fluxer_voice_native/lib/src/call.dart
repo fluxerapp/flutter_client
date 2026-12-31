@@ -60,6 +60,7 @@ class EngineCall extends ChangeNotifier {
   final Map<String, EngineParticipant> _known = <String, EngineParticipant>{};
   final Map<String, EngineParticipant> _remote = <String, EngineParticipant>{};
   final Set<String> _speaking = <String>{};
+  final Set<String> _prioritySpeaking = <String>{};
   StreamSubscription<EngineEvent>? _subscription;
   int? _connection;
   EngineConnectionState _state = EngineConnectionState.connecting;
@@ -120,6 +121,10 @@ class EngineCall extends ChangeNotifier {
   );
 
   late final Set<String> speaking = UnmodifiableSetView(_speaking);
+
+  late final Set<String> prioritySpeaking = UnmodifiableSetView(
+    _prioritySpeaking,
+  );
 
   EngineParticipant participant({
     required String userId,
@@ -327,6 +332,7 @@ class EngineCall extends ChangeNotifier {
       case final EngineParticipantLeftEvent event:
         final EngineParticipant? participant = _remote.remove(event.sessionId);
         _speaking.remove(event.sessionId);
+        _prioritySpeaking.remove(event.sessionId);
         if (participant != null) {
           participant
             ..camera = null
@@ -337,10 +343,18 @@ class EngineCall extends ChangeNotifier {
       case final EngineSpeakingEvent event:
         if (event.source == EngineAudioSource.microphone &&
             _remote.containsKey(event.sessionId)) {
-          _setSpeaking(event.sessionId, speaking: event.speaking);
+          _setMember(_speaking, event.sessionId, present: event.speaking);
+        }
+      case final EnginePrioritySpeakingEvent event:
+        if (_remote.containsKey(event.sessionId)) {
+          _setMember(
+            _prioritySpeaking,
+            event.sessionId,
+            present: event.speaking,
+          );
         }
       case final EngineLocalSpeakingEvent event:
-        _setSpeaking(local.sessionId, speaking: event.speaking);
+        _setMember(_speaking, local.sessionId, present: event.speaking);
       case final EngineMutedSpeechEvent event:
         _isTalkingWhileMuted = event.speaking;
         notifyListeners();
@@ -439,8 +453,12 @@ class EngineCall extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _setSpeaking(String sessionId, {required bool speaking}) {
-    if (speaking ? _speaking.add(sessionId) : _speaking.remove(sessionId)) {
+  void _setMember(
+    Set<String> members,
+    String sessionId, {
+    required bool present,
+  }) {
+    if (present ? members.add(sessionId) : members.remove(sessionId)) {
       notifyListeners();
     }
   }
@@ -464,6 +482,7 @@ class EngineCall extends ChangeNotifier {
     }
     _remote.clear();
     _speaking.clear();
+    _prioritySpeaking.clear();
     await _subscription?.cancel();
     await stopCamera();
     if (_audioUse case final int use) {

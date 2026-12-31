@@ -4,28 +4,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/call_privacy.dart';
+import 'package:fluxer_app/features/voice/domain/connect_failure.dart';
+import 'package:fluxer_app/features/voice/domain/connection_display.dart';
+import 'package:fluxer_app/features/voice/domain/connection_quality.dart';
+import 'package:fluxer_app/features/voice/domain/local_streams.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/call_details_sheet.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/audio_processing_modal.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/audio_processing_options.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/call_details/call_details.dart';
-import 'package:fluxer_app/features/voice/providers/call_privacy_provider.dart';
-import 'package:fluxer_app/features/voice/providers/connection_stats_provider.dart';
-import 'package:fluxer_app/features/voice/providers/rtc_regions_provider.dart';
-import 'package:fluxer_app/features/voice/providers/session_provider.dart';
-import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/providers/priority_speaking_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_dart/export.dart';
-import 'package:fluxer_voice_native/fluxer_voice_native.dart';
+import 'package:fluxer_dart/gateway.dart';
 
-import '../../../../helpers/input_modality_override.dart';
+import '../../../../helpers/connection_panel_harness.dart';
 import '../../../../helpers/open_test_database.dart';
 import '../../../../helpers/pump_fluxer_app.dart';
 import '../../../../helpers/test_l10n.dart';
 
 const String _code = '12345 67890 11111 22222 33333 44444';
-
-class _Session extends VoiceSession {
-  @override
-  VoiceSessionState build() => const VoiceSessionState(isConnected: true);
-}
 
 Widget _fullSize(Widget child) => Builder(
   builder: (BuildContext context) => MediaQuery(
@@ -40,34 +36,23 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     CallPrivacy? privacy = const CallPrivacy(code: _code),
-    VoiceConnectionStats stats = const VoiceConnectionStats(
-      currentLatencyMs: 42,
-      latencyHistory: <int>[40, 50, 42],
-      quality: EngineCallQuality(
-        packetLoss: 0.5,
-        audioDropouts: 0,
-        audioDelayMs: 96,
-        video: EngineVideoQuality(
-          freezes: 3,
-          delayMicros: 1000000,
-          squaredDelay: 33333333333,
-        ),
-      ),
-    ),
+    ConnectionDisplay display = kConnected,
+    LocalStreams streams = const LocalStreams(),
+    VoiceState self = const VoiceState(userId: '1'),
+    OwnPriority priority = OwnPriority.none,
     bool touch = false,
     Widget? child,
   }) async {
     await tester.pumpWidget(
       pumpFluxerApp(
-        overrides: [
-          inputModalityOverride(touch: touch),
-          voiceSessionProvider.overrideWith(_Session.new),
-          voiceConnectionStatsProvider.overrideWithValue(stats),
-          callPrivacyProvider.overrideWithValue(privacy),
-          voiceRtcRegionsProvider.overrideWith(
-            (_) => const <RtcRegionResponse>[],
-          ),
-        ],
+        overrides: connectionPanelOverrides(
+          privacy: privacy,
+          display: display,
+          streams: streams,
+          self: self,
+          priority: priority,
+          touch: touch,
+        ),
         child: _fullSize(
           Scaffold(
             body: Center(child: child ?? VoiceCallDetails(onClose: () {})),
@@ -79,38 +64,136 @@ void main() {
   }
 
   Future<void> openPrivacy(WidgetTester tester) async {
-    await tester.tap(find.text(testL10n.voiceDetailsPrivacy));
-    await tester.pump();
+    final Finder row = find.bySemanticsLabel(
+      RegExp(
+        '^(${testL10n.voicePrivacyEncrypted}|'
+        '${testL10n.voicePrivacySettingUp})',
+      ),
+    );
+    await tester.ensureVisible(row.first);
+    await tester.tap(row.first);
+    await tester.pumpAndSettle();
   }
 
   testWidgets('shows how the call is doing', (WidgetTester tester) async {
     await pump(tester);
     for (final String value in <String>[
+      testL10n.voiceDetailsExcellent,
+      testL10n.voiceDetailsSmoothHint(testL10n.voiceConnectionLatencyMs(42)),
       testL10n.voiceConnectionLatencyMs(42),
-      testL10n.voiceConnectionLatencyMs(44),
-      testL10n.voiceStatsPercent('0.5'),
-      testL10n.voiceStatsPercent('0.0'),
-      testL10n.voiceConnectionLatencyMs(96),
-      testL10n.voiceStatsFramerate(30),
-      '3',
+      testL10n.voiceConnectionLatencyMs(45),
+      testL10n.voiceStatsPercent('0.4'),
+      testL10n.voiceConnectionLatencyMs(6),
     ]) {
       expect(find.text(value), findsOneWidget, reason: value);
     }
-    expect(find.text(testL10n.voiceStatsUnavailable), findsOneWidget);
     expect(find.bySemanticsLabel(testL10n.voiceStatsPingGraph), findsOneWidget);
     await releaseTestWidgetTree(tester);
   });
 
-  testWidgets('leaves out video while there is none', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('explains lost audio', (WidgetTester tester) async {
     await pump(
       tester,
-      stats: const VoiceConnectionStats(quality: EngineCallQuality()),
+      display: const ConnectionDisplay(
+        status: ConnectionStatus.connected,
+        quality: ConnectionQuality(
+          level: 1,
+          cause: ConnectionQualityCause.loss,
+          pingMs: 60,
+          lossPercent: 12,
+        ),
+      ),
     );
-    expect(find.text(testL10n.voiceStatsVideoFreezes), findsNothing);
-    expect(find.text(testL10n.voiceStatsPingGraphEmpty), findsOneWidget);
-    expect(find.text(testL10n.voiceStatsAudioDelay), findsOneWidget);
+    final String loss = testL10n.voiceStatsPercent('12.0');
+    expect(find.text(testL10n.voiceDetailsLossHint(loss)), findsOneWidget);
+    expect(find.text(loss), findsOneWidget);
+    await releaseTestWidgetTree(tester);
+  });
+
+  testWidgets('a failed call says what to do next', (
+    WidgetTester tester,
+  ) async {
+    const ConnectionDisplay failed = ConnectionDisplay(
+      status: ConnectionStatus.failed,
+      failure: VoiceConnectFailure.refused,
+    );
+    await pump(tester, display: failed, privacy: null);
+    expect(find.text(testL10n.voiceDetailsAdviceRefused), findsOneWidget);
+    expect(find.text(testL10n.voiceDiagnosticsCopy), findsOneWidget);
+    expect(find.text(testL10n.voiceConnectionPingLabel), findsNothing);
+    await pump(
+      tester,
+      display: failed,
+      privacy: null,
+      child: const VoiceCallDetails(),
+    );
+    expect(find.text(testL10n.voiceConnectionRetry), findsOneWidget);
+    await releaseTestWidgetTree(tester);
+  });
+
+  testWidgets('says how your microphone sends', (WidgetTester tester) async {
+    Future<void> shows(VoiceState self, String label, String detail) async {
+      await tester.pumpWidget(const SizedBox());
+      await pump(tester, self: self);
+      expect(find.text(label), findsOneWidget);
+      expect(find.text(detail), findsOneWidget);
+    }
+
+    await shows(
+      const VoiceState(userId: '1'),
+      testL10n.voiceDetailsVoiceActivity,
+      testL10n.voiceDetailsVoiceActivityHint,
+    );
+    await shows(
+      const VoiceState(userId: '1', selfMute: true),
+      testL10n.voiceDetailsVoiceActivity,
+      testL10n.voiceDetailsSelfMuted,
+    );
+    await shows(
+      const VoiceState(userId: '1', mute: true, selfMute: true),
+      testL10n.voiceMutedByModerators,
+      testL10n.voiceDetailsModeratorMuted,
+    );
+    await shows(
+      const VoiceState(userId: '1', deaf: true),
+      testL10n.voiceDeafenedByModerators,
+      testL10n.voiceDetailsModeratorDeafened,
+    );
+    await releaseTestWidgetTree(tester);
+  });
+
+  testWidgets('lists what you share', (WidgetTester tester) async {
+    await pump(
+      tester,
+      streams: const LocalStreams(
+        camera: true,
+        screen: true,
+        source: StreamSource.window,
+      ),
+    );
+    expect(find.text(testL10n.voiceDetailsStreamingWindow), findsOneWidget);
+    expect(find.text(testL10n.voiceDetailsStreamAudioNone), findsOneWidget);
+    expect(find.text(testL10n.voiceDetailsCamera), findsOneWidget);
+    await releaseTestWidgetTree(tester);
+  });
+
+  testWidgets('counts the people you verified', (WidgetTester tester) async {
+    await pump(
+      tester,
+      privacy: const CallPrivacy(
+        code: _code,
+        people: <PersonPrivacy>[
+          PersonPrivacy(
+            connectionId: 'a',
+            userId: '2',
+            publicKey: 'x',
+            isVerified: true,
+          ),
+          PersonPrivacy(connectionId: 'b', userId: '3', publicKey: 'y'),
+        ],
+      ),
+    );
+    expect(find.text(testL10n.voiceDetailsVerified(1, 2)), findsOneWidget);
     await releaseTestWidgetTree(tester);
   });
 
@@ -244,10 +327,72 @@ void main() {
     await releaseTestWidgetTree(tester);
   });
 
-  testWidgets('a stage has no privacy tab', (WidgetTester tester) async {
+  testWidgets('phones show voice activity only when you can speak', (
+    WidgetTester tester,
+  ) async {
+    const Widget sheet = VoiceCallDetails();
+    final Finder activity = find.text(testL10n.voiceDetailsVoiceActivity);
+    await pump(
+      tester,
+      touch: true,
+      child: sheet,
+      priority: OwnPriority.available,
+    );
+    expect(find.text(testL10n.voiceAudioProcessing), findsOneWidget);
+    expect(activity, findsOneWidget);
+    expect(find.text(testL10n.voiceDetailsPriority), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await pump(
+      tester,
+      touch: true,
+      child: sheet,
+      self: const VoiceState(userId: '1', suppress: true),
+    );
+    expect(find.text(testL10n.voiceAudioProcessing), findsOneWidget);
+    expect(activity, findsNothing);
+    await releaseTestWidgetTree(tester);
+  });
+
+  for (final bool touch in <bool>[true, false]) {
+    testWidgets('audio processing fits the device, touch: $touch', (
+      WidgetTester tester,
+    ) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = touch ? const Size(390, 700) : const Size(1200, 900);
+      addTearDown(tester.view.reset);
+      await pump(
+        tester,
+        touch: touch,
+        child: Builder(
+          builder: (BuildContext context) => TextButton(
+            onPressed: () => unawaited(showVoiceAudioProcessingModal(context)),
+            child: const Text('open'),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final Finder options = find.byType(VoiceAudioProcessingOptions);
+      expect(options, findsOneWidget);
+      expect(FluxerBottomSheet.isInSheet(tester.element(options)), touch);
+      await releaseTestWidgetTree(tester);
+    });
+  }
+
+  testWidgets('the privacy view leads back', (WidgetTester tester) async {
+    await pump(tester);
+    await openPrivacy(tester);
+    expect(find.text(testL10n.voiceDetailsAudio.toUpperCase()), findsNothing);
+    await tester.tap(find.text(testL10n.voiceDetailsPrivacy));
+    await tester.pumpAndSettle();
+    expect(find.text(testL10n.voiceDetailsAudio.toUpperCase()), findsOneWidget);
+    await releaseTestWidgetTree(tester);
+  });
+
+  testWidgets('a stage has no privacy', (WidgetTester tester) async {
     await pump(tester, privacy: null);
-    expect(find.text(testL10n.voiceDetailsPrivacy), findsNothing);
-    expect(find.text(testL10n.voiceConnectionTitle), findsOneWidget);
+    expect(find.text(testL10n.voiceDetailsPrivacy.toUpperCase()), findsNothing);
     await releaseTestWidgetTree(tester);
   });
 }

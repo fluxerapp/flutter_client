@@ -626,6 +626,18 @@ impl Client {
         }
     }
 
+    fn share_audio_on(&self, lane: u32) {
+        let samples = tone(20);
+        for _ in 0..50 {
+            let pcm = ScreenAudioPcm::new(samples.clone(), SCREEN_AUDIO_SAMPLE_RATE_HZ, 2)
+                .expect("valid audio");
+            self.engine
+                .routes()
+                .send(lane, MediaCommand::ScreenAudio(pcm));
+            thread::sleep(Duration::from_millis(20));
+        }
+    }
+
     fn talk(&self, packets: &[Vec<u8>]) {
         for packet in packets {
             self.engine
@@ -1001,23 +1013,17 @@ fn a_call_of_two_talks_and_shares_a_screen_directly() {
     bob.want_on(lane, &alice);
     let picture = alice.film_on(lane, capture, screen);
     assert!(picture.starts_with(&[0, 0, 0, 1, 0x67]));
-    let samples = tone(20);
-    for _ in 0..50 {
-        let pcm = ScreenAudioPcm::new(samples.clone(), SCREEN_AUDIO_SAMPLE_RATE_HZ, 2)
-            .expect("valid audio");
-        alice
-            .engine
-            .routes()
-            .send(lane, MediaCommand::ScreenAudio(pcm));
-        thread::sleep(Duration::from_millis(20));
+    for muted in [false, true] {
+        alice.command(json!({"type": "set_share_audio_muted", "muted": muted}));
+        alice.share_audio_on(lane);
+        bob.wait_for("the shared audio", |event| {
+            matches!(
+                event,
+                Event::Speaking { connection, source: AudioSourceName::ScreenAudio, speaking, .. }
+                    if *connection == lane && *speaking != muted
+            )
+        });
     }
-    bob.wait_for("the shared audio", |event| {
-        matches!(
-            event,
-            Event::Speaking { connection, source: AudioSourceName::ScreenAudio, speaking: true, .. }
-                if *connection == lane
-        )
-    });
 
     bob.consent(false, 1);
     for member in [&mut alice, &mut bob] {

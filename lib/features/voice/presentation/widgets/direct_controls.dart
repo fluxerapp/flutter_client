@@ -70,7 +70,6 @@ class DirectControls extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         DirectStatusText(
-          detailed: true,
           padding: compact
               ? const EdgeInsets.only(top: 12)
               : const EdgeInsets.fromLTRB(16, 12, 16, 0),

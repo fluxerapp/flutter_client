@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/voice/domain/connect_failed_target.dart';
+import 'package:fluxer_app/features/voice/domain/connect_failure.dart';
 import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
@@ -294,7 +296,20 @@ class TransportRecovery {
     talker.warning(
       '[Voice] Voice transport recovery gave up (channelId=$channelId).',
     );
+    final VoiceConnectFailure? failure = _ctx.connection.failureOnEngine(
+      VoiceConnectFailure.transportLost,
+    );
     await _ctx.teardown.leaveVoice(endCall: false);
-    state = state.copyWith(errorMessage: kVoiceSessionErrorTransportFailed);
+    state = state.copyWith(
+      errorMessage: kVoiceSessionErrorTransportFailed,
+      connectFailed: failure == null ? null : true,
+      connectFailedTarget: failure == null
+          ? null
+          : VoiceConnectFailedTarget(
+              channelId: channelId,
+              guildId: guildId,
+              failure: failure,
+            ),
+    );
   }
 }

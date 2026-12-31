@@ -43,6 +43,16 @@ impl Client {
         }
     }
 
+    fn wait_priority(&mut self, other: &Client, expected: bool) {
+        self.wait_for("priority speech", |event| {
+            matches!(
+                event,
+                Event::PrioritySpeaking { participant, speaking, .. }
+                    if participant.session_id == other.session && *speaking == expected
+            )
+        });
+    }
+
     fn turn(&self, other: &Client, session: Option<&str>, volume: f32) {
         self.command(json!({
             "type": "set_volume",
@@ -73,9 +83,11 @@ fn a_priority_speaker_lowers_everyone_else() {
     bob.wait_heard(&carol);
     bob.hears_at(&carol, 1.0);
     alice.command(microphone(&json!({"priority": true})));
+    bob.wait_priority(&alice, true);
     bob.hears_at(&carol, 0.25);
     bob.hears_at(&alice, 1.0);
     alice.command(microphone(&json!({"priority": false})));
+    bob.wait_priority(&alice, false);
     bob.hears_at(&carol, 1.0);
     carol.command(microphone(&json!({"priority": true})));
     carol.wait_for("its own speech", |event| {

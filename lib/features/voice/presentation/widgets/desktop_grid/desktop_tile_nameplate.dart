@@ -1,15 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/voice/fluxer_live_badge.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_tile_style.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_pressable.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/tile_scope.dart';
+import 'package:fluxer_app/features/voice/providers/priority_speaking_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart';
 
-class VoiceDesktopTileNameplate extends StatelessWidget {
+class VoiceDesktopTileNameplate extends ConsumerWidget {
   const VoiceDesktopTileNameplate({
     required this.voice,
     required this.display,
@@ -48,7 +50,7 @@ class VoiceDesktopTileNameplate extends StatelessWidget {
   static const double _kMenuIconSize = 15;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool compact = tileWidth <= kVoiceDesktopTileCompactWidth;
     final bool serverMuted = voice.mute || voice.suppress;
@@ -86,6 +88,13 @@ class VoiceDesktopTileNameplate extends StatelessWidget {
                     icon: PhosphorIconsFill.shieldStar,
                     tooltip: l10n.stageModerator,
                     color: context.colors.brandPrimaryLight,
+                  ),
+                if (!stream &&
+                    ref.watch(speaksWithPriorityProvider(voice.connectionId)))
+                  _statusIcon(
+                    icon: PhosphorIconsFill.megaphoneSimple,
+                    tooltip: l10n.voiceSpeakingWithPriority,
+                    color: Colors.white,
                   ),
                 if (stream)
                   const PhosphorIcon(

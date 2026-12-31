@@ -151,6 +151,9 @@ class VoiceSession extends _$VoiceSession {
         if (previous == next) {
           return;
         }
+        if (previous?.shareAudioMuted != next.shareAudioMuted) {
+          _ctx.engine.applyShareAudio();
+        }
         _ctx.connection.runVoiceAsync(
           () => _ctx.localAudio.onVoiceSettingsChanged(previous, next),
           label: 'apply voice settings',

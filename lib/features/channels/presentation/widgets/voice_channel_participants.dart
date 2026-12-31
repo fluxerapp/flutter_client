@@ -15,6 +15,7 @@ import 'package:fluxer_app/features/voice/domain/participant_menu_surface.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/participant_menu.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/providers/priority_speaking_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/features/voice/utils/participant/menu_target.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
@@ -175,8 +176,15 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
     );
     final bool showMic = flags.guildMute || flags.selfMute;
     final bool showDeaf = flags.guildDeaf || flags.selfDeaf;
+    final bool hasPriority = ref.watch(
+      speaksWithPriorityProvider(p.primaryVoice.connectionId),
+    );
     final bool hasIcons =
-        flags.selfVideo || showMic || showDeaf || flags.selfStream;
+        hasPriority ||
+        flags.selfVideo ||
+        showMic ||
+        showDeaf ||
+        flags.selfStream;
     final bool desktop = usesDesktopPointerUi(context);
     final String accountUserId = watchAccountUserId(ref);
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
@@ -188,6 +196,7 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
       isStreaming: flags.selfStream,
       onMenu: (Offset position) => _showParticipantMenu(context, ref, position),
       statusSemanticWords: <String>[
+        if (hasPriority) l10n.voiceSpeakingWithPriority,
         if (flags.selfVideo) l10n.navA11yCameraOn,
         if (flags.guildMute)
           l10n.voiceParticipantTooltipCommunityMuted
@@ -207,6 +216,7 @@ class _VoiceChannelParticipantTile extends ConsumerWidget {
               showDeaf: showDeaf,
               deafDanger: flags.guildDeaf,
               selfStream: flags.selfStream,
+              hasPriority: hasPriority,
               desktop: desktop,
             )
           : null,

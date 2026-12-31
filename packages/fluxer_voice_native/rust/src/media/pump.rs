@@ -511,7 +511,13 @@ impl Pump {
                 let _ = session.peer_ssrcs(member, &ssrcs);
             }
             MediaCommand::Priority(member, priority) => {
-                self.playout.set_priority(member, priority);
+                if self.playout.set_priority(member, priority) {
+                    self.events.post(Event::PrioritySpeaking {
+                        connection: self.connection,
+                        participant: member.into(),
+                        speaking: priority,
+                    });
+                }
             }
             MediaCommand::Dave(message) => session.on_dave(message.as_inbound(), now),
             MediaCommand::Limits(limits) => self.replace_limits(&limits, session),
@@ -758,6 +764,9 @@ impl Pump {
         session: &mut ClientSession,
         now: Micros,
     ) {
+        if self.hub.is_share_audio_muted() {
+            return;
+        }
         if self.screen_audio.is_none() {
             self.screen_audio = ScreenAudioEncoder::new().ok();
         }
