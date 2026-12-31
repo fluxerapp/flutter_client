@@ -17,12 +17,12 @@ import 'package:fluxer_app/features/favorites/data/items_repository.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/upload_file.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
-import 'package:fluxer_app/features/favorites/utils/file_size.dart';
 import 'package:fluxer_app/features/favorites/utils/files.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_upload_source_sheet.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/shared/utils/file_size.dart';
 import 'package:fluxer_dart/constants.dart' show LimitKeys;
 import 'package:fluxer_dart/export.dart' as sdk;
 
@@ -422,7 +422,7 @@ class FavoritesUploadNotifier extends Notifier<FavoritesUploadState> {
   ) => switch (outcome) {
     FavoriteUploadOutcome.tooLarge => l10n.favoriteItemsUploadTooLarge(
       name,
-      favoriteFileSize(l10n, limit),
+      fileSizeLabel(l10n, limit),
     ),
     FavoriteUploadOutcome.unsupported => l10n.favoriteItemsUploadUnsupported(
       name,

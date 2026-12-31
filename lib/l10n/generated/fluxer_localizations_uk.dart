@@ -12958,6 +12958,70 @@ class FluxerLocalizationsUk extends FluxerLocalizations {
   String get advancedSettingScreenShareEncoderSoftware => 'Prefer software';
 
   @override
+  String get advancedSettingsCategoryMediaCache => 'Media cache';
+
+  @override
+  String get advancedSettingsMediaCacheSectionDescription =>
+      'Images, GIFs, stickers, avatars and video previews are saved so they load faster. These settings only apply to this device.';
+
+  @override
+  String get advancedSettingMediaCacheLimitLabel => 'Cache limit';
+
+  @override
+  String get advancedSettingMediaCacheLimitDescription =>
+      'The most space saved media can use. The least recently used files are removed first.';
+
+  @override
+  String get advancedSettingMediaCacheLimitAutomatic => 'Automatic';
+
+  @override
+  String get advancedSettingMediaCacheKeepLabel => 'Keep unused media for';
+
+  @override
+  String get advancedSettingMediaCacheKeepDescription =>
+      'Saved media you haven\'t seen for this long is removed when the app starts.';
+
+  @override
+  String advancedSettingMediaCacheKeepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get advancedSettingMediaCacheClearLabel => 'Clear media cache';
+
+  @override
+  String get advancedSettingMediaCacheClearDescription =>
+      'Removes saved media from this device. It downloads again when you need it.';
+
+  @override
+  String advancedSettingMediaCacheUsage(String size) {
+    return 'Using $size on this device.';
+  }
+
+  @override
+  String get advancedSettingMediaCacheClearAction => 'Clear';
+
+  @override
+  String get advancedSettingMediaCacheClearConfirmTitle => 'Clear media cache?';
+
+  @override
+  String get advancedSettingMediaCacheClearConfirmDescription =>
+      'Images, GIFs, stickers, avatars and video previews will be removed from this device and download again when you need them. Your messages and downloaded files aren\'t affected.';
+
+  @override
+  String get advancedSettingMediaCacheClearedToast => 'Media cache cleared';
+
+  @override
+  String get advancedSettingMediaCacheClearFailedToast =>
+      'Couldn\'t clear the media cache. Try again.';
+
+  @override
   String get advancedSettingPauseScreenSharePreviewLabel =>
       'Призупиняти попередній перегляд моєї демонстрації екрана у фоновому режимі';
 

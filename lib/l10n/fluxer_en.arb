@@ -15832,6 +15832,80 @@
   "advancedSettingScreenShareEncoderAutomatic": "Automatic",
   "advancedSettingScreenShareEncoderHardware": "Prefer hardware",
   "advancedSettingScreenShareEncoderSoftware": "Prefer software",
+  "advancedSettingsCategoryMediaCache": "Media cache",
+  "@advancedSettingsCategoryMediaCache": {
+    "description": "Title of the advanced settings section about images saved on this device."
+  },
+  "advancedSettingsMediaCacheSectionDescription": "Images, GIFs, stickers, avatars and video previews are saved so they load faster. These settings only apply to this device.",
+  "@advancedSettingsMediaCacheSectionDescription": {
+    "description": "Description under the Media cache section title in advanced settings."
+  },
+  "advancedSettingMediaCacheLimitLabel": "Cache limit",
+  "@advancedSettingMediaCacheLimitLabel": {
+    "description": "Label of the select that caps how much space saved media can use."
+  },
+  "advancedSettingMediaCacheLimitDescription": "The most space saved media can use. The least recently used files are removed first.",
+  "@advancedSettingMediaCacheLimitDescription": {
+    "description": "Description of the Cache limit select."
+  },
+  "advancedSettingMediaCacheLimitAutomatic": "Automatic",
+  "@advancedSettingMediaCacheLimitAutomatic": {
+    "description": "Cache limit choice that lets the app decide how much media to keep."
+  },
+  "advancedSettingMediaCacheKeepLabel": "Keep unused media for",
+  "@advancedSettingMediaCacheKeepLabel": {
+    "description": "Label of the select for how long saved media is kept after it was last shown. The values are a number of days."
+  },
+  "advancedSettingMediaCacheKeepDescription": "Saved media you haven't seen for this long is removed when the app starts.",
+  "@advancedSettingMediaCacheKeepDescription": {
+    "description": "Description of the Keep unused media for select."
+  },
+  "advancedSettingMediaCacheKeepDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@advancedSettingMediaCacheKeepDays": {
+    "description": "Choice of the Keep unused media for select.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "advancedSettingMediaCacheClearLabel": "Clear media cache",
+  "@advancedSettingMediaCacheClearLabel": {
+    "description": "Label of the row that deletes saved media from this device."
+  },
+  "advancedSettingMediaCacheClearDescription": "Removes saved media from this device. It downloads again when you need it.",
+  "@advancedSettingMediaCacheClearDescription": {
+    "description": "Description of the Clear media cache row."
+  },
+  "advancedSettingMediaCacheUsage": "Using {size} on this device.",
+  "@advancedSettingMediaCacheUsage": {
+    "description": "Shows how much space saved media takes up. size is a file size such as 199.2 MB.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "advancedSettingMediaCacheClearAction": "Clear",
+  "@advancedSettingMediaCacheClearAction": {
+    "description": "Button in the Clear media cache row that opens the confirmation."
+  },
+  "advancedSettingMediaCacheClearConfirmTitle": "Clear media cache?",
+  "@advancedSettingMediaCacheClearConfirmTitle": {
+    "description": "Title of the confirmation before saved media is deleted."
+  },
+  "advancedSettingMediaCacheClearConfirmDescription": "Images, GIFs, stickers, avatars and video previews will be removed from this device and download again when you need them. Your messages and downloaded files aren't affected.",
+  "@advancedSettingMediaCacheClearConfirmDescription": {
+    "description": "Text of the confirmation before saved media is deleted."
+  },
+  "advancedSettingMediaCacheClearedToast": "Media cache cleared",
+  "@advancedSettingMediaCacheClearedToast": {
+    "description": "Toast shown after saved media was deleted."
+  },
+  "advancedSettingMediaCacheClearFailedToast": "Couldn't clear the media cache. Try again.",
+  "@advancedSettingMediaCacheClearFailedToast": {
+    "description": "Toast shown when deleting saved media failed."
+  },
   "advancedSettingPauseScreenSharePreviewLabel": "Pause my screen share preview in the background",
   "advancedSettingHideStreamPreviewLabel": "Hide my stream preview thumbnail",
   "advancedSettingDeveloperModeLabel": "Enable developer mode",

@@ -20613,6 +20613,102 @@ abstract class FluxerLocalizations {
   /// **'Prefer software'**
   String get advancedSettingScreenShareEncoderSoftware;
 
+  /// Title of the advanced settings section about images saved on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Media cache'**
+  String get advancedSettingsCategoryMediaCache;
+
+  /// Description under the Media cache section title in advanced settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Images, GIFs, stickers, avatars and video previews are saved so they load faster. These settings only apply to this device.'**
+  String get advancedSettingsMediaCacheSectionDescription;
+
+  /// Label of the select that caps how much space saved media can use.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache limit'**
+  String get advancedSettingMediaCacheLimitLabel;
+
+  /// Description of the Cache limit select.
+  ///
+  /// In en, this message translates to:
+  /// **'The most space saved media can use. The least recently used files are removed first.'**
+  String get advancedSettingMediaCacheLimitDescription;
+
+  /// Cache limit choice that lets the app decide how much media to keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get advancedSettingMediaCacheLimitAutomatic;
+
+  /// Label of the select for how long saved media is kept after it was last shown. The values are a number of days.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep unused media for'**
+  String get advancedSettingMediaCacheKeepLabel;
+
+  /// Description of the Keep unused media for select.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved media you haven\'t seen for this long is removed when the app starts.'**
+  String get advancedSettingMediaCacheKeepDescription;
+
+  /// Choice of the Keep unused media for select.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String advancedSettingMediaCacheKeepDays(int count);
+
+  /// Label of the row that deletes saved media from this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear media cache'**
+  String get advancedSettingMediaCacheClearLabel;
+
+  /// Description of the Clear media cache row.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes saved media from this device. It downloads again when you need it.'**
+  String get advancedSettingMediaCacheClearDescription;
+
+  /// Shows how much space saved media takes up. size is a file size such as 199.2 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'Using {size} on this device.'**
+  String advancedSettingMediaCacheUsage(String size);
+
+  /// Button in the Clear media cache row that opens the confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get advancedSettingMediaCacheClearAction;
+
+  /// Title of the confirmation before saved media is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear media cache?'**
+  String get advancedSettingMediaCacheClearConfirmTitle;
+
+  /// Text of the confirmation before saved media is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Images, GIFs, stickers, avatars and video previews will be removed from this device and download again when you need them. Your messages and downloaded files aren\'t affected.'**
+  String get advancedSettingMediaCacheClearConfirmDescription;
+
+  /// Toast shown after saved media was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Media cache cleared'**
+  String get advancedSettingMediaCacheClearedToast;
+
+  /// Toast shown when deleting saved media failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t clear the media cache. Try again.'**
+  String get advancedSettingMediaCacheClearFailedToast;
+
   /// No description provided for @advancedSettingPauseScreenSharePreviewLabel.
   ///
   /// In en, this message translates to:

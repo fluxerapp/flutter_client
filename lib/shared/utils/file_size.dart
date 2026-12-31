@@ -3,7 +3,11 @@ import 'package:intl/intl.dart';
 
 const int _kUnitBytes = 1024;
 
-String favoriteFileSize(FluxerLocalizations l10n, int bytes) {
+String fileSizeLabel(
+  FluxerLocalizations l10n,
+  int bytes, {
+  bool alwaysShowFraction = true,
+}) {
   final List<String> units = <String>[
     l10n.favoriteItemsSizeUnitByte,
     l10n.favoriteItemsSizeUnitKilobyte,
@@ -22,7 +26,7 @@ String favoriteFileSize(FluxerLocalizations l10n, int bytes) {
     unit++;
   }
   final NumberFormat format = NumberFormat.decimalPattern(l10n.localeName)
-    ..minimumFractionDigits = unit > 0 ? 1 : 0
+    ..minimumFractionDigits = alwaysShowFraction && unit > 0 ? 1 : 0
     ..maximumFractionDigits = 1;
   return '${format.format(value)} ${units[unit]}';
 }

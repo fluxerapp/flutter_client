@@ -289,6 +289,24 @@ int _pushMediaEffectivePort(Uri uri) {
   return uri.scheme == 'https' ? 443 : 80;
 }
 
+Future<int> pushNotificationMediaCacheSize() async {
+  try {
+    final Directory cache = await _pushMediaCacheDirectory();
+    if (!cache.existsSync()) {
+      return 0;
+    }
+    int bytes = 0;
+    await for (final FileSystemEntity entry in cache.list()) {
+      if (entry is File) {
+        bytes += await entry.length();
+      }
+    }
+    return bytes;
+  } on FileSystemException {
+    return 0;
+  }
+}
+
 Future<void> clearPushNotificationMediaCache() async {
   try {
     final Directory cache = await _pushMediaCacheDirectory();

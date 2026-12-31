@@ -10,6 +10,7 @@ const Set<String> _advancedCategorySectionIds = {
   'advanced-settings-accessibility',
   'advanced-settings-chat',
   'advanced-settings-media',
+  'advanced-settings-media-cache',
   'advanced-settings-voice',
   'advanced-settings-notifications',
   'advanced-settings-desktop',
@@ -255,6 +256,8 @@ String? _scrollFieldLabel(FluxerLocalizations l10n, String scrollId) {
       return l10n.advancedSettingsCategoryChat;
     case 'advanced-settings-media':
       return l10n.advancedSettingsCategoryMedia;
+    case 'advanced-settings-media-cache':
+      return l10n.advancedSettingsCategoryMediaCache;
     case 'advanced-settings-voice':
       return l10n.advancedSettingsCategoryVoice;
     case 'advanced-settings-experimental':

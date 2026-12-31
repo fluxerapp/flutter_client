@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/settings/domain/search_provider/mode.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/advanced_configure_sheets.dart';
 import 'package:fluxer_app/features/settings/presentation/sheets/advanced_search_provider_sheet.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/interface_extra_switch.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/media_cache/section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/screen_share_encoder_select.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/tabs/account_bar_icons_setting.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/tabs/location_tabs_setting.dart';
@@ -450,6 +451,7 @@ class UserAdvancedSettings extends ConsumerWidget {
               ),
             ],
           ),
+          const MediaCacheSection(),
           FluxerSettingsSection(
             sectionId: 'advanced-settings-voice',
             title: l10n.advancedSettingsCategoryVoice,
