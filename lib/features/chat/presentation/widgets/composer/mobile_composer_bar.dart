@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/composer/wide_composer_layout.dart';
@@ -305,7 +306,7 @@ class MobileComposerGlyph extends StatelessWidget {
   }
 }
 
-class MobileComposerSendButton extends StatelessWidget {
+class MobileComposerSendButton extends StatefulWidget {
   const MobileComposerSendButton({
     required this.semanticLabel,
     required this.onPressed,
@@ -316,11 +317,42 @@ class MobileComposerSendButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
+  State<MobileComposerSendButton> createState() =>
+      _MobileComposerSendButtonState();
+}
+
+class _MobileComposerSendButtonState extends State<MobileComposerSendButton> {
+  PointerDownEvent? _press;
+
+  void _handlePointerDown(PointerDownEvent event) {
+    if (_press == null && event.buttons == kPrimaryButton) {
+      setState(() => _press = event);
+    }
+  }
+
+  void _updatePress(PointerEvent event) {
+    final PointerDownEvent? down = _press;
+    if (!mounted || down == null || event.pointer != down.pointer) {
+      return;
+    }
+    if (event is PointerMoveEvent) {
+      final double slop =
+          MediaQuery.gestureSettingsOf(context).touchSlop ?? kTouchSlop;
+      if ((event.position - down.position).distance <= slop) {
+        return;
+      }
+    }
+    setState(() => _press = null);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Semantics(
+    final VoidCallback? onPressed = widget.onPressed;
+    final bool pressed = onPressed != null && _press != null;
+    final Widget button = Semantics(
       button: true,
       enabled: onPressed != null,
-      label: semanticLabel,
+      label: widget.semanticLabel,
       onTap: onPressed,
       excludeSemantics: true,
       child: GestureDetector(
@@ -347,6 +379,18 @@ class MobileComposerSendButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+    // The drawer's swipe recognizer can delay onTapDown for short taps.
+    return Listener(
+      onPointerDown: onPressed == null ? null : _handlePointerDown,
+      onPointerMove: _updatePress,
+      onPointerUp: _updatePress,
+      onPointerCancel: _updatePress,
+      child: AnimatedOpacity(
+        opacity: pressed ? MobileComposerLayout.pressedOpacity : 1,
+        duration: pressed ? Duration.zero : MobileComposerLayout.pressFade,
+        child: button,
       ),
     );
   }
