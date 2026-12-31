@@ -45,6 +45,7 @@ use crate::command::{ConnectRequest, ConnectionHandle, ConnectionKind, VideoWant
 use crate::event::{CloseReason, ConnectionState, Event, EventSink};
 use crate::media::hub::AudioHub;
 use crate::media::{DaveMessage, MediaCommand, MediaHandle, MediaNotice, MediaThread};
+use crate::network::Network;
 use crate::tracks::{PerTrack, TRACKS};
 use crate::video::VideoSink;
 use crate::video::codec::{CodecSet, Direction};
@@ -105,6 +106,7 @@ enum Step {
     Continue,
     Resume,
     Restart,
+    Reroute,
     RenewGrant,
     Close(CloseReason),
 }
@@ -113,6 +115,7 @@ enum Wake {
     Frame(Option<Result<Message, tokio_tungstenite::tungstenite::Error>>),
     Control(Option<Control>),
     Notice(Option<MediaNotice>),
+    Network,
     Heartbeat,
     Deadline,
     Consent,
@@ -147,6 +150,7 @@ pub struct Session {
     events: EventSink,
     media: MediaThread,
     controls: UnboundedReceiver<Control>,
+    network: Network,
     notices: UnboundedReceiver<(u32, MediaNotice)>,
     generation: u32,
     url: Url,
@@ -211,6 +215,7 @@ impl Session {
             events,
             media,
             controls,
+            network: Network::follow(),
             notices,
             generation: 0,
             url,
@@ -277,6 +282,7 @@ impl Session {
                 Step::Continue => self.advance().await,
                 Step::Resume => self.resume().await,
                 Step::Restart => self.restart().await,
+                Step::Reroute => self.reroute().await,
                 Step::RenewGrant => self.renew_grant().await,
                 Step::Close(reason) => return reason,
             };
@@ -288,6 +294,7 @@ impl Session {
             Wake::Frame(frame) => self.on_frame(frame).await,
             Wake::Control(control) => self.on_control(control).await,
             Wake::Notice(notice) => self.on_notice(notice).await,
+            Wake::Network => Step::Reroute,
             Wake::Heartbeat => self.on_heartbeat().await,
             Wake::Deadline => self.on_deadline(),
             Wake::Consent => Step::Continue,
@@ -322,6 +329,15 @@ impl Session {
         if !self.may_recover() {
             return Step::Close(CloseReason::Rejoin);
         }
+        self.reconnect().await
+    }
+
+    async fn reroute(&mut self) -> Step {
+        self.recovery.moved();
+        self.reconnect().await
+    }
+
+    async fn reconnect(&mut self) -> Step {
         let Some(delay) = self.recovery.next_delay() else {
             return Step::Close(CloseReason::Rejoin);
         };
@@ -347,12 +363,15 @@ impl Session {
             return Step::Close(CloseReason::Rejoin);
         }
         self.start_over();
-        self.events.post(Event::GrantExpired {
-            connection: self.request.connection,
-        });
-        match self.until(tokio::time::sleep(GRANT_TIMEOUT)).await {
-            Ok(()) => Step::Close(CloseReason::Rejoin),
-            Err(step) => step,
+        loop {
+            self.events.post(Event::GrantExpired {
+                connection: self.request.connection,
+            });
+            match self.until(tokio::time::sleep(GRANT_TIMEOUT)).await {
+                Ok(()) => return Step::Close(CloseReason::Rejoin),
+                Err(Step::Reroute) => {}
+                Err(step) => return step,
+            }
         }
     }
 
@@ -377,6 +396,7 @@ impl Session {
         if self.phase == Phase::Established {
             self.post_state(ConnectionState::Reconnecting, None);
         }
+        self.network.settle();
         self.generation = self.generation.wrapping_add(1);
         self.media.send(MediaCommand::Reset(self.generation));
         self.track_codecs = TrackCodecs::default();
@@ -464,6 +484,7 @@ impl Session {
             let step = tokio::select! {
                 done = &mut future => return Ok(done),
                 control = self.controls.recv() => self.on_control(control).await,
+                () = self.network.changed() => Step::Reroute,
                 notice = current(&mut self.notices, self.generation) => {
                     self.on_notice(notice).await
                 }
@@ -510,6 +531,7 @@ impl Session {
         tokio::select! {
             biased;
             control = self.controls.recv() => Wake::Control(control),
+            () = self.network.changed() => Wake::Network,
             frame = socket.next() => Wake::Frame(frame),
             notice = current(&mut self.notices, self.generation) => Wake::Notice(notice),
             () = sleep_until(self.heartbeat.next) => Wake::Heartbeat,
@@ -1233,7 +1255,7 @@ impl Session {
             Some(MediaNotice::Heard) => self.silence.heard(),
             Some(MediaNotice::RouteChanged) => {
                 if cfg!(target_os = "android") || !self.direct.has_links() {
-                    return Step::Restart;
+                    return Step::Reroute;
                 }
             }
             Some(MediaNotice::GroupKeyed) => self.keys.keyed(),

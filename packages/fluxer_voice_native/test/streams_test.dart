@@ -143,6 +143,85 @@ void main() {
     expect(observer.log, <String>['share:sourceEnded']);
   });
 
+  Future<void> share(int connection, {FakeScreenCapture? capture}) async {
+    final Future<void> published = streams.publish(
+      capture ?? FakeScreenCapture(),
+    );
+    await pumpEventQueue();
+    grant(_ownKey);
+    state(connection, 'connected');
+    await published;
+  }
+
+  test('a capture the system ends while it starts fails the share', () async {
+    final FakeScreenCapture capture = FakeScreenCapture()
+      ..ready = Completer<void>();
+    final Future<void> expectation = expectLater(
+      streams.publish(capture),
+      throwsA(isA<EngineStreamException>()),
+    );
+    await pumpEventQueue();
+    grant(_ownKey);
+    state(1, 'connected');
+    await pumpEventQueue();
+    host.listener!.onCaptureEnded(1);
+    await expectation;
+    capture.ready!.complete();
+    await pumpEventQueue();
+    expect(streams.streamOf('self'), isNull);
+    expect(host.log.last, 'stopCapture:1');
+    expect(capture.log.last, 'stop');
+    expect(gateway.log.last, 'delete:$_ownKey');
+    expect(backend.sent('set_video_published'), isEmpty);
+
+    await share(2);
+    expect(streams.isPublishing, isTrue);
+  });
+
+  for (final int connection in <int>[1, 2]) {
+    test('a moved capture ends the share as connection $connection', () async {
+      await share(1);
+      grant(_ownKey);
+      state(2, 'connected');
+      if (connection == 2) {
+        await pumpEventQueue();
+      }
+      host.listener!.onCaptureEnded(connection);
+      await pumpEventQueue();
+      expect(observer.log, <String>['share:sourceEnded']);
+      expect(streams.streamOf('self'), isNull);
+      expect(gateway.log.last, 'delete:$_ownKey');
+      expect(host.log.last, 'stopCapture:2');
+      await share(3);
+      expect(streams.isPublishing, isTrue);
+    });
+  }
+
+  test('a capture that ends twice ends the share once', () async {
+    await share(1);
+    host.listener!
+      ..onCaptureEnded(1)
+      ..onCaptureEnded(1);
+    await pumpEventQueue();
+    expect(observer.log, <String>['share:sourceEnded']);
+    await share(2);
+    host.listener!.onCaptureEnded(1);
+    await pumpEventQueue();
+    expect(streams.isPublishing, isTrue);
+  });
+
+  test('a capture ended by the lock screen is told apart', () async {
+    final Future<void> published = streams.publish(FakeScreenCapture());
+    await pumpEventQueue();
+    grant(_ownKey);
+    state(1, 'connected');
+    await published;
+    host.listener!.onCaptureLocked(1);
+    await pumpEventQueue();
+    expect(streams.isPublishing, isFalse);
+    expect(observer.log, <String>['share:locked']);
+  });
+
   for (final (String reason, String? end) in <(String, String?)>[
     ('ingress_full', 'callFull'),
     ('qos_limit', 'overLimit'),

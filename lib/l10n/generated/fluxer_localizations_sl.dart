@@ -20349,6 +20349,10 @@ class FluxerLocalizationsSl extends FluxerLocalizations {
   String get voiceMicrophoneModeWideSpectrum => 'Wide Spectrum';
 
   @override
+  String get voiceMicrophoneBlocked =>
+      'Your phone is blocking your microphone. Check your phone\'s microphone access, or close other apps that use it.';
+
+  @override
   String get voiceMutedSpeech =>
       'You\'re talking, but your microphone is muted.';
 
@@ -24866,6 +24870,14 @@ class FluxerLocalizationsSl extends FluxerLocalizations {
   @override
   String get voiceShareEndedNotSecured =>
       'Your screen share stopped because it couldn\'t be encrypted. Try sharing again.';
+
+  @override
+  String get voiceShareEndedLocked =>
+      'Your screen share stopped because your phone was locked.';
+
+  @override
+  String get voiceShareAppHidden =>
+      'The app you\'re sharing isn\'t on screen, so others may not see it.';
 
   @override
   String get voiceShareEndedFailed =>

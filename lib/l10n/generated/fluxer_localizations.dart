@@ -33134,6 +33134,12 @@ abstract class FluxerLocalizations {
   /// **'Wide Spectrum'**
   String get voiceMicrophoneModeWideSpectrum;
 
+  /// Warning during a call on Android when the system gives the app silence instead of the microphone. The cause is not known: a privacy switch, or another app that uses the microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is blocking your microphone. Check your phone\'s microphone access, or close other apps that use it.'**
+  String get voiceMicrophoneBlocked;
+
   /// Reminder shown during a call when the user talks while muted. Has an Unmute button.
   ///
   /// In en, this message translates to:
@@ -39589,6 +39595,18 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Your screen share stopped because it couldn\'t be encrypted. Try sharing again.'**
   String get voiceShareEndedNotSecured;
+
+  /// Shown on Android after the system stopped the screen share when the phone locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share stopped because your phone was locked.'**
+  String get voiceShareEndedLocked;
+
+  /// Shown on Android to the person who shares a single app when that app is covered or in the background.
+  ///
+  /// In en, this message translates to:
+  /// **'The app you\'re sharing isn\'t on screen, so others may not see it.'**
+  String get voiceShareAppHidden;
 
   /// Error toast when a screen share loses its connection for good.
   ///

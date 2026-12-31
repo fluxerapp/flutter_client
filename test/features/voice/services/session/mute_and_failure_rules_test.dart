@@ -11,6 +11,7 @@ import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/domain/connect_failed_target.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
@@ -86,6 +87,21 @@ void main() {
 
   VoiceSessionState state() => session.seeded;
 
+  EngineTransport openTransport() {
+    final EngineClient client = EngineClient(FakeBackend(), FakeHost());
+    final EngineTransport transport = EngineTransport(
+      client: client,
+      grant: testGrant(),
+      observer: RecordingObserver(),
+      streamGateway: FakeStreamGateway(),
+    )..call.connect();
+    addTearDown(() async {
+      await transport.close();
+      await client.dispose();
+    });
+    return transport;
+  }
+
   test('undeafening keeps a system call mute without saving it', () async {
     session.seeded = _inCall;
     await session.setSelfMute(isMuted: true);
@@ -118,6 +134,35 @@ void main() {
     expect(gateway.sent.last.selfMute, isFalse);
   });
 
+  test('unmuting on Android covers a microphone allowed late', () async {
+    final TestDefaultBinaryMessenger messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const MethodChannel permissions = MethodChannel(
+      'flutter.baseflow.com/permissions/methods',
+    );
+    const MethodChannel service = MethodChannel(
+      'fluxer_app/voice_task_removed',
+    );
+    final List<String> calls = <String>[];
+    messenger
+      ..setMockMethodCallHandler(permissions, (_) async => 1)
+      ..setMockMethodCallHandler(service, (MethodCall call) async {
+        calls.add(call.method);
+        return null;
+      });
+    addTearDown(() {
+      messenger
+        ..setMockMethodCallHandler(permissions, null)
+        ..setMockMethodCallHandler(service, null);
+    });
+    session.seeded = _inCall;
+    await session.toggleSelfMute();
+    expect(calls, isEmpty);
+    await session.toggleSelfMute();
+
+    expect(calls, <String>['microphoneWanted']);
+  });
+
   test('each mute toggle plays one sound', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -142,18 +187,7 @@ void main() {
       return <String, Object?>{'sources': <Object?>[]};
     });
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
-    final FakeBackend backend = FakeBackend();
-    final EngineClient client = EngineClient(backend, FakeHost());
-    final EngineTransport transport = EngineTransport(
-      client: client,
-      grant: testGrant(),
-      observer: RecordingObserver(),
-      streamGateway: FakeStreamGateway(),
-    )..call.connect();
-    addTearDown(() async {
-      await transport.close();
-      await client.dispose();
-    });
+    final EngineTransport transport = openTransport();
     session.seeded = _inCall.copyWith(transport: transport);
     await session.setSelfMute(isMuted: true);
     expect(calls, isEmpty);
@@ -168,6 +202,26 @@ void main() {
     expect(modes, Platform.isMacOS ? <String>['inputMixer'] : isEmpty);
     expect(transport.call.microphone.muted, isFalse);
   });
+
+  for (final (TargetPlatform platform, bool warns, bool detects)
+      in <(TargetPlatform, bool, bool)>[
+        (TargetPlatform.android, true, true),
+        (TargetPlatform.android, false, false),
+        (TargetPlatform.iOS, true, false),
+      ]) {
+    test('${platform.name} detects muted speech: $detects', () async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await container
+          .read(voiceSettingsProvider.notifier)
+          .setWarnWhenTalkingMuted(value: warns);
+      final EngineTransport transport = openTransport();
+      session.seeded = _inCall.copyWith(transport: transport);
+      await session.setSelfMute(isMuted: true);
+      expect(transport.call.microphone.detectsMutedSpeech, detects);
+      expect(transport.call.microphone.open, isFalse);
+    });
+  }
 
   test('a mute right after an unmute is not dropped', () async {
     session.seeded = _inCall;

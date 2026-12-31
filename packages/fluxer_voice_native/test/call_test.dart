@@ -391,6 +391,50 @@ void main() {
     ]);
   });
 
+  test('detecting speech while muted outlasts other changes', () {
+    call
+      ..setMicrophone(call.microphone.copyWith(detectsMutedSpeech: true))
+      ..setMicrophone(call.microphone.copyWith(open: true, muted: false))
+      ..setMicrophone(
+        call.microphone.withGate(
+          open: true,
+          manual: true,
+          priority: false,
+          activityThreshold: null,
+        ),
+      );
+    expect(
+      backend
+          .sent('set_microphone')
+          .map((Map<String, Object?> sent) => sent['detects_muted_speech']),
+      everyElement(isTrue),
+    );
+    expect(backend.sent('set_microphone'), hasLength(3));
+  });
+
+  test('only an open microphone restarts', () {
+    call.restartMicrophone();
+    expect(backend.sent('restart_microphone'), isEmpty);
+    call
+      ..setMicrophone(call.microphone.copyWith(open: true))
+      ..restartMicrophone();
+    expect(backend.sent('restart_microphone'), hasLength(1));
+  });
+
+  test('the microphone session follows the capture stream', () {
+    int changes = 0;
+    call.addListener(() => changes++);
+    expect(call.microphoneSession, isNull);
+    host.listener!
+      ..onMicrophoneSession(41)
+      ..onMicrophoneSession(41);
+    expect(call.microphoneSession, 41);
+    expect(changes, 1);
+    host.listener!.onMicrophoneSession(0);
+    expect(call.microphoneSession, isNull);
+    expect(changes, 2);
+  });
+
   test('no processing sends music', () {
     call.setMicrophone(
       call.microphone.copyWith(
@@ -540,6 +584,15 @@ void main() {
     expect(active(), <Object?>[false, true, false, true]);
     await call.close();
     expect(host.log.last, 'stopAudio');
+  });
+
+  test('a held call ends silently and the next one has audio', () async {
+    call.setAudioHeld(held: true);
+    await call.close();
+    expect(backend.sent('set_audio_active').single['active'], isFalse);
+    call = EngineCall(client: client, grant: testGrant(), observer: observer)
+      ..connect();
+    expect(backend.sent('set_audio_active').last['active'], isTrue);
   });
 
   test('audio stays paused while the phone refuses it', () async {

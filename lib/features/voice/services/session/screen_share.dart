@@ -55,6 +55,8 @@ class ScreenShare {
 
   bool? lastReportedSelfStream;
 
+  Completer<void>? _endedBySystem;
+
   Future<void> toggleSelfStream({
     required String screenShareNotificationText,
     ScreenShareSource? source,
@@ -103,6 +105,7 @@ class ScreenShare {
     talker.debug('[Voice] toggleSelfStream requested: enable=$nextSelfStream');
     _clearScreenShareError();
     togglingScreenShare = true;
+    final Completer<void> endedBySystem = _endedBySystem = Completer<void>();
     try {
       final bool hasCapturePermission = await _requestScreenCapturePermission(
         shouldEnableScreenShare: nextSelfStream,
@@ -211,6 +214,9 @@ class ScreenShare {
       final bool published = hasPublishedLocalScreenShareVideo(
         requireTrack: true,
       );
+      if (nextSelfStream && endedBySystem.isCompleted) {
+        return;
+      }
       if (nextSelfStream && !published) {
         talker.warning(
           '[Voice] Screen-share track did not publish within the wait window.',
@@ -299,6 +305,11 @@ class ScreenShare {
   }
 
   void onShareEnded() {
+    if (_endedBySystem case final Completer<void> ended
+        when !ended.isCompleted) {
+      ended.complete();
+    }
+    unawaited(disableAndroidScreenShareBackground());
     ref.read(activeScreenShareSourceProvider.notifier).set(null);
     _playScreenShareSound(FluxerSfxClip.streamStop);
   }
@@ -506,10 +517,10 @@ class ScreenShare {
     participant.addListener(onChanged);
     onChanged();
     try {
-      await published.future.timeout(
-        kScreenSharePublicationTimeout,
-        onTimeout: () {},
-      );
+      await Future.any(<Future<void>>[
+        published.future,
+        ?_endedBySystem?.future,
+      ]).timeout(kScreenSharePublicationTimeout, onTimeout: () {});
     } finally {
       participant.removeListener(onChanged);
     }

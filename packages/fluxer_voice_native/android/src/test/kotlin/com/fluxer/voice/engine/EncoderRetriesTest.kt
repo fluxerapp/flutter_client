@@ -41,4 +41,27 @@ class EncoderRetriesTest {
         retries.failed(VideoCodec.H264, wasStable = false)
         assertEquals(emptyList<VideoCodec>(), given)
     }
+
+    @Test
+    fun `a shortage never adds up to a failure`() {
+        repeat(2) { retries.failed(VideoCodec.H264, wasStable = false) }
+        repeat(2) { retries.failed(VideoCodec.H264, wasStable = false, wasShort = true) }
+        assertTrue(retries.isWaiting)
+        assertEquals(emptyList<VideoCodec>(), given)
+    }
+
+    @Test
+    fun `a codec is only given up when nothing can encode it for a while`() {
+        repeat(EncoderRetries.SHORTAGES_MAX - 1) {
+            retries.failed(VideoCodec.H265, wasStable = false, wasShort = true)
+            now += EncoderRetries.DELAY_MILLIS
+        }
+        now += 60_000
+        retries.failed(VideoCodec.H265, wasStable = false, wasShort = true)
+        assertEquals(emptyList<VideoCodec>(), given)
+        repeat(EncoderRetries.SHORTAGES_MAX - 1) {
+            retries.failed(VideoCodec.H265, wasStable = false, wasShort = true)
+        }
+        assertEquals(listOf(VideoCodec.H265), given)
+    }
 }

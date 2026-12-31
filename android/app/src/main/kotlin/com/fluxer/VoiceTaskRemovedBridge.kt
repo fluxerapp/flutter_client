@@ -13,10 +13,12 @@ import java.util.concurrent.atomic.AtomicBoolean
 private const val CHANNEL_NAME = "fluxer_app/voice_task_removed"
 private const val METHOD_NOTIFY_TASK_REMOVED = "notifyTaskRemoved"
 private const val METHOD_SET_WATCHER_ACTIVE = "setTaskRemovedWatcherActive"
+private const val METHOD_MICROPHONE_WANTED = "microphoneWanted"
 private const val NATIVE_CLEANUP_FALLBACK_MS = 500L
 
 internal const val VOICE_TASK_REMOVED_CHANNEL_NAME = CHANNEL_NAME
 internal const val VOICE_TASK_REMOVED_NOTIFY_METHOD = METHOD_NOTIFY_TASK_REMOVED
+internal const val VOICE_MICROPHONE_WANTED_METHOD = METHOD_MICROPHONE_WANTED
 
 internal fun endActiveCallKitSessionsForAppTaskRemoved(context: Context) {
     val appContext = context.applicationContext
@@ -71,6 +73,10 @@ class VoiceTaskRemovedBridge(
 ) {
     private var methodChannel: MethodChannel? = null
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val microphoneService = VoiceMicrophoneServiceRefresh(
+        isGranted = { hasMicrophoneServiceAccess(context) },
+        restart = { restartVoiceCallService(context.applicationContext) },
+    )
 
     fun register(flutterEngine: FlutterEngine) {
         val channel =
@@ -82,12 +88,17 @@ class VoiceTaskRemovedBridge(
             when (call.method) {
                 METHOD_SET_WATCHER_ACTIVE -> {
                     val active = call.argument<Boolean>("active") ?: false
+                    microphoneService.setActive(active)
                     if (active) {
                         VoiceTaskRemovedRegistry.resetForNewVoiceSession()
                         startVoiceTaskRemovedWatcher(context)
                     } else {
                         stopVoiceTaskRemovedWatcher(context)
                     }
+                    result.success(null)
+                }
+                METHOD_MICROPHONE_WANTED -> {
+                    microphoneService.onMicrophoneWanted()
                     result.success(null)
                 }
                 else -> result.notImplemented()

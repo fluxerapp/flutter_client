@@ -3,7 +3,9 @@ package com.fluxer.voice.engine
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -33,6 +35,7 @@ class FluxerVoiceNativePlugin :
     private lateinit var context: Context
     private lateinit var textures: TextureRegistry
     private lateinit var events: EngineFlutterApi
+    private val microphoneSession: (Int) -> Unit = { events.onMicrophoneSession(it.toLong()) {} }
     private var activity: ActivityPluginBinding? = null
     private var library: EngineLibrary? = null
     private var trackSnapshot: TrackSnapshot? = null
@@ -83,6 +86,7 @@ class FluxerVoiceNativePlugin :
     override fun attach(engine: Long) {
         detach()
         library = EngineLibrary.attach(engine, this)
+        EngineLibrary.microphoneSessions.add(microphoneSession)
     }
 
     override fun detach() {
@@ -90,6 +94,7 @@ class FluxerVoiceNativePlugin :
         captures.clear()
         views.values.forEach(VideoView::close)
         views.clear()
+        EngineLibrary.microphoneSessions.remove(microphoneSession)
         library?.detach()
         library = null
     }
@@ -138,6 +143,12 @@ class FluxerVoiceNativePlugin :
                 limits = settings.limits(),
                 output = { library.pushVideo(active.connection, it) },
                 codecFailed = { library.codecFailed(active.connection, it, encodes = true) },
+                stalled =
+                    if (settings.screen) {
+                        null
+                    } else {
+                        { main.post { events.onCaptureStalled(active.connection.toLong()) {} } }
+                    },
             ) ?: throw FlutterError("track", "No local track $trackId", null)
         captures[id] = active
     }
@@ -151,8 +162,24 @@ class FluxerVoiceNativePlugin :
         consentCallback = callback
         val manager = host.getSystemService(MediaProjectionManager::class.java)
         @Suppress("DEPRECATION")
-        host.startActivityForResult(manager.createScreenCaptureIntent(), SCREEN_REQUEST)
+        host.startActivityForResult(
+            captureIntent(manager).addFlags(Intent.FLAG_ACTIVITY_NO_USER_ACTION),
+            SCREEN_REQUEST,
+        )
     }
+
+    private fun captureIntent(manager: MediaProjectionManager): Intent =
+        if (Build.VERSION.SDK_INT >= AUDIO_REQUEST_SDK) {
+            try {
+                manager.createScreenCaptureIntent(
+                    MediaProjectionConfig.Builder().setAudioRequested(true).build(),
+                )
+            } catch (_: UnsupportedOperationException) {
+                manager.createScreenCaptureIntent()
+            }
+        } else {
+            manager.createScreenCaptureIntent()
+        }
 
     override fun onActivityResult(
         requestCode: Int,
@@ -197,7 +224,10 @@ class FluxerVoiceNativePlugin :
                     )
                 },
                 codecFailed = { library.codecFailed(active.connection, it, encodes = true) },
-                ended = { main.post { events.onCaptureEnded(active.connection.toLong()) {} } },
+                ended = { locked -> main.post { reportEnd(active, locked) } },
+                visibilityChanged = { visible ->
+                    main.post { events.onCaptureVisible(active.connection.toLong(), visible) {} }
+                },
             )
         captures[id] = active
     }
@@ -304,6 +334,21 @@ class FluxerVoiceNativePlugin :
     private fun attached(): EngineLibrary =
         library ?: throw FlutterError("engine", "The voice engine is not attached", null)
 
+    private fun reportEnd(
+        active: ActiveCapture,
+        locked: Boolean,
+    ) {
+        if (!captures.remove(active.connection, active)) {
+            return
+        }
+        val connection = active.connection.toLong()
+        if (locked) {
+            events.onCaptureLocked(connection) {}
+        } else {
+            events.onCaptureEnded(connection) {}
+        }
+    }
+
     private fun answerConsent(granted: Boolean) {
         consentCallback?.invoke(Result.success(granted))
         consentCallback = null
@@ -319,6 +364,7 @@ class FluxerVoiceNativePlugin :
 
     private companion object {
         const val SCREEN_REQUEST = 0x4656
+        const val AUDIO_REQUEST_SDK = 37
         const val SCALE_FULL = 1_000.0
     }
 }

@@ -56,6 +56,15 @@ internal class VoiceAudioSessionBridge(
         onSession(callback) { session.release(owner) }
     }
 
+    override fun setMicrophoneSession(session: Long?, callback: (Result<Unit>) -> Unit) {
+        val shared = this.session
+        onSession(callback) { shared.setMicrophoneSession(session?.toInt()) }
+    }
+
+    override fun clearMicrophoneMute(callback: (Result<Unit>) -> Unit) {
+        onSession(callback) { session.clearMicrophoneMute() }
+    }
+
     override fun setPreferredRoute(
         route: NativeVoiceRoute,
         explicit: Boolean,
@@ -72,7 +81,7 @@ internal class VoiceAudioSessionBridge(
     }
 
     override fun state(callback: (Result<NativeVoiceSessionState>) -> Unit) {
-        onSession(callback) { session.state("state") }
+        onSession(callback) { session.currentState() }
     }
 
     override fun diagnostics(callback: (Result<String>) -> Unit) {
@@ -94,7 +103,7 @@ internal class VoiceAudioSessionBridge(
         mainHandler.post {
             telecomActivator.ensureActive(callId) { status ->
                 if (status == NativeTelecomCallStatus.ACTIVE) {
-                    session.handler.post { session.refreshRoute("telecomActive") }
+                    session.handler.post { session.onTelecomActivated() }
                 }
                 callback(Result.success(status))
             }

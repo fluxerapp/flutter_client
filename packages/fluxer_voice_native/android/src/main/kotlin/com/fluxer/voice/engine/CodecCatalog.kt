@@ -53,6 +53,12 @@ internal object CodecCatalog {
             )
         }
 
+    fun avcProfiles(info: MediaCodecInfo): List<AvcProfile> =
+        capabilities(info, VideoCodec.H264)
+            ?.profileLevels
+            .orEmpty()
+            .map { AvcProfile(it.profile, it.level) }
+
     fun isHardware(info: MediaCodecInfo): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             info.isHardwareAccelerated

@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use fluxer_voice_client_core::AudioSource;
 use serde_json::{Value, json};
 
-use super::{Client, Room, Server, WAIT, speech, two_members};
+use super::{Client, Gate, Proxy, Room, Server, WAIT, speech, two_members};
 use crate::event::Event;
 use crate::signalling::peer;
 
@@ -189,6 +189,141 @@ fn switching_to_stereo_keeps_the_microphone_on() {
     alice.seen.clear();
     alice.command(microphone(&stereo));
     thread::sleep(Duration::from_secs(1));
+    alice.seen.extend(alice.engine.events().drain());
+    assert!(
+        !alice
+            .seen
+            .iter()
+            .any(|event| matches!(event, Event::AudioFault { .. }))
+    );
+}
+
+fn muted_speech(client: &mut Client, expected: bool) {
+    client.wait_for(
+        "the speech while muted",
+        |event| matches!(event, Event::MutedSpeech { speaking } if *speaking == expected),
+    );
+}
+
+#[test]
+fn speech_while_muted_is_noticed_and_never_sent() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let (mut alice, mut bob) = two_members(server.http, &server, &Room::voice("425"));
+    let muted =
+        |detects: bool| microphone(&json!({"muted": true, "detects_muted_speech": detects}));
+    alice.command(json!({"type": "set_input_meter", "enabled": true}));
+    alice.command(microphone(&json!({"detects_muted_speech": true})));
+    bob.wait_heard(&alice);
+    alice.command(muted(true));
+    bob.wait_quiet(&alice);
+    alice.wait_for(
+        "a silent microphone",
+        |event| matches!(event, Event::InputLevel { level } if *level == 0.0),
+    );
+    muted_speech(&mut alice, true);
+    alice.seen.clear();
+    bob.seen.clear();
+    thread::sleep(Duration::from_secs(1));
+    alice.seen.extend(alice.engine.events().drain());
+    bob.seen.extend(bob.engine.events().drain());
+    for event in alice.seen.iter().chain(&bob.seen) {
+        assert!(
+            !matches!(
+                event,
+                Event::Speaking { speaking: true, .. }
+                    | Event::LocalSpeaking { speaking: true }
+                    | Event::InputLevel { .. }
+            ),
+            "{event:?}"
+        );
+    }
+    alice.command(json!({"type": "set_deafened", "deafened": true}));
+    muted_speech(&mut alice, false);
+    alice.command(json!({"type": "set_deafened", "deafened": false}));
+    muted_speech(&mut alice, true);
+    alice.command(muted(false));
+    muted_speech(&mut alice, false);
+    thread::sleep(Duration::from_secs(1));
+    alice.seen.extend(alice.engine.events().drain());
+    assert!(
+        !alice
+            .seen
+            .iter()
+            .any(|event| matches!(event, Event::MutedSpeech { .. }))
+    );
+    alice.command(microphone(&json!({"detects_muted_speech": true})));
+    bob.wait_heard(&alice);
+}
+
+#[test]
+fn speech_from_a_muted_outage_is_never_sent() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let proxy = Proxy::start(server.http);
+    let room = Room::stage("427");
+    let mut alice = Client::join(proxy.address, &room, "201", "alice");
+    let mut bob = Client::join(server.http, &room, "202", "bob");
+    alice.wait_connected();
+    bob.wait_connected();
+    let silent = |muted: bool| {
+        microphone(&json!({"muted": muted, "detects_muted_speech": true, "gain": 0.0}))
+    };
+    alice.command(microphone(&json!({"detects_muted_speech": true})));
+    bob.wait_heard(&alice);
+    alice.command(microphone(
+        &json!({"muted": true, "detects_muted_speech": true}),
+    ));
+    bob.wait_quiet(&alice);
+    proxy.cut(Gate::Refusing);
+    crate::network::changed();
+    alice.wait_reconnecting();
+    thread::sleep(Duration::from_millis(1_500));
+    alice.command(silent(true));
+    thread::sleep(Duration::from_millis(300));
+    alice.seen.extend(alice.engine.events().drain());
+    alice.seen.clear();
+    alice.command(silent(false));
+    proxy.open();
+    alice.wait_connected();
+    thread::sleep(Duration::from_secs(1));
+    alice.seen.extend(alice.engine.events().drain());
+    assert!(
+        !alice
+            .seen
+            .iter()
+            .any(|event| matches!(event, Event::LocalSpeaking { speaking: true }))
+    );
+    alice.command(microphone(&json!({"detects_muted_speech": true})));
+    bob.wait_heard(&alice);
+}
+
+#[test]
+fn a_restarted_microphone_is_heard_again() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let (mut alice, mut bob) = two_members(server.http, &server, &Room::voice("426"));
+    let restart = json!({"type": "restart_microphone"});
+    alice.command(restart.clone());
+    thread::sleep(Duration::from_millis(500));
+    alice.seen.extend(alice.engine.events().drain());
+    assert!(
+        !alice
+            .seen
+            .iter()
+            .any(|event| matches!(event, Event::LocalSpeaking { .. }))
+    );
+    alice.command(microphone(&json!({})));
+    bob.wait_heard(&alice);
+    alice.command(restart);
+    thread::sleep(Duration::from_millis(500));
+    alice.command(microphone(&json!({"muted": true})));
+    bob.wait_quiet(&alice);
+    alice.command(microphone(&json!({})));
+    bob.wait_heard(&alice);
     alice.seen.extend(alice.engine.events().drain());
     assert!(
         !alice

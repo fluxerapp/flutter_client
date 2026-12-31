@@ -855,6 +855,174 @@ const gchar* fluxer_voice_native_engine_flutter_api_on_audio_active_response_get
  */
 FlValue* fluxer_voice_native_engine_flutter_api_on_audio_active_response_get_error_details(FluxerVoiceNativeEngineFlutterApiOnAudioActiveResponse* response);
 
+G_DECLARE_FINAL_TYPE(FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse, fluxer_voice_native_engine_flutter_api_on_capture_stalled_response, FLUXER_VOICE_NATIVE, ENGINE_FLUTTER_API_ON_CAPTURE_STALLED_RESPONSE, GObject)
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_is_error:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse.
+ *
+ * Checks if a response to EngineFlutterApi.onCaptureStalled is an error.
+ *
+ * Returns: a %TRUE if this response is an error.
+ */
+gboolean fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_is_error(FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* response);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_get_error_code:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse.
+ *
+ * Get the error code for this response.
+ *
+ * Returns: an error code or %NULL if not an error.
+ */
+const gchar* fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_get_error_code(FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* response);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_get_error_message:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse.
+ *
+ * Get the error message for this response.
+ *
+ * Returns: an error message.
+ */
+const gchar* fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_get_error_message(FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* response);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_get_error_details:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse.
+ *
+ * Get the error details for this response.
+ *
+ * Returns: (allow-none): an error details or %NULL.
+ */
+FlValue* fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_get_error_details(FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* response);
+
+G_DECLARE_FINAL_TYPE(FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse, fluxer_voice_native_engine_flutter_api_on_capture_locked_response, FLUXER_VOICE_NATIVE, ENGINE_FLUTTER_API_ON_CAPTURE_LOCKED_RESPONSE, GObject)
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_locked_response_is_error:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse.
+ *
+ * Checks if a response to EngineFlutterApi.onCaptureLocked is an error.
+ *
+ * Returns: a %TRUE if this response is an error.
+ */
+gboolean fluxer_voice_native_engine_flutter_api_on_capture_locked_response_is_error(FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* response);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_locked_response_get_error_code:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse.
+ *
+ * Get the error code for this response.
+ *
+ * Returns: an error code or %NULL if not an error.
+ */
+const gchar* fluxer_voice_native_engine_flutter_api_on_capture_locked_response_get_error_code(FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* response);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_locked_response_get_error_message:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse.
+ *
+ * Get the error message for this response.
+ *
+ * Returns: an error message.
+ */
+const gchar* fluxer_voice_native_engine_flutter_api_on_capture_locked_response_get_error_message(FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* response);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_locked_response_get_error_details:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse.
+ *
+ * Get the error details for this response.
+ *
+ * Returns: (allow-none): an error details or %NULL.
+ */
+FlValue* fluxer_voice_native_engine_flutter_api_on_capture_locked_response_get_error_details(FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* response);
+
+G_DECLARE_FINAL_TYPE(FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse, fluxer_voice_native_engine_flutter_api_on_capture_visible_response, FLUXER_VOICE_NATIVE, ENGINE_FLUTTER_API_ON_CAPTURE_VISIBLE_RESPONSE, GObject)
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_visible_response_is_error:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse.
+ *
+ * Checks if a response to EngineFlutterApi.onCaptureVisible is an error.
+ *
+ * Returns: a %TRUE if this response is an error.
+ */
+gboolean fluxer_voice_native_engine_flutter_api_on_capture_visible_response_is_error(FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* response);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_visible_response_get_error_code:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse.
+ *
+ * Get the error code for this response.
+ *
+ * Returns: an error code or %NULL if not an error.
+ */
+const gchar* fluxer_voice_native_engine_flutter_api_on_capture_visible_response_get_error_code(FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* response);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_visible_response_get_error_message:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse.
+ *
+ * Get the error message for this response.
+ *
+ * Returns: an error message.
+ */
+const gchar* fluxer_voice_native_engine_flutter_api_on_capture_visible_response_get_error_message(FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* response);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_visible_response_get_error_details:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse.
+ *
+ * Get the error details for this response.
+ *
+ * Returns: (allow-none): an error details or %NULL.
+ */
+FlValue* fluxer_voice_native_engine_flutter_api_on_capture_visible_response_get_error_details(FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* response);
+
+G_DECLARE_FINAL_TYPE(FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse, fluxer_voice_native_engine_flutter_api_on_microphone_session_response, FLUXER_VOICE_NATIVE, ENGINE_FLUTTER_API_ON_MICROPHONE_SESSION_RESPONSE, GObject)
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_microphone_session_response_is_error:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse.
+ *
+ * Checks if a response to EngineFlutterApi.onMicrophoneSession is an error.
+ *
+ * Returns: a %TRUE if this response is an error.
+ */
+gboolean fluxer_voice_native_engine_flutter_api_on_microphone_session_response_is_error(FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* response);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_microphone_session_response_get_error_code:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse.
+ *
+ * Get the error code for this response.
+ *
+ * Returns: an error code or %NULL if not an error.
+ */
+const gchar* fluxer_voice_native_engine_flutter_api_on_microphone_session_response_get_error_code(FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* response);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_microphone_session_response_get_error_message:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse.
+ *
+ * Get the error message for this response.
+ *
+ * Returns: an error message.
+ */
+const gchar* fluxer_voice_native_engine_flutter_api_on_microphone_session_response_get_error_message(FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* response);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_microphone_session_response_get_error_details:
+ * @response: a #FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse.
+ *
+ * Get the error details for this response.
+ *
+ * Returns: (allow-none): an error details or %NULL.
+ */
+FlValue* fluxer_voice_native_engine_flutter_api_on_microphone_session_response_get_error_details(FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* response);
+
 /**
  * FluxerVoiceNativeEngineFlutterApi:
  *
@@ -943,6 +1111,99 @@ void fluxer_voice_native_engine_flutter_api_on_audio_active(FluxerVoiceNativeEng
  * Returns: a #FluxerVoiceNativeEngineFlutterApiOnAudioActiveResponse or %NULL on error.
  */
 FluxerVoiceNativeEngineFlutterApiOnAudioActiveResponse* fluxer_voice_native_engine_flutter_api_on_audio_active_finish(FluxerVoiceNativeEngineFlutterApi* api, GAsyncResult* result, GError** error);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_stalled:
+ * @api: a #FluxerVoiceNativeEngineFlutterApi.
+ * @connection: parameter for this method.
+ * @cancellable: (allow-none): a #GCancellable or %NULL.
+ * @callback: (scope async): (allow-none): a #GAsyncReadyCallback to call when the call is complete or %NULL to ignore the response.
+ * @user_data: (closure): user data to pass to @callback.
+ *
+ */
+void fluxer_voice_native_engine_flutter_api_on_capture_stalled(FluxerVoiceNativeEngineFlutterApi* api, int64_t connection, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_stalled_finish:
+ * @api: a #FluxerVoiceNativeEngineFlutterApi.
+ * @result: a #GAsyncResult.
+ * @error: (allow-none): #GError location to store the error occurring, or %NULL to ignore.
+ *
+ * Completes a fluxer_voice_native_engine_flutter_api_on_capture_stalled() call.
+ *
+ * Returns: a #FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse or %NULL on error.
+ */
+FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* fluxer_voice_native_engine_flutter_api_on_capture_stalled_finish(FluxerVoiceNativeEngineFlutterApi* api, GAsyncResult* result, GError** error);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_locked:
+ * @api: a #FluxerVoiceNativeEngineFlutterApi.
+ * @connection: parameter for this method.
+ * @cancellable: (allow-none): a #GCancellable or %NULL.
+ * @callback: (scope async): (allow-none): a #GAsyncReadyCallback to call when the call is complete or %NULL to ignore the response.
+ * @user_data: (closure): user data to pass to @callback.
+ *
+ */
+void fluxer_voice_native_engine_flutter_api_on_capture_locked(FluxerVoiceNativeEngineFlutterApi* api, int64_t connection, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_locked_finish:
+ * @api: a #FluxerVoiceNativeEngineFlutterApi.
+ * @result: a #GAsyncResult.
+ * @error: (allow-none): #GError location to store the error occurring, or %NULL to ignore.
+ *
+ * Completes a fluxer_voice_native_engine_flutter_api_on_capture_locked() call.
+ *
+ * Returns: a #FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse or %NULL on error.
+ */
+FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* fluxer_voice_native_engine_flutter_api_on_capture_locked_finish(FluxerVoiceNativeEngineFlutterApi* api, GAsyncResult* result, GError** error);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_visible:
+ * @api: a #FluxerVoiceNativeEngineFlutterApi.
+ * @connection: parameter for this method.
+ * @visible: parameter for this method.
+ * @cancellable: (allow-none): a #GCancellable or %NULL.
+ * @callback: (scope async): (allow-none): a #GAsyncReadyCallback to call when the call is complete or %NULL to ignore the response.
+ * @user_data: (closure): user data to pass to @callback.
+ *
+ */
+void fluxer_voice_native_engine_flutter_api_on_capture_visible(FluxerVoiceNativeEngineFlutterApi* api, int64_t connection, gboolean visible, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_capture_visible_finish:
+ * @api: a #FluxerVoiceNativeEngineFlutterApi.
+ * @result: a #GAsyncResult.
+ * @error: (allow-none): #GError location to store the error occurring, or %NULL to ignore.
+ *
+ * Completes a fluxer_voice_native_engine_flutter_api_on_capture_visible() call.
+ *
+ * Returns: a #FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse or %NULL on error.
+ */
+FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* fluxer_voice_native_engine_flutter_api_on_capture_visible_finish(FluxerVoiceNativeEngineFlutterApi* api, GAsyncResult* result, GError** error);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_microphone_session:
+ * @api: a #FluxerVoiceNativeEngineFlutterApi.
+ * @session: parameter for this method.
+ * @cancellable: (allow-none): a #GCancellable or %NULL.
+ * @callback: (scope async): (allow-none): a #GAsyncReadyCallback to call when the call is complete or %NULL to ignore the response.
+ * @user_data: (closure): user data to pass to @callback.
+ *
+ */
+void fluxer_voice_native_engine_flutter_api_on_microphone_session(FluxerVoiceNativeEngineFlutterApi* api, int64_t session, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data);
+
+/**
+ * fluxer_voice_native_engine_flutter_api_on_microphone_session_finish:
+ * @api: a #FluxerVoiceNativeEngineFlutterApi.
+ * @result: a #GAsyncResult.
+ * @error: (allow-none): #GError location to store the error occurring, or %NULL to ignore.
+ *
+ * Completes a fluxer_voice_native_engine_flutter_api_on_microphone_session() call.
+ *
+ * Returns: a #FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse or %NULL on error.
+ */
+FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* fluxer_voice_native_engine_flutter_api_on_microphone_session_finish(FluxerVoiceNativeEngineFlutterApi* api, GAsyncResult* result, GError** error);
 
 G_END_DECLS
 

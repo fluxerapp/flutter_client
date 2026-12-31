@@ -48,6 +48,10 @@ impl Recovery {
         self.drops.len() <= DROPS_MAX
     }
 
+    pub fn moved(&mut self) {
+        self.start_over(Instant::now());
+    }
+
     pub fn renew(&mut self) -> bool {
         self.renewals += 1;
         self.start_over(Instant::now());
@@ -101,6 +105,22 @@ mod tests {
         assert!(!recovery.dropped());
         tokio::time::advance(DROPS_WINDOW).await;
         assert!(recovery.dropped());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_new_network_is_no_drop_and_starts_the_attempts_over() {
+        let mut recovery = Recovery::new();
+        recovery.established();
+        for _ in 0..DROPS_MAX * 2 {
+            recovery.moved();
+            assert_eq!(recovery.next_delay(), Some(Duration::ZERO));
+        }
+        assert!(recovery.dropped());
+        while recovery.next_delay().is_some() {
+            tokio::time::advance(Duration::from_secs(1)).await;
+        }
+        recovery.moved();
+        assert_eq!(recovery.next_delay(), Some(Duration::ZERO));
     }
 
     #[tokio::test(start_paused = true)]

@@ -18,8 +18,11 @@ static LIBRARY: OnceLock<Global<JClass<'static>>> = OnceLock::new();
 static MICROPHONE_SESSION: AtomicI32 = AtomicI32::new(NO_SESSION);
 static CANCELS_ECHO: AtomicBool = AtomicBool::new(true);
 static MICROPHONE_HELD: AtomicBool = AtomicBool::new(false);
+static DIRECT_INPUT: AtomicBool = AtomicBool::new(false);
 
 const NO_SESSION: i32 = -1;
+const SOURCE_VOICE_RECOGNITION: i32 = 6;
+const SOURCE_VOICE_COMMUNICATION: i32 = 7;
 
 struct Listener(Global<JObject<'static>>);
 
@@ -64,6 +67,11 @@ pub extern "system" fn Java_com_fluxer_voice_engine_EngineLibrary_nativeInit<'lo
             let _ = VM.set(vm);
             let _ = CONTEXT.set(context);
             let _ = LIBRARY.set(env.new_global_ref(class)?);
+            cpal::classic::install(cpal::classic::Hooks {
+                source: microphone_source,
+                opened: microphone_opened,
+                closed: microphone_closed,
+            });
             Ok(())
         })
         .into_outcome();
@@ -78,8 +86,32 @@ pub extern "system" fn Java_com_fluxer_voice_engine_EngineLibrary_nativeHoldMicr
     MICROPHONE_HELD.store(held, Ordering::Release);
 }
 
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_fluxer_voice_engine_EngineLibrary_nativeNetworkChanged<'local>(
+    _env: EnvUnowned<'local>,
+    _class: JClass<'local>,
+) {
+    crate::network::changed();
+}
+
 pub fn microphone_held() -> bool {
     MICROPHONE_HELD.load(Ordering::Acquire)
+}
+
+pub fn direct_input() -> bool {
+    DIRECT_INPUT.load(Ordering::Acquire)
+}
+
+pub fn microphone_source() -> i32 {
+    if direct_input() {
+        SOURCE_VOICE_RECOGNITION
+    } else {
+        SOURCE_VOICE_COMMUNICATION
+    }
+}
+
+pub fn set_direct_input(direct: bool) {
+    DIRECT_INPUT.store(direct, Ordering::Release);
 }
 
 pub fn microphone_opened(session: i32) {

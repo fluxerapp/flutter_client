@@ -56,7 +56,9 @@ List<UserSettingsSearchDescriptor> _buildDescriptors() {
   }
 
   for (final _UserSettingsSearchOption option in _userSettingsSearchOptions) {
-    if (option.appleOnly && !isFluxerAppleOs) {
+    if (option.appleOrAndroidOnly &&
+        !isFluxerAppleOs &&
+        !isFluxerNativeAndroid) {
       continue;
     }
     add(
@@ -147,7 +149,7 @@ final class _UserSettingsSearchOption {
     this.keywords = const [],
     this.description,
     this.largeScreensOnly = false,
-    this.appleOnly = false,
+    this.appleOrAndroidOnly = false,
   });
 
   final String id;
@@ -157,7 +159,7 @@ final class _UserSettingsSearchOption {
   final List<UserSettingsSearchLabel> keywords;
   final UserSettingsSearchLabel? description;
   final bool largeScreensOnly;
-  final bool appleOnly;
+  final bool appleOrAndroidOnly;
 }
 
 UserSettingsSearchLabel _l(String Function(FluxerLocalizations l10n) label) =>
@@ -741,7 +743,7 @@ final List<_UserSettingsSearchOption> _userSettingsSearchOptions = [
     fieldId: 'audio',
     label: _l((l10n) => l10n.audioAndVideoMutedSpeechLabel),
     description: _l((l10n) => l10n.audioAndVideoMutedSpeechDescription),
-    appleOnly: true,
+    appleOrAndroidOnly: true,
   ),
   _UserSettingsSearchOption(
     id: 'av:voice-processing',

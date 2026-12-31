@@ -43,6 +43,14 @@ objc2-foundation = { version = "0.3.2", features = [
     "block2",
 ] }
 
+[target.'cfg(target_os = "android")'.dependencies]
+base = { package = "cpal", version = "0.18.1", features = ["custom"] }
+jni = "0.22.4"
+libc = "0.2"
+
+[dev-dependencies]
+libc = "0.2"
+
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
 unused_lifetimes = "warn"

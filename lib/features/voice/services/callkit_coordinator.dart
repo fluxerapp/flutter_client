@@ -28,6 +28,7 @@ import 'package:fluxer_app/features/auth/providers/account_manager_provider.dart
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/foreign_incoming_call_sheet.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/incoming_call_sheet.dart';
+import 'package:fluxer_app/features/voice/providers/audio_hold_provider.dart';
 import 'package:fluxer_app/features/voice/providers/callkit_engine_gate_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pending_foreign_call_join_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_calls_provider.dart';
@@ -2324,6 +2325,9 @@ class VoiceCallKitCoordinatorLogic {
       _cancelAudioSessionRecovery();
     } else {
       _heldCallKitIds.remove(callKitId);
+      if (_isAndroid && _heldCallKitIds.isEmpty) {
+        _ref.read(audioHoldProvider.notifier).release();
+      }
     }
     final bool isSelfMuted = _isSelfMuted();
     if (shouldMuteForCallKitHold(

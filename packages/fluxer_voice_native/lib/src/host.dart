@@ -12,6 +12,14 @@ abstract interface class EngineHostListener {
   void onCaptureEnded(int connection);
 
   void onAudioActive({required bool active});
+
+  void onCaptureStalled(int connection);
+
+  void onCaptureLocked(int connection);
+
+  void onCaptureVisible(int connection, {required bool visible});
+
+  void onMicrophoneSession(int session);
 }
 
 abstract interface class EngineHost {
@@ -130,4 +138,20 @@ class NativeHost implements EngineHost, EngineFlutterApi {
 
   @override
   void onAudioActive(bool active) => _listener?.onAudioActive(active: active);
+
+  @override
+  void onCaptureStalled(int connection) =>
+      _listener?.onCaptureStalled(connection);
+
+  @override
+  void onCaptureLocked(int connection) =>
+      _listener?.onCaptureLocked(connection);
+
+  @override
+  void onCaptureVisible(int connection, bool visible) =>
+      _listener?.onCaptureVisible(connection, visible: visible);
+
+  @override
+  void onMicrophoneSession(int session) =>
+      _listener?.onMicrophoneSession(session);
 }

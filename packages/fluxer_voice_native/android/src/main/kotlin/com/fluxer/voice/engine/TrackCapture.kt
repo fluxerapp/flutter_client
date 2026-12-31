@@ -15,6 +15,7 @@ internal class TrackCapture private constructor(
     private var requested: EncoderLimits,
     private val output: (EncodedFrame) -> Unit,
     private val codecFailed: (VideoCodec) -> Unit,
+    private val stalled: (() -> Unit)?,
 ) : Capture,
     VideoSink {
     private val thread = HandlerThread("fluxer-voice-capture", Process.THREAD_PRIORITY_DISPLAY).apply { start() }
@@ -22,6 +23,8 @@ internal class TrackCapture private constructor(
     private val pending = AtomicInteger()
     private val layers = sortedMapOf<Int, LayerCapture>()
     private val renderer = FrameRenderer()
+    private val watch = FrameWatch()
+    private val frameCheck = Runnable(::checkFrames)
 
     private var stopped = false
 
@@ -29,9 +32,15 @@ internal class TrackCapture private constructor(
 
     init {
         track.addSink(this)
+        if (stalled != null) {
+            handler.post(frameCheck)
+        }
     }
 
     override fun onFrame(frame: VideoFrame) {
+        if (watch.frameEndsStall()) {
+            handler.post(frameCheck)
+        }
         if (!active || pending.get() >= PENDING_FRAMES_MAX) {
             return
         }
@@ -79,9 +88,22 @@ internal class TrackCapture private constructor(
         track.removeSink(this)
         handler.post {
             stopped = true
+            handler.removeCallbacks(frameCheck)
             layers.values.forEach(LayerCapture::release)
             layers.clear()
             thread.quitSafely()
+        }
+    }
+
+    private fun checkFrames() {
+        if (stopped) {
+            return
+        }
+        val left = watch.millisLeft()
+        if (left > 0) {
+            handler.postDelayed(frameCheck, left)
+        } else {
+            stalled?.invoke()
         }
     }
 
@@ -93,10 +115,11 @@ internal class TrackCapture private constructor(
             limits: EncoderLimits,
             output: (EncodedFrame) -> Unit,
             codecFailed: (VideoCodec) -> Unit,
+            stalled: (() -> Unit)?,
         ): TrackCapture? {
             val local = FlutterWebRTCPlugin.sharedSingleton?.getLocalTrack(trackId)
             val track = (local as? LocalVideoTrack)?.track as? VideoTrack ?: return null
-            return TrackCapture(track, limits, output, codecFailed)
+            return TrackCapture(track, limits, output, codecFailed, stalled)
         }
     }
 }

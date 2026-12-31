@@ -11,6 +11,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.app.OnPictureInPictureModeChangedProvider
 import androidx.core.app.PictureInPictureModeChangedInfo
 import androidx.core.util.Consumer
+import com.fluxer.voice.NativePipActionKind
 import com.fluxer.voice.NativePipConfig
 import com.fluxer.voice.NativePipEvent
 import com.fluxer.voice.PigeonEventSink
@@ -29,6 +30,7 @@ internal class VoicePipController(
     private var config: NativePipConfig? = null
     private var applied: AppliedSpec? = null
     private var sink: PigeonEventSink<NativePipEvent>? = null
+    private val actions = PipActions(context, ::onPressed)
 
     private val modeListener = Consumer<PictureInPictureModeChangedInfo> { info ->
         onModeChanged(info.isInPictureInPictureMode, info.newConfig)
@@ -57,6 +59,8 @@ internal class VoicePipController(
         }
         messenger = null
         sink = null
+        config = null
+        actions.listen(false)
     }
 
     fun attachActivity(next: Activity?) {
@@ -92,11 +96,13 @@ internal class VoicePipController(
 
     override fun arm(config: NativePipConfig) {
         this.config = config
+        actions.listen(!config.actions.isNullOrEmpty())
         applyParams()
     }
 
     override fun disarm() {
         config = null
+        actions.listen(false)
         applyParams()
     }
 
@@ -109,7 +115,9 @@ internal class VoicePipController(
 
     private fun applyParams() {
         val activity = activity ?: return
-        val next = AppliedSpec(VoicePipParams.spec(config, density()))
+        val next = AppliedSpec(
+            VoicePipParams.spec(config, density(), activity.maxNumPictureInPictureActions),
+        )
         if (next == applied) {
             return
         }
@@ -132,6 +140,7 @@ internal class VoicePipController(
         val builder = PictureInPictureParams.Builder()
             .setAspectRatio(Rational(spec.aspectWidth, spec.aspectHeight))
             .setSourceRectHint(spec.sourceRect)
+            .setActions(actions.build(spec.actions))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setAutoEnterEnabled(true)
             builder.setSeamlessResizeEnabled(false)
@@ -143,6 +152,7 @@ internal class VoicePipController(
     private fun disabledParams(): PictureInPictureParams {
         return PictureInPictureParams.Builder()
             .setAutoEnterEnabled(false)
+            .setActions(emptyList())
             .build()
     }
 
@@ -155,6 +165,16 @@ internal class VoicePipController(
                 restoreRequested = false,
                 width = width?.toDouble(),
                 height = height?.toDouble(),
+            ),
+        )
+    }
+
+    private fun onPressed(kind: NativePipActionKind) {
+        sink?.success(
+            NativePipEvent(
+                active = activity?.isInPictureInPictureMode == true,
+                restoreRequested = false,
+                action = kind,
             ),
         )
     }

@@ -18,6 +18,7 @@ mod ffi;
 mod host;
 mod identity;
 mod media;
+mod network;
 #[allow(dead_code, unused_imports)]
 #[path = "../../../../fluxer/fluxer_voice/desktop/src/rt/mod.rs"]
 mod rt;

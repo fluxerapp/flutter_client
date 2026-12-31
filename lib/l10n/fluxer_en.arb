@@ -24883,6 +24883,10 @@
   "@voiceMicrophoneModeWideSpectrum": {
     "description": "Apple microphone mode that keeps the sounds around the user. Use the name Apple uses in Control Center."
   },
+  "voiceMicrophoneBlocked": "Your phone is blocking your microphone. Check your phone's microphone access, or close other apps that use it.",
+  "@voiceMicrophoneBlocked": {
+    "description": "Warning during a call on Android when the system gives the app silence instead of the microphone. The cause is not known: a privacy switch, or another app that uses the microphone."
+  },
   "voiceMutedSpeech": "You're talking, but your microphone is muted.",
   "@voiceMutedSpeech": {
     "description": "Reminder shown during a call when the user talks while muted. Has an Unmute button."
@@ -30769,6 +30773,14 @@
   "voiceShareEndedNotSecured": "Your screen share stopped because it couldn't be encrypted. Try sharing again.",
   "@voiceShareEndedNotSecured": {
     "description": "Error toast when encryption of a screen share fails."
+  },
+  "voiceShareEndedLocked": "Your screen share stopped because your phone was locked.",
+  "@voiceShareEndedLocked": {
+    "description": "Shown on Android after the system stopped the screen share when the phone locked."
+  },
+  "voiceShareAppHidden": "The app you're sharing isn't on screen, so others may not see it.",
+  "@voiceShareAppHidden": {
+    "description": "Shown on Android to the person who shares a single app when that app is covered or in the background."
   },
   "voiceShareEndedFailed": "Your screen share stopped and couldn't restart. Try sharing again.",
   "@voiceShareEndedFailed": {

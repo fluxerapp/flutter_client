@@ -59,6 +59,7 @@ class MicrophoneState {
   const MicrophoneState({
     this.open = false,
     this.muted = true,
+    this.detectsMutedSpeech = false,
     this.manualGate = false,
     this.gateOpen = true,
     this.priority = false,
@@ -70,6 +71,7 @@ class MicrophoneState {
 
   final bool open;
   final bool muted;
+  final bool detectsMutedSpeech;
   final bool manualGate;
   final bool gateOpen;
   final bool priority;
@@ -81,6 +83,7 @@ class MicrophoneState {
   MicrophoneState copyWith({
     bool? open,
     bool? muted,
+    bool? detectsMutedSpeech,
     MicrophoneProcessing? processing,
     double? gain,
     int? bitrate,
@@ -88,6 +91,7 @@ class MicrophoneState {
     return MicrophoneState(
       open: open ?? this.open,
       muted: muted ?? this.muted,
+      detectsMutedSpeech: detectsMutedSpeech ?? this.detectsMutedSpeech,
       manualGate: manualGate,
       gateOpen: gateOpen,
       priority: priority,
@@ -107,6 +111,7 @@ class MicrophoneState {
     return MicrophoneState(
       open: this.open,
       muted: muted,
+      detectsMutedSpeech: detectsMutedSpeech,
       manualGate: manual,
       gateOpen: open,
       priority: priority,
@@ -120,6 +125,7 @@ class MicrophoneState {
   Map<String, Object?> toJson() => <String, Object?>{
     'enabled': open,
     'muted': muted,
+    'detects_muted_speech': detectsMutedSpeech,
     'push_to_talk': manualGate || !gateOpen,
     'push_to_talk_held': gateOpen,
     'priority': priority,
@@ -139,6 +145,7 @@ class MicrophoneState {
       other is MicrophoneState &&
       other.open == open &&
       other.muted == muted &&
+      other.detectsMutedSpeech == detectsMutedSpeech &&
       other.manualGate == manualGate &&
       other.gateOpen == gateOpen &&
       other.priority == priority &&
@@ -151,6 +158,7 @@ class MicrophoneState {
   int get hashCode => Object.hash(
     open,
     muted,
+    detectsMutedSpeech,
     manualGate,
     gateOpen,
     priority,

@@ -96,7 +96,7 @@ internal class LayerCapture(
 
     private fun fail() {
         close()
-        retries.failed(control.codec, encoder.isStable)
+        retries.failed(control.codec, encoder.isStable, encoder.wasShort)
     }
 
     private fun close() {

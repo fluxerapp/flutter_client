@@ -149,11 +149,15 @@ internal class EngineLibrary private constructor(
 
         private val main = Handler(Looper.getMainLooper())
         private var guard: MicrophoneGuard? = null
+        private var network: NetworkWatch? = null
+
+        val microphoneSessions = MicrophoneSessions()
 
         fun prepare(context: Context): Boolean {
             if (loaded) {
                 nativeInit(context.applicationContext)
                 guard = guard ?: MicrophoneGuard(context.applicationContext, ::nativeHoldMicrophone)
+                network = network ?: NetworkWatch(context.applicationContext, ::nativeNetworkChanged)
             }
             return loaded
         }
@@ -163,12 +167,18 @@ internal class EngineLibrary private constructor(
             session: Int,
             cancelsEcho: Boolean,
         ) {
-            main.post { guard?.opened(session, cancelsEcho) }
+            main.post {
+                guard?.opened(session, cancelsEcho)
+                microphoneSessions.opened(session)
+            }
         }
 
         @JvmStatic
         fun onMicrophoneClosed() {
-            main.post { guard?.closed() }
+            main.post {
+                guard?.closed()
+                microphoneSessions.closed()
+            }
         }
 
         fun attach(
@@ -181,6 +191,9 @@ internal class EngineLibrary private constructor(
 
         @JvmStatic
         private external fun nativeHoldMicrophone(held: Boolean)
+
+        @JvmStatic
+        private external fun nativeNetworkChanged()
 
         @JvmStatic
         private external fun nativeSetListener(

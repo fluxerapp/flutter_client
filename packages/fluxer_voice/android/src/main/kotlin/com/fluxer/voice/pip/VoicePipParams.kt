@@ -1,6 +1,7 @@
 package com.fluxer.voice.pip
 
 import android.graphics.Rect
+import com.fluxer.voice.NativePipAction
 import com.fluxer.voice.NativePipConfig
 import kotlin.math.roundToInt
 
@@ -8,6 +9,7 @@ internal data class VoicePipSpec(
     val aspectWidth: Int,
     val aspectHeight: Int,
     val sourceRect: Rect?,
+    val actions: List<NativePipAction> = emptyList(),
 )
 
 internal object VoicePipParams {
@@ -27,7 +29,11 @@ internal object VoicePipParams {
         }
     }
 
-    fun spec(config: NativePipConfig?, density: Float): VoicePipSpec? {
+    fun spec(
+        config: NativePipConfig?,
+        density: Float,
+        maxActions: Int = Int.MAX_VALUE,
+    ): VoicePipSpec? {
         config ?: return null
         val (aspectWidth, aspectHeight) = clampAspect(config.aspectWidth, config.aspectHeight)
         val rect = config.sourceRect?.let {
@@ -37,7 +43,8 @@ internal object VoicePipParams {
             val bottom = ((it.top + it.height) * density).roundToInt()
             if (right > left && bottom > top) Rect(left, top, right, bottom) else null
         }?.let { fitToAspect(it, aspectWidth, aspectHeight) }
-        return VoicePipSpec(aspectWidth, aspectHeight, rect)
+        val actions = config.actions.orEmpty().take(maxActions)
+        return VoicePipSpec(aspectWidth, aspectHeight, rect, actions)
     }
 
     fun fitToAspect(rect: Rect, aspectWidth: Int, aspectHeight: Int): Rect? {

@@ -17,6 +17,7 @@ internal class MicrophoneGuard(
     private val audio = context.getSystemService(AudioManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
     private val release = Runnable { hold(false) }
+    private val filters = BuiltInFilters()
     private var canceller: AcousticEchoCanceler? = null
     private var watching = false
 
@@ -29,14 +30,18 @@ internal class MicrophoneGuard(
         session: Int,
         cancelsEcho: Boolean,
     ) {
-        closeCanceller()
+        closeEffects()
         canceller = if (session > 0) create(session) else null
-        val cancels = canceller.enable(cancelsEcho)
+        var cancels = canceller.enable(cancelsEcho)
+        filters.turnOff(session)
+        if (cancels) {
+            cancels = canceller.isEnabled() || canceller.enable(true)
+        }
         watch(cancelsEcho && !cancels)
     }
 
     fun closed() {
-        closeCanceller()
+        closeEffects()
         watch(false)
     }
 
@@ -57,7 +62,15 @@ internal class MicrophoneGuard(
         }
     }
 
-    private fun closeCanceller() {
+    private fun AcousticEchoCanceler?.isEnabled(): Boolean =
+        try {
+            this?.enabled == true
+        } catch (_: IllegalStateException) {
+            false
+        }
+
+    private fun closeEffects() {
+        filters.release()
         canceller?.release()
         canceller = null
     }

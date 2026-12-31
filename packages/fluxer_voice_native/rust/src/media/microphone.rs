@@ -12,6 +12,7 @@ use fluxer_voice_client_core::{AudioSource, ClientSession, MediaSession, Micros,
 use super::capture::{CHANNELS_MAX, Capture};
 use super::hub::AudioHub;
 use super::input_meter::InputLevel;
+use super::muted_speech::SpeechHold;
 #[cfg(target_os = "android")]
 use crate::android::microphone_held as is_held;
 use crate::command::{ConnectionHandle, MicrophoneSettings};
@@ -37,6 +38,7 @@ pub struct Microphone {
     resumed: bool,
     speaking: bool,
     input_level: InputLevel,
+    muted_speech: SpeechHold,
     level_sum: f64,
     level_samples: usize,
 }
@@ -70,6 +72,7 @@ impl Microphone {
             resumed: false,
             speaking: false,
             input_level: InputLevel::new(Arc::clone(hub.input_meter())),
+            muted_speech: SpeechHold::default(),
             level_sum: 0.0,
             level_samples: 0,
         };
@@ -150,31 +153,38 @@ impl Microphone {
         self.capture.settings().priority
     }
 
-    pub fn is_muted(&self) -> bool {
-        self.capture.settings().muted
+    pub fn wants_frames(&self, hub: &AudioHub) -> bool {
+        !self.capture.settings().muted || self.capture.detects_muted_speech(hub)
     }
 
     pub fn pull(&mut self, hub: &AudioHub) -> bool {
         self.resumed &= hub.is_active();
+        if !self.capture.detects_muted_speech(hub) && self.muted_speech.stop() {
+            hub.report_muted_speech(false);
+        }
         self.capture.pull(hub)
     }
 
-    pub fn send(&mut self, session: &mut ClientSession, now: Micros) {
+    pub fn send(&mut self, session: &mut ClientSession, hub: &AudioHub, now: Micros) {
         let settings = *self.capture.settings();
+        let detects = self.capture.detects_muted_speech(hub);
         while let Some(frame) = self.capture.take_frame() {
+            if settings.muted {
+                if detects {
+                    let speaking = self.muted_speech.observe(frame.speaking() && !is_held());
+                    hub.report_muted_speech(speaking);
+                }
+                continue;
+            }
             if !self.resumed {
                 self.resumed = true;
                 let _ = session.resume_audio(AudioSource::Microphone, now);
             }
             self.speaking = frame.speaking();
-            if !settings.muted {
-                self.input_level.measure(frame.pcm());
-            }
+            self.input_level.measure(frame.pcm());
             let first_half = !self.second_half;
             self.second_half = first_half;
-            let blocked = settings.muted
-                || is_held()
-                || (settings.push_to_talk && !settings.push_to_talk_held);
+            let blocked = is_held() || (settings.push_to_talk && !settings.push_to_talk_held);
             if blocked && self.live {
                 self.halt();
             }

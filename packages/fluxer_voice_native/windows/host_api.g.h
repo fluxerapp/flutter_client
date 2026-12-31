@@ -302,6 +302,23 @@ class EngineFlutterApi {
     bool active,
     std::function<void(void)>&& on_success,
     std::function<void(const FlutterError&)>&& on_error);
+  void OnCaptureStalled(
+    int64_t connection,
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+  void OnCaptureLocked(
+    int64_t connection,
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+  void OnCaptureVisible(
+    int64_t connection,
+    bool visible,
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+  void OnMicrophoneSession(
+    int64_t session,
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
  private:
   ::flutter::BinaryMessenger* binary_messenger_;
   std::string message_channel_suffix_;

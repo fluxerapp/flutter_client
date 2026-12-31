@@ -19,6 +19,7 @@ import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/features/voice/utils/audio/effective_audio_state.dart';
+import 'package:fluxer_app/features/voice/utils/callkit/microphone_service.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_platform.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -59,6 +60,7 @@ class SelfMedia {
       if (!ref.mounted || !micGranted) {
         return;
       }
+      unawaited(refreshAndroidMicrophoneService());
     }
     if (!nextMute && _ctx.pendingSelfDeaf) {
       final LocalVoiceState local = ref.read(localVoiceStateProvider.notifier);

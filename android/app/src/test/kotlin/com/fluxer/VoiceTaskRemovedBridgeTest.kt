@@ -17,6 +17,11 @@ class VoiceTaskRemovedBridgeTest {
     }
 
     @Test
+    fun microphoneMethodMatchesDartSide() {
+        assertEquals("microphoneWanted", VOICE_MICROPHONE_WANTED_METHOD)
+    }
+
+    @Test
     fun removingTheMainTaskEndsVoice() {
         var checked = false
         assertTrue(shouldEndVoiceForRemovedTask(removedRootIsMain = true) { checked = true; true })

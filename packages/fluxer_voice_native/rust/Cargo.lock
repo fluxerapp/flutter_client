@@ -780,6 +780,8 @@ version = "0.1.0"
 dependencies = [
  "block2",
  "cpal",
+ "jni",
+ "libc",
  "mach2",
  "objc2",
  "objc2-audio-toolbox",

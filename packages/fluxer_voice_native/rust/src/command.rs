@@ -117,6 +117,7 @@ impl From<InputChannelChoice> for InputChannels {
 pub struct MicrophoneSettings {
     pub enabled: bool,
     pub muted: bool,
+    pub detects_muted_speech: bool,
     pub push_to_talk: bool,
     pub push_to_talk_held: bool,
     pub priority: bool,
@@ -135,6 +136,7 @@ impl MicrophoneSettings {
     pub const DEFAULT: Self = Self {
         enabled: false,
         muted: false,
+        detects_muted_speech: false,
         push_to_talk: false,
         push_to_talk_held: false,
         priority: false,
@@ -207,6 +209,7 @@ pub enum Command {
         token: Zeroizing<String>,
     },
     SetMicrophone(MicrophoneSettings),
+    RestartMicrophone,
     SetInputMeter {
         enabled: bool,
     },

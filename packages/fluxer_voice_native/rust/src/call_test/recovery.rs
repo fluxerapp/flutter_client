@@ -340,3 +340,49 @@ fn a_camera_turned_on_before_the_first_connection_works_is_seen() {
     bob.want_on(1, &alice);
     alice.film_on(1, pictures, seen);
 }
+
+#[test]
+fn moving_between_networks_often_keeps_the_call() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    let room = Room::voice("411");
+    let (mut alice, mut bob) = settled_members(&server, &room);
+    for _ in 0..7 {
+        crate::network::changed();
+        reconnect(&mut alice);
+        reconnect(&mut bob);
+    }
+    talk_both_ways(&mut alice, &mut bob);
+    assert!(alice.saw_nobody_move());
+    assert!(bob.saw_nobody_move());
+}
+
+#[test]
+fn a_new_network_ends_the_wait_for_the_next_attempt() {
+    let Some(server) = Server::start() else {
+        return;
+    };
+    for (gate, outage) in [(Gate::Refusing, 4_000), (Gate::Stalled, 1_000)] {
+        let proxy = Proxy::start(server.http);
+        let mut alice = Client::join(proxy.address, &Room::voice("412"), "201", "alice");
+        alice.wait_connected();
+        proxy.cut(gate);
+        alice.wait_reconnecting();
+        thread::sleep(Duration::from_millis(outage));
+        proxy.open();
+        let started = Instant::now();
+        crate::network::changed();
+        alice.wait_connected();
+        assert!(started.elapsed() < Duration::from_secs(1));
+        alice.seen.clear();
+        thread::sleep(Duration::from_millis(500));
+        alice.seen.extend(alice.engine.events().drain());
+        assert!(
+            !alice
+                .seen
+                .iter()
+                .any(|event| matches!(event, Event::State { .. }))
+        );
+    }
+}

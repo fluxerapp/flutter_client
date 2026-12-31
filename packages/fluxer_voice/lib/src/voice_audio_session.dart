@@ -62,6 +62,14 @@ class FluxerVoiceAudioSession {
     return _api.release(owner);
   }
 
+  Future<void> setMicrophoneSession(int? session) {
+    return _api.setMicrophoneSession(session);
+  }
+
+  Future<void> clearMicrophoneMute() {
+    return _api.clearMicrophoneMute();
+  }
+
   Future<void> setPreferredRoute(
     VoiceOutputRoute route, {
     int? deviceId,
@@ -121,6 +129,8 @@ class VoiceAudioSessionEvent {
     this.telecom = false,
     this.micSilenced = false,
     this.inputMismatch = false,
+    this.microphoneMuted = false,
+    this.externalCall = false,
   });
 
   factory VoiceAudioSessionEvent.fromMessage(NativeVoiceSessionState state) {
@@ -134,6 +144,8 @@ class VoiceAudioSessionEvent {
       telecom: state.telecom,
       micSilenced: state.micSilenced,
       inputMismatch: state.inputMismatch ?? false,
+      microphoneMuted: state.microphoneMuted ?? false,
+      externalCall: state.externalCall ?? false,
     );
   }
 
@@ -146,6 +158,8 @@ class VoiceAudioSessionEvent {
   final bool telecom;
   final bool micSilenced;
   final bool inputMismatch;
+  final bool microphoneMuted;
+  final bool externalCall;
 
   bool get devicesChanged => type == 'devicesChanged';
 }

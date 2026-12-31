@@ -378,15 +378,14 @@ fn a_stream_carries_video_and_shared_audio_to_its_viewer() {
     let picture = owner.film(capture, screen);
     assert!(picture.starts_with(&[0, 0, 0, 1, 0x67]));
     let samples = tone(20);
-    for _ in 0..100 {
+    paced(0..100, |_| {
         let pcm = ScreenAudioPcm::new(samples.clone(), SCREEN_AUDIO_SAMPLE_RATE_HZ, 2)
             .expect("valid audio");
         owner
             .engine
             .routes()
             .send(1, MediaCommand::ScreenAudio(pcm));
-        thread::sleep(Duration::from_millis(20));
-    }
+    });
     viewer.wait_for("the shared audio", |event| {
         matches!(
             event,

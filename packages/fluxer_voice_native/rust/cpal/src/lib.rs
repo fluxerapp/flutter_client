@@ -9,3 +9,15 @@ pub mod voice;
 pub fn default_host() -> Host {
     platform::CustomHost::from_host(voice::VoiceHost).into()
 }
+
+#[cfg(any(target_os = "android", test))]
+pub mod classic;
+
+#[cfg(target_os = "android")]
+pub fn default_host() -> Host {
+    if classic::is_needed() {
+        platform::CustomHost::from_host(classic::ClassicHost).into()
+    } else {
+        base::default_host()
+    }
+}

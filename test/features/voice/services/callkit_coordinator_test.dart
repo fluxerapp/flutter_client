@@ -10,12 +10,15 @@ import 'package:fluxer_app/core/account_sessions/controller.dart';
 import 'package:fluxer_app/core/account_sessions/session.dart';
 import 'package:fluxer_app/core/account_sessions/session_hooks.dart';
 import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
+import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
+import 'package:fluxer_app/core/audio/fluxer_sfx.dart';
 import 'package:fluxer_app/core/database/device/device_database.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart';
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/instance/config_snapshot.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
+import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
@@ -25,6 +28,7 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/voice/providers/audio_hold_provider.dart';
 import 'package:fluxer_app/features/voice/providers/callkit_engine_gate_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pending_foreign_call_join_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_calls_provider.dart';
@@ -110,6 +114,15 @@ class _Gateway extends GatewayConnection {
 
   @override
   Future<void> reconnectNow() async {}
+}
+
+class _SilentSfx extends Fake implements FluxerSFX {
+  @override
+  Future<void> playOneShot(
+    FluxerSfxClip clip, {
+    double volume = 0,
+    bool ignoreRingerPolicy = false,
+  }) async {}
 }
 
 final Provider<void> _coordinator = Provider<void>((Ref ref) {
@@ -443,6 +456,47 @@ void main() {
     }
   });
 
+  group('calls the system ends or holds', () {
+    late AccountSession caller;
+    late String callKitId;
+
+    setUp(() async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      caller = (await openAccounts()).active;
+      setCall(caller, call);
+      await settle();
+      callKitId = running.single['id']! as String;
+    });
+
+    Map<String, Object?> body() => <String, Object?>{
+      'id': callKitId,
+      'isAccepted': true,
+      'extra': <String, Object?>{'channelId': '10', 'activeVoice': true},
+    };
+
+    test('the end the app asked for does not end the next call', () async {
+      setCall(caller, const VoiceSessionState());
+      await settle();
+      setCall(caller, call);
+      await settle();
+      await emitCallEvent('ACTION_CALL_ENDED', body());
+      await settle();
+      expect(caller.container.read(voiceSessionProvider).isInVoice, isTrue);
+    });
+
+    test('resuming a held call brings its audio back at once', () async {
+      caller.container.read(audioHoldProvider.notifier).hold();
+      for (final bool isOnHold in <bool>[true, false]) {
+        await emitCallEvent('ACTION_CALL_TOGGLE_HOLD', <String, Object?>{
+          'id': callKitId,
+          'isOnHold': isOnHold,
+        });
+        await settle();
+        expect(caller.container.read(audioHoldProvider), isOnHold);
+      }
+    });
+  });
+
   group('native rings', () {
     const String messageId = '900';
     final String ringId = callKitIdForMessageId(messageId);
@@ -491,7 +545,10 @@ void main() {
       container =
           ProviderContainer(
               overrides: coreTestProviderOverrides(
-                extra: [gatewayConnectionProvider.overrideWithValue(gateway)],
+                extra: [
+                  gatewayConnectionProvider.overrideWithValue(gateway),
+                  fluxerSfxProvider.overrideWithValue(_SilentSfx()),
+                ],
               ),
             )
             ..listen(pendingIncomingVoiceChannelIdsProvider, (_, _) {})
@@ -612,6 +669,18 @@ void main() {
       await flush(tester);
 
       expect(running, isEmpty);
+    });
+
+    nativeTest('hanging up from a headset right after joining leaves', (
+      WidgetTester tester,
+    ) async {
+      container.read(voiceSessionProvider.notifier).state = call;
+      await flush(tester);
+
+      await emitCallEvent('ACTION_CALL_ENDED', running.single);
+      await flush(tester);
+
+      expect(container.read(voiceSessionProvider).isInVoice, isFalse);
     });
 
     nativeTest('a late ring for the joined channel is ended', (

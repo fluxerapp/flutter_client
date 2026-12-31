@@ -3,6 +3,7 @@ package com.fluxer.voice.engine
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
@@ -45,16 +46,25 @@ internal class VideoEncoder(
     private var format = EncoderFormat(VideoCodec.H264, VideoSize(0, 0), 0)
     private var bitrate = BITRATE_DEFAULT
     private var layered = false
-    private var lastOutputNanos = 0L
-    private val broken = mutableSetOf<String>()
+    private var profile: AvcProfile? = null
+    private val choice = CodecChoice()
+    private val withoutProfile = mutableSetOf<String>()
+
+    @Volatile private var lastOutputNanos = 0L
 
     @Volatile var keyframes = 0
         private set
 
     @Volatile private var outputs = 0
 
+    @Volatile var wasShort = false
+        private set
+
     val isStable: Boolean
         get() = outputs >= STABLE_OUTPUTS
+
+    val sinceOutputMillis: Long
+        get() = (System.nanoTime() - lastOutputNanos) / NANOS_PER_MILLI
 
     fun open(
         format: EncoderFormat,
@@ -63,15 +73,20 @@ internal class VideoEncoder(
         synchronized(lock) {
             close()
             outputs = 0
+            wasShort = false
+            lastOutputNanos = System.nanoTime()
             this.format = format
             this.bitrate = bitrate.takeIf { it > 0 } ?: BITRATE_DEFAULT
-            CodecCatalog
-                .encoders(format.codec, format.size.height, format.encoder)
-                .filterNot { it.name in broken }
-                .firstNotNullOfOrNull(::start)
+            choice
+                .among(
+                    CodecCatalog.encoders(format.codec, format.size.height, format.encoder),
+                    MediaCodecInfo::getName,
+                ).firstNotNullOfOrNull(::start)
                 .also {
                     if (it == null) {
-                        broken.clear()
+                        choice.forgiveBroken()
+                    } else {
+                        wasShort = false
                     }
                 }
         }
@@ -109,20 +124,52 @@ internal class VideoEncoder(
     }
 
     private fun start(candidate: MediaCodecInfo): Surface? {
-        try {
-            val next = MediaCodec.createByCodecName(candidate.name)
-            codec = next
-            info = candidate
-            next.setCallback(callback, handler)
-            next.configure(mediaFormat(), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-            layered = isLayered(next)
-            return next.createInputSurface().also { next.start() }
-        } catch (_: Exception) {
-            broken.add(candidate.name)
-            close()
-            return null
+        profile = profileFor(candidate)
+        while (true) {
+            try {
+                return create(candidate)
+            } catch (error: Exception) {
+                close()
+                if (isShortage(error)) {
+                    choice.markBusy(candidate.name)
+                    wasShort = true
+                    return null
+                }
+                if (profile == null) {
+                    choice.markBroken(candidate.name)
+                    return null
+                }
+                withoutProfile.add(candidate.name)
+                profile = null
+            }
         }
     }
+
+    private fun create(candidate: MediaCodecInfo): Surface {
+        val next = MediaCodec.createByCodecName(candidate.name)
+        codec = next
+        info = candidate
+        next.setCallback(callback, handler)
+        next.configure(mediaFormat(), null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+        layered = isLayered(next)
+        return next.createInputSurface().also { next.start() }
+    }
+
+    private fun profileFor(candidate: MediaCodecInfo): AvcProfile? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            format.codec == VideoCodec.H264 &&
+            candidate.name !in withoutProfile &&
+            CodecCatalog.isHardware(candidate)
+        ) {
+            AvcProfile.choose(
+                CodecCatalog.avcProfiles(candidate),
+                format.size,
+                format.framerate,
+                bitrate,
+            )
+        } else {
+            null
+        }
 
     private fun isLayered(codec: MediaCodec): Boolean =
         format.codec == VideoCodec.H264 &&
@@ -157,6 +204,11 @@ internal class VideoEncoder(
                 setString(MediaFormat.KEY_TEMPORAL_LAYERING, TEMPORAL_LAYERING)
             }
             setFloat(MAX_FRAMERATE_KEY, format.framerate.toFloat())
+            profile?.let {
+                setInteger(MediaFormat.KEY_PROFILE, it.profile)
+                setInteger(MediaFormat.KEY_LEVEL, it.level)
+                setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
+            }
         }
 
     private val callback =
@@ -190,8 +242,8 @@ internal class VideoEncoder(
                 val current =
                     synchronized(lock) {
                         (codec === this@VideoEncoder.codec).also {
-                            if (it && !isStable) {
-                                info?.name?.let(broken::add)
+                            if (it) {
+                                blame(error)
                             }
                         }
                     }
@@ -205,6 +257,18 @@ internal class VideoEncoder(
                 format: MediaFormat,
             ) = Unit
         }
+
+    private fun blame(error: MediaCodec.CodecException) {
+        val name = info?.name ?: return
+        if (isShortage(error)) {
+            choice.markBusy(name, worked = isStable)
+            wasShort = true
+        } else if (!isStable && profile != null) {
+            withoutProfile.add(name)
+        } else if (!isStable) {
+            choice.markBroken(name)
+        }
+    }
 
     private fun emit(
         buffer: ByteBuffer,
@@ -267,6 +331,7 @@ internal class VideoEncoder(
         const val STABLE_OUTPUTS = 30
         const val MAX_FRAMERATE_KEY = "max-fps-to-encoder"
         const val NANOS_PER_MICRO = 1_000L
+        const val NANOS_PER_MILLI = 1_000_000L
         const val TEMPORAL_LAYERS = 2
         const val TEMPORAL_LAYERING = "android.generic.2"
     }

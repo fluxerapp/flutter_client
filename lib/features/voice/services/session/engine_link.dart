@@ -25,7 +25,9 @@ import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stream_audio_provider.dart';
 import 'package:fluxer_app/features/voice/services/engine/notices.dart';
 import 'package:fluxer_app/features/voice/services/engine/transport.dart';
+import 'package:fluxer_app/features/voice/services/session/camera_recovery.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
+import 'package:fluxer_app/features/voice/services/session/foreground_gate.dart';
 import 'package:fluxer_app/features/voice/services/session/saved_identity.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/features/voice/utils/audio/participant_volume_utils.dart';
@@ -49,7 +51,10 @@ class EngineLink {
 
   Ref get ref => _ctx.ref;
 
-  late final EngineNotices _notices = EngineNotices(ref);
+  late final ForegroundGate _foreground = ForegroundGate(() => ref);
+  late final EngineNotices _notices = EngineNotices(ref, _foreground);
+  late final CameraRecovery _camera = CameraRecovery(_ctx, _foreground);
+  StreamSubscription<EngineEvent>? _captureEvents;
   late final SavedIdentity _savedIdentity = SavedIdentity(ref);
 
   String? _pendingToken;
@@ -164,8 +169,9 @@ class EngineLink {
     )..region = event.regionId;
     transport.streams.addListener(applyStreamVolumes);
     transport.streams.addListener(
-      () => _notices.followScreenEncoder(transport.streams),
+      () => _notices.followShare(transport.streams),
     );
+    _followCaptures(client);
     observer.transport = transport;
     transport.watchStreams(watched);
     final bool attached = await _ctx.transports.attach(
@@ -181,6 +187,32 @@ class EngineLink {
             ref.read(voiceSettingsProvider).outputRoute ==
             VoiceOutputRoute.speaker,
       );
+    }
+  }
+
+  void _followCaptures(EngineClient client) {
+    if (_captureEvents == null) {
+      ref.onDispose(_unfollowCaptures);
+    }
+    unawaited(_captureEvents?.cancel());
+    _captureEvents = client.events.listen(_onCaptureEvent);
+  }
+
+  void _unfollowCaptures() {
+    unawaited(_captureEvents?.cancel());
+    _captureEvents = null;
+    _camera.reset();
+    _foreground.close();
+  }
+
+  void _onCaptureEvent(EngineEvent event) {
+    switch (event) {
+      case final EngineCaptureStalledEvent event:
+        _camera.onStalled(event.connection);
+      case final EngineCaptureVisibilityEvent event:
+        _notices.onShareVisible(visible: event.visible);
+      default:
+        break;
     }
   }
 
@@ -204,12 +236,21 @@ class EngineLink {
     return true;
   }
 
+  EngineTransport? _grantRequester;
+
   Future<void> _askForGrant(EngineTransport transport, int attempt) async {
     if (!_isCurrent(transport, attempt)) {
       return;
     }
     _awaitingGrant = transport;
+    if (identical(_grantRequester, transport)) {
+      return;
+    }
+    _grantRequester = transport;
     final bool online = await _ctx.recovery.waitForGateway();
+    if (identical(_grantRequester, transport)) {
+      _grantRequester = null;
+    }
     if (!online || !_isCurrent(transport, attempt) || !isAwaitingGrant) {
       return;
     }
@@ -479,7 +520,10 @@ class EngineLink {
     }
   }
 
-  void onCallEnded() => _notices.onCallEnded();
+  void onCallEnded() {
+    _unfollowCaptures();
+    _notices.onCallEnded();
+  }
 
   void _onAudioFault(EngineTransport transport, EngineAudioFault fault) {
     if (!identical(state.transport, transport)) {
@@ -685,7 +729,7 @@ class _SessionObserver implements EngineCallObserver, EngineStreamObserver {
 }
 
 class _StreamGateway implements EngineStreamGateway {
-  const _StreamGateway(
+  _StreamGateway(
     this._gateway, {
     required this._guildId,
     required this._channelId,
@@ -700,7 +744,21 @@ class _StreamGateway implements EngineStreamGateway {
       _gateway.createStream(guildId: _guildId, channelId: _channelId);
 
   @override
-  void delete(String streamKey) => _gateway.deleteStream(streamKey);
+  void delete(String streamKey) {
+    if (!_gateway.deleteStream(streamKey)) {
+      unawaited(_deleteOnceOnline(streamKey));
+    }
+  }
+
+  Future<void> _deleteOnceOnline(String streamKey) async {
+    final GatewayState state = await _gateway.stateChanges.firstWhere(
+      (GatewayState state) => state == GatewayState.connected,
+      orElse: () => GatewayState.disconnected,
+    );
+    if (state == GatewayState.connected) {
+      delete(streamKey);
+    }
+  }
 
   @override
   bool watch(String streamKey) => _gateway.watchStream(streamKey);

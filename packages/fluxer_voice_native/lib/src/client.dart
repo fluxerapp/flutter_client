@@ -162,11 +162,14 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
   Stream<EngineEvent> get events => _events.stream;
 
   int _audioUse = 0;
+  bool _audioHeld = false;
 
   int startAudio({required bool speaker}) {
     final int use = ++_audioUse;
     if (_host.hasAudioSession) {
       unawaited(_startAudio(use, speaker: speaker));
+    } else if (_audioHeld) {
+      setAudioHeld(held: false);
     }
     return use;
   }
@@ -191,6 +194,33 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
   @override
   void onCaptureEnded(int connection) =>
       _events.add(EngineCaptureEndedEvent(connection: connection));
+
+  @override
+  void onCaptureLocked(int connection) => _events.add(
+    EngineCaptureEndedEvent(connection: connection, locked: true),
+  );
+
+  @override
+  void onCaptureStalled(int connection) =>
+      _events.add(EngineCaptureStalledEvent(connection: connection));
+
+  @override
+  void onCaptureVisible(int connection, {required bool visible}) => _events.add(
+    EngineCaptureVisibilityEvent(connection: connection, visible: visible),
+  );
+
+  int _microphoneSession = 0;
+
+  int? get microphoneSession =>
+      _microphoneSession == 0 ? null : _microphoneSession;
+
+  @override
+  void onMicrophoneSession(int session) {
+    if (session != _microphoneSession) {
+      _microphoneSession = session;
+      _events.add(EngineMicrophoneSessionEvent(session: session));
+    }
+  }
 
   @override
   void onViewSize(int viewId, int width, int height) {
@@ -223,6 +253,11 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
 
   void _setAudioActive({required bool active}) {
     _send('set_audio_active', <String, Object?>{'active': active});
+  }
+
+  void setAudioHeld({required bool held}) {
+    _audioHeld = held;
+    _setAudioActive(active: !held);
   }
 
   static int screenLaneOf(int connection) => connection | _kScreenLane;
@@ -272,6 +307,9 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
   void setMicrophone(MicrophoneState microphone) {
     _send('set_microphone', microphone.toJson());
   }
+
+  void restartMicrophone() =>
+      _send('restart_microphone', const <String, Object?>{});
 
   void setInputMeter({required bool enabled}) {
     _send('set_input_meter', <String, Object?>{'enabled': enabled});

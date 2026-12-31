@@ -47,6 +47,7 @@ const GUILD: &str = "111";
 const SCREEN_LANE: u32 = 100;
 const INTERFACE: &str = "interface";
 const WAIT: Duration = Duration::from_secs(15);
+const PACKET: Duration = Duration::from_millis(20);
 
 static VIRTUAL_AUDIO: Once = Once::new();
 
@@ -628,23 +629,21 @@ impl Client {
 
     fn share_audio_on(&self, lane: u32) {
         let samples = tone(20);
-        for _ in 0..50 {
+        paced(0..50, |_| {
             let pcm = ScreenAudioPcm::new(samples.clone(), SCREEN_AUDIO_SAMPLE_RATE_HZ, 2)
                 .expect("valid audio");
             self.engine
                 .routes()
                 .send(lane, MediaCommand::ScreenAudio(pcm));
-            thread::sleep(Duration::from_millis(20));
-        }
+        });
     }
 
     fn talk(&self, packets: &[Vec<u8>]) {
-        for packet in packets {
+        paced(packets, |packet| {
             self.engine
                 .routes()
                 .send(1, MediaCommand::Opus(packet.clone()));
-            thread::sleep(Duration::from_millis(20));
-        }
+        });
         self.engine.routes().send(1, MediaCommand::Opus(Vec::new()));
     }
 
@@ -656,6 +655,15 @@ impl Client {
                     if participant.user_id == other.user && participant.session_id == other.session
             )
         });
+    }
+}
+
+fn paced<T>(items: impl IntoIterator<Item = T>, mut send: impl FnMut(T)) {
+    let started = Instant::now();
+    for (sent, item) in (1..).zip(items) {
+        send(item);
+        let next = started + PACKET * sent;
+        thread::sleep(next.saturating_duration_since(Instant::now()));
     }
 }
 

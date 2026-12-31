@@ -350,7 +350,31 @@ class EngineQualityEvent extends EngineConnectionEvent {
 }
 
 class EngineCaptureEndedEvent extends EngineConnectionEvent {
-  const EngineCaptureEndedEvent({required super.connection});
+  const EngineCaptureEndedEvent({
+    required super.connection,
+    this.locked = false,
+  });
+
+  final bool locked;
+}
+
+class EngineCaptureStalledEvent extends EngineConnectionEvent {
+  const EngineCaptureStalledEvent({required super.connection});
+}
+
+class EngineCaptureVisibilityEvent extends EngineConnectionEvent {
+  const EngineCaptureVisibilityEvent({
+    required super.connection,
+    required this.visible,
+  });
+
+  final bool visible;
+}
+
+class EngineMicrophoneSessionEvent extends EngineEvent {
+  const EngineMicrophoneSessionEvent({required this.session});
+
+  final int session;
 }
 
 class EngineViewSizeEvent extends EngineEvent {

@@ -46,6 +46,7 @@ class ScreenShareForegroundService : Service() {
                         Intent(appContext, ScreenShareForegroundService::class.java),
                     )
                 },
+                serviceLost = ScreenShareLoss::report,
             ).also { controller = it }
         }
 

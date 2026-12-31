@@ -41,6 +41,8 @@ abstract interface class VoiceTransport implements VoiceMediaRoom, Listenable {
 
   void setDeafened({required bool deafened});
 
+  void setAudioHeld({required bool held});
+
   void setMicrophoneGate(VoiceMicrophoneGate gate);
 
   Future<void> setMicrophoneEnabled({
@@ -55,6 +57,7 @@ abstract interface class VoiceTransport implements VoiceMediaRoom, Listenable {
     required AudioCaptureOptions options,
     required VoiceEngineCapture engine,
     required double inputGain,
+    bool reopen = false,
   });
 
   Future<void> applyInputGain(double inputGain);

@@ -11,8 +11,11 @@ export 'src/event.dart'
     show
         EngineAudioFault,
         EngineAudioSource,
+        EngineCaptureStalledEvent,
+        EngineCaptureVisibilityEvent,
         EngineCloseReason,
-        EngineConnectionState;
+        EngineConnectionState,
+        EngineEvent;
 export 'src/host.dart' show CaptureSettings;
 export 'src/identity.dart';
 export 'src/mic_test.dart';

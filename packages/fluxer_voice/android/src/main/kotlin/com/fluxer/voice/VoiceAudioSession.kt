@@ -1,23 +1,26 @@
 package com.fluxer.voice
 
 import android.app.Activity
+import android.app.UiModeManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.AudioRecordingConfiguration
-import android.media.MediaRecorder
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.SystemClock
+import android.telecom.Connection
+import android.telephony.TelephonyManager
 import androidx.annotation.RequiresApi
 import com.hiennv.flutter_callkit_incoming.CallkitConnection
 import java.util.concurrent.Executor
@@ -36,12 +39,29 @@ private const val TELECOM_WATCH_MS = 1_000L
 private const val AUTO_BLUETOOTH_MAX_COUNT = 3
 private const val AUTO_BLUETOOTH_WINDOW_MS = 60_000L
 private const val TELECOM_ROUTE_GRACE_MS = 3_000L
+private const val EXTERNAL_CALL_POLL_MS = 1_000L
+private const val EXTERNAL_CALL_SETTLE_MS = 500L
+private const val EXTERNAL_CALL_AFTER_TELECOM_MS = 3_000L
+private const val HANG_UP_CONFIRM_MS = 400L
+private const val MUTE_SETTLE_MS = 600L
+private const val MUTE_QUIET_MS = 1_500L
+private const val UNMUTE_CALL_QUIET_MS = 3_000L
+private const val LONG_AGO = Long.MIN_VALUE / 2
 
 private val externalCallModes = setOf(
     AudioManager.MODE_IN_CALL,
     AudioManager.MODE_RINGTONE,
     AudioManager.MODE_CALL_SCREENING,
 )
+
+private val hangUpDeviceTypes = setOf(
+    AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+    AudioDeviceInfo.TYPE_BLE_HEADSET,
+    AudioDeviceInfo.TYPE_WIRED_HEADSET,
+    AudioDeviceInfo.TYPE_USB_HEADSET,
+)
+
+private val hangUpRoutes = setOf(VoiceOutputRoute.Bluetooth, VoiceOutputRoute.Headset)
 
 internal class VoiceAudioSession(
     private val context: Context,
@@ -54,6 +74,8 @@ internal class VoiceAudioSession(
     private val wifiLock: VoiceWifiLock = SystemVoiceWifiLock(context),
     private val telecomRequest: (CallkitConnection, VoiceOutputRoute, String?, Boolean) -> Unit =
         ::applyTelecomCallRoute,
+    private val reportHangUp: (String) -> Unit = TelecomCallReporter(context)::hungUp,
+    private val reportHoldOver: (String) -> Unit = TelecomCallReporter(context)::holdOver,
 ) {
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val executor = Executor { handler.post(it) }
@@ -62,6 +84,9 @@ internal class VoiceAudioSession(
     private val autoBluetoothBudget = ReassertLimiter(AUTO_BLUETOOTH_MAX_COUNT, AUTO_BLUETOOTH_WINDOW_MS)
     private val eventLog = VoiceRouteEventLog(EVENT_LOG_CAPACITY, clock)
     private val proximity = ProximityScreenLock(context)
+    private val telecomCalls = TelecomCallTracker()
+    private val systemMute = SystemMuteFilter(clock)
+    private val droppedHolds = linkedSetOf<String>()
 
     var activityProvider: () -> Activity? = { null }
     var hasListeners: Boolean = false
@@ -100,6 +125,15 @@ internal class VoiceAudioSession(
     private var scoAttempts = 0
     private var bluetoothFailed = false
     private var micSilenced = false
+    private var muteCheck: Runnable? = null
+    private var microphoneSession: Int? = null
+    private var externalCall = false
+    private var externalCallPoll: Runnable? = null
+    private var externalCallCheck: Runnable? = null
+    private var hangUpCheck: Runnable? = null
+    private var externalCallSeenAt = LONG_AGO
+    private var telecomEndedAt = LONG_AGO
+    private var telecomChangedAt = LONG_AGO
     private var recordingInputType: Int? = null
     private var autoBluetoothGaveUp = false
     private var telecomRoute: VoiceOutputRoute? = null
@@ -135,6 +169,7 @@ internal class VoiceAudioSession(
                 AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED -> onScoState(
                     intent.getIntExtra(AudioManager.EXTRA_SCO_AUDIO_STATE, AudioManager.SCO_AUDIO_STATE_ERROR),
                 )
+                AudioManager.ACTION_MICROPHONE_MUTE_CHANGED -> scheduleMuteCheck()
             }
         }
     }
@@ -150,6 +185,7 @@ internal class VoiceAudioSession(
         log("activate owner=$owner mode=$mode")
         appliedMode = mode
         savedMicMute = audioManager.isMicrophoneMute
+        telecomChangedAt = clock()
         FluxerRouteOwnership.holdsRoute = true
         limiter.reset()
         resetAutoBluetooth()
@@ -202,6 +238,50 @@ internal class VoiceAudioSession(
         applyRoute(reason, force = true)
     }
 
+    fun onTelecomActivated() {
+        telecomChangedAt = clock()
+        refreshRoute("telecomActive")
+    }
+
+    fun setMicrophoneSession(session: Int?) {
+        if (session == microphoneSession) {
+            return
+        }
+        microphoneSession = session
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            recordingListener?.refresh()
+        }
+    }
+
+    fun clearMicrophoneMute() {
+        if (!isActive) {
+            return
+        }
+        val systemMuted = audioManager.isMicrophoneMute
+        val wasReported = systemMute.isMuted
+        if (!systemMuted && !wasReported) {
+            return
+        }
+        cancel(muteCheck)
+        muteCheck = null
+        log("clearMicrophoneMute")
+        systemMute.onCleared()
+        if (systemMuted) {
+            audioManager.isMicrophoneMute = false
+        }
+        if (wasReported) {
+            emitState("microphoneMuted")
+        }
+    }
+
+    fun currentState(): NativeVoiceSessionState {
+        if (isActive) {
+            refreshExternalCall(telecomConnections())
+            checkMicrophoneMute()
+        }
+        return state("state")
+    }
+
     fun availableRouteNames(): List<String> {
         return availableVoiceOutputRouteNames(outputTypes(audioManager), hasEarpiece())
     }
@@ -233,6 +313,8 @@ internal class VoiceAudioSession(
             " waitingForExternalCall=$waitingForExternalCall" +
             " keepalive=${keepalive.isPlaying}" +
             " wifiLock=${wifiLock.isHeld}" +
+            " externalCall=$externalCall" +
+            " microphoneMuted=${systemMute.isMuted}" +
             " micSilenced=$micSilenced" +
             " recordingInput=${recordingInputType ?: "none"}" +
             " inputMismatch=${inputMismatch()}" +
@@ -253,6 +335,8 @@ internal class VoiceAudioSession(
         telecom = telecomOwnsRoute,
         micSilenced = micSilenced,
         inputMismatch = inputMismatch(),
+        microphoneMuted = systemMute.isMuted,
+        externalCall = externalCall,
     )
 
     fun onActivityVisibilityChanged() {
@@ -274,7 +358,12 @@ internal class VoiceAudioSession(
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
-            -> focusLost = true
+            -> {
+                focusLost = true
+                if (needsModePolling()) {
+                    pollExternalCall()
+                }
+            }
             AudioManager.AUDIOFOCUS_GAIN -> {
                 val wasLost = focusLost
                 focusLost = false
@@ -292,6 +381,7 @@ internal class VoiceAudioSession(
             return
         }
         log("modeChanged=$mode")
+        refreshExternalCall(telecomConnections())
         when {
             mode == AudioManager.MODE_IN_COMMUNICATION -> {
                 if (reclaimIfTelecomEnded()) {
@@ -329,7 +419,7 @@ internal class VoiceAudioSession(
             return
         }
         if (telecomOwnsRoute) {
-            val calls = connections()
+            val calls = telecomConnections()
             appliedRoute = telecomActualRoute(calls) ?: appliedRoute
             pushTelecomBackToBluetooth(calls, "commDevice")
             updateProximity()
@@ -404,6 +494,16 @@ internal class VoiceAudioSession(
         settledReapply = null
         cancel(telecomWatch)
         telecomWatch = null
+        cancel(externalCallPoll)
+        externalCallPoll = null
+        cancel(externalCallCheck)
+        externalCallCheck = null
+        cancel(hangUpCheck)
+        hangUpCheck = null
+        cancel(muteCheck)
+        muteCheck = null
+        telecomCalls.reset()
+        droppedHolds.clear()
         releaseLegacySco()
         unregisterSessionListeners()
         keepalive.stop()
@@ -423,6 +523,8 @@ internal class VoiceAudioSession(
         appliedDeviceId = null
         focusLost = false
         micSilenced = false
+        systemMute.reset()
+        externalCall = false
         recordingInputType = null
         telecomRoute = null
         FluxerRouteOwnership.holdsRoute = false
@@ -442,7 +544,7 @@ internal class VoiceAudioSession(
     }
 
     private fun applyRouteUnguarded(reason: String, force: Boolean, telecomForce: Boolean) {
-        val calls = connections()
+        val calls = telecomConnections()
         if (calls.isNotEmpty()) {
             applyTelecomRoute(calls, reason, telecomForce)
             return
@@ -456,7 +558,9 @@ internal class VoiceAudioSession(
             log("telecom ended, reclaiming route")
             requestFocus(retry = false)
         }
-        if (externalCallActive()) {
+        val deferred = externalCallActive()
+        refreshExternalCall(calls)
+        if (deferred) {
             log("defer $reason: external call")
             return
         }
@@ -505,6 +609,7 @@ internal class VoiceAudioSession(
         val handingOff = !telecomOwnsRoute
         if (handingOff) {
             telecomOwnsRoute = true
+            telecomChangedAt = clock()
             cancelReasserts()
             releaseLegacySco()
             safeClearCommunicationDevice(audioManager)
@@ -526,12 +631,13 @@ internal class VoiceAudioSession(
         appliedDeviceId = null
         appliedRoute = telecomRoute ?: desiredRoute
         log("telecom apply reason=$reason explicit=$desiredExplicit route=${appliedRoute?.name}")
+        refreshExternalCall(calls)
         updateProximity()
         emitState("routeChanged")
     }
 
     private fun reclaimIfTelecomEnded(): Boolean {
-        if (!telecomOwnsRoute || connections().isNotEmpty()) {
+        if (!telecomOwnsRoute || telecomConnections().isNotEmpty()) {
             return false
         }
         limiter.reset()
@@ -559,11 +665,14 @@ internal class VoiceAudioSession(
     }
 
     private fun checkTelecomRoute() {
-        val calls = connections()
+        val calls = telecomConnections()
+        refreshExternalCall(calls)
+        checkMicrophoneMute()
         val actual = telecomActualRoute(calls)
         pushTelecomBackToBluetooth(calls, "watch")
         if (actual != telecomRoute) {
             log("telecom route=${actual?.name}")
+            telecomChangedAt = clock()
             telecomRoute = actual
             appliedRoute = actual ?: appliedRoute
             updateProximity()
@@ -596,6 +705,7 @@ internal class VoiceAudioSession(
         } else {
             null
         }
+        telecomChangedAt = clock()
         if (route == VoiceOutputRoute.Bluetooth) {
             telecomBluetoothRequestedAt = clock()
         }
@@ -672,6 +782,202 @@ internal class VoiceAudioSession(
         return appliedRoute
     }
 
+    private fun telecomConnections(): List<CallkitConnection> {
+        val calls = connections()
+        val now = clock()
+        if (isOtherCallAudible()) {
+            externalCallSeenAt = now
+        }
+        telecomCalls.update(calls, now).forEach(::onTelecomCallEnded)
+        return calls
+    }
+
+    private fun isOtherCallAudible(): Boolean {
+        return audioManager.mode in externalCallModes || audioManager.activePlaybackConfigurations.any {
+            it.audioAttributes.usage == AudioAttributes.USAGE_NOTIFICATION_RINGTONE
+        }
+    }
+
+    private fun hangUpSurroundings(playedOnHeadset: Boolean): HangUpSurroundings {
+        val now = clock()
+        return HangUpSurroundings(
+            externalCall = isOtherCallAudible(),
+            sinceExternalCallMs = now - externalCallSeenAt,
+            sinceRouteChangeMs = now - telecomChangedAt,
+            hasHangUpDevice = playedOnHeadset && isHangUpDeviceConnected() || isInCar(),
+        )
+    }
+
+    private fun isInCar(): Boolean {
+        val uiMode = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+        return uiMode?.currentModeType == Configuration.UI_MODE_TYPE_CAR
+    }
+
+    private fun isHangUpDeviceConnected(): Boolean {
+        return audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { it.type in hangUpDeviceTypes } ||
+            outputDevices(audioManager).any { it.type in hangUpDeviceTypes }
+    }
+
+    private fun onTelecomCallEnded(ended: EndedTelecomCall) {
+        val playedOnHeadset = telecomRoute in hangUpRoutes
+        val around = hangUpSurroundings(playedOnHeadset)
+        val verdict = hangUpVerdict(ended, around)
+        telecomEndedAt = clock()
+        log(
+            "telecom call ended verdict=${verdict.name} cause=${ended.cause} active=${ended.activeForMs}ms " +
+                "holding=${ended.wasHolding} sinceHeld=${ended.sinceHeldMs}ms " +
+                "sinceRouteChange=${around.sinceRouteChangeMs}ms device=${around.hasHangUpDevice}",
+        )
+        if (ended.wasHolding) {
+            droppedHolds.add(ended.callId)
+            pollExternalCall()
+        }
+        if (verdict != HangUpVerdict.UserHungUp) {
+            return
+        }
+        cancel(hangUpCheck)
+        val work = Runnable {
+            hangUpCheck = null
+            val confirmed = hangUpVerdict(
+                ended,
+                hangUpSurroundings(playedOnHeadset).copy(sinceRouteChangeMs = around.sinceRouteChangeMs),
+            )
+            log("telecom hang up confirmed=${confirmed.name}")
+            if (confirmed == HangUpVerdict.UserHungUp) {
+                reportHangUp(ended.callId)
+            }
+        }
+        hangUpCheck = work
+        handler.postDelayed(work, HANG_UP_CONFIRM_MS)
+    }
+
+    private fun checkMicrophoneMute() {
+        if (muteCheck == null && audioManager.isMicrophoneMute != systemMute.isMuted) {
+            scheduleMuteCheck()
+        }
+    }
+
+    private fun scheduleMuteCheck() {
+        if (!isActive) {
+            return
+        }
+        cancel(muteCheck)
+        val work = Runnable {
+            muteCheck = null
+            val systemMuted = audioManager.isMicrophoneMute
+            if (clock() - telecomChangedAt < MUTE_QUIET_MS || !systemMuted && isNearOtherCall()) {
+                scheduleMuteCheck()
+            } else {
+                settleMicrophoneMute(systemMuted)
+            }
+        }
+        muteCheck = work
+        handler.postDelayed(work, maxOf(MUTE_SETTLE_MS, telecomChangedAt + MUTE_QUIET_MS - clock()))
+    }
+
+    private fun isNearOtherCall(): Boolean {
+        val now = clock()
+        if (isOtherCallAudible()) {
+            externalCallSeenAt = now
+        }
+        return now - externalCallSeenAt < UNMUTE_CALL_QUIET_MS
+    }
+
+    private fun settleMicrophoneMute(systemMuted: Boolean) {
+        when (systemMute.onSettled(systemMuted)) {
+            SystemMuteAction.None -> Unit
+            SystemMuteAction.Report -> {
+                log("microphoneMuted=$systemMuted")
+                emitState("microphoneMuted")
+            }
+            SystemMuteAction.ClearAgain -> {
+                log("microphoneMuted came back, clearing again")
+                audioManager.isMicrophoneMute = false
+            }
+        }
+    }
+
+    private fun isPhoneCallActive(calls: List<CallkitConnection>): Boolean {
+        return audioManager.mode == AudioManager.MODE_IN_CALL &&
+            (calls.isEmpty() || calls.any { it.state == Connection.STATE_HOLDING }) &&
+            !isTelephonyIdle()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun isTelephonyIdle(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return false
+        }
+        val telephony = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager ?: return false
+        return try {
+            telephony.callState == TelephonyManager.CALL_STATE_IDLE
+        } catch (_: SecurityException) {
+            false
+        }
+    }
+
+    private fun refreshExternalCall(calls: List<CallkitConnection>) {
+        if (!isPhoneCallActive(calls)) {
+            cancel(externalCallCheck)
+            externalCallCheck = null
+            setExternalCall(false)
+            return
+        }
+        if (externalCall || externalCallCheck != null) {
+            return
+        }
+        val work = Runnable {
+            externalCallCheck = null
+            if (isPhoneCallActive(connections())) {
+                setExternalCall(true)
+                pollExternalCall()
+            }
+        }
+        externalCallCheck = work
+        val justEnded = clock() - telecomEndedAt < EXTERNAL_CALL_AFTER_TELECOM_MS
+        handler.postDelayed(work, if (justEnded) EXTERNAL_CALL_AFTER_TELECOM_MS else EXTERNAL_CALL_SETTLE_MS)
+    }
+
+    private fun setExternalCall(active: Boolean) {
+        if (active == externalCall) {
+            return
+        }
+        externalCall = active
+        log("externalCall=$active")
+        emitState("externalCall")
+    }
+
+    private fun pollExternalCall() {
+        if (!isActive || externalCallPoll != null) {
+            return
+        }
+        val work = object : Runnable {
+            override fun run() {
+                refreshExternalCall(telecomConnections())
+                endDroppedHolds()
+                if (externalCall || droppedHolds.isNotEmpty() || needsModePolling()) {
+                    handler.postDelayed(this, EXTERNAL_CALL_POLL_MS)
+                } else {
+                    externalCallPoll = null
+                }
+            }
+        }
+        externalCallPoll = work
+        handler.postDelayed(work, EXTERNAL_CALL_POLL_MS)
+    }
+
+    private fun needsModePolling(): Boolean = focusLost && Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+
+    private fun endDroppedHolds() {
+        if (droppedHolds.isEmpty() || audioManager.mode in externalCallModes) {
+            return
+        }
+        log("dropped hold over")
+        val over = droppedHolds.toList()
+        droppedHolds.clear()
+        over.forEach(reportHoldOver)
+    }
+
     private fun externalCallActive(): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             waitingForExternalCall = audioManager.mode in externalCallModes
@@ -741,6 +1047,7 @@ internal class VoiceAudioSession(
             }
             val added = ids - deviceSnapshot
             deviceSnapshot = ids
+            telecomChangedAt = clock()
             if (added.isNotEmpty()) {
                 bluetoothFailed = false
             }
@@ -816,12 +1123,20 @@ internal class VoiceAudioSession(
             ).also { it.register() }
         }
         if (registerPlatformListeners && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && recordingListener == null) {
-            recordingListener = RecordingListener(audioManager, handler, ::onRecordingChanged).also { it.register() }
+            recordingListener = RecordingListener(
+                audioManager,
+                handler,
+                { microphoneSession },
+                ::onRecordingChanged,
+            ).also { it.register() }
         }
         if (!receiversRegistered) {
             val filter = IntentFilter().apply {
                 addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
                 addAction(AudioManager.ACTION_SCO_AUDIO_STATE_UPDATED)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    addAction(AudioManager.ACTION_MICROPHONE_MUTE_CHANGED)
+                }
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 context.registerReceiver(receiver, filter, null, handler, Context.RECEIVER_NOT_EXPORTED)
@@ -1020,16 +1335,27 @@ private class Api31Listeners(
 private class RecordingListener(
     private val audioManager: AudioManager,
     private val handler: Handler,
+    private val session: () -> Int?,
     private val onChanged: (Boolean, Int?) -> Unit,
 ) {
     private val callback = object : AudioManager.AudioRecordingCallback() {
-        override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>) {
-            val voice = configs.firstOrNull {
-                it.clientAudioSource == MediaRecorder.AudioSource.VOICE_COMMUNICATION
-            } ?: configs.firstOrNull()
-            onChanged(voice?.isClientSilenced == true, voice?.audioDevice?.type)
-        }
+        override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>) = report(configs)
     }
+
+    private fun report(configs: List<AudioRecordingConfiguration>) {
+        val recordings = configs.map {
+            RecordingInfo(
+                source = it.clientAudioSource,
+                session = it.clientAudioSessionId,
+                silenced = it.isClientSilenced,
+                deviceType = it.audioDevice?.type,
+            )
+        }
+        val voice = selectVoiceRecording(recordings, session())
+        onChanged(voice?.silenced == true, voice?.deviceType)
+    }
+
+    fun refresh() = report(audioManager.activeRecordingConfigurations)
 
     fun register() {
         audioManager.registerAudioRecordingCallback(callback, handler)

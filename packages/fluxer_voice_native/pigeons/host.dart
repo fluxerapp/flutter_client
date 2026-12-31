@@ -112,4 +112,12 @@ abstract class EngineFlutterApi {
   void onCaptureEnded(int connection);
 
   void onAudioActive(bool active);
+
+  void onCaptureStalled(int connection);
+
+  void onCaptureLocked(int connection);
+
+  void onCaptureVisible(int connection, bool visible);
+
+  void onMicrophoneSession(int session);
 }

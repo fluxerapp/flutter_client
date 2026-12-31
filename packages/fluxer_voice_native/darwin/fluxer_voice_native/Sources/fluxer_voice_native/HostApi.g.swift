@@ -684,6 +684,10 @@ protocol EngineFlutterApiProtocol {
   func onViewSize(viewId viewIdArg: Int64, width widthArg: Int64, height heightArg: Int64, completion: @escaping (Result<Void, PigeonError>) -> Void)
   func onCaptureEnded(connection connectionArg: Int64, completion: @escaping (Result<Void, PigeonError>) -> Void)
   func onAudioActive(active activeArg: Bool, completion: @escaping (Result<Void, PigeonError>) -> Void)
+  func onCaptureStalled(connection connectionArg: Int64, completion: @escaping (Result<Void, PigeonError>) -> Void)
+  func onCaptureLocked(connection connectionArg: Int64, completion: @escaping (Result<Void, PigeonError>) -> Void)
+  func onCaptureVisible(connection connectionArg: Int64, visible visibleArg: Bool, completion: @escaping (Result<Void, PigeonError>) -> Void)
+  func onMicrophoneSession(session sessionArg: Int64, completion: @escaping (Result<Void, PigeonError>) -> Void)
 }
 class EngineFlutterApi: EngineFlutterApiProtocol {
   private let binaryMessenger: FlutterBinaryMessenger
@@ -735,6 +739,78 @@ class EngineFlutterApi: EngineFlutterApiProtocol {
     let channelName: String = "dev.flutter.pigeon.fluxer_voice_native.EngineFlutterApi.onAudioActive\(messageChannelSuffix)"
     let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
     channel.sendMessage([activeArg] as [Any?]) { response in
+      guard let listResponse = response as? [Any?] else {
+        completion(.failure(createConnectionError(withChannelName: channelName)))
+        return
+      }
+      if listResponse.count > 1 {
+        let code: String = listResponse[0] as! String
+        let message: String? = nilOrValue(listResponse[1])
+        let details: String? = nilOrValue(listResponse[2])
+        completion(.failure(PigeonError(code: code, message: message, details: details)))
+      } else {
+        completion(.success(()))
+      }
+    }
+  }
+  func onCaptureStalled(connection connectionArg: Int64, completion: @escaping (Result<Void, PigeonError>) -> Void) {
+    let channelName: String = "dev.flutter.pigeon.fluxer_voice_native.EngineFlutterApi.onCaptureStalled\(messageChannelSuffix)"
+    let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+    channel.sendMessage([connectionArg] as [Any?]) { response in
+      guard let listResponse = response as? [Any?] else {
+        completion(.failure(createConnectionError(withChannelName: channelName)))
+        return
+      }
+      if listResponse.count > 1 {
+        let code: String = listResponse[0] as! String
+        let message: String? = nilOrValue(listResponse[1])
+        let details: String? = nilOrValue(listResponse[2])
+        completion(.failure(PigeonError(code: code, message: message, details: details)))
+      } else {
+        completion(.success(()))
+      }
+    }
+  }
+  func onCaptureLocked(connection connectionArg: Int64, completion: @escaping (Result<Void, PigeonError>) -> Void) {
+    let channelName: String = "dev.flutter.pigeon.fluxer_voice_native.EngineFlutterApi.onCaptureLocked\(messageChannelSuffix)"
+    let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+    channel.sendMessage([connectionArg] as [Any?]) { response in
+      guard let listResponse = response as? [Any?] else {
+        completion(.failure(createConnectionError(withChannelName: channelName)))
+        return
+      }
+      if listResponse.count > 1 {
+        let code: String = listResponse[0] as! String
+        let message: String? = nilOrValue(listResponse[1])
+        let details: String? = nilOrValue(listResponse[2])
+        completion(.failure(PigeonError(code: code, message: message, details: details)))
+      } else {
+        completion(.success(()))
+      }
+    }
+  }
+  func onCaptureVisible(connection connectionArg: Int64, visible visibleArg: Bool, completion: @escaping (Result<Void, PigeonError>) -> Void) {
+    let channelName: String = "dev.flutter.pigeon.fluxer_voice_native.EngineFlutterApi.onCaptureVisible\(messageChannelSuffix)"
+    let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+    channel.sendMessage([connectionArg, visibleArg] as [Any?]) { response in
+      guard let listResponse = response as? [Any?] else {
+        completion(.failure(createConnectionError(withChannelName: channelName)))
+        return
+      }
+      if listResponse.count > 1 {
+        let code: String = listResponse[0] as! String
+        let message: String? = nilOrValue(listResponse[1])
+        let details: String? = nilOrValue(listResponse[2])
+        completion(.failure(PigeonError(code: code, message: message, details: details)))
+      } else {
+        completion(.success(()))
+      }
+    }
+  }
+  func onMicrophoneSession(session sessionArg: Int64, completion: @escaping (Result<Void, PigeonError>) -> Void) {
+    let channelName: String = "dev.flutter.pigeon.fluxer_voice_native.EngineFlutterApi.onMicrophoneSession\(messageChannelSuffix)"
+    let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+    channel.sendMessage([sessionArg] as [Any?]) { response in
       guard let listResponse = response as? [Any?] else {
         completion(.failure(createConnectionError(withChannelName: channelName)))
         return

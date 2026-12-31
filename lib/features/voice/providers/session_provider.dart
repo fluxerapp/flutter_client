@@ -318,6 +318,10 @@ class VoiceSession extends _$VoiceSession {
 
   void clearError() => _ctx.teardown.clearError();
 
+  bool get wantsMute => _ctx.pendingSelfMute;
+
+  bool get wantsDeafen => _ctx.pendingSelfDeaf;
+
   Future<void> toggleSelfMute() => _ctx.media.toggleSelfMute();
 
   Future<void> setSelfMute({required bool isMuted, bool playSound = false}) =>

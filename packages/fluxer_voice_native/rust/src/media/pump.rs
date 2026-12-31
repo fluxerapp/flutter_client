@@ -375,7 +375,7 @@ impl Pump {
             self.playout.report(session, now);
         }
         if let Some(microphone) = self.microphone.as_mut() {
-            microphone.send(session, now);
+            microphone.send(session, &self.hub, now);
             let speaking = microphone.speaking() && self.hub.is_active();
             self.set_speaking(speaking);
         }
@@ -383,7 +383,11 @@ impl Pump {
     }
 
     fn await_microphone(&mut self, captured: bool, now: Micros) {
-        if self.microphone.as_ref().is_none_or(Microphone::is_muted) {
+        if self
+            .microphone
+            .as_ref()
+            .is_none_or(|microphone| !microphone.wants_frames(&self.hub))
+        {
             self.pacer.stop();
             return;
         }

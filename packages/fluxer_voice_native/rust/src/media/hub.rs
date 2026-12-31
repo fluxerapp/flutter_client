@@ -37,6 +37,7 @@ pub struct AudioHub {
     muted_speech: Arc<SpeechReport>,
     input_meter: Arc<InputMeter>,
     share_audio_muted: AtomicBool,
+    deafened: AtomicBool,
     #[cfg(target_os = "macos")]
     input_device: InputDevice,
     events: EventSink,
@@ -62,6 +63,7 @@ struct HubState {
     stats: Vec<RemotePlayoutStats>,
     next_stream: u32,
     capturer: Option<ConnectionHandle>,
+    capture_channels: u16,
     system_processing: bool,
     system_effects: bool,
     system_noise_reduction: bool,
@@ -91,6 +93,7 @@ impl AudioHub {
                 stats: Vec::new(),
                 next_stream: 0,
                 capturer: None,
+                capture_channels: 1,
                 system_processing: false,
                 system_effects: false,
                 system_noise_reduction: false,
@@ -105,6 +108,7 @@ impl AudioHub {
             muted_speech,
             input_meter: Arc::new(InputMeter::new(events.clone())),
             share_audio_muted: AtomicBool::new(false),
+            deafened: AtomicBool::new(false),
             events,
         })
     }
@@ -260,8 +264,18 @@ impl AudioHub {
         #[cfg(target_os = "macos")]
         self.input_device.set_open(true);
         state.capturer = Some(connection);
+        state.capture_channels = channels;
         state.system_processing = false;
         state.audio.set_capture(Some(channels));
+    }
+
+    pub fn restart_capture(&self) {
+        let mut state = self.state.lock();
+        if state.capturer.is_some() {
+            let channels = state.capture_channels;
+            state.audio.set_capture(None);
+            state.audio.set_capture(Some(channels));
+        }
     }
 
     pub fn stop_capture(&self, connection: ConnectionHandle) {
@@ -281,6 +295,10 @@ impl AudioHub {
         self.muted_speech.set_muted(muted);
         #[cfg(target_os = "ios")]
         cpal::voice::set_muted(muted);
+    }
+
+    pub fn report_muted_speech(&self, speaking: bool) {
+        self.muted_speech.set_speaking(speaking);
     }
 
     pub fn set_processing(&self, processing: AudioProcessing) {
@@ -333,7 +351,12 @@ impl AudioHub {
         self.share_audio_muted.load(Ordering::Relaxed)
     }
 
+    pub fn is_deafened(&self) -> bool {
+        self.deafened.load(Ordering::Relaxed)
+    }
+
     pub fn set_deafened(&self, deafened: bool) {
+        self.deafened.store(deafened, Ordering::Relaxed);
         self.state.lock().audio.set_deafened(deafened);
     }
 

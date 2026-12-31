@@ -36,7 +36,9 @@ internal class VideoView(
     private var codec: MediaCodec? = null
     private var kind = VideoCodec.H264
     private var hardware = false
+    private var decoder: MediaCodecInfo? = null
     private var decoders = emptyList<MediaCodecInfo>()
+    private val choice = CodecChoice()
     private var failures = 0
     private var size = VideoSize(0, 0)
     private var needsKeyframe = true
@@ -127,7 +129,17 @@ internal class VideoView(
     }
 
     private fun open(): Boolean {
-        val decoder = decoders.firstOrNull() ?: return false
+        for (candidate in choice.among(decoders, MediaCodecInfo::getName)) {
+            val error = start(candidate) ?: return true
+            countFailure(candidate, error)
+            if (!isShortage(error)) {
+                return false
+            }
+        }
+        return false
+    }
+
+    private fun start(candidate: MediaCodecInfo): Exception? {
         val format =
             MediaFormat.createVideoFormat(
                 kind.mime,
@@ -140,30 +152,37 @@ internal class VideoView(
             format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
         }
         return try {
-            val next = MediaCodec.createByCodecName(decoder.name)
+            val next = MediaCodec.createByCodecName(candidate.name)
             codec = next
-            hardware = CodecCatalog.isHardware(decoder)
+            decoder = candidate
+            hardware = CodecCatalog.isHardware(candidate)
             next.setCallback(callback, handler)
             surface = producer.surface
             next.configure(format, surface, null, 0)
             next.start()
-            true
+            null
         } catch (error: Exception) {
             closeCodec()
-            countFailure(error)
-            false
+            error
         }
     }
 
-    private fun countFailure(error: Exception) {
+    private fun countFailure(
+        failed: MediaCodecInfo,
+        error: Exception,
+    ) {
+        if (isShortage(error)) {
+            choice.markBusy(failed.name)
+            return
+        }
         failures++
         if (failures < FAILURES_MAX) {
             return
         }
         failures = 0
         if (decoders.size > 1) {
-            decoders = decoders.drop(1)
-        } else if (!isShortage(error)) {
+            decoders = decoders.filterNot { it.name == failed.name }
+        } else {
             library.codecFailed(connection, kind, encodes = false)
         }
     }
@@ -299,7 +318,7 @@ internal class VideoView(
                 error: MediaCodec.CodecException,
             ) {
                 if (codec === this@VideoView.codec) {
-                    countFailure(error)
+                    decoder?.let { countFailure(it, error) }
                     restart()
                 }
             }
@@ -313,13 +332,6 @@ internal class VideoView(
         const val INITIAL_HEIGHT = 720
         const val INPUT_BYTES_MAX = 2_000_000
         const val NANOS_PER_MICRO = 1_000L
-
-        fun isShortage(error: Exception): Boolean =
-            error is MediaCodec.CodecException &&
-                (
-                    error.errorCode == MediaCodec.CodecException.ERROR_INSUFFICIENT_RESOURCE ||
-                        error.errorCode == MediaCodec.CodecException.ERROR_RECLAIMED
-                )
 
         fun visibleSize(format: MediaFormat): VideoSize {
             fun span(

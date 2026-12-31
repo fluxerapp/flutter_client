@@ -1,5 +1,6 @@
 package com.fluxer.voice.engine
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
@@ -7,9 +8,11 @@ import android.media.projection.MediaProjection
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.PowerManager
 import android.util.DisplayMetrics
 import android.view.Display
 import android.view.Surface
+import com.fluxer.voice.screenshare.ScreenShareLoss
 
 internal class ScreenCapture(
     context: Context,
@@ -19,13 +22,20 @@ internal class ScreenCapture(
     video: (EncodedFrame) -> Unit,
     audio: (FloatArray, Int) -> Unit,
     codecFailed: (VideoCodec) -> Unit,
-    private val ended: () -> Unit,
+    private val ended: (locked: Boolean) -> Unit,
+    private val visibilityChanged: (Boolean) -> Unit,
 ) : Capture {
     private val thread = HandlerThread("fluxer-voice-screen").apply { start() }
     private val handler = Handler(thread.looper)
     private val displays = context.getSystemService(DisplayManager::class.java)
+    private val keyguard = context.getSystemService(KeyguardManager::class.java)
+    private val power = context.getSystemService(PowerManager::class.java)
     private val retry = Runnable(::reopen)
     private val redraw = Runnable(::redrawStillScreen)
+    private val reattach = Runnable(::attachSurface)
+    private val resize = Runnable(::resizeToContent)
+    private val area = CaptureArea()
+    private val pace = RedrawPace()
     private val encoder = VideoEncoder(SCREEN_LAYER, repeatsStillPicture = true, video) { handler.post(::fail) }
     private var virtualDisplay: VirtualDisplay? = null
     private var surface: Surface? = null
@@ -34,14 +44,29 @@ internal class ScreenCapture(
     private var format: EncoderFormat? = null
     private val retries = EncoderRetries(codecFailed = codecFailed)
     private var stopped = false
+    private var ending = false
+    private val serviceLost: () -> Unit = { handler.post(::end) }
     private var keyframesBefore: Int? = null
     private var shared: PlaybackAudio? = null
 
     private val projectionCallback =
         object : MediaProjection.Callback() {
             override fun onStop() {
+                end()
+            }
+
+            override fun onCapturedContentResize(
+                width: Int,
+                height: Int,
+            ) {
+                area.report(width, height)
+                handler.removeCallbacks(resize)
+                handler.postDelayed(resize, RESIZE_SETTLE_MILLIS)
+            }
+
+            override fun onCapturedContentVisibilityChanged(isVisible: Boolean) {
                 if (!stopped) {
-                    ended()
+                    visibilityChanged(isVisible)
                 }
             }
         }
@@ -62,6 +87,7 @@ internal class ScreenCapture(
     init {
         projection.registerCallback(projectionCallback, handler)
         displays.registerDisplayListener(displayListener, handler)
+        ScreenShareLoss.listeners.add(serviceLost)
         if (shareAudio && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             shared = PlaybackAudio.start(context, projection, audio)
         }
@@ -102,11 +128,46 @@ internal class ScreenCapture(
     }
 
     private fun askForKeyframe() {
+        val before = encoder.keyframes
         encoder.requestKeyframe()
-        if (keyframesBefore == null) {
-            keyframesBefore = encoder.keyframes
+        drawFreshFrame()
+        if (keyframesBefore != before) {
+            keyframesBefore = before
+            handler.removeCallbacks(redraw)
             handler.postDelayed(redraw, STILL_SCREEN_MILLIS)
         }
+    }
+
+    private fun drawFreshFrame() {
+        val display = virtualDisplay ?: return
+        if (surface == null || snapshot != null || !pace.take(encoder.sinceOutputMillis)) {
+            return
+        }
+        display.surface = null
+        handler.removeCallbacks(reattach)
+        handler.postDelayed(reattach, REATTACH_MILLIS)
+    }
+
+    private fun attachSurface() {
+        if (!stopped && snapshot == null) {
+            virtualDisplay?.surface = surface
+        }
+    }
+
+    private fun resizeToContent() {
+        if (!stopped) {
+            displayMetrics()?.let { area.settle(it.size) }
+            sync()
+        }
+    }
+
+    private fun isLocked(): Boolean = keyguard?.isKeyguardLocked == true || power?.isInteractive == false
+
+    private fun displayMetrics(): DisplayMetrics? {
+        val metrics = DisplayMetrics()
+        @Suppress("DEPRECATION")
+        displays.getDisplay(Display.DEFAULT_DISPLAY)?.getRealMetrics(metrics) ?: return null
+        return metrics
     }
 
     fun takeSnapshot(
@@ -147,6 +208,7 @@ internal class ScreenCapture(
             }
             stopped = true
             displays.unregisterDisplayListener(displayListener)
+            ScreenShareLoss.listeners.remove(serviceLost)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 shared?.stop()
             }
@@ -155,6 +217,8 @@ internal class ScreenCapture(
             encoder.release()
             handler.removeCallbacks(retry)
             handler.removeCallbacks(redraw)
+            handler.removeCallbacks(reattach)
+            handler.removeCallbacks(resize)
             projection.unregisterCallback(projectionCallback)
             projection.stop()
             thread.quitSafely()
@@ -178,7 +242,7 @@ internal class ScreenCapture(
         format = null
         draw(null)
         encoder.close()
-        control?.let { retries.failed(it.codec, encoder.isStable) }
+        control?.let { retries.failed(it.codec, encoder.isStable, encoder.wasShort) }
         handler.removeCallbacks(retry)
         handler.postDelayed(retry, EncoderRetries.DELAY_MILLIS)
     }
@@ -188,11 +252,10 @@ internal class ScreenCapture(
         if (stopped || control == null || retries.isWaiting) {
             return
         }
-        val metrics = DisplayMetrics()
-        @Suppress("DEPRECATION")
-        displays.getDisplay(Display.DEFAULT_DISPLAY)?.getRealMetrics(metrics) ?: return
+        val metrics = displayMetrics() ?: return
+        val source = area.sizeOn(metrics.size)
         val limits = requested.limitedBy(control.limits)
-        val wanted = control.formatFor(metrics.widthPixels, metrics.heightPixels, limits)
+        val wanted = control.formatFor(source.width, source.height, limits)
         if (wanted == format) {
             encoder.setBitrate(limits.bitrate)
             return
@@ -236,12 +299,26 @@ internal class ScreenCapture(
                 )
             this.surface = surface
         } catch (_: RuntimeException) {
-            ended()
+            end()
         }
     }
 
+    private fun end() {
+        if (stopped || ending) {
+            return
+        }
+        ending = true
+        ended(isLocked())
+        stop()
+    }
+
+    private val DisplayMetrics.size: VideoSize
+        get() = VideoSize(widthPixels, heightPixels)
+
     private companion object {
         const val STILL_SCREEN_MILLIS = 700L
+        const val REATTACH_MILLIS = 30L
+        const val RESIZE_SETTLE_MILLIS = 250L
         const val SCREEN_LAYER = 0
     }
 }

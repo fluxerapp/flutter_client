@@ -157,6 +157,9 @@ class EngineTransport implements VoiceTransport {
       call.setDeafened(deafened: deafened);
 
   @override
+  void setAudioHeld({required bool held}) => call.setAudioHeld(held: held);
+
+  @override
   void setMicrophoneGate(VoiceMicrophoneGate gate) => call.setMicrophone(
     call.microphone.withGate(
       open: gate.open,
@@ -201,6 +204,7 @@ class EngineTransport implements VoiceTransport {
     required AudioCaptureOptions options,
     required VoiceEngineCapture engine,
     required double inputGain,
+    bool reopen = false,
   }) async {
     await _selectInput(options.deviceId, engine.inputChannels);
     call.setMicrophone(
@@ -209,7 +213,13 @@ class EngineTransport implements VoiceTransport {
         gain: inputGain,
       ),
     );
+    if (reopen) {
+      call.restartMicrophone();
+    }
   }
+
+  void setMutedSpeechDetection({required bool enabled}) =>
+      call.setMicrophone(call.microphone.copyWith(detectsMutedSpeech: enabled));
 
   Future<void> _selectInput(
     String? deviceId,

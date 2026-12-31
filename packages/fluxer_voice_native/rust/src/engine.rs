@@ -156,6 +156,7 @@ impl Engine {
                     connection.media.send(MediaCommand::Microphone(settings));
                 }
             }
+            Command::RestartMicrophone => self.hub.restart_capture(),
             Command::SetInputMeter { enabled } => self.hub.input_meter().set_enabled(enabled),
             Command::SetAudioActive { active } => self.hub.set_active(active),
             Command::SetShareAudioMuted { muted } => self.hub.set_share_audio_muted(muted),

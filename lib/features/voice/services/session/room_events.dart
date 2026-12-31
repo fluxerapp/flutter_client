@@ -218,6 +218,32 @@ class RoomEvents {
     }
   }
 
+  Future<void> restartStalledCamera() => _withStalledCamera(
+    (VoiceTransport transport) =>
+        _restartLocalCamera(room: null, transport: transport),
+  );
+
+  Future<void> stopStalledCamera() =>
+      _withStalledCamera((VoiceTransport transport) async {
+        await transport.setCamera(null);
+        await _ctx.media.reportLostCamera();
+      });
+
+  Future<void> _withStalledCamera(
+    Future<void> Function(VoiceTransport transport) action,
+  ) async {
+    final VoiceTransport? transport = state.transport;
+    if (transport == null || !transport.isCameraOn || _ctx.togglingVideo) {
+      return;
+    }
+    _ctx.togglingVideo = true;
+    try {
+      await action(transport);
+    } finally {
+      _ctx.togglingVideo = false;
+    }
+  }
+
   Future<void> _restartLocalCamera({
     required Room? room,
     required VoiceTransport? transport,
@@ -227,7 +253,7 @@ class RoomEvents {
       try {
         await transport.restartCamera(opts);
       } on Object catch (e) {
-        talker.warning('[Voice] restartTrack after orientation: $e');
+        talker.warning('[Voice] Restarting the camera failed: $e');
       }
       await _ctx.media.reportLostCamera();
       return;

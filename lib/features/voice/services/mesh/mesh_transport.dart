@@ -668,10 +668,14 @@ class VoiceMeshTransport extends ChangeNotifier implements VoiceTransport {
   }
 
   @override
+  void setAudioHeld({required bool held}) {}
+
+  @override
   Future<void> refreshMicrophone({
     required AudioCaptureOptions options,
     required VoiceEngineCapture engine,
     required double inputGain,
+    bool reopen = false,
   }) {
     return _microphoneQueue.run((_) async {
       if (!_localTracks.containsKey(VoiceMeshSource.microphone)) {

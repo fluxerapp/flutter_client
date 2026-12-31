@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -157,6 +158,11 @@ class LocalAudio {
             ? settings.vadThreshold
             : null,
       ));
+      state.engine?.setMutedSpeechDetection(
+        enabled:
+            settings.warnWhenTalkingMuted &&
+            defaultTargetPlatform == TargetPlatform.android,
+      );
       return;
     }
     final LocalTrackPublication? publication = state
@@ -170,7 +176,7 @@ class LocalAudio {
     track.mediaStreamTrack.enabled = open;
   }
 
-  Future<void> refreshMicrophone() async {
+  Future<void> refreshMicrophone({bool reopen = false}) async {
     final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
     final VoiceSettingsApplicator applicator = _ctx.hotSwap
         .voiceSettingsApplicator();
@@ -180,6 +186,7 @@ class LocalAudio {
         options: applicator.buildAudioCaptureOptions(settings),
         engine: engineCapture(settings),
         inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
+        reopen: reopen,
       );
       return;
     }

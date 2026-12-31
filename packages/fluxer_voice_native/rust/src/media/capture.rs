@@ -2,18 +2,21 @@
 
 use crate::audio::enhanced::NoiseControl;
 use crate::audio::io::{EchoCanceller, INPUT_GAIN_MAX, input_gain_q12_from_volume};
-use crate::audio::reference::CaptureInput;
+use crate::audio::reference::{CaptureInput, stamp_from_pts_us};
 use fluxer_voice_client_core::dsp::{
-    ApmConfig, CaptureChain, CaptureConfig, Frame10ms, NsMode, VadThresholds,
+    ApmConfig, CaptureChain, CaptureConfig, FRAME_SAMPLES, Frame10ms, NsMode, VadThresholds,
 };
 
 use super::hub::AudioHub;
+use super::muted_speech::QuietGate;
 use crate::command::{ConnectionHandle, MicrophoneSettings, NoiseSuppression};
 use crate::host::audio::{AudioProcessing, DEVICE_FRAMES_PER_TICK_MAX};
 use crate::host::capture::{CaptureControl, CaptureThread, DeviceFrame, FrameWaker};
 
 pub const CHANNELS_MAX: u16 = 2;
 
+const DEVICE_FRAME_SAMPLES: u64 = 2 * FRAME_SAMPLES as u64;
+const MUTED_BACKLOG_SAMPLES_MAX: u64 = 48_000;
 const THRESHOLD_MAX: f32 = 100.0;
 const THRESHOLD_DEFAULT: f32 = 50.0;
 const PROBABILITY_PER_STEP: f32 = 0.005;
@@ -24,6 +27,8 @@ pub struct Capture {
     settings: MicrophoneSettings,
     canceller: EchoCanceller,
     frame: Box<DeviceFrame>,
+    muted_until: Option<u64>,
+    quiet: QuietGate,
 }
 
 impl Capture {
@@ -47,6 +52,8 @@ impl Capture {
             .apply(&mut chain, noise_mode(&settings, canceller))
             .ok()?;
         let thread = CaptureThread::spawn(1, chain, noise, Some(waker)).ok()?;
+        #[cfg(target_os = "android")]
+        crate::android::set_direct_input(settings.music);
         hub.set_processing(processing(&settings));
         hub.set_input_gain_q12(gain_q12(settings.gain));
         hub.start_capture(connection, channels);
@@ -57,6 +64,8 @@ impl Capture {
             settings,
             canceller,
             frame: Box::new(DeviceFrame::new()),
+            muted_until: None,
+            quiet: QuietGate::default(),
         })
     }
 
@@ -75,10 +84,14 @@ impl Capture {
 
     pub fn fits(&self, settings: &MicrophoneSettings) -> bool {
         channels(settings) == self.channels()
+            && (cfg!(not(target_os = "android")) || settings.music == self.settings.music)
     }
 
     pub fn configure(&mut self, settings: MicrophoneSettings, hub: &AudioHub) {
         let previous = std::mem::replace(&mut self.settings, settings);
+        if previous.muted && !settings.muted {
+            self.discard_captured(hub);
+        }
         if processing(&previous) != processing(&settings) {
             hub.set_processing(processing(&settings));
         }
@@ -101,6 +114,11 @@ impl Capture {
         }
     }
 
+    fn discard_captured(&mut self, hub: &AudioHub) {
+        while hub.drain_capture(self.connection, &mut self.frame) {}
+        while self.thread.take_frame().is_some() {}
+    }
+
     pub fn set_canceller(&mut self, canceller: EchoCanceller) {
         if self.canceller == canceller {
             return;
@@ -114,23 +132,58 @@ impl Capture {
         }
     }
 
+    pub fn detects_muted_speech(&self, hub: &AudioHub) -> bool {
+        self.settings.muted
+            && self.settings.detects_muted_speech
+            && !hub.is_deafened()
+            && hub.is_active()
+    }
+
     pub fn pull(&mut self, hub: &AudioHub) -> bool {
+        let muted = self.settings.muted;
+        let wanted = !muted || self.detects_muted_speech(hub);
         let mut captured = false;
         for _ in 0..DEVICE_FRAMES_PER_TICK_MAX {
             if !hub.drain_capture(self.connection, &mut self.frame) {
                 break;
             }
             captured = true;
-            if !self.settings.muted && self.frame.channels() == self.channels() {
+            if wanted
+                && self.frame.channels() == self.channels()
+                && (!muted || self.quiet.lets_through(self.frame.pcm()))
+            {
                 self.thread.shared().push_device(&self.frame);
+                if muted {
+                    self.muted_until =
+                        Some(stamp_from_pts_us(self.frame.pts_us) + DEVICE_FRAME_SAMPLES);
+                }
             }
         }
         captured
     }
 
-    pub fn take_frame(&self) -> Option<Frame10ms> {
-        self.thread.take_frame().map(|captured| captured.frame)
+    pub fn take_frame(&mut self) -> Option<Frame10ms> {
+        loop {
+            let frame = self.thread.take_frame()?.frame;
+            if self.settings.muted || !self.was_muted(frame.stamp()) {
+                return Some(frame);
+            }
+        }
     }
+
+    fn was_muted(&mut self, stamp: u64) -> bool {
+        let muted = is_backlog(stamp, self.muted_until);
+        if !muted {
+            self.muted_until = None;
+        }
+        muted
+    }
+}
+
+fn is_backlog(stamp: u64, muted_until: Option<u64>) -> bool {
+    muted_until
+        .and_then(|end| end.checked_sub(stamp))
+        .is_some_and(|behind| (1..=MUTED_BACKLOG_SAMPLES_MAX).contains(&behind))
 }
 
 fn channels(settings: &MicrophoneSettings) -> u16 {
@@ -251,6 +304,16 @@ mod tests {
         };
         assert_eq!(channels(&filtered), 2);
         assert_eq!(noise_mode(&filtered, EchoCanceller::default()), NsMode::Off);
+    }
+
+    #[test]
+    fn only_frames_from_before_the_unmute_are_left_out() {
+        let end = 960_000;
+        assert!(!is_backlog(end, None));
+        assert!(is_backlog(end - 480, Some(end)));
+        assert!(!is_backlog(end, Some(end)));
+        assert!(!is_backlog(end + 480, Some(end)));
+        assert!(!is_backlog(0, Some(end)));
     }
 
     #[test]

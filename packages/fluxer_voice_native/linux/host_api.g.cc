@@ -2293,3 +2293,320 @@ FluxerVoiceNativeEngineFlutterApiOnAudioActiveResponse* fluxer_voice_native_engi
   }
   return fluxer_voice_native_engine_flutter_api_on_audio_active_response_new(response);
 }
+
+struct _FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse {
+  GObject parent_instance;
+
+  FlValue* error;
+};
+
+G_DEFINE_TYPE(FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse, fluxer_voice_native_engine_flutter_api_on_capture_stalled_response, G_TYPE_OBJECT)
+
+static void fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_dispose(GObject* object) {
+  FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* self = FLUXER_VOICE_NATIVE_ENGINE_FLUTTER_API_ON_CAPTURE_STALLED_RESPONSE(object);
+  g_clear_pointer(&self->error, fl_value_unref);
+  G_OBJECT_CLASS(fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_parent_class)->dispose(object);
+}
+
+static void fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_init(FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* self) {
+}
+
+static void fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_class_init(FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_dispose;
+}
+
+static FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_new(FlValue* response) {
+  FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* self = FLUXER_VOICE_NATIVE_ENGINE_FLUTTER_API_ON_CAPTURE_STALLED_RESPONSE(g_object_new(fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_get_type(), nullptr));
+  if (fl_value_get_length(response) > 1) {
+    self->error = fl_value_ref(response);
+  }
+  return self;
+}
+
+gboolean fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_is_error(FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_CAPTURE_STALLED_RESPONSE(self), FALSE);
+  return self->error != nullptr;
+}
+
+const gchar* fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_get_error_code(FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_CAPTURE_STALLED_RESPONSE(self), nullptr);
+  g_assert(fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_is_error(self));
+  return fl_value_get_string(fl_value_get_list_value(self->error, 0));
+}
+
+const gchar* fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_get_error_message(FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_CAPTURE_STALLED_RESPONSE(self), nullptr);
+  g_assert(fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_is_error(self));
+  return fl_value_get_string(fl_value_get_list_value(self->error, 1));
+}
+
+FlValue* fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_get_error_details(FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_CAPTURE_STALLED_RESPONSE(self), nullptr);
+  g_assert(fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_is_error(self));
+  return fl_value_get_list_value(self->error, 2);
+}
+
+static void fluxer_voice_native_engine_flutter_api_on_capture_stalled_cb(GObject* object, GAsyncResult* result, gpointer user_data) {
+  GTask* task = G_TASK(user_data);
+  g_task_return_pointer(task, result, g_object_unref);
+}
+
+void fluxer_voice_native_engine_flutter_api_on_capture_stalled(FluxerVoiceNativeEngineFlutterApi* self, int64_t connection, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data) {
+  g_autoptr(FlValue) args = fl_value_new_list();
+  fl_value_append_take(args, fl_value_new_int(connection));
+  g_autofree gchar* channel_name = g_strdup_printf("dev.flutter.pigeon.fluxer_voice_native.EngineFlutterApi.onCaptureStalled%s", self->suffix);
+  g_autoptr(FluxerVoiceNativeMessageCodec) codec = fluxer_voice_native_message_codec_new();
+  FlBasicMessageChannel* channel = fl_basic_message_channel_new(self->messenger, channel_name, FL_MESSAGE_CODEC(codec));
+  GTask* task = g_task_new(self, cancellable, callback, user_data);
+  g_task_set_task_data(task, channel, g_object_unref);
+  fl_basic_message_channel_send(channel, args, cancellable, fluxer_voice_native_engine_flutter_api_on_capture_stalled_cb, task);
+}
+
+FluxerVoiceNativeEngineFlutterApiOnCaptureStalledResponse* fluxer_voice_native_engine_flutter_api_on_capture_stalled_finish(FluxerVoiceNativeEngineFlutterApi* self, GAsyncResult* result, GError** error) {
+  g_autoptr(GTask) task = G_TASK(result);
+  GAsyncResult* r = G_ASYNC_RESULT(g_task_propagate_pointer(task, nullptr));
+  FlBasicMessageChannel* channel = FL_BASIC_MESSAGE_CHANNEL(g_task_get_task_data(task));
+  g_autoptr(FlValue) response = fl_basic_message_channel_send_finish(channel, r, error);
+  if (response == nullptr) { 
+    return nullptr;
+  }
+  return fluxer_voice_native_engine_flutter_api_on_capture_stalled_response_new(response);
+}
+
+struct _FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse {
+  GObject parent_instance;
+
+  FlValue* error;
+};
+
+G_DEFINE_TYPE(FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse, fluxer_voice_native_engine_flutter_api_on_capture_locked_response, G_TYPE_OBJECT)
+
+static void fluxer_voice_native_engine_flutter_api_on_capture_locked_response_dispose(GObject* object) {
+  FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* self = FLUXER_VOICE_NATIVE_ENGINE_FLUTTER_API_ON_CAPTURE_LOCKED_RESPONSE(object);
+  g_clear_pointer(&self->error, fl_value_unref);
+  G_OBJECT_CLASS(fluxer_voice_native_engine_flutter_api_on_capture_locked_response_parent_class)->dispose(object);
+}
+
+static void fluxer_voice_native_engine_flutter_api_on_capture_locked_response_init(FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* self) {
+}
+
+static void fluxer_voice_native_engine_flutter_api_on_capture_locked_response_class_init(FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = fluxer_voice_native_engine_flutter_api_on_capture_locked_response_dispose;
+}
+
+static FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* fluxer_voice_native_engine_flutter_api_on_capture_locked_response_new(FlValue* response) {
+  FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* self = FLUXER_VOICE_NATIVE_ENGINE_FLUTTER_API_ON_CAPTURE_LOCKED_RESPONSE(g_object_new(fluxer_voice_native_engine_flutter_api_on_capture_locked_response_get_type(), nullptr));
+  if (fl_value_get_length(response) > 1) {
+    self->error = fl_value_ref(response);
+  }
+  return self;
+}
+
+gboolean fluxer_voice_native_engine_flutter_api_on_capture_locked_response_is_error(FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_CAPTURE_LOCKED_RESPONSE(self), FALSE);
+  return self->error != nullptr;
+}
+
+const gchar* fluxer_voice_native_engine_flutter_api_on_capture_locked_response_get_error_code(FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_CAPTURE_LOCKED_RESPONSE(self), nullptr);
+  g_assert(fluxer_voice_native_engine_flutter_api_on_capture_locked_response_is_error(self));
+  return fl_value_get_string(fl_value_get_list_value(self->error, 0));
+}
+
+const gchar* fluxer_voice_native_engine_flutter_api_on_capture_locked_response_get_error_message(FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_CAPTURE_LOCKED_RESPONSE(self), nullptr);
+  g_assert(fluxer_voice_native_engine_flutter_api_on_capture_locked_response_is_error(self));
+  return fl_value_get_string(fl_value_get_list_value(self->error, 1));
+}
+
+FlValue* fluxer_voice_native_engine_flutter_api_on_capture_locked_response_get_error_details(FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_CAPTURE_LOCKED_RESPONSE(self), nullptr);
+  g_assert(fluxer_voice_native_engine_flutter_api_on_capture_locked_response_is_error(self));
+  return fl_value_get_list_value(self->error, 2);
+}
+
+static void fluxer_voice_native_engine_flutter_api_on_capture_locked_cb(GObject* object, GAsyncResult* result, gpointer user_data) {
+  GTask* task = G_TASK(user_data);
+  g_task_return_pointer(task, result, g_object_unref);
+}
+
+void fluxer_voice_native_engine_flutter_api_on_capture_locked(FluxerVoiceNativeEngineFlutterApi* self, int64_t connection, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data) {
+  g_autoptr(FlValue) args = fl_value_new_list();
+  fl_value_append_take(args, fl_value_new_int(connection));
+  g_autofree gchar* channel_name = g_strdup_printf("dev.flutter.pigeon.fluxer_voice_native.EngineFlutterApi.onCaptureLocked%s", self->suffix);
+  g_autoptr(FluxerVoiceNativeMessageCodec) codec = fluxer_voice_native_message_codec_new();
+  FlBasicMessageChannel* channel = fl_basic_message_channel_new(self->messenger, channel_name, FL_MESSAGE_CODEC(codec));
+  GTask* task = g_task_new(self, cancellable, callback, user_data);
+  g_task_set_task_data(task, channel, g_object_unref);
+  fl_basic_message_channel_send(channel, args, cancellable, fluxer_voice_native_engine_flutter_api_on_capture_locked_cb, task);
+}
+
+FluxerVoiceNativeEngineFlutterApiOnCaptureLockedResponse* fluxer_voice_native_engine_flutter_api_on_capture_locked_finish(FluxerVoiceNativeEngineFlutterApi* self, GAsyncResult* result, GError** error) {
+  g_autoptr(GTask) task = G_TASK(result);
+  GAsyncResult* r = G_ASYNC_RESULT(g_task_propagate_pointer(task, nullptr));
+  FlBasicMessageChannel* channel = FL_BASIC_MESSAGE_CHANNEL(g_task_get_task_data(task));
+  g_autoptr(FlValue) response = fl_basic_message_channel_send_finish(channel, r, error);
+  if (response == nullptr) { 
+    return nullptr;
+  }
+  return fluxer_voice_native_engine_flutter_api_on_capture_locked_response_new(response);
+}
+
+struct _FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse {
+  GObject parent_instance;
+
+  FlValue* error;
+};
+
+G_DEFINE_TYPE(FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse, fluxer_voice_native_engine_flutter_api_on_capture_visible_response, G_TYPE_OBJECT)
+
+static void fluxer_voice_native_engine_flutter_api_on_capture_visible_response_dispose(GObject* object) {
+  FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* self = FLUXER_VOICE_NATIVE_ENGINE_FLUTTER_API_ON_CAPTURE_VISIBLE_RESPONSE(object);
+  g_clear_pointer(&self->error, fl_value_unref);
+  G_OBJECT_CLASS(fluxer_voice_native_engine_flutter_api_on_capture_visible_response_parent_class)->dispose(object);
+}
+
+static void fluxer_voice_native_engine_flutter_api_on_capture_visible_response_init(FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* self) {
+}
+
+static void fluxer_voice_native_engine_flutter_api_on_capture_visible_response_class_init(FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = fluxer_voice_native_engine_flutter_api_on_capture_visible_response_dispose;
+}
+
+static FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* fluxer_voice_native_engine_flutter_api_on_capture_visible_response_new(FlValue* response) {
+  FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* self = FLUXER_VOICE_NATIVE_ENGINE_FLUTTER_API_ON_CAPTURE_VISIBLE_RESPONSE(g_object_new(fluxer_voice_native_engine_flutter_api_on_capture_visible_response_get_type(), nullptr));
+  if (fl_value_get_length(response) > 1) {
+    self->error = fl_value_ref(response);
+  }
+  return self;
+}
+
+gboolean fluxer_voice_native_engine_flutter_api_on_capture_visible_response_is_error(FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_CAPTURE_VISIBLE_RESPONSE(self), FALSE);
+  return self->error != nullptr;
+}
+
+const gchar* fluxer_voice_native_engine_flutter_api_on_capture_visible_response_get_error_code(FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_CAPTURE_VISIBLE_RESPONSE(self), nullptr);
+  g_assert(fluxer_voice_native_engine_flutter_api_on_capture_visible_response_is_error(self));
+  return fl_value_get_string(fl_value_get_list_value(self->error, 0));
+}
+
+const gchar* fluxer_voice_native_engine_flutter_api_on_capture_visible_response_get_error_message(FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_CAPTURE_VISIBLE_RESPONSE(self), nullptr);
+  g_assert(fluxer_voice_native_engine_flutter_api_on_capture_visible_response_is_error(self));
+  return fl_value_get_string(fl_value_get_list_value(self->error, 1));
+}
+
+FlValue* fluxer_voice_native_engine_flutter_api_on_capture_visible_response_get_error_details(FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_CAPTURE_VISIBLE_RESPONSE(self), nullptr);
+  g_assert(fluxer_voice_native_engine_flutter_api_on_capture_visible_response_is_error(self));
+  return fl_value_get_list_value(self->error, 2);
+}
+
+static void fluxer_voice_native_engine_flutter_api_on_capture_visible_cb(GObject* object, GAsyncResult* result, gpointer user_data) {
+  GTask* task = G_TASK(user_data);
+  g_task_return_pointer(task, result, g_object_unref);
+}
+
+void fluxer_voice_native_engine_flutter_api_on_capture_visible(FluxerVoiceNativeEngineFlutterApi* self, int64_t connection, gboolean visible, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data) {
+  g_autoptr(FlValue) args = fl_value_new_list();
+  fl_value_append_take(args, fl_value_new_int(connection));
+  fl_value_append_take(args, fl_value_new_bool(visible));
+  g_autofree gchar* channel_name = g_strdup_printf("dev.flutter.pigeon.fluxer_voice_native.EngineFlutterApi.onCaptureVisible%s", self->suffix);
+  g_autoptr(FluxerVoiceNativeMessageCodec) codec = fluxer_voice_native_message_codec_new();
+  FlBasicMessageChannel* channel = fl_basic_message_channel_new(self->messenger, channel_name, FL_MESSAGE_CODEC(codec));
+  GTask* task = g_task_new(self, cancellable, callback, user_data);
+  g_task_set_task_data(task, channel, g_object_unref);
+  fl_basic_message_channel_send(channel, args, cancellable, fluxer_voice_native_engine_flutter_api_on_capture_visible_cb, task);
+}
+
+FluxerVoiceNativeEngineFlutterApiOnCaptureVisibleResponse* fluxer_voice_native_engine_flutter_api_on_capture_visible_finish(FluxerVoiceNativeEngineFlutterApi* self, GAsyncResult* result, GError** error) {
+  g_autoptr(GTask) task = G_TASK(result);
+  GAsyncResult* r = G_ASYNC_RESULT(g_task_propagate_pointer(task, nullptr));
+  FlBasicMessageChannel* channel = FL_BASIC_MESSAGE_CHANNEL(g_task_get_task_data(task));
+  g_autoptr(FlValue) response = fl_basic_message_channel_send_finish(channel, r, error);
+  if (response == nullptr) { 
+    return nullptr;
+  }
+  return fluxer_voice_native_engine_flutter_api_on_capture_visible_response_new(response);
+}
+
+struct _FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse {
+  GObject parent_instance;
+
+  FlValue* error;
+};
+
+G_DEFINE_TYPE(FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse, fluxer_voice_native_engine_flutter_api_on_microphone_session_response, G_TYPE_OBJECT)
+
+static void fluxer_voice_native_engine_flutter_api_on_microphone_session_response_dispose(GObject* object) {
+  FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* self = FLUXER_VOICE_NATIVE_ENGINE_FLUTTER_API_ON_MICROPHONE_SESSION_RESPONSE(object);
+  g_clear_pointer(&self->error, fl_value_unref);
+  G_OBJECT_CLASS(fluxer_voice_native_engine_flutter_api_on_microphone_session_response_parent_class)->dispose(object);
+}
+
+static void fluxer_voice_native_engine_flutter_api_on_microphone_session_response_init(FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* self) {
+}
+
+static void fluxer_voice_native_engine_flutter_api_on_microphone_session_response_class_init(FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponseClass* klass) {
+  G_OBJECT_CLASS(klass)->dispose = fluxer_voice_native_engine_flutter_api_on_microphone_session_response_dispose;
+}
+
+static FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* fluxer_voice_native_engine_flutter_api_on_microphone_session_response_new(FlValue* response) {
+  FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* self = FLUXER_VOICE_NATIVE_ENGINE_FLUTTER_API_ON_MICROPHONE_SESSION_RESPONSE(g_object_new(fluxer_voice_native_engine_flutter_api_on_microphone_session_response_get_type(), nullptr));
+  if (fl_value_get_length(response) > 1) {
+    self->error = fl_value_ref(response);
+  }
+  return self;
+}
+
+gboolean fluxer_voice_native_engine_flutter_api_on_microphone_session_response_is_error(FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_MICROPHONE_SESSION_RESPONSE(self), FALSE);
+  return self->error != nullptr;
+}
+
+const gchar* fluxer_voice_native_engine_flutter_api_on_microphone_session_response_get_error_code(FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_MICROPHONE_SESSION_RESPONSE(self), nullptr);
+  g_assert(fluxer_voice_native_engine_flutter_api_on_microphone_session_response_is_error(self));
+  return fl_value_get_string(fl_value_get_list_value(self->error, 0));
+}
+
+const gchar* fluxer_voice_native_engine_flutter_api_on_microphone_session_response_get_error_message(FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_MICROPHONE_SESSION_RESPONSE(self), nullptr);
+  g_assert(fluxer_voice_native_engine_flutter_api_on_microphone_session_response_is_error(self));
+  return fl_value_get_string(fl_value_get_list_value(self->error, 1));
+}
+
+FlValue* fluxer_voice_native_engine_flutter_api_on_microphone_session_response_get_error_details(FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* self) {
+  g_return_val_if_fail(FLUXER_VOICE_NATIVE_IS_ENGINE_FLUTTER_API_ON_MICROPHONE_SESSION_RESPONSE(self), nullptr);
+  g_assert(fluxer_voice_native_engine_flutter_api_on_microphone_session_response_is_error(self));
+  return fl_value_get_list_value(self->error, 2);
+}
+
+static void fluxer_voice_native_engine_flutter_api_on_microphone_session_cb(GObject* object, GAsyncResult* result, gpointer user_data) {
+  GTask* task = G_TASK(user_data);
+  g_task_return_pointer(task, result, g_object_unref);
+}
+
+void fluxer_voice_native_engine_flutter_api_on_microphone_session(FluxerVoiceNativeEngineFlutterApi* self, int64_t session, GCancellable* cancellable, GAsyncReadyCallback callback, gpointer user_data) {
+  g_autoptr(FlValue) args = fl_value_new_list();
+  fl_value_append_take(args, fl_value_new_int(session));
+  g_autofree gchar* channel_name = g_strdup_printf("dev.flutter.pigeon.fluxer_voice_native.EngineFlutterApi.onMicrophoneSession%s", self->suffix);
+  g_autoptr(FluxerVoiceNativeMessageCodec) codec = fluxer_voice_native_message_codec_new();
+  FlBasicMessageChannel* channel = fl_basic_message_channel_new(self->messenger, channel_name, FL_MESSAGE_CODEC(codec));
+  GTask* task = g_task_new(self, cancellable, callback, user_data);
+  g_task_set_task_data(task, channel, g_object_unref);
+  fl_basic_message_channel_send(channel, args, cancellable, fluxer_voice_native_engine_flutter_api_on_microphone_session_cb, task);
+}
+
+FluxerVoiceNativeEngineFlutterApiOnMicrophoneSessionResponse* fluxer_voice_native_engine_flutter_api_on_microphone_session_finish(FluxerVoiceNativeEngineFlutterApi* self, GAsyncResult* result, GError** error) {
+  g_autoptr(GTask) task = G_TASK(result);
+  GAsyncResult* r = G_ASYNC_RESULT(g_task_propagate_pointer(task, nullptr));
+  FlBasicMessageChannel* channel = FL_BASIC_MESSAGE_CHANNEL(g_task_get_task_data(task));
+  g_autoptr(FlValue) response = fl_basic_message_channel_send_finish(channel, r, error);
+  if (response == nullptr) { 
+    return nullptr;
+  }
+  return fluxer_voice_native_engine_flutter_api_on_microphone_session_response_new(response);
+}

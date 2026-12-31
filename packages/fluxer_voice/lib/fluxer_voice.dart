@@ -1,5 +1,7 @@
 export 'src/messages.g.dart'
     show
+        NativePipAction,
+        NativePipActionKind,
         NativePipConfig,
         NativePipEvent,
         NativePipRect,

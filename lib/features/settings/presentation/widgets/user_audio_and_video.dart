@@ -223,7 +223,8 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
                   title: l10n.audioAndVideoInputModeTitle,
                   children: const <Widget>[VoicePushToTalkSettings()],
                 ),
-              if (isFluxerAppleOs && ref.watch(engineSupportedProvider))
+              if ((isFluxerAppleOs || isFluxerNativeAndroid) &&
+                  ref.watch(engineSupportedProvider))
                 FluxerSettingsSwitchItem(
                   label: l10n.audioAndVideoMutedSpeechLabel,
                   description: l10n.audioAndVideoMutedSpeechDescription,

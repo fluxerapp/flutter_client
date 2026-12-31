@@ -27,6 +27,7 @@ abstract interface class EngineStreamGateway {
 
 enum EngineShareEnd {
   sourceEnded,
+  locked,
   encodeFailed,
   callFull,
   overLimit,
@@ -71,6 +72,7 @@ class EngineStream {
   int? _connection;
   int? _online;
   int? _capturedFor;
+  int? _capturingFor;
   bool _syncing = false;
   String? _channelId;
   bool _connected = false;
@@ -385,8 +387,11 @@ class EngineStreams extends ChangeNotifier {
       return;
     }
     if (event is EngineCaptureEndedEvent) {
-      if (_own?._capturedFor == event.connection) {
-        _endShare(EngineShareEnd.sourceEnded);
+      if (_own?._capturedFor == event.connection ||
+          _own?._capturingFor == event.connection) {
+        _endShare(
+          event.locked ? EngineShareEnd.locked : EngineShareEnd.sourceEnded,
+        );
       }
       return;
     }
@@ -520,6 +525,7 @@ class EngineStreams extends ChangeNotifier {
             target == stream._capturedFor) {
           return;
         }
+        stream._capturingFor = target;
         await _captureFor(stream, capture, target);
         if (!identical(_capture, capture)) {
           await _client.stopCapture(target);
@@ -549,7 +555,9 @@ class EngineStreams extends ChangeNotifier {
         await _captureStopped;
       }
     } finally {
-      stream._syncing = false;
+      stream
+        .._syncing = false
+        .._capturingFor = null;
     }
   }
 

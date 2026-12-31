@@ -1,13 +1,16 @@
 import 'dart:async';
 import 'dart:ui' show FlutterView;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/video.dart';
+import 'package:fluxer_app/features/voice/providers/pip_actions_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pip_providers.dart';
+import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/system_pip_providers.dart';
 import 'package:fluxer_app/features/voice/utils/media/pip_video_source.dart';
 import 'package:fluxer_app/features/voice/utils/media/video_claims.dart';
@@ -47,6 +50,7 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
   VoiceSystemPipTarget? _target;
   String? _surfaceKey;
   VoiceMediaParticipant? _observed;
+  ProviderSubscription<List<NativePipAction>>? _actions;
   VoiceVideoClaim? _claim;
   VoiceSystemPipTarget? _claimTarget;
   Timer? _debounce;
@@ -112,7 +116,20 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
       _observed = next?.participant;
       _observed?.addListener(_scheduleSync);
     }
+    _followActions(wanted: next != null);
     _sync();
+  }
+
+  void _followActions({required bool wanted}) {
+    if (!wanted) {
+      _actions?.close();
+      _actions = null;
+    } else if (defaultTargetPlatform == TargetPlatform.android) {
+      _actions ??= _ref.container.listen<List<NativePipAction>>(
+        pipActionsProvider,
+        (_, _) => _sync(),
+      );
+    }
   }
 
   void _onSurfaceChanged(String key) {
@@ -122,6 +139,10 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
   }
 
   void _onEvent(VoicePipEvent event) {
+    if (event.action case final NativePipActionKind action) {
+      _onAction(action);
+      return;
+    }
     _pipActive = event.active;
     _pipSize = event.active ? event.size ?? _pipSize : null;
     _ref
@@ -130,6 +151,25 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
     _ref.read(voiceSystemPipActiveProvider.notifier).set(active: event.active);
     _sync();
     _scheduleSync();
+  }
+
+  void _onAction(NativePipActionKind action) {
+    final VoiceSession session = _ref.read(voiceSessionProvider.notifier);
+    switch (action) {
+      case NativePipActionKind.mute when !session.wantsMute:
+      case NativePipActionKind.unmute when session.wantsMute:
+        unawaited(session.toggleSelfMute());
+      case NativePipActionKind.deafen when !session.wantsDeafen:
+      case NativePipActionKind.undeafen when session.wantsDeafen:
+        unawaited(session.toggleSelfDeafen());
+      case NativePipActionKind.disconnect:
+        unawaited(session.leaveVoice());
+      case NativePipActionKind.mute:
+      case NativePipActionKind.unmute:
+      case NativePipActionKind.deafen:
+      case NativePipActionKind.undeafen:
+        break;
+    }
   }
 
   void _scheduleSync() {
@@ -241,12 +281,20 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
     if (source == null) {
       return null;
     }
+    final List<NativePipAction> actions =
+        _actions?.read() ?? const <NativePipAction>[];
     final VoicePipRequest? armed = _pip.armed;
-    if (_pipActive && armed != null && armed.source == source) {
-      return armed;
-    }
     final VoiceVideoSurfaceInfo? surface = VoiceVideoSurfaceRegistry.instance
         .lookup(_surfaceKey!);
+    if (_pipActive && armed != null && armed.source == source) {
+      return VoicePipRequest(
+        source: source,
+        aspect: surface?.videoSize ?? armed.aspect,
+        sourceRect: armed.sourceRect,
+        mirror: armed.mirror,
+        actions: actions,
+      );
+    }
     return VoicePipRequest(
       source: source,
       aspect: surface?.videoSize ?? _fallbackAspect(target),
@@ -254,6 +302,7 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
         rect: surface?.rect,
         viewSize: _viewSize(),
       ),
+      actions: actions,
     );
   }
 
@@ -289,6 +338,7 @@ class VoiceSystemPipCoordinator with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     _lifecycle?.dispose();
     unawaited(_events?.cancel());
+    _followActions(wanted: false);
     _observed?.removeListener(_scheduleSync);
     _observed = null;
     VoiceVideoSurfaceRegistry.instance.removeListener(_onSurfaceChanged);

@@ -159,6 +159,26 @@ void main() {
     expect(backend.sent('set_input_device').last['channels'], 'second');
   });
 
+  test('the microphone restarts only when asked to', () async {
+    await transport.setMicrophoneEnabled(
+      enabled: true,
+      options: _capture,
+      engine: _engine,
+      inputGain: 1,
+      maxBitrate: null,
+    );
+    Future<void> refresh({required bool reopen}) => transport.refreshMicrophone(
+      options: _capture,
+      engine: _engine,
+      inputGain: 1,
+      reopen: reopen,
+    );
+    await refresh(reopen: false);
+    expect(backend.sent('restart_microphone'), isEmpty);
+    await refresh(reopen: true);
+    expect(backend.sent('restart_microphone'), hasLength(1));
+  });
+
   test('streams follow the voice output until they get their own', () async {
     await transport.selectStreamOutput(kSameAsVoiceDeviceId);
     await transport.selectStreamOutput(kDefaultVoiceDeviceId);

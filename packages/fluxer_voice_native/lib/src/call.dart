@@ -74,6 +74,7 @@ class EngineCall extends ChangeNotifier {
   EngineVideoEncoder? _cameraEncoder;
   bool _everConnected = false;
   bool _closed = false;
+  bool _audioHeld = false;
   String? _privacyCode;
   EngineCallQuality _quality = const EngineCallQuality();
   EngineDirect? _direct;
@@ -112,6 +113,8 @@ class EngineCall extends ChangeNotifier {
   EngineDirect? get direct => _direct;
 
   MicrophoneState get microphone => _microphone;
+
+  int? get microphoneSession => _client.microphoneSession;
 
   bool get isTalkingWhileMuted => _isTalkingWhileMuted;
 
@@ -178,6 +181,12 @@ class EngineCall extends ChangeNotifier {
     _client.setMicrophone(next);
   }
 
+  void restartMicrophone() {
+    if (!_closed && _microphone.open) {
+      _client.restartMicrophone();
+    }
+  }
+
   void setReceiveOnly({required bool receiveOnly}) {
     if (_closed || receiveOnly == _receiveOnly) {
       return;
@@ -186,6 +195,14 @@ class EngineCall extends ChangeNotifier {
     if (_connection case final int connection) {
       _client.setReceiveOnly(connection, receiveOnly: receiveOnly);
     }
+  }
+
+  void setAudioHeld({required bool held}) {
+    if (_closed || held == _audioHeld) {
+      return;
+    }
+    _audioHeld = held;
+    _client.setAudioHeld(held: held);
   }
 
   void setDeafened({required bool deafened}) {
@@ -361,6 +378,8 @@ class EngineCall extends ChangeNotifier {
       case final EngineMutedSpeechEvent event:
         _isTalkingWhileMuted = event.speaking;
         notifyListeners();
+      case EngineMicrophoneSessionEvent():
+        notifyListeners();
       case final EngineInputLevelEvent event:
         _inputLevel.report(event.level);
       case final EngineSystemProcessingEvent event:
@@ -401,6 +420,8 @@ class EngineCall extends ChangeNotifier {
       case final EngineParticipantVideoEvent event:
         _onVideo(event);
       case EngineCaptureEndedEvent() ||
+          EngineCaptureStalledEvent() ||
+          EngineCaptureVisibilityEvent() ||
           EngineFramerateLoweredEvent() ||
           EngineViewSizeEvent() ||
           EngineInputChannelsEvent() ||
