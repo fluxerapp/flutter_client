@@ -14,7 +14,6 @@ import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dar
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
-import 'package:fluxer_app/features/voice/services/engine/transport.dart';
 
 const Duration _kMinShown = Duration(milliseconds: 180);
 const Duration _kReconnectGrace = Duration(milliseconds: 400);
@@ -138,19 +137,11 @@ class ConnectionDisplayNotifier extends Notifier<ConnectionDisplay?> {
     );
   }
 
-  bool _isSecured() {
-    final EngineTransport? engine = ref.watch(
-      voiceSessionProvider.select((VoiceSessionState s) => s.engine),
-    );
-    return ref.watch(
-      callPrivacyProvider.select(
-        (CallPrivacy? privacy) =>
-            privacy == null ||
-            privacy.code != null ||
-            (engine?.call.remote.isEmpty ?? true),
-      ),
-    );
-  }
+  bool _isSecured() => ref.watch(
+    callPrivacyProvider.select(
+      (CallPrivacy? privacy) => privacy?.isEncrypted ?? true,
+    ),
+  );
 
   bool _showsReconnecting({required bool reconnecting}) {
     final DateTime now = clock.now();

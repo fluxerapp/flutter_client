@@ -304,7 +304,11 @@ Map<String, Object?> _sessionJson(VoiceSessionState session) {
         : room != null
         ? 'livekit'
         : null,
-    'e2ee': session.e2eeKey != null || engine?.call.privacyCode != null,
+    'e2ee':
+        session.e2eeKey != null ||
+        engine != null &&
+            (engine.call.privacyCode != null ||
+                engine.call.isAlone && !engine.call.grant.stage),
     if (room != null) 'room': _safe(() => _roomJson(room)),
     if (mesh != null) 'mesh': _safe(() => _meshJson(mesh)),
     if (engine != null) 'engine': _safe(() => _engineJson(engine)),

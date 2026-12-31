@@ -58,6 +58,7 @@ class PersonPrivacy {
 class CallPrivacy {
   const CallPrivacy({
     this.code,
+    this.isAlone = false,
     this.streams = const <StreamPrivacy>[],
     this.people = const <PersonPrivacy>[],
     this.sharesPreviews = false,
@@ -65,10 +66,13 @@ class CallPrivacy {
   });
 
   final String? code;
+  final bool isAlone;
   final List<StreamPrivacy> streams;
   final List<PersonPrivacy> people;
   final bool sharesPreviews;
   final bool onlyThisCall;
+
+  bool get isEncrypted => isAlone || code != null;
 
   PersonPrivacy? person(String userId, {String? connectionId}) => people
       .where(
@@ -82,6 +86,7 @@ class CallPrivacy {
   bool operator ==(Object other) =>
       other is CallPrivacy &&
       other.code == code &&
+      other.isAlone == isAlone &&
       listEquals(other.streams, streams) &&
       listEquals(other.people, people) &&
       other.sharesPreviews == sharesPreviews &&
@@ -90,6 +95,7 @@ class CallPrivacy {
   @override
   int get hashCode => Object.hash(
     code,
+    isAlone,
     Object.hashAll(streams),
     Object.hashAll(people),
     sharesPreviews,

@@ -30610,6 +30610,14 @@
   "@voicePrivacySettingUp": {
     "description": "State line in the Privacy tab while the call is not encrypted yet."
   },
+  "voicePrivacyAlone": "No one else is here yet",
+  "@voicePrivacyAlone": {
+    "description": "Shown under End-to-end encrypted while you are the only one in the call."
+  },
+  "voicePrivacyAloneHint": "You're the only one here. A privacy code shows up once someone else joins.",
+  "@voicePrivacyAloneHint": {
+    "description": "Shown in the Privacy view while you are alone in an encrypted call, where no privacy code exists yet."
+  },
   "voicePrivacyCode": "Privacy code",
   "@voicePrivacyCode": {
     "description": "Label above the code that people in a call compare to check that nobody listens in."

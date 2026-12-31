@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/call_privacy.dart';
 import 'package:fluxer_app/features/voice/domain/connect_failure.dart';
@@ -12,6 +13,7 @@ import 'package:fluxer_app/features/voice/presentation/sheets/call_details_sheet
 import 'package:fluxer_app/features/voice/presentation/widgets/audio_processing_modal.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/audio_processing_options.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/call_details/call_details.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/call_details/details_card.dart';
 import 'package:fluxer_app/features/voice/providers/priority_speaking_provider.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -73,6 +75,15 @@ void main() {
     await tester.ensureVisible(row.first);
     await tester.tap(row.first);
     await tester.pumpAndSettle();
+  }
+
+  BorderRadiusGeometry? cardRadius(WidgetTester tester) {
+    final Finder box = find.descendant(
+      of: find.byType(CallDetailsCard).first,
+      matching: find.byType(DecoratedBox),
+    );
+    return (tester.widget<DecoratedBox>(box.first).decoration as BoxDecoration)
+        .borderRadius;
   }
 
   testWidgets('shows how the call is doing', (WidgetTester tester) async {
@@ -238,6 +249,18 @@ void main() {
     await releaseTestWidgetTree(tester);
   });
 
+  testWidgets('says that nobody else is here yet', (WidgetTester tester) async {
+    await pump(tester, privacy: const CallPrivacy(code: _code, isAlone: true));
+    expect(find.text(testL10n.voicePrivacyEncrypted), findsOneWidget);
+    expect(find.text(testL10n.voicePrivacyAlone), findsOneWidget);
+    await openPrivacy(tester);
+    expect(find.text(testL10n.voicePrivacyEncrypted), findsOneWidget);
+    expect(find.text(testL10n.voicePrivacyAloneHint), findsOneWidget);
+    expect(find.text(testL10n.voicePrivacyCode), findsNothing);
+    expect(find.text('67890'), findsNothing);
+    await releaseTestWidgetTree(tester);
+  });
+
   testWidgets('lists the screen shares with their codes', (
     WidgetTester tester,
   ) async {
@@ -290,6 +313,10 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byType(VoiceCallDetails)).width, 320);
+    final BuildContext card = tester.element(
+      find.byType(CallDetailsCard).first,
+    );
+    expect(cardRadius(tester), card.layout.radiusLg);
     await openPrivacy(tester);
     expect(find.text('67890'), findsOneWidget);
     await tester.tap(
@@ -321,6 +348,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(testL10n.voiceDetailsOpen), findsOneWidget);
     expect(find.text(testL10n.voiceStatsPacketLoss), findsOneWidget);
+    final BuildContext card = tester.element(
+      find.byType(CallDetailsCard).first,
+    );
+    expect(cardRadius(tester), card.layout.radiusXxl);
     await openPrivacy(tester);
     await tester.pumpAndSettle();
     expect(find.text('67890'), findsOneWidget);

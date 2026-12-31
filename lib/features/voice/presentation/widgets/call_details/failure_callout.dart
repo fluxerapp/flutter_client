@@ -1,5 +1,5 @@
-import 'package:fluxer_app/core/theme/fluxer_color_mix.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
@@ -30,7 +30,9 @@ class CallFailureCallout extends StatelessWidget {
         border: Border.all(
           color: fluxerCssColorMix(danger, Colors.transparent, _kBorder),
         ),
-        borderRadius: layout.radiusMd,
+        borderRadius: FluxerBottomSheet.isInSheet(context)
+            ? layout.radiusXl
+            : layout.radiusMd,
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

@@ -87,7 +87,6 @@ class _CodePanel extends StatelessWidget {
   static const int _kGroups = 9;
   static const double _kMinHeight = 96;
   static const double _kPadding = 12;
-  static const double _kRadius = 8;
   static const double _kCopyInset = 4;
 
   final String? code;
@@ -99,7 +98,9 @@ class _CodePanel extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: _kMinHeight),
       decoration: BoxDecoration(
         color: fluxerFormSurfaceBackground(context),
-        borderRadius: BorderRadius.circular(_kRadius),
+        borderRadius: FluxerBottomSheet.isInSheet(context)
+            ? context.layout.radiusXxl
+            : context.layout.radiusLg,
       ),
       child: Stack(
         alignment: Alignment.center,

@@ -1,5 +1,6 @@
 import 'package:fluxer_app/core/theme/fluxer_color_mix.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_tappable.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -42,11 +43,16 @@ class CallDetailsRow extends StatelessWidget {
       onTap: onTap,
       semanticLabel: <String>[label, ?detail].join(', '),
       excludeChildSemantics: true,
-      focusRingRadius: context.layout.radiusMd,
+      focusRingRadius: _radius(context),
       builder: (BuildContext context, Set<WidgetState> states) =>
           _content(context, hovered: states.contains(WidgetState.hovered)),
     );
   }
+
+  BorderRadius _radius(BuildContext context) =>
+      FluxerBottomSheet.isInSheet(context)
+      ? context.layout.radiusXl
+      : context.layout.radiusMd;
 
   Widget _content(BuildContext context, {required bool hovered}) {
     final colors = context.colors;
@@ -68,7 +74,7 @@ class CallDetailsRow extends StatelessWidget {
         color: hovered
             ? colors.backgroundModifierHover
             : colors.backgroundModifierHover.withValues(alpha: 0),
-        borderRadius: layout.radiusMd,
+        borderRadius: _radius(context),
       ),
       child: Row(
         spacing: layout.s2,
@@ -79,7 +85,9 @@ class CallDetailsRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: fluxerCssColorMix(color, Colors.transparent, fill),
-              borderRadius: layout.radiusMd,
+              borderRadius: FluxerBottomSheet.isInSheet(context)
+                  ? layout.radiusLg
+                  : layout.radiusMd,
             ),
             child: PhosphorIcon(icon, size: _kIconSize, color: color),
           ),

@@ -39374,6 +39374,18 @@ abstract class FluxerLocalizations {
   /// **'Setting up encryption'**
   String get voicePrivacySettingUp;
 
+  /// Shown under End-to-end encrypted while you are the only one in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'No one else is here yet'**
+  String get voicePrivacyAlone;
+
+  /// Shown in the Privacy view while you are alone in an encrypted call, where no privacy code exists yet.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the only one here. A privacy code shows up once someone else joins.'**
+  String get voicePrivacyAloneHint;
+
   /// Label above the code that people in a call compare to check that nobody listens in.
   ///
   /// In en, this message translates to:

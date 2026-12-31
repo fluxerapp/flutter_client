@@ -268,6 +268,34 @@ void main() {
     expect(status(), ConnectionStatus.connected);
   });
 
+  test('a call with nobody else in it counts as encrypted', () async {
+    open();
+    container
+      ..listen(callPrivacyProvider, (_, _) {})
+      ..listen(connectionDisplayProvider, (_, _) {});
+    await join();
+    CallPrivacy privacy() => container.read(callPrivacyProvider)!;
+    expect(privacy().isEncrypted, isFalse);
+    state('connected');
+    await pumpEventQueue();
+    expect(privacy().isAlone, isTrue);
+    expect(privacy().isEncrypted, isTrue);
+    expect(
+      container.read(connectionDisplayProvider)?.status,
+      ConnectionStatus.connected,
+    );
+    backend.emit('participant_joined', <String, Object?>{
+      'user_id': '10',
+      'session_id': 'phone',
+    });
+    expect(privacy().isAlone, isFalse);
+    expect(privacy().isEncrypted, isFalse);
+    backend.emit('encrypted', <String, Object?>{'code': '12345 67890'});
+    expect(privacy().isEncrypted, isTrue);
+    backend.emit('participant_left', <String, Object?>{'session_id': 'phone'});
+    expect(privacy().isAlone, isTrue);
+  });
+
   test('muting the sound of a share reaches the engine', () async {
     open();
     await join();

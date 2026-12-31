@@ -24,17 +24,18 @@ class CallDetailsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final layout = context.layout;
+    final bool inSheet = FluxerBottomSheet.isInSheet(context);
     return Container(
-      padding: EdgeInsets.symmetric(vertical: layout.s2),
+      padding: EdgeInsets.symmetric(vertical: inSheet ? layout.s3 : layout.s2),
       decoration: BoxDecoration(
-        color: FluxerBottomSheet.isInSheet(context)
+        color: inSheet
             ? FluxerBottomSheet.cardColorOf(context)
             : fluxerCssColorMix(
                 colors.backgroundModifierHover,
                 Colors.transparent,
                 _kFillWeight,
               ),
-        borderRadius: layout.radiusLg,
+        borderRadius: inSheet ? layout.radiusXxl : layout.radiusLg,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

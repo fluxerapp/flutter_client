@@ -26,8 +26,11 @@ class CallPrivacyTab extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: _kGap,
       children: <Widget>[
-        _StateLine(isEncrypted: privacy.code != null),
-        _CallCode(code: privacy.code),
+        _StateLine(isEncrypted: privacy.isEncrypted),
+        if (privacy.isAlone)
+          const _AloneHint()
+        else
+          _CallCode(code: privacy.code),
         if (privacy.streams.isNotEmpty || privacy.people.isNotEmpty)
           _Lists(privacy: privacy),
       ],
@@ -102,6 +105,24 @@ class _StateLine extends StatelessWidget {
   }
 }
 
+class _AloneHint extends StatelessWidget {
+  const _AloneHint();
+
+  @override
+  Widget build(BuildContext context) => Text(
+    FluxerLocalizations.of(context).voicePrivacyAloneHint,
+    style: _hintStyle(context),
+  );
+}
+
+TextStyle _hintStyle(BuildContext context) =>
+    context.textStyles.smallText.copyWith(
+      fontSize: 12,
+      height: 16 / 12,
+      fontWeight: FontWeight.w400,
+      color: context.colors.textSecondary,
+    );
+
 class _CallCode extends StatelessWidget {
   const _CallCode({required this.code});
 
@@ -113,12 +134,7 @@ class _CallCode extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final TextStyle small = context.textStyles.smallText.copyWith(
-      fontSize: 12,
-      height: 16 / 12,
-      fontWeight: FontWeight.w400,
-      color: context.colors.textSecondary,
-    );
+    final TextStyle small = _hintStyle(context);
     final String? code = this.code;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

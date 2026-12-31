@@ -100,6 +100,9 @@ class EngineCall extends ChangeNotifier {
 
   bool get everConnected => _everConnected;
 
+  bool get isAlone =>
+      _state == EngineConnectionState.connected && _remote.isEmpty;
+
   String? get privacyCode => _privacyCode;
 
   EngineCallQuality get quality => _quality;

@@ -175,6 +175,18 @@ void main() {
     expect(call.quality, const EngineCallQuality());
   });
 
+  test('knows when nobody else is in the call', () {
+    expect(call.isAlone, isFalse);
+    backend.emit('state', <String, Object?>{'state': 'connected'});
+    expect(call.isAlone, isTrue);
+    join('10', 'phone');
+    expect(call.isAlone, isFalse);
+    backend.emit('participant_left', <String, Object?>{'session_id': 'phone'});
+    expect(call.isAlone, isTrue);
+    backend.emit('state', <String, Object?>{'state': 'reconnecting'});
+    expect(call.isAlone, isFalse);
+  });
+
   test('keeps the keys people are verified with', () async {
     join('10', 'phone');
     expect(await call.verificationCode(call.remote['phone']!), isNull);

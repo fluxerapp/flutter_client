@@ -36,6 +36,7 @@ final Provider<CallPrivacy?> callPrivacyProvider =
       ]..sort((StreamPrivacy a, StreamPrivacy b) => _compare(engine, a, b));
       return CallPrivacy(
         code: engine.call.privacyCode,
+        isAlone: engine.call.isAlone,
         streams: streams,
         people: _people(engine, ref.watch(verifiedPeopleProvider)),
         onlyThisCall: ref.watch(unsavedIdentityProvider) == engine.connectionId,

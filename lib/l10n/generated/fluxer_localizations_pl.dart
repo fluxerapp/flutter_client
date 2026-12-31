@@ -25045,6 +25045,13 @@ class FluxerLocalizationsPl extends FluxerLocalizations {
   String get voicePrivacySettingUp => 'Setting up encryption';
 
   @override
+  String get voicePrivacyAlone => 'No one else is here yet';
+
+  @override
+  String get voicePrivacyAloneHint =>
+      'You\'re the only one here. A privacy code shows up once someone else joins.';
+
+  @override
   String get voicePrivacyCode => 'Privacy code';
 
   @override

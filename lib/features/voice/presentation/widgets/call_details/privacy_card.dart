@@ -18,7 +18,7 @@ class CallPrivacyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final bool isEncrypted = privacy.code != null;
+    final bool isEncrypted = privacy.isEncrypted;
     final int total = privacy.people.length;
     final int verified = privacy.people
         .where((PersonPrivacy person) => person.isVerified)
@@ -35,7 +35,9 @@ class CallPrivacyCard extends StatelessWidget {
           label: isEncrypted
               ? l10n.voicePrivacyEncrypted
               : l10n.voicePrivacySettingUp,
-          detail: showsPeople
+          detail: privacy.isAlone
+              ? l10n.voicePrivacyAlone
+              : showsPeople
               ? l10n.voiceDetailsVerified(verified, total)
               : null,
           tone: isEncrypted ? DetailsRowTone.good : DetailsRowTone.neutral,
