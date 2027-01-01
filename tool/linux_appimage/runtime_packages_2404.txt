@@ -3,6 +3,7 @@
 libgtk-3-0t64
 libsecret-1-0
 libpulse0
+libpipewire-0.3-0t64
 libasound2t64
 libwayland-server0
 libgstreamer1.0-0

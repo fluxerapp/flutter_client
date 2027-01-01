@@ -15,7 +15,7 @@ VERSION="${NAME#pipewire-}"
 IFS=. read -r MAJOR MINOR MICRO <<< "${VERSION}"
 
 has_headers() {
-  pkg-config --exists "libpipewire-0.3 >= ${VERSION}" "libspa-0.2 >= ${VERSION}"
+  pkg-config --atleast-version="${VERSION}" libpipewire-0.3
 }
 
 if has_headers; then
@@ -78,7 +78,8 @@ PC
 DESTINATION="/usr/local/lib/$(basename "${LIBDIR}")/pkgconfig"
 "${sudo[@]}" mkdir -p /usr/local/include "${DESTINATION}"
 "${sudo[@]}" cp -R "${INCLUDE}/." /usr/local/include/
-"${sudo[@]}" cp "${PKGCONFIG}"/*.pc "${DESTINATION}/"
+"${sudo[@]}" cp "${PKGCONFIG}/libspa-0.2.pc" "${DESTINATION}/"
+"${sudo[@]}" cp "${PKGCONFIG}/libpipewire-0.3.pc" "${DESTINATION}/"
 
 has_headers || fail "pkg-config does not find the PipeWire ${VERSION} headers in ${DESTINATION}."
 echo "Installed PipeWire ${VERSION} headers in /usr/local."

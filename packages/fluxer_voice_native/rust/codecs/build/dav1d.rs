@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 use super::Target;
 
 const VERSION: &str = "dav1d-1.5.4";
+const CLANG_ATOMICS: &str = "#if defined(__clang__) && __has_include_next(<stdatomic.h>)";
 const ARM_ASSEMBLY: [&str; 11] = [
     "itx",
     "looprestoration_common",
@@ -40,6 +41,17 @@ pub fn build(target: &Target) {
     let msvc = include.join("compat/msvc");
     let mut includes = vec![generated.as_path(), source.as_path(), include.as_path()];
     if target.msvc {
+        let atomics = msvc.join("stdatomic.h");
+        let content = fs::read_to_string(&atomics).expect("the dav1d atomics header");
+        assert!(
+            content.contains(CLANG_ATOMICS),
+            "the dav1d atomics header changed"
+        );
+        fs::write(
+            &atomics,
+            content.replace(CLANG_ATOMICS, "#if defined(__clang__)"),
+        )
+        .expect("the dav1d atomics header");
         includes.push(&msvc);
     }
     let compiler = || {
