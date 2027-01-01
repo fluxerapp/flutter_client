@@ -69,7 +69,6 @@ import 'package:fluxer_app/features/voice/services/system_pip_coordinator.dart';
 import 'package:fluxer_app/features/voice/services/wakelock_coordinator.dart';
 import 'package:fluxer_app/features/voice/tts/fluxer_tts_provider.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
-import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_dart/export.dart';
 import 'package:riverpod/riverpod.dart' show ProviderSubscription;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -468,7 +467,6 @@ class AppStartup extends _$AppStartup {
     final database = ref.read(fluxerDatabaseProvider);
     final authRepository = ref.read(authRepositoryProvider);
     unawaited(EmojiRegistry.preload());
-    unawaited(FluxerHaptics.warmSend());
     unawaited(ref.read(wellKnownProvider.future));
     final Future<void> restoreIdentifyGuildId = restoreIdentifyInitialGuildId(
       ref.read(identifyInitialGuildIdProvider.notifier),

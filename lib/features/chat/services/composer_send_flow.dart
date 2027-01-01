@@ -47,7 +47,6 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 import 'package:fluxer_app/shared/utils/emoji/emoji_registry.dart';
-import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 import 'package:fluxer_dart/constants.dart';
 
 class ComposerSendFlow {
@@ -173,7 +172,6 @@ class ComposerSendFlow {
       chatViewModelProvider.select((s) => s.editingMessage != null),
     );
     if (isEditing) {
-      FluxerHaptics.send();
       _ctx.resetComposerInputAfterSend();
       unawaited(vm.sendMessage(text: wireText.trim()));
       return;
@@ -219,7 +217,6 @@ class ComposerSendFlow {
 
     if (composerCommandDispatchKind(command) ==
         ComposerCommandDispatch.executed) {
-      FluxerHaptics.send();
       _ctx.insert.clearSlashSession();
       _ctx.controller.clear();
       vm.updateMessageText('');
@@ -283,7 +280,6 @@ class ComposerSendFlow {
           );
       return;
     }
-    FluxerHaptics.send();
     final bool proceed = await _confirmMentionsIfNeeded(channelId, baseContent);
     if (!proceed) {
       return;
