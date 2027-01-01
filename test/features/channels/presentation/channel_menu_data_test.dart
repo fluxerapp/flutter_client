@@ -116,7 +116,6 @@ void main() {
                 hasAgreedToMatureContent: false,
                 isMuted: false,
                 developerMode: false,
-                voiceChannelJoinRequiresDoubleClick: false,
                 tabsShown: tabsShown,
               ),
               l10n: l10n,
@@ -149,7 +148,6 @@ void main() {
         developerMode: false,
         matureAccess: MatureAccess.allowed,
         hasAgreedToMatureContent: false,
-        voiceChannelJoinRequiresDoubleClick: false,
       );
       expect(state.showMarkAsRead, isFalse);
     });
@@ -169,7 +167,6 @@ void main() {
           developerMode: false,
           matureAccess: MatureAccess.allowed,
           hasAgreedToMatureContent: false,
-          voiceChannelJoinRequiresDoubleClick: false,
         );
         expect(state.showEditChannel, isTrue);
         expect(state.showDuplicateChannel, isFalse);
@@ -190,7 +187,6 @@ void main() {
         developerMode: false,
         matureAccess: MatureAccess.allowed,
         hasAgreedToMatureContent: false,
-        voiceChannelJoinRequiresDoubleClick: false,
       );
       final ChannelMenuState manager = stateFor(PermissionBits.manageChannels);
       expect(manager.showMoveToCategory, isTrue);
@@ -238,29 +234,51 @@ void main() {
         developerMode: false,
         matureAccess: MatureAccess.minor,
         hasAgreedToMatureContent: false,
-        voiceChannelJoinRequiresDoubleClick: false,
       );
       expect(state.showEditChannel, isFalse);
       expect(state.showDuplicateChannel, isFalse);
       expect(state.showDeleteChannel, isTrue);
     });
 
-    test('hides open chat when voice join requires double click', () {
-      final ChannelMenuState state = resolveChannelMenuState(
-        channel: voiceChannel,
-        guild: guild,
-        parentCategory: null,
-        permissionBits: PermissionBits.viewChannel,
-        hasUnread: false,
-        showFavorites: false,
-        isFavorite: false,
-        isMuted: false,
-        developerMode: false,
-        matureAccess: MatureAccess.allowed,
-        hasAgreedToMatureContent: false,
-        voiceChannelJoinRequiresDoubleClick: true,
-      );
-      expect(state.showOpenChat, isFalse);
+    test('offers open chat first on voice and stage channels only', () {
+      List<ChannelMenuAction> actionsFor(ChannelType type) =>
+          _flattenChannelMenuActions(
+            buildChannelMenuGroups(
+              l10n: l10n,
+              state: resolveChannelMenuState(
+                channel: Channel(
+                  id: 'channel-1',
+                  guildId: guild.id,
+                  name: 'channel',
+                  type: type,
+                ),
+                guild: guild,
+                parentCategory: null,
+                permissionBits: PermissionBits.viewChannel,
+                hasUnread: true,
+                showFavorites: true,
+                isFavorite: false,
+                isMuted: false,
+                developerMode: false,
+                matureAccess: MatureAccess.allowed,
+                hasAgreedToMatureContent: false,
+              ),
+            ),
+          );
+
+      for (final ChannelType type in <ChannelType>[
+        ChannelType.guildVoice,
+        ChannelType.guildStageVoice,
+      ]) {
+        expect(actionsFor(type).first, ChannelMenuAction.openChat);
+      }
+      for (final ChannelType type in <ChannelType>[
+        ChannelType.guildText,
+        ChannelType.guildLink,
+        ChannelType.guildForum,
+      ]) {
+        expect(actionsFor(type), isNot(contains(ChannelMenuAction.openChat)));
+      }
     });
   });
 
@@ -284,7 +302,6 @@ void main() {
         developerMode: true,
         matureAccess: MatureAccess.allowed,
         hasAgreedToMatureContent: true,
-        voiceChannelJoinRequiresDoubleClick: false,
       );
     }
 
@@ -312,7 +329,6 @@ void main() {
         developerMode: false,
         matureAccess: MatureAccess.allowed,
         hasAgreedToMatureContent: false,
-        voiceChannelJoinRequiresDoubleClick: false,
       );
       final List<ChannelMenuGroup> groups = buildChannelMenuGroups(
         l10n: l10n,
@@ -344,7 +360,6 @@ void main() {
         developerMode: false,
         matureAccess: MatureAccess.allowed,
         hasAgreedToMatureContent: false,
-        voiceChannelJoinRequiresDoubleClick: false,
       );
       final List<ChannelMenuGroup> groups = buildChannelMenuGroups(
         l10n: l10n,
@@ -392,7 +407,6 @@ void main() {
         developerMode: true,
         matureAccess: MatureAccess.allowed,
         hasAgreedToMatureContent: false,
-        voiceChannelJoinRequiresDoubleClick: false,
       );
       final List<ChannelMenuGroup> withoutGroups = buildChannelMenuGroups(
         l10n: l10n,
@@ -414,7 +428,6 @@ void main() {
         developerMode: true,
         matureAccess: MatureAccess.allowed,
         hasAgreedToMatureContent: true,
-        voiceChannelJoinRequiresDoubleClick: false,
       );
       final List<ChannelMenuGroup> withGroups = buildChannelMenuGroups(
         l10n: l10n,
@@ -440,7 +453,6 @@ void main() {
           developerMode: false,
           matureAccess: MatureAccess.allowed,
           hasAgreedToMatureContent: false,
-          voiceChannelJoinRequiresDoubleClick: false,
         );
         return <ChannelMenuEntry>[
           for (final ChannelMenuGroup group in buildChannelMenuGroups(
@@ -489,7 +501,6 @@ void main() {
           developerMode: false,
           matureAccess: MatureAccess.allowed,
           hasAgreedToMatureContent: false,
-          voiceChannelJoinRequiresDoubleClick: false,
         );
         final List<ChannelMenuAction> actions = _flattenChannelMenuActions(
           buildChannelMenuGroups(l10n: l10n, state: state),

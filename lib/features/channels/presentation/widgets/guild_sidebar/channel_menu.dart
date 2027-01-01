@@ -75,11 +75,6 @@ mixin _ChannelMenuActions {
       developerMode: developerMode,
       matureAccess: matureAccess,
       hasAgreedToMatureContent: hasAgreedToMatureContent,
-      voiceChannelJoinRequiresDoubleClick: ref.read(
-        advancedPreferencesProvider.select(
-          (state) => state.voiceChannelJoinRequiresDoubleClick,
-        ),
-      ),
       mutedHint: mutedHint,
       vanityUrlCode: guild.vanityUrlCode,
       canFollow: canOfferAnnouncementFollow(
@@ -203,7 +198,7 @@ mixin _ChannelMenuActions {
         );
       case ChannelMenuAction.openChat:
         close();
-        unawaited(_openVoiceChannelChat(menuContext, ref));
+        unawaited(_openVoiceChannelChat(hostContext, ref));
       case ChannelMenuAction.startP2pCall:
         close();
         unawaited(_startP2pCall(hostContext, ref));
@@ -347,6 +342,17 @@ mixin _ChannelMenuActions {
     WidgetRef ref,
   ) async {
     if (isMobileLayout(context)) {
+      final bool canProceed = await promptForChannelGateIfNeeded(
+        context: context,
+        container: ref.container,
+        channelId: channel.id,
+        guildId: guildId,
+        channelType: channel.type,
+        channel: channel,
+      );
+      if (!context.mounted || !canProceed) {
+        return;
+      }
       await showVoiceChannelChatSheet(
         context,
         channelId: channel.id,

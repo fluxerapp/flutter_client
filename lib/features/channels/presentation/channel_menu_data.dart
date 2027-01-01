@@ -135,7 +135,6 @@ ChannelMenuState resolveChannelMenuState({
   required bool developerMode,
   required MatureAccess matureAccess,
   required bool hasAgreedToMatureContent,
-  required bool voiceChannelJoinRequiresDoubleClick,
   String? vanityUrlCode,
   String? mutedHint,
   bool canFollow = false,
@@ -178,8 +177,6 @@ ChannelMenuState resolveChannelMenuState({
         guildId: channel.guildId,
         vanityUrlCode: vanityUrlCode,
       );
-  final bool showOpenChat =
-      isVoiceChannel && !voiceChannelJoinRequiresDoubleClick;
   final bool canOpenLink = isLinkChannel && (channel.url?.isNotEmpty ?? false);
   final bool showMute = isTextChannel || isVoiceChannel || isThreadOnlyChannel;
   return ChannelMenuState(
@@ -187,7 +184,7 @@ ChannelMenuState resolveChannelMenuState({
     isVoiceChannel: isVoiceChannel,
     isLinkChannel: isLinkChannel,
     isThreadOnlyChannel: isThreadOnlyChannel,
-    showOpenChat: showOpenChat,
+    showOpenChat: isVoiceChannel,
     showStartP2pCall:
         isVoiceChannel &&
         canOfferP2pCall &&

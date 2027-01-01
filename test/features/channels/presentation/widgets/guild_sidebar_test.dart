@@ -51,10 +51,13 @@ import 'package:fluxer_app/features/guilds/providers/self_assignable_roles_provi
 import 'package:fluxer_app/features/mature_content/domain/mature_content_types.dart';
 import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
 import 'package:fluxer_app/features/mature_content/providers/sensitive_content_provider.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/appearance_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_sheet_motion.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/channel_chat_surface.dart';
+import 'package:fluxer_app/features/voice/providers/chat_panel_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/material_ui.dart' hide SensitiveContent;
@@ -707,8 +710,85 @@ void main() {
       await tester.longPress(find.text('voice-room'));
       await _pumpSidebar(tester);
 
-      expect(find.text('Open chat'), findsOneWidget);
-      expect(find.text('Delete my messages'), findsOneWidget);
+      expect(find.text(testL10n.channelMenuOpenChat), findsOneWidget);
+      expect(
+        find.text(testL10n.channelMenuDeleteMyMessagesConfirm),
+        findsOneWidget,
+      );
+      await releaseTestWidgetTree(tester);
+    });
+
+    testWidgets('right-clicking a voice channel opens its chat when joining '
+        'needs a double click', (tester) async {
+      _setWideSurface(tester);
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            ..._buildOverrides(
+              channelListState: _mixedChannelState(),
+              unread: const {'c1': UnreadState(), 'voice-1': UnreadState()},
+            ),
+            inputModalityOverride(touch: false),
+            advancedPreferencesProvider.overrideWith(
+              _DoubleClickVoiceJoinPreferences.new,
+            ),
+          ],
+        ),
+      );
+      await _pumpSidebar(tester);
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(GuildSidebar)),
+      );
+
+      await tester.tap(
+        find.text('voice-room'),
+        buttons: kSecondaryMouseButton,
+        kind: PointerDeviceKind.mouse,
+      );
+      await _pumpSidebar(tester);
+      await tester.tap(find.text(testL10n.channelMenuOpenChat));
+      await _pumpSidebar(tester);
+
+      expect(container.read(voiceChatPanelOpenProvider('voice-1')), isTrue);
+      expect(container.read(voiceSessionProvider).isInVoice, isFalse);
+      await releaseTestWidgetTree(tester);
+    });
+
+    testWidgets('open chat on a mature voice channel asks for consent first', (
+      tester,
+    ) async {
+      _setMobileSurface(tester);
+      await tester.pumpWidget(
+        _buildTestApp(
+          overrides: [
+            ..._buildOverrides(
+              channelListState: _matureVoiceChannelState(),
+              unread: const {'voice-1': UnreadState()},
+            ),
+            matureGateContextProvider('voice-1').overrideWith(
+              (ref) => const ResolvedMatureGateContext(
+                channelId: 'voice-1',
+                categoryId: 'cat1',
+                guildId: _guildId,
+                effectiveMatureContent: true,
+                effectiveWarningLevel: 0,
+                effectiveWarningText: null,
+                scope: MatureContentAgreementScope.channel,
+                scopeId: 'voice-1',
+              ),
+            ),
+          ],
+        ),
+      );
+      await _pumpSidebar(tester);
+
+      await tester.longPress(find.text('mature-voice'));
+      await _pumpSidebar(tester);
+      await tester.tap(find.text(testL10n.channelMenuOpenChat));
+      await _pumpSidebar(tester);
+
+      expect(find.text(testL10n.matureChannelTitle), findsOneWidget);
+      expect(find.byType(VoiceChannelChatSurface), findsNothing);
       await releaseTestWidgetTree(tester);
     });
 
@@ -2491,6 +2571,29 @@ ChannelListState _voiceChannelState() => const ChannelListState(
   hasReceivedInitialChannelList: true,
 );
 
+ChannelListState _matureVoiceChannelState() => const ChannelListState(
+  guild: Guild(id: _guildId, name: 'Test Guild'),
+  categories: [
+    ChannelCategory(
+      id: 'cat1',
+      name: 'Voice',
+      channels: [
+        Channel(
+          id: 'voice-1',
+          guildId: _guildId,
+          name: 'mature-voice',
+          type: ChannelType.guildVoice,
+          parentId: 'cat1',
+          nsfw: true,
+          nsfwOverride: true,
+        ),
+      ],
+    ),
+  ],
+  selectedChannelId: null,
+  hasReceivedInitialChannelList: true,
+);
+
 ChannelListState _stageChannelState() => const ChannelListState(
   guild: Guild(id: _guildId, name: 'Test Guild'),
   categories: [
@@ -2750,6 +2853,12 @@ class _FakeUserSettings extends UserSettingsViewModel {
     developerMode: developerMode,
     trustedDomains: const [],
   );
+}
+
+class _DoubleClickVoiceJoinPreferences extends AdvancedPreferences {
+  @override
+  AdvancedPreferencesState build() =>
+      const AdvancedPreferencesState(voiceChannelJoinRequiresDoubleClick: true);
 }
 
 class _FakeSensitiveContent extends SensitiveContent {
