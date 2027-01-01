@@ -8,6 +8,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.telecom.CallAudioState
 import android.telecom.Connection
+import android.telecom.DisconnectCause
 import com.hiennv.flutter_callkit_incoming.CallkitConnection
 import com.hiennv.flutter_callkit_incoming.getDataActiveCalls
 
@@ -352,6 +353,38 @@ internal fun safeCommunicationDeviceId(audioManager: AudioManager): Int? {
         audioManager.communicationDevice?.id
     } catch (_: RuntimeException) {
         null
+    }
+}
+
+internal fun communicationDeviceRoute(audioManager: AudioManager): VoiceOutputRoute? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+        @Suppress("DEPRECATION")
+        return if (audioManager.isSpeakerphoneOn) VoiceOutputRoute.Speaker else null
+    }
+    return try {
+        audioManager.communicationDevice?.let { voiceOutputDeviceKind(it.type)?.route }
+    } catch (_: RuntimeException) {
+        null
+    }
+}
+
+internal fun isSpeakerStuckOnEarpiece(
+    telecomRoute: VoiceOutputRoute?,
+    deviceRoute: VoiceOutputRoute?,
+): Boolean {
+    if (telecomRoute == VoiceOutputRoute.Bluetooth || telecomRoute == VoiceOutputRoute.Headset) {
+        return false
+    }
+    return (deviceRoute ?: telecomRoute) == VoiceOutputRoute.Earpiece
+}
+
+internal fun leaveTelecomCall(connection: CallkitConnection) {
+    try {
+        connection.setDisconnected(DisconnectCause(DisconnectCause.OTHER))
+        connection.destroy()
+    } catch (_: RuntimeException) {
+    } finally {
+        CallkitConnection.unregister(connection.callId)
     }
 }
 

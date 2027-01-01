@@ -39,6 +39,10 @@ private const val TELECOM_WATCH_MS = 1_000L
 private const val AUTO_BLUETOOTH_MAX_COUNT = 3
 private const val AUTO_BLUETOOTH_WINDOW_MS = 60_000L
 private const val TELECOM_ROUTE_GRACE_MS = 3_000L
+private const val SPEAKER_SETTLE_MS = 1_500L
+private const val SPEAKER_STABLE_MS = 10_000L
+private const val SPEAKER_MAX_RETRIES = 2
+private const val SPEAKER_MAX_RETRIES_AFTER_FAILURE = 1
 private const val EXTERNAL_CALL_POLL_MS = 1_000L
 private const val EXTERNAL_CALL_SETTLE_MS = 500L
 private const val EXTERNAL_CALL_AFTER_TELECOM_MS = 3_000L
@@ -74,6 +78,7 @@ internal class VoiceAudioSession(
     private val wifiLock: VoiceWifiLock = SystemVoiceWifiLock(context),
     private val telecomRequest: (CallkitConnection, VoiceOutputRoute, String?, Boolean) -> Unit =
         ::applyTelecomCallRoute,
+    private val leaveTelecom: (CallkitConnection) -> Unit = ::leaveTelecomCall,
     private val reportHangUp: (String) -> Unit = TelecomCallReporter(context)::hungUp,
     private val reportHoldOver: (String) -> Unit = TelecomCallReporter(context)::holdOver,
 ) {
@@ -138,6 +143,9 @@ internal class VoiceAudioSession(
     private var autoBluetoothGaveUp = false
     private var telecomRoute: VoiceOutputRoute? = null
     private var telecomBluetoothRequestedAt = Long.MIN_VALUE / 2
+    private var speakerAskedAt = LONG_AGO
+    private var speakerRetries = 0
+    private var telecomSpeakerFailed = false
     private var api31: Api31Listeners? = null
     private var recordingListener: RecordingListener? = null
 
@@ -227,6 +235,7 @@ internal class VoiceAudioSession(
         if (changed) {
             limiter.reset()
             resetAutoBluetooth()
+            speakerRetries = 0
         }
         applyRoute("preferred", telecomForce = changed)
     }
@@ -240,6 +249,7 @@ internal class VoiceAudioSession(
 
     fun onTelecomActivated() {
         telecomChangedAt = clock()
+        speakerAskedAt = clock()
         refreshRoute("telecomActive")
     }
 
@@ -319,6 +329,7 @@ internal class VoiceAudioSession(
             " recordingInput=${recordingInputType ?: "none"}" +
             " inputMismatch=${inputMismatch()}" +
             " autoBluetooth=wanted:${automaticBluetoothWanted()}/gaveUp:$autoBluetoothGaveUp" +
+            " speakerRetries=$speakerRetries/failed:$telecomSpeakerFailed" +
             " sco=requested:$scoRequested/connected:$scoConnected/failed:$bluetoothFailed" +
             " devices=$devices" +
             " proximity=${proximity.isHeld}" +
@@ -610,6 +621,7 @@ internal class VoiceAudioSession(
         if (handingOff) {
             telecomOwnsRoute = true
             telecomChangedAt = clock()
+            speakerRetries = 0
             cancelReasserts()
             releaseLegacySco()
             safeClearCommunicationDevice(audioManager)
@@ -657,6 +669,9 @@ internal class VoiceAudioSession(
                     return
                 }
                 checkTelecomRoute()
+                if (recoverStuckSpeaker()) {
+                    return
+                }
                 handler.postDelayed(this, TELECOM_WATCH_MS)
             }
         }
@@ -678,6 +693,42 @@ internal class VoiceAudioSession(
             updateProximity()
             emitState("routeChanged")
         }
+    }
+
+    private fun recoverStuckSpeaker(): Boolean {
+        val calls = telecomConnections()
+        val sinceAsked = clock() - speakerAskedAt
+        if (!isSpeakerStuck(calls)) {
+            if (sinceAsked >= SPEAKER_STABLE_MS) {
+                speakerRetries = 0
+            }
+            return false
+        }
+        if (sinceAsked < SPEAKER_SETTLE_MS) {
+            return false
+        }
+        val maxRetries = if (telecomSpeakerFailed) SPEAKER_MAX_RETRIES_AFTER_FAILURE else SPEAKER_MAX_RETRIES
+        if (speakerRetries < maxRetries) {
+            speakerRetries++
+            log("telecom speaker stuck retry=$speakerRetries")
+            requestTelecomRoute(calls, VoiceOutputRoute.Earpiece, null, force = true)
+            requestTelecomRoute(calls, VoiceOutputRoute.Speaker, null, force = true)
+            return false
+        }
+        telecomSpeakerFailed = true
+        log("telecom speaker stuck, leaving telecom")
+        calls.forEach(leaveTelecom)
+        return reclaimIfTelecomEnded()
+    }
+
+    private fun isSpeakerStuck(calls: List<CallkitConnection>): Boolean {
+        return desiredExplicit &&
+            desiredRoute == VoiceOutputRoute.Speaker &&
+            calls.isNotEmpty() &&
+            calls.all { it.state == Connection.STATE_ACTIVE } &&
+            !externalCall &&
+            !isNearOtherCall() &&
+            isSpeakerStuckOnEarpiece(telecomActualRoute(calls), communicationDeviceRoute(audioManager))
     }
 
     private fun pushTelecomBackToBluetooth(calls: List<CallkitConnection>, reason: String) {
@@ -708,6 +759,9 @@ internal class VoiceAudioSession(
         telecomChangedAt = clock()
         if (route == VoiceOutputRoute.Bluetooth) {
             telecomBluetoothRequestedAt = clock()
+        }
+        if (route == VoiceOutputRoute.Speaker && force) {
+            speakerAskedAt = clock()
         }
         for (connection in calls) {
             telecomRequest(connection, route, bluetoothAddress, force)

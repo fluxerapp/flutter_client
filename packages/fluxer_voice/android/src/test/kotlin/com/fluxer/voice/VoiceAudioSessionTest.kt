@@ -69,6 +69,7 @@ class VoiceAudioSessionTest {
     private var calls: List<CallkitConnection> = emptyList()
     private val events = mutableListOf<NativeVoiceSessionState>()
     private val telecomRequests = mutableListOf<Pair<String, VoiceOutputRoute>>()
+    private val leftCalls = mutableListOf<String>()
     private val hangUps = mutableListOf<String>()
     private val endedHolds = mutableListOf<String>()
 
@@ -91,6 +92,11 @@ class VoiceAudioSessionTest {
             keepalive = keepalive,
             wifiLock = wifiLock,
             telecomRequest = { connection, route, _, _ -> telecomRequests.add(connection.callId to route) },
+            leaveTelecom = { connection ->
+                leftCalls.add(connection.callId)
+                leaveTelecomCall(connection)
+                calls = calls - connection
+            },
             reportHangUp = { hangUps.add(it) },
             reportHoldOver = { endedHolds.add(it) },
         )
@@ -722,6 +728,146 @@ class VoiceAudioSessionTest {
         calls = listOf(connection)
         session.refreshRoute("telecomActive")
         return connection
+    }
+
+    private fun speakerCallOnTelecom(telecomRoute: Int, device: AudioDeviceInfo?): CallkitConnection {
+        activate(VoiceOutputRoute.Speaker)
+        val connection = CallkitConnection(context, "live", Bundle())
+        connection.setActive()
+        setTelecomRoute(connection, telecomRoute)
+        calls = listOf(connection)
+        session.onTelecomActivated()
+        device?.let(audioManager::setCommunicationDevice)
+        telecomRequests.clear()
+        return connection
+    }
+
+    @Test
+    fun speakerThatTelecomOnlyClaimsIsRequestedAgainThroughTheEarpiece() {
+        speakerCallOnTelecom(CallAudioState.ROUTE_SPEAKER, earpiece)
+
+        idle(2_500)
+
+        assertEquals(
+            listOf("live" to VoiceOutputRoute.Earpiece, "live" to VoiceOutputRoute.Speaker),
+            telecomRequests,
+        )
+        assertTrue(leftCalls.isEmpty())
+    }
+
+    @Test
+    fun speakerIsTakenBackFromTelecomWhenItNeverMoves() {
+        speakerCallOnTelecom(CallAudioState.ROUTE_EARPIECE, earpiece)
+
+        idle(10_000)
+
+        assertEquals(4, telecomRequests.size)
+        assertEquals(listOf("live"), leftCalls)
+        assertNull(CallkitConnection.find("live"))
+        assertEquals(speaker.id, audioManager.communicationDevice?.id)
+        assertEquals(AudioManager.MODE_IN_COMMUNICATION, audioManager.mode)
+        assertTrue(hangUps.isEmpty())
+        assertTrue(session.diagnostics(), session.diagnostics().contains("telecomOwnsRoute=false"))
+    }
+
+    @Test
+    fun laterCallsRetryOnlyOnceAfterTelecomFailedToMoveToTheSpeaker() {
+        speakerCallOnTelecom(CallAudioState.ROUTE_EARPIECE, earpiece)
+        idle(10_000)
+        session.release("call")
+        leftCalls.clear()
+
+        speakerCallOnTelecom(CallAudioState.ROUTE_EARPIECE, earpiece)
+        idle(5_000)
+
+        assertEquals(2, telecomRequests.size)
+        assertEquals(listOf("live"), leftCalls)
+        assertEquals(speaker.id, audioManager.communicationDevice?.id)
+    }
+
+    @Test
+    fun shortSpeakerLossesInALongCallNeverTakeItFromTelecom() {
+        speakerCallOnTelecom(CallAudioState.ROUTE_SPEAKER, speaker)
+        idle(12_000)
+
+        repeat(5) {
+            audioManager.setCommunicationDevice(earpiece)
+            idle(1_500)
+            audioManager.setCommunicationDevice(speaker)
+            idle(12_000)
+        }
+
+        assertEquals(10, telecomRequests.size)
+        assertTrue(leftCalls.isEmpty())
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.R])
+    @Suppress("DEPRECATION")
+    fun legacySpeakerIsTakenBackFromTelecomWhenItNeverMoves() {
+        speakerCallOnTelecom(CallAudioState.ROUTE_EARPIECE, null)
+        audioManager.isSpeakerphoneOn = false
+
+        idle(10_000)
+
+        assertEquals(listOf("live"), leftCalls)
+        assertTrue(audioManager.isSpeakerphoneOn)
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.R])
+    @Suppress("DEPRECATION")
+    fun legacySpeakerThatIsOnStaysWithTelecom() {
+        speakerCallOnTelecom(CallAudioState.ROUTE_EARPIECE, null)
+        audioManager.isSpeakerphoneOn = true
+
+        idle(10_000)
+
+        assertTrue(telecomRequests.isEmpty())
+        assertTrue(leftCalls.isEmpty())
+    }
+
+    @Test
+    fun workingSpeakerStaysWithTelecom() {
+        speakerCallOnTelecom(CallAudioState.ROUTE_SPEAKER, speaker)
+
+        idle(10_000)
+
+        assertTrue(telecomRequests.isEmpty())
+        assertTrue(leftCalls.isEmpty())
+    }
+
+    @Test
+    fun headsetPickedInTheSystemIsNotTreatedAsAStuckSpeaker() {
+        speakerCallOnTelecom(CallAudioState.ROUTE_BLUETOOTH, earpiece)
+
+        idle(10_000)
+
+        assertTrue(telecomRequests.isEmpty())
+        assertTrue(leftCalls.isEmpty())
+    }
+
+    @Test
+    fun chosenEarpieceStaysWithTelecom() {
+        val connection = speakerCallOnTelecom(CallAudioState.ROUTE_EARPIECE, earpiece)
+        session.setPreferredRoute(VoiceOutputRoute.Earpiece, null, true)
+        telecomRequests.clear()
+
+        idle(10_000)
+
+        assertTrue(telecomRequests.isEmpty())
+        assertTrue(leftCalls.isEmpty())
+        assertEquals(connection, CallkitConnection.find("live"))
+    }
+
+    @Test
+    fun heldCallIsNotTakenFromTelecom() {
+        speakerCallOnTelecom(CallAudioState.ROUTE_EARPIECE, earpiece).setOnHold()
+
+        idle(10_000)
+
+        assertTrue(telecomRequests.isEmpty())
+        assertTrue(leftCalls.isEmpty())
     }
 
     private fun setMode(mode: Int) {
