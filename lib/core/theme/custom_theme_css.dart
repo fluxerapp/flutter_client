@@ -13,6 +13,21 @@ final RegExp _cssScopeBlockPattern = RegExp(
   caseSensitive: false,
 );
 
+const List<String> _kOpaquePanelProperties = <String>[
+  'backgroundSecondary',
+  'backgroundSecondaryAlt',
+  'backgroundSecondaryLighter',
+  'backgroundFloating',
+  'backgroundHeaderPrimary',
+  'backgroundChannelHeader',
+  'chatBackground',
+  'chatInputBackground',
+  'serverSidebarBackground',
+  'channelSidebarBackground',
+  'memberListBackground',
+  'userPanelBackground',
+];
+
 String? normalizeCustomThemeCss(String? css) {
   if (css == null) {
     return null;
@@ -122,7 +137,30 @@ FluxerColorTheme applyCustomThemeCss(
     explicitProperties.add(propertyName);
   }
   propagateLinkedThemeProperties(propertyOverrides, explicitProperties);
+  _flattenOpaqueSurfaces(propertyOverrides, base);
   return base.applyPropertyOverrides(propertyOverrides);
+}
+
+void _flattenOpaqueSurfaces(
+  Map<String, Color> overrides,
+  FluxerColorTheme base,
+) {
+  void flatten(String property, Color backdrop) {
+    final Color? color = overrides[property];
+    if (color != null) {
+      overrides[property] = Color.alphaBlend(color, backdrop);
+    }
+  }
+
+  flatten('backgroundPrimary', base.backgroundPrimary);
+  final Color page = overrides['backgroundPrimary'] ?? base.backgroundPrimary;
+  for (final String property in _kOpaquePanelProperties) {
+    flatten(property, page);
+  }
+  flatten(
+    'backgroundTextarea',
+    overrides['chatBackground'] ?? base.chatBackground,
+  );
 }
 
 String _scopeKeyForSelector(String selector) {

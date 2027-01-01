@@ -33,6 +33,11 @@ Color fluxerFormSurfaceBackground(BuildContext context) {
       : colors.backgroundPrimary;
 }
 
+Color fluxerFloatingSurfaceBackground(BuildContext context) => Color.alphaBlend(
+  fluxerFormSurfaceBackground(context),
+  context.colors.backgroundSecondary,
+);
+
 Color fluxerDesktopHoverOver(BuildContext context, Color surface) =>
     Color.alphaBlend(context.colors.backgroundModifierHover, surface);
 
@@ -42,7 +47,7 @@ BoxDecoration fluxerDesktopFloatingDecoration(
   List<BoxShadow>? shadows,
 }) {
   return BoxDecoration(
-    color: fluxerFormSurfaceBackground(context),
+    color: fluxerFloatingSurfaceBackground(context),
     borderRadius: BorderRadius.circular(radius),
     border: Border.all(color: context.colors.backgroundModifierAccent),
     boxShadow: shadows ?? fluxerDesktopPanelShadow(context),

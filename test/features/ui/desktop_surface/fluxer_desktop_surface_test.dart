@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/theme/custom_theme_css.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
@@ -79,6 +80,55 @@ ModalRoute<dynamic> _routeOf(WidgetTester tester, String text) =>
 void main() {
   const Size phone = Size(390, 844);
   const Size tablet = Size(1366, 1024);
+
+  group('fluxerFloatingSurfaceBackground', () {
+    Future<BuildContext> pump(WidgetTester tester, {String? css}) async {
+      final colorTheme = applyCustomThemeCss(
+        buildDarkColorTheme(),
+        css: css,
+        saturationFactor: 1,
+      );
+      late BuildContext captured;
+      await tester.pumpWidget(
+        Theme(
+          data: buildFluxerTheme(
+            colorTheme: colorTheme,
+            textTheme: FluxerTextTheme.fromColors(colorTheme),
+            layoutTheme: FluxerLayoutTheme.scaled(),
+          ),
+          child: Builder(
+            builder: (BuildContext context) {
+              captured = context;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      return captured;
+    }
+
+    testWidgets('matches the form surface for opaque themes', (tester) async {
+      final BuildContext context = await pump(tester);
+      expect(
+        fluxerFloatingSurfaceBackground(context),
+        fluxerFormSurfaceBackground(context),
+      );
+    });
+
+    testWidgets('stays solid when the theme color is translucent', (
+      tester,
+    ) async {
+      final BuildContext context = await pump(
+        tester,
+        css: ':root { --background-tertiary: rgba(255, 255, 255, 0.08); }',
+      );
+      expect(fluxerFormSurfaceBackground(context), const Color(0x14FFFFFF));
+      final Color surface = fluxerFloatingSurfaceBackground(context);
+      expect(surface.a, 1);
+      expect(surface.computeLuminance(), lessThan(0.1));
+      expect(fluxerDesktopFloatingDecoration(context).color, surface);
+    });
+  });
 
   group('usesDesktopPointerUi', () {
     Future<bool> resolve(

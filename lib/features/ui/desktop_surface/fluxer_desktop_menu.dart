@@ -67,7 +67,7 @@ class FluxerDesktopMenuPanel extends StatelessWidget {
           boxShadow: fluxerDesktopPanelShadow(context),
         ),
         child: Material(
-          color: fluxerFormSurfaceBackground(context),
+          color: fluxerFloatingSurfaceBackground(context),
           surfaceTintColor: Colors.transparent,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(

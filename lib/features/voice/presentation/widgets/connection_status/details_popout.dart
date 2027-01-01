@@ -204,7 +204,7 @@ class _VoiceConnectionDetailsPopoutState
     return ClipRRect(
       borderRadius: context.layout.radiusLg,
       child: ColoredBox(
-        color: fluxerFormSurfaceBackground(context),
+        color: fluxerFloatingSurfaceBackground(context),
         child: SizedBox(
           width: width,
           child: Padding(

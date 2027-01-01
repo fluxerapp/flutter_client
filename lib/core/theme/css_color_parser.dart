@@ -105,11 +105,13 @@ Color? _parseHexColor(String color) {
     final String red = value[0];
     final String green = value[1];
     final String blue = value[2];
-    final int rgb = int.parse('$red$red$green$green$blue$blue', radix: 16);
-    return Color(0xFF000000 | rgb);
+    final String alpha = value.length == 4 ? value[3] : 'F';
+    return Color(
+      int.parse('$alpha$alpha$red$red$green$green$blue$blue', radix: 16),
+    );
   }
-  final int rgb = int.parse(value.substring(0, 6), radix: 16);
-  return Color(0xFF000000 | rgb);
+  final String alpha = value.length == 8 ? value.substring(6) : 'FF';
+  return Color(int.parse('$alpha${value.substring(0, 6)}', radix: 16));
 }
 
 double? _parseCssNumberComponent(String value, double scale) {
@@ -126,12 +128,29 @@ double? _parseCssNumberComponent(String value, double scale) {
   return double.tryParse(trimmed);
 }
 
-List<String> _splitCssColorComponents(String body) {
-  final String normalized = body.split('/').first.trim();
-  if (normalized.contains(',')) {
-    return normalized.split(',');
+({List<String> channels, double alpha})? _splitCssColorComponents(String body) {
+  final List<String> sections = body.split('/');
+  final String normalized = sections.first.trim();
+  final bool commaSeparated = normalized.contains(',');
+  final List<String> channels = commaSeparated
+      ? normalized.split(',')
+      : normalized.split(_whitespaceSeparatorPattern);
+  if (channels.length < 3) {
+    return null;
   }
-  return normalized.split(_whitespaceSeparatorPattern);
+  final String? alphaText = sections.length > 1
+      ? sections[1]
+      : commaSeparated && channels.length > 3
+      ? channels[3]
+      : null;
+  if (alphaText == null) {
+    return (channels: channels, alpha: 1);
+  }
+  final double? alpha = _parseCssNumberComponent(alphaText, 1);
+  if (alpha == null || alpha.isNaN) {
+    return null;
+  }
+  return (channels: channels, alpha: alpha.clamp(0.0, 1.0));
 }
 
 Color? _parseRgbColor(String color) {
@@ -139,17 +158,23 @@ Color? _parseRgbColor(String color) {
   if (match == null) {
     return null;
   }
-  final List<String> parts = _splitCssColorComponents(match.group(1) ?? '');
-  if (parts.length < 3) {
+  final components = _splitCssColorComponents(match.group(1) ?? '');
+  if (components == null) {
     return null;
   }
+  final List<String> parts = components.channels;
   final double? red = _parseCssNumberComponent(parts[0], 255);
   final double? green = _parseCssNumberComponent(parts[1], 255);
   final double? blue = _parseCssNumberComponent(parts[2], 255);
   if (red == null || green == null || blue == null) {
     return null;
   }
-  return Color.fromARGB(255, red.round(), green.round(), blue.round());
+  return Color.fromARGB(
+    (components.alpha * 255).round(),
+    red.round(),
+    green.round(),
+    blue.round(),
+  );
 }
 
 Color? _parseHslColor(String color) {
@@ -157,10 +182,11 @@ Color? _parseHslColor(String color) {
   if (match == null) {
     return null;
   }
-  final List<String> parts = _splitCssColorComponents(match.group(1) ?? '');
-  if (parts.length < 3) {
+  final components = _splitCssColorComponents(match.group(1) ?? '');
+  if (components == null) {
     return null;
   }
+  final List<String> parts = components.channels;
   final double? hue = double.tryParse(parts[0]);
   final double? saturation = _parseCssNumberComponent(parts[1], 100);
   final double? lightness = _parseCssNumberComponent(parts[2], 100);
@@ -168,7 +194,7 @@ Color? _parseHslColor(String color) {
     return null;
   }
   return HSLColor.fromAHSL(
-    1,
+    components.alpha,
     hue % 360,
     (saturation / 100).clamp(0.0, 1.0),
     (lightness / 100).clamp(0.0, 1.0),
@@ -180,10 +206,11 @@ Color? _parseSrgbColor(String color) {
   if (match == null) {
     return null;
   }
-  final List<String> parts = _splitCssColorComponents(match.group(1) ?? '');
-  if (parts.length < 3) {
+  final components = _splitCssColorComponents(match.group(1) ?? '');
+  if (components == null) {
     return null;
   }
+  final List<String> parts = components.channels;
   final double? red = _parseCssNumberComponent(parts[0], 1);
   final double? green = _parseCssNumberComponent(parts[1], 1);
   final double? blue = _parseCssNumberComponent(parts[2], 1);
@@ -191,7 +218,7 @@ Color? _parseSrgbColor(String color) {
     return null;
   }
   return Color.fromARGB(
-    255,
+    (components.alpha * 255).round(),
     (red * 255).round().clamp(0, 255),
     (green * 255).round().clamp(0, 255),
     (blue * 255).round().clamp(0, 255),

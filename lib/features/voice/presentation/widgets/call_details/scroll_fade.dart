@@ -30,7 +30,7 @@ class _CallDetailsScrollFadeState extends State<CallDetailsScrollFade> {
     if (FluxerBottomSheet.isInSheet(context)) {
       return widget.child;
     }
-    final Color surface = fluxerFormSurfaceBackground(context);
+    final Color surface = fluxerFloatingSurfaceBackground(context);
     return Stack(
       fit: StackFit.passthrough,
       children: <Widget>[

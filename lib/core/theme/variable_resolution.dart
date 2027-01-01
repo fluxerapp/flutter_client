@@ -14,7 +14,9 @@ Color readThemeColorProperty(FluxerColorTheme theme, String propertyName) {
 String themeColorToCssHex(Color color) {
   String channel(double component) =>
       (component * 255).round().toRadixString(16).padLeft(2, '0');
-  return '#${channel(color.r)}${channel(color.g)}${channel(color.b)}';
+  final String alpha = channel(color.a);
+  return '#${channel(color.r)}${channel(color.g)}${channel(color.b)}'
+      '${alpha == 'ff' ? '' : alpha}';
 }
 
 int themeColorToPickerInt(Color color) =>

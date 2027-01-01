@@ -192,7 +192,7 @@ class _VoiceFocusedStreamVolumeControlState
         width: VoiceDesktopCornerButton.kSize,
         padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: fluxerFormSurfaceBackground(context),
+          color: fluxerFloatingSurfaceBackground(context),
           border: Border.all(color: colors.backgroundModifierAccent),
           borderRadius: BorderRadius.circular(8),
           boxShadow: const <BoxShadow>[

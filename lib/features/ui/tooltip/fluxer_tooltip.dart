@@ -344,7 +344,7 @@ class _FluxerTooltipState extends State<FluxerTooltip>
     final colors = context.colors;
     final EdgeInsets safePadding = MediaQuery.paddingOf(context);
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color surface = fluxerFormSurfaceBackground(context);
+    final Color surface = fluxerFloatingSurfaceBackground(context);
     final Color border = colors.backgroundModifierAccent;
 
     final double? maxWidth = widget.maxWidth.width;

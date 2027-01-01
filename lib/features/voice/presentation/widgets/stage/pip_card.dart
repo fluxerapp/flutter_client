@@ -55,7 +55,10 @@ class VoiceStagePipCard extends ConsumerWidget {
     ].take(_kMaxAvatars).toList();
     final String? topic = instance?.topic;
     return ColoredBox(
-      color: context.colors.backgroundTertiary,
+      color: Color.alphaBlend(
+        context.colors.backgroundTertiary,
+        context.colors.backgroundSecondary,
+      ),
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
           final double shortest = math.min(

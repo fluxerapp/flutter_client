@@ -193,7 +193,7 @@ class _InboxPopoutButtonState extends ConsumerState<InboxPopoutButton>
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: desktop
-                    ? fluxerFormSurfaceBackground(context)
+                    ? fluxerFloatingSurfaceBackground(context)
                     : colors.backgroundSecondary,
                 borderRadius: layout.radiusLg,
                 border: Border.all(color: colors.backgroundModifierAccent),
@@ -321,7 +321,7 @@ class _InboxPopoutState extends ConsumerState<InboxPopout> {
         DecoratedBox(
           decoration: BoxDecoration(
             color: desktop
-                ? fluxerFormSurfaceBackground(context)
+                ? fluxerFloatingSurfaceBackground(context)
                 : colors.backgroundSecondary,
             border: BorderDirectional(
               end: BorderSide(color: colors.backgroundModifierAccent),

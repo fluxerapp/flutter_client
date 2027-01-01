@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/input/providers/keybind_preferences_provider
 import 'package:fluxer_app/features/ui/bottom_sheet/fluxer_bottom_sheet.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button.dart';
 import 'package:fluxer_app/features/ui/button/fluxer_button_size.dart';
+import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/keybind_hint/fluxer_keybind_hint.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -150,9 +151,7 @@ class FavoritesIntroHint extends ConsumerWidget {
     final layout = context.layout;
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     final bool light = Theme.of(context).brightness == Brightness.light;
-    final Color surface = light
-        ? colors.backgroundPrimary
-        : colors.backgroundTertiary;
+    final Color surface = fluxerFloatingSurfaceBackground(context);
     final List<String> keys = _shortcut(ref);
     final BorderSide side = BorderSide(color: colors.backgroundModifierAccent);
     return TapRegion(

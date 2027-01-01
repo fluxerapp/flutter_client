@@ -166,7 +166,7 @@ class _ChannelPinsOverlayButtonState
                   boxShadow: fluxerDesktopPanelShadow(context),
                 ),
                 child: Material(
-                  color: fluxerFormSurfaceBackground(context),
+                  color: fluxerFloatingSurfaceBackground(context),
                   clipBehavior: Clip.antiAlias,
                   shape: RoundedRectangleBorder(
                     borderRadius: context.layout.radiusLg,

@@ -661,6 +661,31 @@ void main() {
       expect(find.text(testL10n.voiceJoinSheetWatch), findsOneWidget);
     });
 
+    testWidgets('a see-through card colour keeps a missing preview readable', (
+      WidgetTester tester,
+    ) async {
+      await _pumpSheetHost(
+        tester,
+        themeCss:
+            ':root { --background-secondary-alt: #ffffff; '
+            '--background-tertiary: rgba(0, 0, 0, 0.1); }',
+        people: <VoiceSidebarParticipant>[_person('Mara', streaming: true)],
+      );
+      await _openSheet(tester);
+      final Color surface = tester
+          .widget<ColoredBox>(
+            find
+                .ancestor(
+                  of: find.text(testL10n.userProfileVoiceNoPreview),
+                  matching: find.byType(ColoredBox),
+                )
+                .first,
+          )
+          .color;
+      expect(surface.a, 1);
+      expect(surface.r, closeTo(0.9, 0.01));
+    });
+
     testWidgets('buttons stay readable in a custom theme', (
       WidgetTester tester,
     ) async {

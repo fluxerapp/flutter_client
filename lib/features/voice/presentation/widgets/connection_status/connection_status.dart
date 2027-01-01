@@ -264,7 +264,7 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
                   gap: desktop ? 16 : 4,
                   fadeOnDesktop: false,
                   backgroundColor: desktop
-                      ? fluxerFormSurfaceBackground(context)
+                      ? fluxerFloatingSurfaceBackground(context)
                       : null,
                   anchorBuilder: (BuildContext context, VoidCallback toggle) {
                     final Map<CustomSemanticsAction, VoidCallback>

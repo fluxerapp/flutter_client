@@ -184,7 +184,10 @@ class _MissingPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    color: FluxerBottomSheet.cardColorOf(context),
+    color: Color.alphaBlend(
+      FluxerBottomSheet.cardColorOf(context),
+      context.colors.backgroundSecondaryAlt,
+    ),
     child: Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,

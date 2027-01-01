@@ -87,7 +87,7 @@ class FavoritesSelectBar extends StatelessWidget {
             layout.s4 + (touch ? MediaQuery.paddingOf(context).bottom : 0),
           ),
           decoration: BoxDecoration(
-            color: fluxerFormSurfaceBackground(context),
+            color: fluxerFloatingSurfaceBackground(context),
             borderRadius: BorderRadius.vertical(top: radius),
             border: Border.all(color: colors.backgroundModifierAccent),
             boxShadow: <BoxShadow>[
