@@ -37,6 +37,7 @@ import 'package:fluxer_app/features/voice/utils/media/stream_blocked_reason.dart
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_actions.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/icons/fluxer_icons_fill.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -190,8 +191,8 @@ class VoiceDesktopControlBar extends ConsumerWidget {
     );
     final Widget deafen = VoiceHudControlButton(
       icon: isDeafened
-          ? PhosphorIconsFill.speakerSlash
-          : PhosphorIconsFill.speakerHigh,
+          ? FluxerIconsFill.headphonesSlash
+          : PhosphorIconsFill.headphones,
       tone: isDeafened ? VoiceHudTone.danger : VoiceHudTone.neutral,
       tooltip: isDeafened ? l10n.voiceControlUndeafen : l10n.voiceControlDeafen,
       semanticLabel: l10n.voiceControlDeafen,

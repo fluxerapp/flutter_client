@@ -21,6 +21,7 @@ import 'package:fluxer_app/features/voice/providers/transmit_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/self_state.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/icons/fluxer_icons_fill.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
 
@@ -202,8 +203,8 @@ class _UserAreaControlsState extends ConsumerState<UserAreaControls> {
           builder: (BuildContext anchor) => UserPanelControlButton(
             icon: PhosphorIcon(
               speakerOff
-                  ? PhosphorIconsFill.speakerSlash
-                  : PhosphorIconsFill.speakerHigh,
+                  ? FluxerIconsFill.headphonesSlash
+                  : PhosphorIconsFill.headphones,
             ),
             isActive: speakerOff,
             toggleSemanticLabel: l10n.voiceControlDeafen,

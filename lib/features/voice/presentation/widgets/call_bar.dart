@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/icons/fluxer_icons_fill.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -286,8 +287,8 @@ class VoiceCallBar extends ConsumerWidget {
                           const SizedBox(width: 8),
                           _ControlIconButton(
                             icon: isDeafened
-                                ? PhosphorIconsFill.speakerSlash
-                                : PhosphorIconsFill.speakerHigh,
+                                ? FluxerIconsFill.headphonesSlash
+                                : PhosphorIconsFill.headphones,
                             color: isDeafened
                                 ? context.colors.statusDanger
                                 : context.colors.backgroundTertiary,

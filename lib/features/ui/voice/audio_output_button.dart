@@ -22,7 +22,7 @@ class AudioOutputButton extends ConsumerWidget {
     final bool usesNativePicker = showNativeVoiceAudioRoutePicker();
     final Widget button = FluxerButton.circle(
       key: kAudioOutputButtonKey,
-      icon: PhosphorIconsFill.headphones,
+      icon: PhosphorIconsFill.speakerHigh,
       variant: FluxerButtonVariant.secondary,
       size: FluxerButtonSize.small,
       iconSize: 20,

@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/stage/canvas/tile
 import 'package:fluxer_app/features/voice/providers/priority_speaking_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/icons/fluxer_icons_fill.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/gateway.dart';
 
@@ -112,7 +113,7 @@ class VoiceDesktopTileNameplate extends ConsumerWidget {
                   ),
                 if (deafened && !stream)
                   _statusIcon(
-                    icon: PhosphorIconsFill.speakerSlash,
+                    icon: FluxerIconsFill.headphonesSlash,
                     tooltip: voice.deaf
                         ? l10n.voiceParticipantTooltipCommunityDeafened
                         : l10n.voiceParticipantTooltipDeafened,

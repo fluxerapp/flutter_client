@@ -1,6 +1,7 @@
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/voice/fluxer_live_badge.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/icons/fluxer_icons_fill.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 
 class VoiceParticipantStatusIcons extends StatelessWidget {
@@ -45,7 +46,7 @@ class VoiceParticipantStatusIcons extends StatelessWidget {
         ),
       if (showDeaf)
         PhosphorIcon(
-          PhosphorIconsFill.speakerSlash,
+          FluxerIconsFill.headphonesSlash,
           size: 16,
           color: deafDanger ? guildAction : muted,
         ),
@@ -103,7 +104,7 @@ class VoiceParticipantStatusIcons extends StatelessWidget {
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 4),
             child: PhosphorIcon(
-              PhosphorIconsFill.speakerSlash,
+              FluxerIconsFill.headphonesSlash,
               size: 14,
               color: deafDanger
                   ? context.colors.statusDanger

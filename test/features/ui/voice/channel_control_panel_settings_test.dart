@@ -266,7 +266,7 @@ void main() {
         of: find.byKey(kVoiceChangeAudioOutputKey),
         matching: find.byWidgetPredicate(
           (Widget w) =>
-              w is PhosphorIcon && w.icon == PhosphorIconsFill.headphones,
+              w is PhosphorIcon && w.icon == PhosphorIconsFill.speakerHigh,
         ),
       ),
       findsOneWidget,

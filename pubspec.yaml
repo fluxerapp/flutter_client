@@ -288,3 +288,6 @@ flutter:
       fonts:
         - asset: assets/fonts/IBMPlexMono-Regular.ttf
           weight: 400
+    - family: FluxerIconsFill
+      fonts:
+        - asset: assets/fonts/FluxerIconsFill.ttf

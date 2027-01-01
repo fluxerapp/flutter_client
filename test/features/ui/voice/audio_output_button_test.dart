@@ -49,9 +49,7 @@ void main() {
     return container;
   }
 
-  testWidgets('shows a labelled headphones button', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('shows a labelled speaker button', (WidgetTester tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     final SemanticsHandle semantics = tester.ensureSemantics();
 
@@ -62,7 +60,7 @@ void main() {
         of: find.byKey(kAudioOutputButtonKey),
         matching: find.byWidgetPredicate(
           (Widget w) =>
-              w is PhosphorIcon && w.icon == PhosphorIconsFill.headphones,
+              w is PhosphorIcon && w.icon == PhosphorIconsFill.speakerHigh,
         ),
       ),
       findsOneWidget,

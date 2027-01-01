@@ -23,6 +23,8 @@ import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/utils/e2ee/e2ee_status.dart';
 import 'package:fluxer_app/material_ui.dart';
+import 'package:fluxer_app/shared/icons/fluxer_icons_fill.dart';
+import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_dart/models/channel_response.dart';
 import 'package:fluxer_dart/models/channel_type.dart';
 import 'package:riverpod/src/framework.dart' show Override;
@@ -208,6 +210,7 @@ void main() {
         interact: () async {
           expect(find.text(testL10n.voiceControlUnmute), findsOneWidget);
           expect(find.text(testL10n.voiceControlUndeafen), findsOneWidget);
+          expect(find.byIcon(FluxerIconsFill.headphonesSlash), findsOneWidget);
         },
       );
 
@@ -260,6 +263,7 @@ void main() {
         interact: () async {
           expect(find.text(testL10n.voiceControlMute), findsOneWidget);
           expect(find.text(testL10n.voiceControlDeafen), findsOneWidget);
+          expect(find.byIcon(PhosphorIconsFill.headphones), findsOneWidget);
         },
       );
 

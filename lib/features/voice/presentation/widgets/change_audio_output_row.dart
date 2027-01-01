@@ -60,7 +60,7 @@ class VoiceChangeAudioOutputPanelRow extends ConsumerWidget {
         height: 40,
         child: Center(
           child: PhosphorIcon(
-            PhosphorIconsFill.headphones,
+            PhosphorIconsFill.speakerHigh,
             size: 20,
             color: colors.textPrimary,
           ),
