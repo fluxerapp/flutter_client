@@ -40291,6 +40291,114 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'{total, plural, =1{{verified} of 1 person verified} other{{verified} of {total} people verified}}'**
   String voiceDetailsVerified(int verified, int total);
+
+  /// Shown under the channel name before joining a voice channel where media goes directly between participants. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct connection'**
+  String get voiceJoinSheetDirect;
+
+  /// Shown under the names of the people in a voice channel before joining it.
+  ///
+  /// In en, this message translates to:
+  /// **'In voice now'**
+  String get voiceJoinSheetPeopleNow;
+
+  /// Shown before joining a voice channel that has nobody in it.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is here yet'**
+  String get voiceJoinSheetEmpty;
+
+  /// Names of exactly three people in a voice or stage channel.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {third}'**
+  String voiceJoinSheetThreePeople(String first, String second, String third);
+
+  /// Names of two people in a voice or stage channel, and how many more there are.
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and {count, plural, one {{count} other} other {{count} others}}'**
+  String voiceJoinSheetPeopleAndOthers(String first, String second, int count);
+
+  /// Shown under the topic of a live stage before joining it. {live} is the word Live, which is highlighted, and {channel} is the channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'{live} in {channel}'**
+  String stageJoinSheetLiveIn(String live, String channel);
+
+  /// Shown under the name of a stage speaker who is sharing their screen. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing screen'**
+  String get stageJoinSheetSharingScreen;
+
+  /// Shown under the name of a stage speaker whose camera is on. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera on'**
+  String get stageJoinSheetCameraOn;
+
+  /// Label under the last circle in a small grid of stage speakers. Opens the full list. Keep it very short.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get stageJoinSheetSeeAll;
+
+  /// Screen reader label of the button that opens the full list of stage speakers.
+  ///
+  /// In en, this message translates to:
+  /// **'See everyone on stage, {count}'**
+  String stageJoinSheetSeeEveryone(int count);
+
+  /// Shown under the On stage heading of the full list of stage speakers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} person} other {{count} people}}'**
+  String stageJoinSheetPeopleCount(int count);
+
+  /// Shown before joining a live stage. {listening} is the number of listeners, such as 128 listening.
+  ///
+  /// In en, this message translates to:
+  /// **'{listening}. You can raise your hand to speak.'**
+  String stageJoinSheetListeningRaiseHand(String listening);
+
+  /// Shown before joining a stage that has not started.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator will start it soon. You can join now and wait.'**
+  String get stageJoinSheetWaiting;
+
+  /// Screen reader label of the choice between joining a stage as a speaker or in the audience.
+  ///
+  /// In en, this message translates to:
+  /// **'How to join'**
+  String get stageJoinSheetRole;
+
+  /// Shown under the Speaker choice before joining a stage. {names} lists who is on stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on stage with {names}'**
+  String stageJoinSheetSpeakerWith(String names);
+
+  /// Shown under the Speaker choice before joining a stage that has nobody on stage.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first on stage'**
+  String get stageJoinSheetSpeakerFirst;
+
+  /// Choice to join a stage as a listener.
+  ///
+  /// In en, this message translates to:
+  /// **'Audience'**
+  String get stageJoinSheetAudience;
+
+  /// Shown under the Audience choice before joining a stage. {count} is how many people are listening.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0 {Listen without speaking} one {Listen with {count} other} other {Listen with {count} others}}'**
+  String stageJoinSheetAudienceWith(int count);
 }
 
 class _FluxerLocalizationsDelegate

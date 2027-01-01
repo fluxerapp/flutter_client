@@ -25490,4 +25490,94 @@ class FluxerLocalizationsHr extends FluxerLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get voiceJoinSheetDirect => 'Direct connection';
+
+  @override
+  String get voiceJoinSheetPeopleNow => 'In voice now';
+
+  @override
+  String get voiceJoinSheetEmpty => 'Nobody is here yet';
+
+  @override
+  String voiceJoinSheetThreePeople(String first, String second, String third) {
+    return '$first, $second and $third';
+  }
+
+  @override
+  String voiceJoinSheetPeopleAndOthers(String first, String second, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others',
+      one: '$count other',
+    );
+    return '$first, $second and $_temp0';
+  }
+
+  @override
+  String stageJoinSheetLiveIn(String live, String channel) {
+    return '$live in $channel';
+  }
+
+  @override
+  String get stageJoinSheetSharingScreen => 'Sharing screen';
+
+  @override
+  String get stageJoinSheetCameraOn => 'Camera on';
+
+  @override
+  String get stageJoinSheetSeeAll => 'See all';
+
+  @override
+  String stageJoinSheetSeeEveryone(int count) {
+    return 'See everyone on stage, $count';
+  }
+
+  @override
+  String stageJoinSheetPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '$count person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stageJoinSheetListeningRaiseHand(String listening) {
+    return '$listening. You can raise your hand to speak.';
+  }
+
+  @override
+  String get stageJoinSheetWaiting =>
+      'A moderator will start it soon. You can join now and wait.';
+
+  @override
+  String get stageJoinSheetRole => 'How to join';
+
+  @override
+  String stageJoinSheetSpeakerWith(String names) {
+    return 'Go on stage with $names';
+  }
+
+  @override
+  String get stageJoinSheetSpeakerFirst => 'Be the first on stage';
+
+  @override
+  String get stageJoinSheetAudience => 'Audience';
+
+  @override
+  String stageJoinSheetAudienceWith(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Listen with $count others',
+      one: 'Listen with $count other',
+      zero: 'Listen without speaking',
+    );
+    return '$_temp0';
+  }
 }

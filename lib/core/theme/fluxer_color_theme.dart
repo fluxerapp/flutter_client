@@ -1,3 +1,4 @@
+import 'package:fluxer_app/core/theme/fluxer_color_mix.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 class FluxerColorTheme extends ThemeExtension<FluxerColorTheme> {
@@ -160,6 +161,16 @@ class FluxerColorTheme extends ThemeExtension<FluxerColorTheme> {
   final Color backgroundModifierSelected;
   final Color backgroundModifierAccent;
   final Color backgroundModifierAccentFocus;
+
+  Color get dangerTintFill => statusDanger.withValues(alpha: 0.18);
+
+  Color get dangerTintForeground =>
+      fluxerCssColorMix(statusDanger, textPrimary, 0.6);
+
+  Color get onlineTintFill => statusOnline.withValues(alpha: 0.22);
+
+  Color get onlineTintForeground =>
+      fluxerCssColorMix(statusOnline, textPrimary, 0.55);
 
   Color get floatingSurfaceRingColor => backgroundModifierAccent.withValues(
     alpha: backgroundModifierAccent.a * 0.2,

@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/mature_content/utils/channel_gate_navigator.
 import 'package:fluxer_app/features/quick_switcher/providers/recent_channel_visits_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/advanced_preferences_provider.dart';
 import 'package:fluxer_app/features/threads/data/threads_repository.dart';
+import 'package:fluxer_app/features/voice/domain/channel_join_sheet_result.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/channel_chat_sheet.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/channel_join_bottom_sheet.dart';
 import 'package:fluxer_app/features/voice/providers/join_eligibility_provider.dart';

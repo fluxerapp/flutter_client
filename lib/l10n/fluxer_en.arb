@@ -31314,5 +31314,132 @@
         "type": "int"
       }
     }
+  },
+  "voiceJoinSheetDirect": "Direct connection",
+  "@voiceJoinSheetDirect": {
+    "description": "Shown under the channel name before joining a voice channel where media goes directly between participants. Keep it short."
+  },
+  "voiceJoinSheetPeopleNow": "In voice now",
+  "@voiceJoinSheetPeopleNow": {
+    "description": "Shown under the names of the people in a voice channel before joining it."
+  },
+  "voiceJoinSheetEmpty": "Nobody is here yet",
+  "@voiceJoinSheetEmpty": {
+    "description": "Shown before joining a voice channel that has nobody in it."
+  },
+  "voiceJoinSheetThreePeople": "{first}, {second} and {third}",
+  "@voiceJoinSheetThreePeople": {
+    "description": "Names of exactly three people in a voice or stage channel.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "third": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceJoinSheetPeopleAndOthers": "{first}, {second} and {count, plural, one {{count} other} other {{count} others}}",
+  "@voiceJoinSheetPeopleAndOthers": {
+    "description": "Names of two people in a voice or stage channel, and how many more there are.",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stageJoinSheetLiveIn": "{live} in {channel}",
+  "@stageJoinSheetLiveIn": {
+    "description": "Shown under the topic of a live stage before joining it. {live} is the word Live, which is highlighted, and {channel} is the channel name.",
+    "placeholders": {
+      "live": {
+        "type": "String"
+      },
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "stageJoinSheetSharingScreen": "Sharing screen",
+  "@stageJoinSheetSharingScreen": {
+    "description": "Shown under the name of a stage speaker who is sharing their screen. Keep it short."
+  },
+  "stageJoinSheetCameraOn": "Camera on",
+  "@stageJoinSheetCameraOn": {
+    "description": "Shown under the name of a stage speaker whose camera is on. Keep it short."
+  },
+  "stageJoinSheetSeeAll": "See all",
+  "@stageJoinSheetSeeAll": {
+    "description": "Label under the last circle in a small grid of stage speakers. Opens the full list. Keep it very short."
+  },
+  "stageJoinSheetSeeEveryone": "See everyone on stage, {count}",
+  "@stageJoinSheetSeeEveryone": {
+    "description": "Screen reader label of the button that opens the full list of stage speakers.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stageJoinSheetPeopleCount": "{count, plural, one {{count} person} other {{count} people}}",
+  "@stageJoinSheetPeopleCount": {
+    "description": "Shown under the On stage heading of the full list of stage speakers.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stageJoinSheetListeningRaiseHand": "{listening}. You can raise your hand to speak.",
+  "@stageJoinSheetListeningRaiseHand": {
+    "description": "Shown before joining a live stage. {listening} is the number of listeners, such as 128 listening.",
+    "placeholders": {
+      "listening": {
+        "type": "String"
+      }
+    }
+  },
+  "stageJoinSheetWaiting": "A moderator will start it soon. You can join now and wait.",
+  "@stageJoinSheetWaiting": {
+    "description": "Shown before joining a stage that has not started."
+  },
+  "stageJoinSheetRole": "How to join",
+  "@stageJoinSheetRole": {
+    "description": "Screen reader label of the choice between joining a stage as a speaker or in the audience."
+  },
+  "stageJoinSheetSpeakerWith": "Go on stage with {names}",
+  "@stageJoinSheetSpeakerWith": {
+    "description": "Shown under the Speaker choice before joining a stage. {names} lists who is on stage.",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "stageJoinSheetSpeakerFirst": "Be the first on stage",
+  "@stageJoinSheetSpeakerFirst": {
+    "description": "Shown under the Speaker choice before joining a stage that has nobody on stage."
+  },
+  "stageJoinSheetAudience": "Audience",
+  "@stageJoinSheetAudience": {
+    "description": "Choice to join a stage as a listener."
+  },
+  "stageJoinSheetAudienceWith": "{count, plural, =0 {Listen without speaking} one {Listen with {count} other} other {Listen with {count} others}}",
+  "@stageJoinSheetAudienceWith": {
+    "description": "Shown under the Audience choice before joining a stage. {count} is how many people are listening.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
