@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:dbus/dbus.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:fluxer_app/core/build/app_build_config.dart';
 import 'package:fluxer_app/core/build/app_build_environment.dart';
@@ -13,6 +15,53 @@ const double _kGlyphCutoutStart = 0.1;
 const double _kGlyphCutoutEnd = 0.5;
 const int _kMinGlyphContrast = 32;
 const List<int> _kWindowsIconSizes = <int>[16, 20, 24, 32, 40, 48, 64];
+const Duration _kPortalSettingsTimeout = Duration(seconds: 2);
+
+@visibleForTesting
+bool? parseLinuxPortalColorScheme(DBusValue value) {
+  DBusValue current = value;
+  while (current is DBusVariant) {
+    current = current.value;
+  }
+  if (current is! DBusUint32) {
+    return null;
+  }
+  return switch (current.value) {
+    1 => true,
+    2 => false,
+    _ => null,
+  };
+}
+
+Future<bool?> _readLinuxPortalPrefersDark() async {
+  final DBusClient client = DBusClient.session();
+  try {
+    final DBusMethodSuccessResponse reply =
+        await DBusRemoteObject(
+              client,
+              name: 'org.freedesktop.portal.Desktop',
+              path: DBusObjectPath('/org/freedesktop/portal/desktop'),
+            )
+            .callMethod(
+              'org.freedesktop.portal.Settings',
+              'ReadOne',
+              const <DBusValue>[
+                DBusString('org.freedesktop.appearance'),
+                DBusString('color-scheme'),
+              ],
+              replySignature: DBusSignature('v'),
+            )
+            .timeout(_kPortalSettingsTimeout);
+    if (reply.values.isEmpty) {
+      return null;
+    }
+    return parseLinuxPortalColorScheme(reply.values.first);
+  } on Object {
+    return null;
+  } finally {
+    client.close().ignore();
+  }
+}
 
 String _trayChannel() =>
     AppBuildConfig.environment == AppBuildEnvironment.canary
@@ -34,15 +83,19 @@ String desktopTrayIconAsset() {
 
 enum _TrayGlyphTone { white, black }
 
-_TrayGlyphTone _autoTone() {
-  if (!Platform.isWindows) {
-    return _TrayGlyphTone.white;
+Future<_TrayGlyphTone> _autoTone() async {
+  if (Platform.isWindows) {
+    final int? lightTaskbar = readCurrentUserRegistryDword(
+      r'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize',
+      'SystemUsesLightTheme',
+    );
+    return lightTaskbar == 1 ? _TrayGlyphTone.black : _TrayGlyphTone.white;
   }
-  final int? lightTaskbar = readCurrentUserRegistryDword(
-    r'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize',
-    'SystemUsesLightTheme',
-  );
-  return lightTaskbar == 1 ? _TrayGlyphTone.black : _TrayGlyphTone.white;
+  if (Platform.isLinux) {
+    final bool? prefersDark = await _readLinuxPortalPrefersDark();
+    return prefersDark == false ? _TrayGlyphTone.black : _TrayGlyphTone.white;
+  }
+  return _TrayGlyphTone.white;
 }
 
 Future<String> resolveDesktopTrayIcon(
@@ -54,7 +107,7 @@ Future<String> resolveDesktopTrayIcon(
   final _TrayGlyphTone tone = switch (preferences.monochromeTrayIconTone) {
     MonochromeTrayIconTone.white => _TrayGlyphTone.white,
     MonochromeTrayIconTone.black => _TrayGlyphTone.black,
-    MonochromeTrayIconTone.auto => _autoTone(),
+    MonochromeTrayIconTone.auto => await _autoTone(),
   };
   try {
     return await _renderMonochromeIcon(tone);
