@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
@@ -214,15 +215,22 @@ void main() {
     expect(find.text(testL10n.favoriteItemsSelectedCount(1)), findsNothing);
   });
 
-  testWidgets('desktop rows open the inline editor', (
-    WidgetTester tester,
-  ) async {
-    await _pump(tester, touch: false);
+  for (final (int year, String added) in <(int, String)>[
+    (2026, 'Dec 12'),
+    (2027, 'Dec 12, 2026'),
+  ]) {
+    testWidgets('desktop rows open the inline editor in $year', (
+      WidgetTester tester,
+    ) async {
+      await withClock(Clock.fixed(DateTime(year, 12, 20)), () async {
+        await _pump(tester, touch: false);
 
-    await tester.tap(find.text('Dog'));
-    await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(find.text('Dog'));
+        await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text(testL10n.favoriteItemsAltText), findsOneWidget);
-    expect(find.text(testL10n.favoriteItemsAddedOn('Dec 12')), findsOneWidget);
-  });
+        expect(find.text(testL10n.favoriteItemsAltText), findsOneWidget);
+        expect(find.text(testL10n.favoriteItemsAddedOn(added)), findsOneWidget);
+      });
+    });
+  }
 }

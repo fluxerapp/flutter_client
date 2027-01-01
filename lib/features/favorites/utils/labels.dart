@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/picker_view.dart';
 import 'package:fluxer_app/features/favorites/utils/collection.dart';
@@ -89,7 +90,7 @@ String favoriteAddedDate(
   DateTime? now,
 }) {
   final DateTime added = DateTime.fromMillisecondsSinceEpoch(item.favoritedAt);
-  final DateTime today = now ?? DateTime.now();
+  final DateTime today = now ?? clock.now();
   final DateFormat format = added.year == today.year
       ? DateFormat.MMMd(l10n.localeName)
       : DateFormat.yMMMd(l10n.localeName);

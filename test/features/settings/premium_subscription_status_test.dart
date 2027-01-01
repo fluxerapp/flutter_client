@@ -6,7 +6,7 @@ import 'package:fluxer_dart/export.dart';
 UserPrivateResponse _user({
   bool premiumWillCancel = false,
   String? premiumBillingCycle = 'monthly',
-  String? premiumUntil = '2030-01-15T00:00:00.000Z',
+  String? premiumUntil = '9999-01-15T00:00:00.000Z',
 }) {
   return UserPrivateResponse(
     hasVerifiedPhone: false,
@@ -301,7 +301,7 @@ PremiumStateResponse _premiumState({
   String? billingCycle,
   bool willCancel = false,
   int premiumType = 1,
-  String? premiumUntil = '2030-01-15T00:00:00.000Z',
+  String? premiumUntil = '9999-01-15T00:00:00.000Z',
   String? premiumGraceEndsAt,
   Map<String, Object?>? subscription,
 }) {
@@ -387,7 +387,7 @@ Map<String, Object?> _store({
     'slot': 'yearly',
     'billing_cycle': 'yearly',
     'state': 'active',
-    'expires_at': '2030-01-15T00:00:00.000Z',
+    'expires_at': '9999-01-15T00:00:00.000Z',
     'grace_ends_at': null,
     'will_renew': willRenew,
     'manage_url': manageUrl,
