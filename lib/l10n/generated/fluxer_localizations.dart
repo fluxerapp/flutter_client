@@ -296,6 +296,18 @@ abstract class FluxerLocalizations {
   /// **'Connected'**
   String get gatewayConnectedToast;
 
+  /// Toast shown when any action failed because the device is offline or the connection dropped before the server answered.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Check your internet and try again.'**
+  String get errorNoConnection;
+
+  /// Banner shown instead of the reconnecting message when the device is online but the instance has not answered for a while. The app keeps showing cached content and reconnects on its own. domain is the instance host, for example fluxer.com.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach {domain}. Trying again…'**
+  String gatewayUnreachableToast(String domain);
+
   /// Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own.
   ///
   /// In en, this message translates to:
@@ -9990,6 +10002,30 @@ abstract class FluxerLocalizations {
   /// **'This client must be updated before joining this encrypted call.'**
   String get voiceE2eeUpdateRequired;
 
+  /// Shown when the gateway refuses a join because the call runs on the new voice system and this app can't join it.
+  ///
+  /// In en, this message translates to:
+  /// **'This call uses Fluxer\'s new voice system, which isn\'t available in this app yet.'**
+  String get voiceEngineUnsupportedError;
+
+  /// Shown when no server of the new voice system can take the call.
+  ///
+  /// In en, this message translates to:
+  /// **'The new voice system is unavailable right now. Try again shortly.'**
+  String get voiceEngineUnavailableError;
+
+  /// Shown when a call fails because the network blocks UDP.
+  ///
+  /// In en, this message translates to:
+  /// **'Your network blocks the connection voice needs (UDP).'**
+  String get voiceUdpBlockedError;
+
+  /// Shown when the voice server ends the connection for sending above its media limits.
+  ///
+  /// In en, this message translates to:
+  /// **'You left the call because your camera or screen share kept using more than its limit.'**
+  String get voiceOverLimitError;
+
   /// Non-fatal voice error when LiveKit mic publish fails but the room connection remains active.
   ///
   /// In en, this message translates to:
@@ -10553,6 +10589,36 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'User volume'**
   String get voiceParticipantMenuUserVolume;
+
+  /// Slider in a voice participant's menu that moves their voice to the left or right speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'User balance'**
+  String get voiceParticipantMenuUserBalance;
+
+  /// Value of the user balance slider when a voice plays equally from both speakers.
+  ///
+  /// In en, this message translates to:
+  /// **'Center'**
+  String get voiceBalanceCenter;
+
+  /// Value of the user balance slider when a voice is moved to the left speaker. {percent} is a percentage such as 40%.
+  ///
+  /// In en, this message translates to:
+  /// **'Left {percent}'**
+  String voiceBalanceLeft(String percent);
+
+  /// Value of the user balance slider when a voice is moved to the right speaker. {percent} is a percentage such as 40%.
+  ///
+  /// In en, this message translates to:
+  /// **'Right {percent}'**
+  String voiceBalanceRight(String percent);
+
+  /// Slider in a voice participant's menu that sets the volume of one of their devices.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection volume'**
+  String get voiceParticipantMenuConnectionVolume;
 
   /// Voice participant context menu slider label for screen share audio volume.
   ///
@@ -18489,6 +18555,90 @@ abstract class FluxerLocalizations {
   /// **'Output device'**
   String get audioAndVideoOutputDeviceLabel;
 
+  /// Label for the device that plays the sound of streams, apart from voices.
+  ///
+  /// In en, this message translates to:
+  /// **'Stream output'**
+  String get audioAndVideoStreamOutputLabel;
+
+  /// Help text under the stream output device picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick another device to hear streams apart from voices.'**
+  String get audioAndVideoStreamOutputDescription;
+
+  /// Option that plays streams on the same device as voices.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as voice'**
+  String get audioAndVideoStreamOutputSameAsVoice;
+
+  /// Label of the picker for which channels of an audio interface are sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Input channels'**
+  String get audioAndVideoInputChannelsLabel;
+
+  /// Help text under the input channels picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these channels are sent. Other channels, like the loopback of an audio interface, stay out of your mic.'**
+  String get audioAndVideoInputChannelsDescription;
+
+  /// Input channels option that sends only the first channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel 1'**
+  String get audioAndVideoInputChannelFirst;
+
+  /// Input channels option that sends only the second channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Channel 2'**
+  String get audioAndVideoInputChannelSecond;
+
+  /// Input channels option that sends the first two channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Channels 1 and 2'**
+  String get audioAndVideoInputChannelFirstTwo;
+
+  /// Switch that lets Windows and microphone driver effects process the microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Windows audio effects'**
+  String get audioAndVideoWindowsEffectsLabel;
+
+  /// Help text under the Windows audio effects switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the effects Windows and your microphone software add, like an equalizer, noise removal or boost. Applies to this microphone only.'**
+  String get audioAndVideoWindowsEffectsDescription;
+
+  /// Switch that sends both channels of a stereo microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Stereo microphone'**
+  String get audioAndVideoStereoMicrophoneLabel;
+
+  /// Help text under the stereo microphone switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends both channels of a stereo microphone. Needs all processing off and a channel at 64 kbps or higher.'**
+  String get audioAndVideoStereoMicrophoneDescription;
+
+  /// Shown under the noise suppression picker while the stereo microphone is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available with stereo input'**
+  String get audioAndVideoNoiseSuppressionStereo;
+
+  /// Shown under the noise suppression picker when Windows already removes noise. None is the option that turns noise suppression off.
+  ///
+  /// In en, this message translates to:
+  /// **'Windows audio effects already reduce noise on this microphone. None is recommended.'**
+  String get audioAndVideoNoiseSuppressionWindowsActive;
+
   /// Label for the system default audio or video device.
   ///
   /// In en, this message translates to:
@@ -18591,6 +18741,18 @@ abstract class FluxerLocalizations {
   /// **'Evens out your mic volume so you are not too quiet.'**
   String get audioAndVideoAutoGainControlDescription;
 
+  /// Toggle label for the reminder shown when the user talks with a muted microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn me if I talk while muted'**
+  String get audioAndVideoMutedSpeechLabel;
+
+  /// Description for the toggle that warns the user when they talk while muted.
+  ///
+  /// In en, this message translates to:
+  /// **'During calls, shows a reminder with an unmute button.'**
+  String get audioAndVideoMutedSpeechDescription;
+
   /// Noise suppression option for the noise gate backend.
   ///
   /// In en, this message translates to:
@@ -18620,6 +18782,24 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Recommended. Removes noise like typing and fans while you talk.'**
   String get audioAndVideoNoiseSuppressionRnnoiseDescription;
+
+  /// Explains the RNNoise noise suppression option on Apple devices, where the Apple option is recommended instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes noise like typing and fans while you talk.'**
+  String get audioAndVideoNoiseSuppressionRnnoiseAlternativeDescription;
+
+  /// Explains the Apple noise suppression option. Mic mode is the system feature with Standard, Voice Isolation and Wide Spectrum.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended. Your device removes the noise, and you can pick a mic mode during calls.'**
+  String get audioAndVideoNoiseSuppressionAppleDescription;
+
+  /// Shown when Apple noise suppression is selected while echo cancellation is off. RNNoise is another noise suppression option.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple noise suppression only works with echo cancellation on. Using RNNoise instead.'**
+  String get audioAndVideoNoiseSuppressionAppleNeedsEcho;
 
   /// Shown when the requested noise suppression backend failed. {requested} and {effective} are backend names such as RNNoise and WebRTC.
   ///
@@ -20396,6 +20576,138 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'VP8'**
   String get advancedSettingScreenShareCodecVp8;
+
+  /// No description provided for @advancedSettingScreenShareEncoderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Encoder path'**
+  String get advancedSettingScreenShareEncoderLabel;
+
+  /// No description provided for @advancedSettingScreenShareEncoderDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Encoder preference for screen shares. Takes effect the next time you join voice.'**
+  String get advancedSettingScreenShareEncoderDescription;
+
+  /// No description provided for @advancedSettingScreenShareEncoderNoHardware.
+  ///
+  /// In en, this message translates to:
+  /// **'No hardware encoder was found on this device, so Prefer hardware works like Automatic.'**
+  String get advancedSettingScreenShareEncoderNoHardware;
+
+  /// No description provided for @advancedSettingScreenShareEncoderAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get advancedSettingScreenShareEncoderAutomatic;
+
+  /// No description provided for @advancedSettingScreenShareEncoderHardware.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer hardware'**
+  String get advancedSettingScreenShareEncoderHardware;
+
+  /// No description provided for @advancedSettingScreenShareEncoderSoftware.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer software'**
+  String get advancedSettingScreenShareEncoderSoftware;
+
+  /// Title of the advanced settings section about images saved on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Media cache'**
+  String get advancedSettingsCategoryMediaCache;
+
+  /// Description under the Media cache section title in advanced settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Images, GIFs, stickers, avatars and video previews are saved so they load faster. These settings only apply to this device.'**
+  String get advancedSettingsMediaCacheSectionDescription;
+
+  /// Label of the select that caps how much space saved media can use.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache limit'**
+  String get advancedSettingMediaCacheLimitLabel;
+
+  /// Description of the Cache limit select.
+  ///
+  /// In en, this message translates to:
+  /// **'The most space saved media can use. The least recently used files are removed first.'**
+  String get advancedSettingMediaCacheLimitDescription;
+
+  /// Cache limit choice that lets the app decide how much media to keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get advancedSettingMediaCacheLimitAutomatic;
+
+  /// Label of the select for how long saved media is kept after it was last shown. The values are a number of days.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep unused media for'**
+  String get advancedSettingMediaCacheKeepLabel;
+
+  /// Description of the Keep unused media for select.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved media you haven\'t seen for this long is removed when the app starts.'**
+  String get advancedSettingMediaCacheKeepDescription;
+
+  /// Choice of the Keep unused media for select.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String advancedSettingMediaCacheKeepDays(int count);
+
+  /// Label of the row that deletes saved media from this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear media cache'**
+  String get advancedSettingMediaCacheClearLabel;
+
+  /// Description of the Clear media cache row.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes saved media from this device. It downloads again when you need it.'**
+  String get advancedSettingMediaCacheClearDescription;
+
+  /// Shows how much space saved media takes up. size is a file size such as 199.2 MB.
+  ///
+  /// In en, this message translates to:
+  /// **'Using {size} on this device.'**
+  String advancedSettingMediaCacheUsage(String size);
+
+  /// Button in the Clear media cache row that opens the confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get advancedSettingMediaCacheClearAction;
+
+  /// Title of the confirmation before saved media is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear media cache?'**
+  String get advancedSettingMediaCacheClearConfirmTitle;
+
+  /// Text of the confirmation before saved media is deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Images, GIFs, stickers, avatars and video previews will be removed from this device and download again when you need them. Your messages and downloaded files aren\'t affected.'**
+  String get advancedSettingMediaCacheClearConfirmDescription;
+
+  /// Toast shown after saved media was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Media cache cleared'**
+  String get advancedSettingMediaCacheClearedToast;
+
+  /// Toast shown when deleting saved media failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t clear the media cache. Try again.'**
+  String get advancedSettingMediaCacheClearFailedToast;
 
   /// No description provided for @advancedSettingPauseScreenSharePreviewLabel.
   ///
@@ -24465,6 +24777,24 @@ abstract class FluxerLocalizations {
   /// Audit log action filter label.
   ///
   /// In en, this message translates to:
+  /// **'Sound added'**
+  String get auditLogActionSoundboardSoundCreate;
+
+  /// Audit log action filter label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound updated'**
+  String get auditLogActionSoundboardSoundUpdate;
+
+  /// Audit log action filter label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound deleted'**
+  String get auditLogActionSoundboardSoundDelete;
+
+  /// Audit log action filter label.
+  ///
+  /// In en, this message translates to:
   /// **'Message deleted'**
   String get auditLogActionMessageDelete;
 
@@ -24765,6 +25095,24 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'{actor} deleted the sticker {target}.'**
   String auditLogSummaryStickerDelete(String actor, String target);
+
+  /// Activity log entry summary for a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} added the sound {target}.'**
+  String auditLogSummarySoundboardSoundCreate(String actor, String target);
+
+  /// Activity log entry summary for a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} updated the sound {target}.'**
+  String auditLogSummarySoundboardSoundUpdate(String actor, String target);
+
+  /// Activity log entry summary for a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} deleted the sound {target}.'**
+  String auditLogSummarySoundboardSoundDelete(String actor, String target);
 
   /// Activity log entry summary.
   ///
@@ -28694,6 +29042,162 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'P2P calls are unavailable right now.'**
   String get voiceP2pUnavailableError;
+
+  /// Shown when the voice server ends a call in a channel that connects people directly because that kind of call was turned off.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls that connect people directly are turned off right now, so you left this channel. You can join again once they are back on.'**
+  String get voiceDirectUnavailableError;
+
+  /// Short status in a call whose sound and video go straight to the other people instead of through the voice server. Shown as a small badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct'**
+  String get voiceDirectConnectedStatus;
+
+  /// Short status in a direct call that goes through a relay server hiding both IP addresses. Shown as a small badge.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct through relay'**
+  String get voiceDirectRelayStatus;
+
+  /// Short status in a call that could connect people directly but goes through the voice server right now. Shown as a small badge.
+  ///
+  /// In en, this message translates to:
+  /// **'On the voice server'**
+  String get voiceDirectHostedStatus;
+
+  /// Explains why a call goes through the voice server: direct calls are not available in this app.
+  ///
+  /// In en, this message translates to:
+  /// **'This app can\'t connect directly yet.'**
+  String get voiceDirectNoticeUnsupported;
+
+  /// Explains why a call goes through the voice server: the other person uses an app without direct calls.
+  ///
+  /// In en, this message translates to:
+  /// **'The other person\'s app can\'t connect directly.'**
+  String get voiceDirectNoticePeerUnsupported;
+
+  /// Explains why a call goes through the voice server: the service has turned direct calls off for now.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct calls are turned off right now.'**
+  String get voiceDirectNoticeDisabled;
+
+  /// Explains why a direct call moved back to the voice server: a third person is joining.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else is joining.'**
+  String get voiceDirectNoticeThirdMember;
+
+  /// Explains why a call goes through the voice server: connecting directly did not work.
+  ///
+  /// In en, this message translates to:
+  /// **'A direct connection couldn\'t be made. The app will try again.'**
+  String get voiceDirectNoticeFailed;
+
+  /// Explains why a call moved back to the voice server: the direct connection stopped working.
+  ///
+  /// In en, this message translates to:
+  /// **'The direct connection dropped. The app will try again.'**
+  String get voiceDirectNoticeLost;
+
+  /// Explains why a direct call goes through the voice server for a moment.
+  ///
+  /// In en, this message translates to:
+  /// **'The call is moving to another voice server.'**
+  String get voiceDirectNoticeMoving;
+
+  /// Explains why a call goes through the voice server: one of the people turned direct connection off.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct connection is off.'**
+  String get voiceDirectNoticeConsent;
+
+  /// Explains why a call goes through the voice server: a moderator muted, deafened or stopped the video of someone in it.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator setting keeps this call on the voice server.'**
+  String get voiceDirectNoticeGrant;
+
+  /// Shown in a direct call whose screen shares still go through the voice server.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen shares in this call go through the voice server.'**
+  String get voiceDirectScreenHosted;
+
+  /// Shown in a channel that connects everyone directly after you turned direct connection off.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t hear anyone in this channel until you turn direct connection back on or leave.'**
+  String get voiceDirectMeshConsentOff;
+
+  /// Shown when this app cannot connect to one person in a channel that connects everyone directly. The name is that person.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach {name} directly.'**
+  String voiceDirectUnreachable(String name);
+
+  /// Label of a switch in the call details. When on, sound and video go straight to the other people.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct connection'**
+  String get voiceDirectConnectionLabel;
+
+  /// Description under the direct connection switch.
+  ///
+  /// In en, this message translates to:
+  /// **'The other person can see your IP address in a direct call unless you hide it.'**
+  String get voiceDirectConnectionDescription;
+
+  /// Label of a switch in the call details. When on, direct calls go through a relay server.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide my IP address in direct calls'**
+  String get voiceDirectRelayOnlyLabel;
+
+  /// Description under the switch that hides your IP address in direct calls.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct calls go through a relay server. This can add a little delay.'**
+  String get voiceDirectRelayOnlyDescription;
+
+  /// Title of the sheet shown after turning direct connection off in a channel that connects everyone directly.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t hear anyone right now'**
+  String get voiceDirectMeshOffTitle;
+
+  /// Text of the sheet shown after turning direct connection off in a channel that connects everyone directly.
+  ///
+  /// In en, this message translates to:
+  /// **'This channel connects people directly. With direct connections off, you stay in the channel but nobody can hear or see you, and you can\'t hear or see them, until you turn direct connections back on or leave.'**
+  String get voiceDirectMeshOffDescription;
+
+  /// Button that keeps you in a channel without sound or video after turning direct connection off.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get voiceDirectMeshOffStay;
+
+  /// Button that turns direct connection on again so you can hear people.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn direct connections back on'**
+  String get voiceDirectMeshOffRestore;
+
+  /// Button that leaves the channel after turning direct connection off.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave channel'**
+  String get voiceDirectMeshOffLeave;
+
+  /// Shown when joining a voice channel fails because everyone in it connects directly to each other on the new voice system, which this app does not support yet.
+  ///
+  /// In en, this message translates to:
+  /// **'This channel connects people directly, which this app can\'t do yet.'**
+  String get voiceP2pNativeRequiredError;
 
   /// Shown when the server rejects a join because P2P agreement is missing.
   ///
@@ -32701,6 +33205,42 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'Input profile'**
   String get voiceMenuInputProfile;
+
+  /// Name of the system microphone mode setting on iPhone, iPad and Mac. Opens the system picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Mic mode'**
+  String get voiceMicrophoneMode;
+
+  /// Apple microphone mode: standard voice processing. Use the name Apple uses in Control Center.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get voiceMicrophoneModeStandard;
+
+  /// Apple microphone mode that removes everything but the voice. Use the name Apple uses in Control Center.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Isolation'**
+  String get voiceMicrophoneModeVoiceIsolation;
+
+  /// Apple microphone mode that keeps the sounds around the user. Use the name Apple uses in Control Center.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide Spectrum'**
+  String get voiceMicrophoneModeWideSpectrum;
+
+  /// Warning during a call on Android when the system gives the app silence instead of the microphone. The cause is not known: a privacy switch, or another app that uses the microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is blocking your microphone. Check your phone\'s microphone access, or close other apps that use it.'**
+  String get voiceMicrophoneBlocked;
+
+  /// Reminder shown during a call when the user talks while muted. Has an Unmute button.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re talking, but your microphone is muted.'**
+  String get voiceMutedSpeech;
 
   /// Read-only microphone level meter in the voice settings menu.
   ///
@@ -38395,6 +38935,1362 @@ abstract class FluxerLocalizations {
   /// In en, this message translates to:
   /// **'This account\'s own mention filters hide some mentions here.'**
   String get inboxMentionsHidden;
+
+  /// Title of the soundboard that plays short sounds for everyone in the voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Soundboard'**
+  String get soundboardTitle;
+
+  /// Heading of the soundboard section with the sounds every user can play.
+  ///
+  /// In en, this message translates to:
+  /// **'Default sounds'**
+  String get soundboardDefaultSounds;
+
+  /// Button that plays a soundboard sound only for you, without sending it to the channel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get soundboardPreview;
+
+  /// Screen reader label of the button that plays a soundboard sound only for you.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview: {name}'**
+  String soundboardPreviewSound(String name);
+
+  /// Screen reader hint of a sound in the soundboard that plays when it is activated.
+  ///
+  /// In en, this message translates to:
+  /// **'Play for everyone in the call'**
+  String get soundboardPlayHint;
+
+  /// Short explanation at the top of the soundboard on phones and tablets.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to play for everyone. Hold to hear it just for you.'**
+  String get soundboardHoldHint;
+
+  /// Notice in the soundboard when the user cannot play sounds in this voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to use the soundboard here.'**
+  String get soundboardNoPermission;
+
+  /// Notice in the soundboard when the user is deafened, server muted or suppressed and so cannot play sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t play sounds while you\'re deafened or muted by a moderator.'**
+  String get soundboardVoiceBlocked;
+
+  /// Empty state of the soundboard when no community or default sounds are available.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no sounds here yet.'**
+  String get soundboardEmpty;
+
+  /// Placeholder of the search field in the soundboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Search sounds'**
+  String get soundboardSearch;
+
+  /// Shown in the soundboard when no sound name matches the search text.
+  ///
+  /// In en, this message translates to:
+  /// **'No sounds match your search.'**
+  String get soundboardNoResults;
+
+  /// Error toast when sending a soundboard sound to the voice channel fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t play that sound.'**
+  String get soundboardSendFailed;
+
+  /// Error toast when the voice call has played too many soundboard sounds recently. {seconds} is a whole number of seconds; the s after it is the abbreviation for seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many sounds in this call, try again in {seconds}s'**
+  String soundboardCallBusy(int seconds);
+
+  /// Shown for a greyed-out soundboard sound that the user cannot play in the current voice channel.
+  ///
+  /// In en, this message translates to:
+  /// **'This sound can\'t be played here.'**
+  String get soundboardUnavailable;
+
+  /// Voice menu checkbox label that locally silences a user's soundboard and entrance sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute soundboard'**
+  String get soundboardMuteUser;
+
+  /// Slider label for how loud soundboard and entrance sounds play for you.
+  ///
+  /// In en, this message translates to:
+  /// **'Soundboard volume'**
+  String get soundboardVolume;
+
+  /// Heading of the slot counter in the community soundboard settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Soundboard sounds'**
+  String get soundboardSlots;
+
+  /// Button that uploads a new sound in the community soundboard settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload sound'**
+  String get soundboardUpload;
+
+  /// Description of the upload limits in the community soundboard settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds can be up to 5.2 seconds long. Longer files can be trimmed before upload, and every sound is saved as a small Ogg file.'**
+  String get soundboardUploadRequirements;
+
+  /// Title of the error shown when the community has no free soundboard slots.
+  ///
+  /// In en, this message translates to:
+  /// **'No sound slots available'**
+  String get soundboardNoSlotsTitle;
+
+  /// Body of the error shown when the community has no free soundboard slots. Do not suggest upgrades.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t add more sounds. Delete a sound to make room.'**
+  String get soundboardNoSlotsDescription;
+
+  /// Error text in the community soundboard settings when the sound list fails to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the sounds. Try again later.'**
+  String get soundboardLoadFailed;
+
+  /// Empty state of the community soundboard settings.
+  ///
+  /// In en, this message translates to:
+  /// **'This community has no sounds yet.'**
+  String get soundboardGuildEmpty;
+
+  /// Secondary text under a soundboard sound name showing the person who uploaded it.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by {username}'**
+  String soundboardAddedBy(String username);
+
+  /// Secondary text for a soundboard sound past the slot limit of the community, so it cannot be played.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available with the current number of slots'**
+  String get soundboardOverSlots;
+
+  /// Screen reader label of the button that edits a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit: {name}'**
+  String soundboardEditSoundLabel(String name);
+
+  /// Screen reader label of the button that deletes a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete: {name}'**
+  String soundboardDeleteSoundLabel(String name);
+
+  /// Title of the confirmation for deleting a sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete sound'**
+  String get soundboardDeleteTitle;
+
+  /// Body of the confirmation for deleting a community soundboard sound. {name} is the sound name.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? It will stop playing for everyone and anyone using it as an entrance sound loses it.'**
+  String soundboardDeleteDescription(String name);
+
+  /// Error toast when deleting a community soundboard sound fails. {detail} is the reason from the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the sound. {detail}'**
+  String soundboardDeleteFailed(String detail);
+
+  /// Title of the form that uploads a new soundboard sound for a community and sets its name.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sound'**
+  String get soundboardAddTitle;
+
+  /// Title of the form that edits an existing soundboard sound of a community.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit sound'**
+  String get soundboardEditTitle;
+
+  /// Label of the soundboard sound name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get soundboardNameLabel;
+
+  /// Label of the soundboard sound emoji picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get soundboardEmojiLabel;
+
+  /// Screen reader label of the button that opens the emoji picker for a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an emoji'**
+  String get soundboardPickEmoji;
+
+  /// Button that clears the emoji of a soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get soundboardRemoveEmoji;
+
+  /// Label of the slider that sets how loud a soundboard sound plays for everyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get soundboardVolumeLabel;
+
+  /// Primary button that uploads a new soundboard sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get soundboardUploadAction;
+
+  /// Error toast when creating or editing a soundboard sound fails. {detail} is the reason from the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the sound. {detail}'**
+  String soundboardSaveFailed(String detail);
+
+  /// Title of the form that crops an audio file down to the soundboard sound length limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim sound'**
+  String get soundboardTrimTitle;
+
+  /// Help text in the soundboard sound trimmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the handles to choose up to 5.2 seconds of audio. The selected region is what gets uploaded.'**
+  String get soundboardTrimHelp;
+
+  /// Primary button that accepts the selected part of the audio in the soundboard sound trimmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Use selection'**
+  String get soundboardTrimUse;
+
+  /// Button that plays the selected part of the audio in the soundboard sound trimmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Play selection'**
+  String get soundboardTrimPlay;
+
+  /// Length of the selected part of the audio in the soundboard sound trimmer. Both values are durations such as 2.50s.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection: {length} (max {limit})'**
+  String soundboardTrimSelection(String length, String limit);
+
+  /// Start and end of the selected part of the audio in the soundboard sound trimmer. Both values are durations such as 2.50s.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} → {end}'**
+  String soundboardTrimRange(String start, String end);
+
+  /// A duration in seconds, written as short as possible. {seconds} is a formatted number such as 2.50.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String soundboardTrimSeconds(String seconds);
+
+  /// Error in the soundboard sound trimmer when the converted sound is too large. {limit} is a file size.
+  ///
+  /// In en, this message translates to:
+  /// **'Trimmed clip is over the {limit} size limit. Try a shorter selection.'**
+  String soundboardTrimTooLarge(String limit);
+
+  /// Error in the soundboard sound trimmer when the chosen file is not readable audio.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not decode this audio file.'**
+  String get soundboardTrimDecodeFailed;
+
+  /// Screen reader label for the draggable start handle in the audio waveform.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection start'**
+  String get soundboardTrimStart;
+
+  /// Screen reader label for the draggable end handle in the audio waveform.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection end'**
+  String get soundboardTrimEnd;
+
+  /// Permission name: allows playing soundboard sounds in voice channels.
+  ///
+  /// In en, this message translates to:
+  /// **'Use soundboard'**
+  String get permissionUseSoundboard;
+
+  /// Permission description for Use soundboard at community scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Play sounds from the soundboard in voice channels.'**
+  String get permissionUseSoundboardDescription;
+
+  /// Permission description for Use soundboard at channel scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Play sounds from the soundboard in this voice channel.'**
+  String get permissionUseSoundboardChannelDescription;
+
+  /// Permission name: allows playing soundboard sounds from other communities.
+  ///
+  /// In en, this message translates to:
+  /// **'Use external sounds'**
+  String get permissionUseExternalSounds;
+
+  /// Permission description for Use external sounds at community scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Play soundboard sounds from other communities in voice channels.'**
+  String get permissionUseExternalSoundsDescription;
+
+  /// Permission description for Use external sounds at channel scope.
+  ///
+  /// In en, this message translates to:
+  /// **'Play soundboard sounds from other communities in this voice channel.'**
+  String get permissionUseExternalSoundsChannelDescription;
+
+  /// Premium perk about soundboard sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Use soundboard sounds from your communities in any voice channel or call'**
+  String get premiumPagePerkSoundboard;
+
+  /// Switch label in the entrance sound settings. Turns custom entrance sounds of other people in your voice channel on or off.
+  ///
+  /// In en, this message translates to:
+  /// **'Play other people\'s entrance sounds'**
+  String get joinSoundPlayOthers;
+
+  /// Description of the switch for other people's entrance sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'When this is off, you hear only the regular join sound.'**
+  String get joinSoundPlayOthersDescription;
+
+  /// Label of the select that chooses your entrance sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get joinSoundLabel;
+
+  /// Option that turns the entrance sound off.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get joinSoundNone;
+
+  /// Option shown when the chosen entrance sound no longer exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound not available'**
+  String get joinSoundMissing;
+
+  /// Description of an entrance sound option every user can use.
+  ///
+  /// In en, this message translates to:
+  /// **'Default sound'**
+  String get joinSoundDefault;
+
+  /// Description of an entrance sound option uploaded before entrance sounds moved to the soundboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Your earlier entrance sound'**
+  String get joinSoundEarlier;
+
+  /// Hint under the entrance sound for all communities.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays when you join a voice channel in a community that has no entrance sound of its own.'**
+  String get joinSoundAllHint;
+
+  /// Hint under the entrance sound of one community.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays when you join a voice channel in this community.'**
+  String get joinSoundGuildHint;
+
+  /// Hint when the selected community has no entrance sound of its own and the one for all communities applies.
+  ///
+  /// In en, this message translates to:
+  /// **'This community uses your entrance sound for all communities.'**
+  String get joinSoundInheritedHint;
+
+  /// Heading of the list of entrance sounds uploaded before entrance sounds moved to the soundboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Your earlier entrance sounds'**
+  String get joinSoundEarlierTitle;
+
+  /// Hint under the heading of the earlier entrance sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you can use these, and only as your entrance sound.'**
+  String get joinSoundEarlierHint;
+
+  /// Button that makes an earlier entrance sound your entrance sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get joinSoundUse;
+
+  /// Screen reader label of the button that makes an earlier entrance sound your entrance sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Use: {name}'**
+  String joinSoundUseLabel(String name);
+
+  /// Body of the confirmation for deleting an earlier entrance sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}? This can\'t be undone, and earlier entrance sounds can\'t be added again.'**
+  String joinSoundDeleteDescription(String name);
+
+  /// Toast after choosing an entrance sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance sound saved'**
+  String get joinSoundSaved;
+
+  /// Error toast when choosing an entrance sound fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your entrance sound.'**
+  String get joinSoundSaveFailed;
+
+  /// Toast after deleting an earlier entrance sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound deleted'**
+  String get joinSoundDeleted;
+
+  /// Error toast when deleting an earlier entrance sound fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete that sound.'**
+  String get joinSoundDeleteFailed;
+
+  /// Title of the card that explains entrance sounds need the premium plan. {premiumProductName} is the plan name.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance sounds with {premiumProductName}'**
+  String joinSoundPremiumTitle(String premiumProductName);
+
+  /// Body of the card that explains entrance sounds need the premium plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a soundboard sound that plays for everyone when you join a voice channel.'**
+  String get joinSoundPremiumDescription;
+
+  /// Shown in the entrance sound settings when the instance has no entrance sounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Entrance sounds are not enabled on this instance.'**
+  String get joinSoundDisabled;
+
+  /// Screen reader label of the eye badge on a screen share tile. {count} is how many people are watching.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 watching} other{{count} watching}}'**
+  String voiceStreamViewersCount(int count);
+
+  /// Name of the list of people watching a screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Spectators'**
+  String get voiceStreamSpectators;
+
+  /// Header of the list of people watching a screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Spectators - {count}'**
+  String voiceStreamSpectatorsHeader(int count);
+
+  /// Screen reader label of a person in the list of people watching a screen share. Activating it opens their profile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile for {displayName}'**
+  String voiceStreamSpectatorOpenProfile(String displayName);
+
+  /// Screen reader note for a person who is watching a screen share on a phone.
+  ///
+  /// In en, this message translates to:
+  /// **'On a phone'**
+  String get voiceStreamSpectatorOnPhone;
+
+  /// Screen reader name of the tabs in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connection details'**
+  String get voiceDetailsTabs;
+
+  /// Tab in the voice connection details with ping, packet loss and other call statistics.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get voiceDetailsConnection;
+
+  /// Tab in the voice connection details with the encryption state and privacy code.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get voiceDetailsPrivacy;
+
+  /// Button in a call that opens the voice connection details, and the title of the sheet it opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection stats'**
+  String get voiceDetailsOpen;
+
+  /// State line in the Privacy tab when the call is encrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'End-to-end encrypted'**
+  String get voicePrivacyEncrypted;
+
+  /// State line in the Privacy tab while the call is not encrypted yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting up encryption'**
+  String get voicePrivacySettingUp;
+
+  /// Shown under End-to-end encrypted while you are the only one in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'No one else is here yet'**
+  String get voicePrivacyAlone;
+
+  /// Shown in the Privacy view while you are alone in an encrypted call, where no privacy code exists yet.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the only one here. A privacy code shows up once someone else joins.'**
+  String get voicePrivacyAloneHint;
+
+  /// Label above the code that people in a call compare to check that nobody listens in.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy code'**
+  String get voicePrivacyCode;
+
+  /// Hint below the privacy code of a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the call sees the same code.'**
+  String get voicePrivacyCodeHint;
+
+  /// Hint shown instead of the privacy code while encryption is being set up.
+  ///
+  /// In en, this message translates to:
+  /// **'Your privacy code shows up here once encryption is set up.'**
+  String get voicePrivacyCodeWaiting;
+
+  /// Button that copies the privacy code of a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get voicePrivacyCopyCode;
+
+  /// Heading of the list of screen shares and their privacy codes.
+  ///
+  /// In en, this message translates to:
+  /// **'Streams'**
+  String get voicePrivacyStreams;
+
+  /// Shown for a screen share whose encryption is being set up.
+  ///
+  /// In en, this message translates to:
+  /// **'Securing stream'**
+  String get voicePrivacyStreamSecuring;
+
+  /// Shown instead of the privacy code of a screen share that you are not watching.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch to see the code'**
+  String get voicePrivacyStreamNotWatched;
+
+  /// Shown instead of the privacy code of your own screen share while nobody watches it.
+  ///
+  /// In en, this message translates to:
+  /// **'No viewers yet'**
+  String get voicePrivacyStreamNoViewers;
+
+  /// Note below the list of screen shares in the Privacy tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview images aren\'t end-to-end encrypted.'**
+  String get voicePrivacyPreviewsNote;
+
+  /// Heading of the list of other people in the call in the Privacy tab. Each row has a Verify button.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get voicePrivacyPeople;
+
+  /// Name shown for someone in the call whose real name is not known yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Call member'**
+  String get voicePrivacyCallMember;
+
+  /// Button next to a person in the Privacy tab. Opens the window with the code to compare.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get voiceVerifyAction;
+
+  /// Shown with a check mark once you have verified a person in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get voiceVerified;
+
+  /// Menu item, profile button and window title for comparing a code with someone in the call.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify encryption'**
+  String get voiceVerifyEncryption;
+
+  /// First line of the verification window.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare these numbers with {name}.'**
+  String voiceVerifyCompare(String name);
+
+  /// Button that saves that the numbers match.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as verified'**
+  String get voiceVerifyMark;
+
+  /// Note below the code. A saved identity is a setting under Privacy, Voice encryption.
+  ///
+  /// In en, this message translates to:
+  /// **'The code changes every call unless you both use a saved identity.'**
+  String get voiceVerifyRotationNote;
+
+  /// Note after verifying someone while this device could not save its own identity to the account.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified for this call only.'**
+  String get voiceVerifyOnlyThisCall;
+
+  /// Error shown when saving a verified person fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save this verification. Try again.'**
+  String get voiceVerifyFailed;
+
+  /// Section title in the privacy settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice encryption'**
+  String get privacyVoiceEncryptionTitle;
+
+  /// Switch in the privacy settings. When on, this device keeps one encryption identity for all calls.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a saved identity on this device'**
+  String get privacySavedIdentityLabel;
+
+  /// Description of the saved identity switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps your verification codes the same between calls. This device\'s public key is stored with {productName}.'**
+  String privacySavedIdentityDescription(String productName);
+
+  /// Label of the share of incoming audio that was lost in the last second.
+  ///
+  /// In en, this message translates to:
+  /// **'Packet loss'**
+  String get voiceStatsPacketLoss;
+
+  /// A percentage in the voice connection details, already formatted with one decimal.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String voiceStatsPercent(String percent);
+
+  /// Screen reader name of the ping graph in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency graph'**
+  String get voiceStatsPingGraph;
+
+  /// Shown over a camera or screen share that the voice server paused to save bandwidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Video paused to keep the call smooth'**
+  String get voiceVideoPaused;
+
+  /// Shown over a camera or screen share that this device cannot decode.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t play this video on your device. Switching to a format that works.'**
+  String get voiceVideoUndecodable;
+
+  /// Screen reader label of the spinner on a camera or screen share whose picture stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Video is frozen'**
+  String get voiceVideoFrozen;
+
+  /// Screen reader label of the hourglass shown until the first picture of a screen share arrives.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stream'**
+  String get voiceVideoOpening;
+
+  /// Title of the dialog shown when a screen share stopped on its own.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share ended'**
+  String get voiceShareEndedTitle;
+
+  /// Body of the dialog shown when the shared window or screen went away.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen share source stopped sending video, so your screen share was stopped.'**
+  String get voiceShareEndedDescription;
+
+  /// Error toast when a screen share stops because of the video encoder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share stopped because your computer couldn\'t encode it. Try sharing again.'**
+  String get voiceShareEndedEncodeFailed;
+
+  /// Error toast when the voice server has no room for a screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share stopped because this call can\'t take more video right now. Try again in a few minutes.'**
+  String get voiceShareEndedCallFull;
+
+  /// Error toast when encryption of a screen share fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share stopped because it couldn\'t be encrypted. Try sharing again.'**
+  String get voiceShareEndedNotSecured;
+
+  /// Shown on Android after the system stopped the screen share when the phone locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share stopped because your phone was locked.'**
+  String get voiceShareEndedLocked;
+
+  /// Shown on Android to the person who shares a single app when that app is covered or in the background.
+  ///
+  /// In en, this message translates to:
+  /// **'The app you\'re sharing isn\'t on screen, so others may not see it.'**
+  String get voiceShareAppHidden;
+
+  /// Error toast when a screen share loses its connection for good.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share stopped and couldn\'t restart. Try sharing again.'**
+  String get voiceShareEndedFailed;
+
+  /// Error toast when the camera stops because of the video encoder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your camera turned off because your computer couldn\'t encode its video. Try turning it on again.'**
+  String get voiceCameraEncodeFailed;
+
+  /// Error toast on phones and tablets when a screen share stops because of the video encoder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen share stopped because your device couldn\'t encode it. Try sharing again.'**
+  String get voiceShareEndedEncodeFailedPhone;
+
+  /// Error toast on phones and tablets when the camera stops because of the video encoder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your camera turned off because your device couldn\'t encode its video. Try turning it on again.'**
+  String get voiceCameraEncodeFailedPhone;
+
+  /// Error toast when encryption of a watched screen share fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t secure this stream. Try watching again.'**
+  String get voiceWatchNotSecured;
+
+  /// Error toast when the connection to a watched screen share is lost for good.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t keep this stream playing. Try watching again.'**
+  String get voiceWatchFailed;
+
+  /// Shown in the screen share settings while the frame rate is reduced because the computer or network is too slow.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowered to {framerate} FPS to keep up'**
+  String voiceShareFramerateLowered(int framerate);
+
+  /// Notice bar when the video quality of a call is lowered.
+  ///
+  /// In en, this message translates to:
+  /// **'Your stream quality changed to match your plan.'**
+  String get voiceQualityEntitlement;
+
+  /// Notice bar when the video quality of a call is lowered.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality is limited by this channel\'s settings.'**
+  String get voiceQualityChannel;
+
+  /// Notice bar when the video quality of a call is lowered.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality is limited by this community\'s settings.'**
+  String get voiceQualityCommunity;
+
+  /// Notice bar when the video quality of a call is lowered.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality for this call is limited by {productName} staff.'**
+  String voiceQualityStaff(String productName);
+
+  /// Notice bar when the video quality of a call is lowered.
+  ///
+  /// In en, this message translates to:
+  /// **'{productName}\'s voice service is busy, so quality is lowered for now.'**
+  String voiceQualityNodeBusy(String productName);
+
+  /// Notice bar when the voice server stopped a video that was larger than allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your video went over its quality limit and has been paused.'**
+  String get voiceQualityOverLimit;
+
+  /// Notice bar when the video quality of a call is no longer lowered.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality is back to normal.'**
+  String get voiceQualityRestored;
+
+  /// Banner on phones and tablets when a screen share is encoded in software. {codec} is a video codec name.
+  ///
+  /// In en, this message translates to:
+  /// **'Your device can\'t use its video hardware for this screen share ({codec}). Quality may be lower and the battery may drain faster.'**
+  String voiceSoftwareEncoderPhone(String codec);
+
+  /// Notice bar when a screen share could not use the graphics card for encoding.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen share is using software encoding ({codec}). Quality may be reduced and CPU usage increased. Your GPU may not support hardware encoding for this codec.'**
+  String voiceSoftwareEncoder(String codec);
+
+  /// Toast on Windows when the window you share gets minimized.
+  ///
+  /// In en, this message translates to:
+  /// **'The window you\'re sharing is minimized. Restore it so others can see it.'**
+  String get voiceShareWindowMinimized;
+
+  /// Setting for whether the mouse pointer is visible in your screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Show cursor'**
+  String get screenShareCursor;
+
+  /// Description of the setting for the mouse pointer in screen shares.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic shows the cursor when you share a screen and hides it when you share a window. Pick Never if a game\'s own cursor disappears while you share it.'**
+  String get screenShareCursorDescription;
+
+  /// Option that shows the mouse pointer for screens and hides it for windows.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get screenShareCursorAutomatic;
+
+  /// Option that always shows the mouse pointer in screen shares.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get screenShareCursorAlways;
+
+  /// Option that never shows the mouse pointer in screen shares.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get screenShareCursorNever;
+
+  /// Status in the voice panel above the user area. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting...'**
+  String get voicePanelConnecting;
+
+  /// Status in the voice panel while the call sets up end-to-end encryption, right before audio starts. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Securing...'**
+  String get voicePanelSecuring;
+
+  /// Status in the voice panel above the user area. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting...'**
+  String get voicePanelReconnecting;
+
+  /// Status in the voice panel above the user area. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice connected'**
+  String get voicePanelConnected;
+
+  /// Status in the voice panel and headline of the voice connection details when audio is very late or much of it is lost. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor connection'**
+  String get voicePanelPoorConnection;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get voicePanelFailedTimeout;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'No reply'**
+  String get voicePanelFailedNoReply;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t join'**
+  String get voicePanelFailedRefused;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'No route'**
+  String get voicePanelFailedNoRoute;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice unavailable'**
+  String get voicePanelFailedUnavailable;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get voicePanelFailedLost;
+
+  /// Status in red in the voice panel when a call failed. Keep it short, the panel is narrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice error'**
+  String get voicePanelFailedEngine;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice server took too long to answer.'**
+  String get voicePanelReasonTimeout;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer didn\'t reply to the join in time.'**
+  String get voicePanelReasonNoReply;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice server turned down the join.'**
+  String get voicePanelReasonRefused;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Your network seems to block UDP.'**
+  String get voicePanelReasonNoRoute;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'No voice server can take the call.'**
+  String get voicePanelReasonUnavailable;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection kept dropping.'**
+  String get voicePanelReasonLost;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice engine hit an error.'**
+  String get voicePanelReasonEngine;
+
+  /// Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most.
+  ///
+  /// In en, this message translates to:
+  /// **'Fluxer couldn\'t reach the voice server.'**
+  String get voicePanelReasonTransport;
+
+  /// Screen reader text for the megaphone icon in the voice panel while you hold the priority speaker key.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority speaker on'**
+  String get voicePanelPriorityOn;
+
+  /// Title of the row in the voice panel while you share your screen. The shared window or screen is shown under it.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming'**
+  String get voicePanelStreaming;
+
+  /// Shown under Streaming while you share a whole screen and its name is hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen'**
+  String get voicePanelYourScreen;
+
+  /// Shown under Streaming while you share one window and its title is hidden.
+  ///
+  /// In en, this message translates to:
+  /// **'A window'**
+  String get voicePanelWindow;
+
+  /// Shown under Streaming while your camera is on too. {sourceName} is the shared window title, or Your screen, or A window.
+  ///
+  /// In en, this message translates to:
+  /// **'{sourceName} and camera'**
+  String voicePanelSourceAndCamera(String sourceName);
+
+  /// Button that stops sending the sound of your screen share. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute stream audio'**
+  String get voicePanelMuteStreamAudio;
+
+  /// Button that sends the sound of your screen share again. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute stream audio'**
+  String get voicePanelUnmuteStreamAudio;
+
+  /// Button in the voice panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on camera'**
+  String get voicePanelTurnOnCamera;
+
+  /// Button in the voice panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off camera'**
+  String get voicePanelTurnOffCamera;
+
+  /// Label of the megaphone icon next to a person in a call while they talk as priority speaker, so everyone else sounds quieter.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking with priority'**
+  String get voiceSpeakingWithPriority;
+
+  /// Headline of the voice connection details when audio arrives quickly and nothing is lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent connection'**
+  String get voiceDetailsExcellent;
+
+  /// Headline of the voice connection details when audio is a little slower than usual.
+  ///
+  /// In en, this message translates to:
+  /// **'Good connection'**
+  String get voiceDetailsGood;
+
+  /// Headline of the voice connection details when audio is late or some of it is lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Unstable connection'**
+  String get voiceDetailsUnstable;
+
+  /// Explains the headline of the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Reaching the voice server.'**
+  String get voiceDetailsConnectingHint;
+
+  /// Explains the headline of the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchanging end-to-end encryption keys with everyone in the call.'**
+  String get voiceDetailsSecuringHint;
+
+  /// Explains the headline of the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped for a moment. Fluxer is getting you back in.'**
+  String get voiceDetailsReconnectingHint;
+
+  /// Explains the headline of the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is connected. Measuring the connection quality.'**
+  String get voiceDetailsMeasuringHint;
+
+  /// Explains the headline of the voice connection details. {ping} is a duration such as 42 ms.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is flowing smoothly at {ping}.'**
+  String voiceDetailsSmoothHint(String ping);
+
+  /// Explains the headline of the voice connection details. {loss} is a percentage such as 12.0%.
+  ///
+  /// In en, this message translates to:
+  /// **'{loss} of incoming audio is getting lost, so people may sound choppy.'**
+  String voiceDetailsLossHint(String loss);
+
+  /// Explains the headline of the voice connection details. {ping} is a duration such as 320 ms.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio takes {ping} to make the round trip, so replies may feel delayed.'**
+  String voiceDetailsLatencyHint(String ping);
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'The server may be busy. Wait a moment, then try again.'**
+  String get voiceDetailsAdviceTimeout;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection, then try again.'**
+  String get voiceDetailsAdviceCheckConnection;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'The channel may be full, or it may need a newer version of Fluxer.'**
+  String get voiceDetailsAdviceRefused;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice calls need UDP. Try another network, or ask whoever runs this one to allow UDP.'**
+  String get voiceDetailsAdviceNoRoute;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'This usually clears up within a minute.'**
+  String get voiceDetailsAdviceUnavailable;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection, then join again.'**
+  String get voiceDetailsAdviceLost;
+
+  /// Advice in the voice connection details after a call failed. Tells the person what to do next.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again. If it keeps happening, copy the voice diagnostics for a bug report.'**
+  String get voiceDetailsAdviceEngine;
+
+  /// Label in the voice connection details. The value below it is the average round trip time. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get voiceDetailsAverage;
+
+  /// Section heading in the voice connection details. Holds the microphone processing and input mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get voiceDetailsAudio;
+
+  /// Shown under Audio processing in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct input, raw'**
+  String get voiceDetailsProcessingRaw;
+
+  /// Shown under Audio processing in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Focused voice'**
+  String get voiceDetailsProcessingFocused;
+
+  /// Shown under Audio processing in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom, enhanced noise suppression'**
+  String get voiceDetailsProcessingEnhanced;
+
+  /// Shown under Audio processing in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom, standard noise suppression'**
+  String get voiceDetailsProcessingStandard;
+
+  /// Shown under Audio processing in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom, no noise suppression'**
+  String get voiceDetailsProcessingNone;
+
+  /// Row in the voice connection details when your microphone only sends while you hold a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Push to talk'**
+  String get voiceDetailsPushToTalk;
+
+  /// Shown under Push to talk. {key} is the key the person set, such as F or Ctrl+Space.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {key} to talk'**
+  String voiceDetailsPushToTalkHint(String key);
+
+  /// Shown under Push to talk when the key has no name to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your push to talk key to talk'**
+  String get voiceDetailsPushToTalkNoKey;
+
+  /// Row in the voice connection details when your microphone sends whenever it hears you speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice activity'**
+  String get voiceDetailsVoiceActivity;
+
+  /// Shown under Voice activity. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends when you speak'**
+  String get voiceDetailsVoiceActivityHint;
+
+  /// Shown under the input mode in the voice connection details. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Your microphone is muted'**
+  String get voiceDetailsSelfMuted;
+
+  /// Shown under the input mode in the voice connection details. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'You are deafened and muted'**
+  String get voiceDetailsSelfDeafened;
+
+  /// Shown under Muted by moderators in the voice connection details. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Others cannot hear you until a moderator unmutes you'**
+  String get voiceDetailsModeratorMuted;
+
+  /// Shown under Deafened by moderators in the voice connection details. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot hear or speak until a moderator lets you'**
+  String get voiceDetailsModeratorDeafened;
+
+  /// Row in the voice connection details when you may use priority speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority speaker'**
+  String get voiceDetailsPriority;
+
+  /// Shown under Priority speaker while you hold its key. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'On, other people sound quieter'**
+  String get voiceDetailsPriorityActive;
+
+  /// Shown under Priority speaker while you are not holding its key. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold your priority speaker key to talk over others'**
+  String get voiceDetailsPriorityAvailable;
+
+  /// Section heading in the voice connection details. Lists what you share in the call right now.
+  ///
+  /// In en, this message translates to:
+  /// **'Your streams'**
+  String get voiceDetailsStreams;
+
+  /// Row for your screen share in the voice connection details. {sourceName} is the shared window title or display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming {sourceName}'**
+  String voiceDetailsStreamingSource(String sourceName);
+
+  /// Row for your screen share in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming your screen'**
+  String get voiceDetailsStreamingScreen;
+
+  /// Row for your screen share in the voice connection details.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming a window'**
+  String get voiceDetailsStreamingWindow;
+
+  /// Shown under your screen share when it includes its sound. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing audio'**
+  String get voiceDetailsStreamAudioShared;
+
+  /// Shown under your screen share when you muted its sound for everyone. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio muted'**
+  String get voiceDetailsStreamAudioMuted;
+
+  /// Shown under your screen share when it has no sound. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'No audio'**
+  String get voiceDetailsStreamAudioNone;
+
+  /// Row in the voice connection details while your camera is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get voiceDetailsCamera;
+
+  /// Shown under Camera in the voice connection details. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the call can see you'**
+  String get voiceDetailsCameraHint;
+
+  /// Shown under End-to-end encrypted. {verified} is how many people you verified.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{verified} of 1 person verified} other{{verified} of {total} people verified}}'**
+  String voiceDetailsVerified(int verified, int total);
 }
 
 class _FluxerLocalizationsDelegate

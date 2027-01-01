@@ -1,0 +1,4 @@
+-keep class com.fluxer.voice.engine.EngineLibrary { *; }
+-keep class * implements com.fluxer.voice.engine.EngineLibrary$Listener { *; }
+-keep class com.fluxer.voice.engine.EngineLibrary$Listener { *; }
+-keep class org.rustls.platformverifier.** { *; }

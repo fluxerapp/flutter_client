@@ -15,6 +15,13 @@ bool? _isRuntimeMobileFormFactor;
 
 bool get isFluxerNativeMobileOs => Platform.isAndroid || Platform.isIOS;
 
+bool? _isAppleOs;
+
+bool get isFluxerAppleOs => _isAppleOs ?? (Platform.isIOS || Platform.isMacOS);
+
+@visibleForTesting
+void debugSetFluxerAppleOs({required bool? value}) => _isAppleOs = value;
+
 bool get isFluxerNativeAndroid => Platform.isAndroid;
 
 bool get fluxerContextMenuOnPointerDown => !Platform.isWindows;

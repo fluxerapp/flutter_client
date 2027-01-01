@@ -151,18 +151,19 @@ The `fluxer/` submodule vendors the canonical Rust markdown parser. A Dart
 native-assets build hook (`packages/fluxer_markdown_native`) compiles it with
 cargo during `flutter build` and bundles it into the app.
 
-Prerequisites: [rustup](https://rustup.rs) with the stable toolchain, and
-`flutter config --enable-native-assets`. For Android builds also add the
-cross-compilation targets:
+Prerequisites: [rustup](https://rustup.rs) and
+`flutter config --enable-native-assets`. The Rust version comes from
+`fluxer/rust-toolchain.toml`, so run rustup inside `fluxer/`. For Android builds
+also add the cross-compilation targets:
 
 ```text
-rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+(cd fluxer && rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android)
 ```
 
 On macOS:
 
 ```text
-rustup target add --toolchain 1.98.1 aarch64-apple-darwin x86_64-apple-darwin aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+(cd fluxer && rustup target add aarch64-apple-darwin x86_64-apple-darwin aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios aarch64-linux-android armv7-linux-androideabi x86_64-linux-android)
 ```
 
 ## Mobile builds

@@ -51,6 +51,7 @@ import 'package:fluxer_app/features/settings/providers/preferences/appearance_pr
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/location_tabs/shell_strip.dart';
 import 'package:fluxer_app/features/shell/providers/tabs/location_tabs_provider.dart';
+import 'package:fluxer_app/features/soundboard/presentation/sheets/picker_sheet.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_announcer_provider.dart';
@@ -438,6 +439,10 @@ void registerKeybindHandlers({
       await startOrStopScreenShare(context, ref);
       return true;
     })
+    ..register(
+      KeybindAction.voiceToggleSoundboard,
+      () async => context.mounted && toggleSoundboard(context, ref),
+    )
     ..register(KeybindAction.voiceDisconnect, () async {
       if (!ref.read(voiceSessionProvider).isInVoice) {
         return false;

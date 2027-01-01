@@ -22,3 +22,22 @@ class CurrentAuthSessionIdHash extends _$CurrentAuthSessionIdHash {
     state = idHash;
   }
 }
+
+@Riverpod(keepAlive: true)
+class StaticClientSessionId extends _$StaticClientSessionId {
+  @override
+  String? build() {
+    ref.listen(fluxerAuthTokenProvider, (previous, next) {
+      if (previous != next) {
+        state = null;
+      }
+    });
+    return null;
+  }
+
+  void update(String? sessionId) {
+    if (state != sessionId) {
+      state = sessionId;
+    }
+  }
+}

@@ -19,6 +19,22 @@ void main() {
     );
   });
 
+  test('soundboard permissions follow video once sounds are active', () {
+    List<int> flags({required bool soundboard}) => generateGuildPermissionSpec(
+      l10n,
+      soundboard: soundboard,
+    ).expand((spec) => spec.permissions).map((entry) => entry.flag).toList();
+    final List<int> active = flags(soundboard: true);
+    expect(
+      active.skip(active.indexOf(PermissionBits.stream) + 1).take(2),
+      <int>[PermissionBits.useSoundboard, PermissionBits.useExternalSounds],
+    );
+    expect(
+      flags(soundboard: false),
+      isNot(contains(PermissionBits.useSoundboard)),
+    );
+  });
+
   test('thread permissions are listed', () {
     final List<int> threaded = generateGuildPermissionSpec(
       l10n,

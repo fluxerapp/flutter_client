@@ -11,6 +11,8 @@ import 'package:fluxer_app/material_ui.dart';
 
 enum VoiceP2pStartChoice { p2p, standard }
 
+enum MeshConsentChoice { restore, leave }
+
 int _voiceP2pMaxParticipants(BuildContext context) {
   return ProviderScope.containerOf(
     context,
@@ -53,6 +55,44 @@ Future<VoiceP2pStartChoice?> showVoiceP2pStartSheet(
                 label: l10n.voiceP2pStartStandard,
               ),
             ],
+          ],
+        ),
+      );
+    },
+  );
+}
+
+Future<MeshConsentChoice?> showMeshConsentWithdrawnSheet(BuildContext context) {
+  final FluxerLocalizations l10n = FluxerLocalizations.of(context);
+  return FluxerBottomSheet.show<MeshConsentChoice>(
+    context,
+    useRootNavigator: true,
+    title: l10n.voiceDirectMeshOffTitle,
+    builder: (BuildContext sheetContext, VoidCallback close) {
+      void choose(MeshConsentChoice? choice) =>
+          Navigator.of(sheetContext).pop(choice);
+      return Padding(
+        padding: settingsSheetScrollPadding(sheetContext),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            _VoiceP2pSheetDescription(text: l10n.voiceDirectMeshOffDescription),
+            SizedBox(height: sheetContext.layout.s5),
+            FluxerButton.primary(
+              onPressed: () => choose(MeshConsentChoice.restore),
+              label: l10n.voiceDirectMeshOffRestore,
+            ),
+            SizedBox(height: sheetContext.layout.s2),
+            FluxerButton.secondary(
+              onPressed: () => choose(null),
+              label: l10n.voiceDirectMeshOffStay,
+            ),
+            SizedBox(height: sheetContext.layout.s2),
+            FluxerButton.dangerPrimary(
+              onPressed: () => choose(MeshConsentChoice.leave),
+              label: l10n.voiceDirectMeshOffLeave,
+            ),
           ],
         ),
       );

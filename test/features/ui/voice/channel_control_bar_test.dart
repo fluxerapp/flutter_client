@@ -35,6 +35,10 @@ void main() {
     expect(count(StageRole.speaker, canManageSpeakers: true), 6);
     expect(voiceChannelControlButtonCount(canScreenShare: true), 5);
     expect(voiceChannelControlButtonCount(canScreenShare: false), 4);
+    expect(
+      voiceChannelControlButtonCount(canScreenShare: true, hasSoundboard: true),
+      6,
+    );
   });
 
   test('more than five buttons use the compact circle', () {

@@ -1,8 +1,80 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/utils/audio/noise_suppression_labels.dart';
 import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
+
+import '../../../../helpers/test_l10n.dart';
 
 void main() {
+  tearDown(() => debugSetFluxerAppleOs(value: null));
+
+  VoiceSettingsState chosen(NoiseSuppressionBackend? backend) =>
+      VoiceSettingsState(
+        voiceProcessingMode: VoiceProcessingMode.custom,
+        noiseSuppressionBackend: backend,
+      );
+
+  group('engineNoiseSuppression', () {
+    test('the system filters by default on Apple devices only', () {
+      for (final (bool apple, EngineNoiseSuppression expected)
+          in <(bool, EngineNoiseSuppression)>[
+            (true, EngineNoiseSuppression.system),
+            (false, EngineNoiseSuppression.rnnoise),
+          ]) {
+        debugSetFluxerAppleOs(value: apple);
+        expect(engineNoiseSuppression(const VoiceSettingsState()), expected);
+        expect(engineNoiseSuppression(chosen(null)), expected);
+        expect(
+          NoiseSuppressionBackend.available.contains(
+            NoiseSuppressionBackend.apple,
+          ),
+          apple,
+        );
+      }
+    });
+
+    test('a chosen filter is what the engine runs', () {
+      for (final (NoiseSuppressionBackend backend, String expected)
+          in <(NoiseSuppressionBackend, String)>[
+            (NoiseSuppressionBackend.none, 'off'),
+            (NoiseSuppressionBackend.gate, 'rnnoise'),
+            (NoiseSuppressionBackend.standard, 'rnnoise'),
+            (NoiseSuppressionBackend.rnnoise, 'rnnoise'),
+            (NoiseSuppressionBackend.apple, 'system'),
+          ]) {
+        expect(engineNoiseSuppression(chosen(backend)).name, expected);
+      }
+    });
+
+    test('direct input filters nothing', () {
+      expect(
+        engineNoiseSuppression(
+          const VoiceSettingsState(
+            voiceProcessingMode: VoiceProcessingMode.studio,
+          ),
+        ),
+        EngineNoiseSuppression.off,
+      );
+    });
+  });
+
+  test('says when the Apple filter cannot run', () {
+    String? message(VoiceSettingsState settings) =>
+        noiseSuppressionFallbackMessage(
+          testL10n,
+          settings: settings,
+          unavailableBackends: const <NoiseSuppressionBackend>{},
+        );
+    final VoiceSettingsState apple = chosen(NoiseSuppressionBackend.apple);
+    expect(message(apple), isNull);
+    expect(
+      message(apple.copyWith(echoCancellation: false)),
+      testL10n.audioAndVideoNoiseSuppressionAppleNeedsEcho,
+    );
+  });
+
   group('resolveVoiceProcessing', () {
     test('focused voice defaults to RNNoise without platform NS', () {
       final ResolvedVoiceProcessing result = resolveVoiceProcessing(
@@ -55,7 +127,7 @@ void main() {
             noiseSuppressionBackend: backend,
           ),
         );
-        expect(result.backend, backend);
+        expect(result.backend, backend.inWebRtc);
         expect(
           result.noiseSuppression,
           backend == NoiseSuppressionBackend.standard,

@@ -87,6 +87,24 @@ void main() {
     expect(adapter.fetches, 2);
   });
 
+  test('soundboard sounds keep their own pace', () async {
+    adapter
+      ..statusCode = 429
+      ..responseHeaders = <String, List<String>>{
+        'retry-after': <String>['2'],
+        'x-ratelimit-reset-after': <String>['10'],
+        'x-ratelimit-scope': <String>['shared'],
+      }
+      ..body = '{"retry_after":1.25,"global":false}';
+    Future<void> send() =>
+        dio.post<dynamic>('/channels/1/send-soundboard-sound');
+
+    await expectLater(send(), throwsA(isA<DioException>()));
+    adapter.statusCode = 200;
+    await send();
+    expect(adapter.fetches, 2);
+  });
+
   test('global 429 blocks a different path', () async {
     adapter
       ..statusCode = 429

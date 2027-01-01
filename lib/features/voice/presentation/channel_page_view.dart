@@ -27,6 +27,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/deskt
 import 'package:fluxer_app/features/voice/presentation/widgets/focused_stream_volume/focused_stream_volume.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_grid.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/surface/surface.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stream_viewers/focused_stream_info.dart';
 import 'package:fluxer_app/features/voice/providers/channel_text_chat_provider.dart';
 import 'package:fluxer_app/features/voice/providers/chat_panel_provider.dart';
 import 'package:fluxer_app/features/voice/providers/desktop_fullscreen_provider.dart';
@@ -307,6 +308,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
       header: ChannelHeader(
         channelId: widget.channelId,
         forceVoiceCallStyle: true,
+        callInfo: const VoiceFocusedStreamInfo(),
       ),
       cornerControls: <Widget>[
         if (focusedStreamKey != null)

@@ -70,8 +70,10 @@ import 'package:fluxer_app/features/settings/providers/view_models/connections_v
 import 'package:fluxer_app/features/settings/providers/view_models/webauthn_credentials_view_model.dart';
 import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
 import 'package:fluxer_app/features/shell/providers/user/current_user_private_provider.dart';
+import 'package:fluxer_app/features/soundboard/services/gateway.dart';
 import 'package:fluxer_app/features/threads/providers/thread_member_list_provider.dart';
 import 'package:fluxer_app/features/threads/providers/thread_ui_providers.dart';
+import 'package:fluxer_app/features/voice/providers/afk_channels_provider.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
@@ -128,6 +130,7 @@ void gatewayConnectBinding(Ref ref) {
           ref.read(gatewayReadyProvider) ||
           ref.read(startupGatewayFallbackProvider).showsShell;
       ref.read(gatewayReadyProvider.notifier).reset();
+      ref.read(serverReachableProvider.notifier).setReachable(value: true);
       ref.read(guildAvailabilityProvider.notifier).clear();
       ref.read(guildDegradedProvider.notifier).clear();
       if (shellShown) {
@@ -450,11 +453,15 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
           .replaceGuild(guildId, states);
       syncVoiceSessionFromStates(states);
     }),
-    onGuildVoiceEnded: (guildId) => ifMounted(() {
+    onGuildVoiceEnded: (guildId, {required unavailable}) => ifMounted(() {
+      final VoiceSession voice = ref.read(voiceSessionProvider.notifier);
+      if (unavailable && voice.handleGuildUnavailable(guildId)) {
+        return;
+      }
       ref
           .read(voiceStatesMapProvider(readAccountUserId(ref)).notifier)
           .replaceGuild(guildId, const <VoiceState>[]);
-      ref.read(voiceSessionProvider.notifier).handleGuildDeleted(guildId);
+      voice.handleGuildDeleted(guildId);
     }),
     onGatewayError: (event) => ifMounted(() {
       ref.read(voiceSessionProvider.notifier).handleGatewayError(event);
@@ -464,6 +471,20 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     }),
     onVoiceServerP2pUpdate: (event) => ifMounted(() {
       ref.read(voiceSessionProvider.notifier).handleVoiceServerP2pUpdate(event);
+    }),
+    onVoiceServerFluxerUpdate: (event) => ifMounted(() {
+      ref
+          .read(voiceSessionProvider.notifier)
+          .handleVoiceServerFluxerUpdate(event);
+    }),
+    onStreamCreate: (event) => ifMounted(() {
+      ref.read(voiceSessionProvider.notifier).handleStreamCreate(event);
+    }),
+    onStreamServerUpdate: (event) => ifMounted(() {
+      ref.read(voiceSessionProvider.notifier).handleStreamServerUpdate(event);
+    }),
+    onStreamDelete: (event) => ifMounted(() {
+      ref.read(voiceSessionProvider.notifier).handleStreamDelete(event);
     }),
     onVoiceSignal: (event) => ifMounted(() {
       ref.read(voiceSessionProvider.notifier).handleVoiceSignal(event);
@@ -476,6 +497,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
           ref
               .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
               .handleReady();
+          ref
+              .read(afkChannelsProvider(readAccountUserId(ref)).notifier)
+              .replaceAll(guilds);
         }),
     onStageGuildCreate: (guild) => ifMounted(() {
       ref
@@ -484,6 +508,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref
           .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
           .handleGuildCreate(guild.guild.id);
+      ref
+          .read(afkChannelsProvider(readAccountUserId(ref)).notifier)
+          .update(guild.guild);
       final StageWatches watches = ref.read(stageWatchesProvider.notifier);
       scheduleMicrotask(() => watches.resendGuild(guild.guild.id));
     }),
@@ -491,6 +518,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref
           .read(stageChannelsProvider(readAccountUserId(ref)).notifier)
           .handleGuildUpdate(guild);
+      ref
+          .read(afkChannelsProvider(readAccountUserId(ref)).notifier)
+          .update(guild);
     }),
     onStageGuildDelete: (guildId) => ifMounted(() {
       ref
@@ -499,6 +529,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
       ref
           .read(stageAudienceProvider(readAccountUserId(ref)).notifier)
           .handleGuildDelete(guildId);
+      ref
+          .read(afkChannelsProvider(readAccountUserId(ref)).notifier)
+          .remove(guildId);
     }),
     onStageChannelDelete: (channelId) => ifMounted(() {
       ref
@@ -806,6 +839,9 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
     onAuthSessionIdHashChanged: (idHash) => ifMounted(() {
       ref.read(currentAuthSessionIdHashProvider.notifier).update(idHash);
     }),
+    onStaticClientSessionId: (sessionId) => ifMounted(() {
+      ref.read(staticClientSessionIdProvider.notifier).update(sessionId);
+    }),
     onConnectionsUpdate: (connections) => ifMounted(() {
       ref
           .read(connectionsViewModelProvider(readAccountUserId(ref)).notifier)
@@ -853,6 +889,7 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
             }),
     onGuildAvailable: (guildId, {required synced}) => ifMounted(() {
       ref.read(guildAvailabilityProvider.notifier).setGuildAvailable(guildId);
+      ref.read(voiceSessionProvider.notifier).handleGuildAvailable(guildId);
       if (!synced && ref.read(activeGuildIdProvider) == guildId) {
         ref
             .read(guildSyncProvider(readAccountUserId(ref)).notifier)
@@ -906,6 +943,8 @@ Raw<StreamSubscription<GatewayEvent>?> gatewayEventListener(Ref ref) {
           .read(webhookLiveRefreshProvider.notifier)
           .markUpdated(guildId: guildId, channelId: channelId);
     }),
+    onSoundboardEvent: (event) =>
+        ifMounted(() => handleSoundboardEvent(ref.container, event)),
     onEntranceSoundPlay: (event) => ifMounted(() {
       ref.read(voiceSessionProvider.notifier).handleEntranceSoundPlay(event);
     }),

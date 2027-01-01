@@ -11,15 +11,18 @@ import 'package:fluxer_app/core/providers/app_runtime_info_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/connection_stats_provider.dart';
+import 'package:fluxer_app/features/voice/providers/microphone_status_provider.dart';
 import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/services/engine/transport.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_peer.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/utils/clipboard_utils.dart';
 import 'package:fluxer_voice/fluxer_voice.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:livekit_client/livekit_client.dart' hide TimeoutException;
 
 const Duration _kCollectTimeout = Duration(seconds: 3);
@@ -57,6 +60,7 @@ Future<Map<String, Object?>> collectVoiceDiagnostics({
   Future<Object?> Function()? noiseFilter,
   Set<NoiseSuppressionBackend> unavailableBackends =
       const <NoiseSuppressionBackend>{},
+  bool usesSystemProcessing = false,
   Map<String, VoiceDiagnosticsStatsSource>? statsSources,
   DateTime? now,
   Duration timeout = _kCollectTimeout,
@@ -105,7 +109,10 @@ Future<Map<String, Object?>> collectVoiceDiagnostics({
     'mediaDevices': mediaDevices,
     'audioRoute': audioRouteJson,
     'audioProcessing': _safe(
-      () => _audioProcessingJson(settings, unavailableBackends),
+      () => <String, Object?>{
+        ..._audioProcessingJson(settings, unavailableBackends),
+        'usesSystemProcessing': usesSystemProcessing,
+      },
     ),
     'noiseFilter': noiseFilterJson,
     'webrtc': webrtc,
@@ -209,6 +216,9 @@ Future<String> buildVoiceDiagnosticsJson(ProviderContainer container) async {
       connectionStats: container.read(voiceConnectionStatsProvider),
       settings: container.read(voiceSettingsProvider),
       unavailableBackends: container.read(voiceNoiseFilterProvider),
+      usesSystemProcessing: container
+          .read(microphoneStatusProvider)
+          .usesSystemProcessing,
       appInfo: () => container.read(appRuntimeInfoProvider.future),
     );
   } on Object catch (error) {
@@ -275,6 +285,7 @@ Map<String, Object?> _appInfoJson(AppRuntimeInfo info) {
 Map<String, Object?> _sessionJson(VoiceSessionState session) {
   final Room? room = session.liveKitRoom;
   final VoiceMeshTransport? mesh = session.mesh;
+  final EngineTransport? engine = session.engine;
   return <String, Object?>{
     'isConnecting': session.isConnecting,
     'isConnected': session.isConnected,
@@ -288,12 +299,19 @@ Map<String, Object?> _sessionJson(VoiceSessionState session) {
     'connectionId': session.activeConnectionId,
     'transport': mesh != null
         ? 'p2p'
+        : engine != null
+        ? 'fluxer_voice'
         : room != null
         ? 'livekit'
         : null,
-    'e2ee': session.e2eeKey != null,
+    'e2ee':
+        session.e2eeKey != null ||
+        engine != null &&
+            (engine.call.privacyCode != null ||
+                engine.call.isAlone && !engine.call.grant.stage),
     if (room != null) 'room': _safe(() => _roomJson(room)),
     if (mesh != null) 'mesh': _safe(() => _meshJson(mesh)),
+    if (engine != null) 'engine': _safe(() => _engineJson(engine)),
   };
 }
 
@@ -357,17 +375,53 @@ Map<String, Object?> _meshJson(VoiceMeshTransport mesh) {
   };
 }
 
+Map<String, Object?> _engineJson(EngineTransport engine) {
+  return <String, Object?>{
+    'connectionState': engine.call.state.name,
+    'stage': engine.call.grant.stage,
+    'region': engine.region,
+    'roundTripMs': engine.quality.roundTripMs,
+    'packetLossPercent': engine.quality.packetLoss,
+    'audioDropoutsPercent': engine.quality.audioDropouts,
+    'audioDelayMs': engine.quality.audioDelayMs,
+    'videoFreezes': engine.quality.video?.freezes,
+    'videoFramerate': engine.quality.video?.framerate?.round(),
+    'participantCount': engine.participantCount,
+    'isCameraOn': engine.isCameraOn,
+    'hasScreenShare': engine.hasScreenShare,
+    'directMode': engine.call.direct?.mode.name,
+    'directRelayed': engine.call.direct?.relayed,
+    'directNotice': engine.call.direct?.notice?.name,
+  };
+}
+
 Map<String, Object?> _connectionStatsJson(VoiceConnectionStats stats) {
   return <String, Object?>{
     'currentLatencyMs': stats.currentLatencyMs,
+    'averageLatencyMs': stats.averageLatencyMs,
     'latencyHistory': stats.latencyHistory,
     'sessionDurationSeconds': stats.sessionDuration?.inSeconds,
     'participantCount': stats.participantCount,
-    'jitterMs': stats.jitterMs,
+    'jitterMs': stats.jitterMs ?? stats.quality?.jitterMs,
+    'packetLossPercent': stats.quality?.packetLoss,
+    'audioDropoutsPercent': stats.quality?.audioDropouts,
+    'audioDelayMs': stats.quality?.audioDelayMs,
+    'videoFreezes': stats.quality?.video?.freezes,
+    'videoFramerate': stats.quality?.video?.framerate,
     'sendBandwidthBps': stats.sendBandwidthBps,
     'receiveBandwidthBps': stats.receiveBandwidthBps,
+    'cameraEncoder': _encoderJson(stats.encoders.camera),
+    'screenEncoder': _encoderJson(stats.encoders.screen),
   };
 }
+
+Map<String, Object?>? _encoderJson(EngineVideoEncoder? encoder) =>
+    encoder == null
+    ? null
+    : <String, Object?>{
+        'codec': encoder.codec.name,
+        'hardware': encoder.hardware,
+      };
 
 Map<String, Object?> _settingsJson(VoiceSettingsState settings) {
   final Map<String, Object?> json = Map<String, Object?>.of(settings.toJson());
@@ -379,7 +433,18 @@ Map<String, Object?> _settingsJson(VoiceSettingsState settings) {
     final Object? value = json[key];
     json[key] = value == kDefaultVoiceDeviceId ? value : 'custom';
   }
+  json['streamOutputDeviceId'] = switch (settings.streamOutputDeviceId) {
+    final String id
+        when id == kSameAsVoiceDeviceId || id == kDefaultVoiceDeviceId =>
+      id,
+    _ => 'custom',
+  };
+  json['inputChannels'] = settings.activeInputChannels.name;
+  json['systemEffects'] = settings.usesSystemEffects;
   json['participantVolumes'] = settings.participantVolumes.length;
+  json['participantBalances'] = settings.participantBalances.length;
+  json['entranceSoundVolumes'] = settings.entranceSoundVolumes.length;
+  json['entranceSoundMutes'] = settings.entranceSoundMutes.length;
   json['participantLocalMutes'] = settings.participantLocalMutes.length;
   json['streamAudioVolumes'] = settings.streamAudioVolumes.length;
   json['streamAudioMuted'] = settings.streamAudioMuted.length;

@@ -95,9 +95,7 @@ class UploadKeepAliveService : Service() {
 
     private fun buildNotification(title: String): Notification {
         val manager = getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            manager?.getNotificationChannel(NOTIFICATION_CHANNEL_ID) == null
-        ) {
+        if (manager?.getNotificationChannel(NOTIFICATION_CHANNEL_ID) == null) {
             manager?.createNotificationChannel(
                 NotificationChannel(
                     NOTIFICATION_CHANNEL_ID,

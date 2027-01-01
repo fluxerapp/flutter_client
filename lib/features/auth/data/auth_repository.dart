@@ -34,6 +34,7 @@ class AuthRepository {
   final DeviceDatabase _db;
   final AuthTokenStorage _tokenStorage;
   final InstanceConfigSnapshot Function() _readInstanceSnapshot;
+  final Future<void> Function(String userId)? _onAccountRemoved;
 
   static const Duration _kResendFallback = Duration(seconds: 30);
 
@@ -42,6 +43,7 @@ class AuthRepository {
     this._db,
     this._tokenStorage, {
     required this._readInstanceSnapshot,
+    this._onAccountRemoved,
   });
 
   Future<LoginResult> login({
@@ -957,6 +959,7 @@ class AuthRepository {
   Future<void> removeStoredAccount(String userId) async {
     await _db.forgetAccount(userId);
     await _tokenStorage.deleteToken(userId);
+    await _onAccountRemoved?.call(userId);
   }
 
   Future<LoginResult> _loginResultFromAuthLoginResponse(

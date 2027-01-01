@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
@@ -8,12 +11,16 @@ import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
+import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/voice/domain/connect_failed_target.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/services/engine/transport.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
+import 'package:fluxer_voice_native/testing.dart';
 
 import '../../../../helpers/open_test_database.dart';
 
@@ -30,13 +37,15 @@ class _RecordingGateway extends Fake implements GatewayConnection {
   }
 }
 
-class _SilentSfx extends Fake implements FluxerSFX {
+class _RecordingSfx extends Fake implements FluxerSFX {
+  final List<FluxerSfxClip> played = <FluxerSfxClip>[];
+
   @override
   Future<void> playOneShot(
     FluxerSfxClip clip, {
     double volume = 0,
     bool ignoreRingerPolicy = false,
-  }) async {}
+  }) async => played.add(clip);
 }
 
 class _SeededSession extends VoiceSession {
@@ -55,16 +64,18 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late _RecordingGateway gateway;
+  late _RecordingSfx sfx;
   late ProviderContainer container;
   late _SeededSession session;
 
   setUp(() {
     gateway = _RecordingGateway();
+    sfx = _RecordingSfx();
     final FluxerDatabase database = openTestDatabase();
     container = ProviderContainer(
       overrides: [
         gatewayConnectionProvider.overrideWithValue(gateway),
-        fluxerSfxProvider.overrideWithValue(_SilentSfx()),
+        fluxerSfxProvider.overrideWithValue(sfx),
         fluxerDatabaseProvider.overrideWithValue(database),
         voiceSessionProvider.overrideWith(_SeededSession.new),
       ],
@@ -75,6 +86,21 @@ void main() {
   });
 
   VoiceSessionState state() => session.seeded;
+
+  EngineTransport openTransport() {
+    final EngineClient client = EngineClient(FakeBackend(), FakeHost());
+    final EngineTransport transport = EngineTransport(
+      client: client,
+      grant: testGrant(),
+      observer: RecordingObserver(),
+      streamGateway: FakeStreamGateway(),
+    )..call.connect();
+    addTearDown(() async {
+      await transport.close();
+      await client.dispose();
+    });
+    return transport;
+  }
 
   test('undeafening keeps a system call mute without saving it', () async {
     session.seeded = _inCall;
@@ -107,6 +133,95 @@ void main() {
     expect(gateway.sent.last.selfDeaf, isFalse);
     expect(gateway.sent.last.selfMute, isFalse);
   });
+
+  test('unmuting on Android covers a microphone allowed late', () async {
+    final TestDefaultBinaryMessenger messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const MethodChannel permissions = MethodChannel(
+      'flutter.baseflow.com/permissions/methods',
+    );
+    const MethodChannel service = MethodChannel(
+      'fluxer_app/voice_task_removed',
+    );
+    final List<String> calls = <String>[];
+    messenger
+      ..setMockMethodCallHandler(permissions, (_) async => 1)
+      ..setMockMethodCallHandler(service, (MethodCall call) async {
+        calls.add(call.method);
+        return null;
+      });
+    addTearDown(() {
+      messenger
+        ..setMockMethodCallHandler(permissions, null)
+        ..setMockMethodCallHandler(service, null);
+    });
+    session.seeded = _inCall;
+    await session.toggleSelfMute();
+    expect(calls, isEmpty);
+    await session.toggleSelfMute();
+
+    expect(calls, <String>['microphoneWanted']);
+  });
+
+  test('each mute toggle plays one sound', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    session.seeded = _inCall;
+    await session.toggleSelfMute();
+    await session.toggleSelfMute();
+    await pumpEventQueue();
+
+    expect(sfx.played, <FluxerSfxClip>[
+      FluxerSfxClip.mute,
+      FluxerSfxClip.unmute,
+    ]);
+  });
+
+  test('the system mute tone is off before the microphone opens', () async {
+    final List<MethodCall> calls = <MethodCall>[];
+    final TestDefaultBinaryMessenger messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const MethodChannel channel = MethodChannel('FlutterWebRTC.Method');
+    messenger.setMockMethodCallHandler(channel, (MethodCall call) async {
+      calls.add(call);
+      return <String, Object?>{'sources': <Object?>[]};
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final EngineTransport transport = openTransport();
+    session.seeded = _inCall.copyWith(transport: transport);
+    await session.setSelfMute(isMuted: true);
+    expect(calls, isEmpty);
+    await session.setSelfMute(isMuted: false);
+
+    final Iterable<Object?> modes = calls
+        .where((MethodCall call) => call.method == 'setMicrophoneMuteMode')
+        .map(
+          (MethodCall call) =>
+              (call.arguments as Map<Object?, Object?>)['mode'],
+        );
+    expect(modes, Platform.isMacOS ? <String>['inputMixer'] : isEmpty);
+    expect(transport.call.microphone.muted, isFalse);
+  });
+
+  for (final (TargetPlatform platform, bool warns, bool detects)
+      in <(TargetPlatform, bool, bool)>[
+        (TargetPlatform.android, true, true),
+        (TargetPlatform.android, false, false),
+        (TargetPlatform.iOS, true, false),
+      ]) {
+    test('${platform.name} detects muted speech: $detects', () async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      await container
+          .read(voiceSettingsProvider.notifier)
+          .setWarnWhenTalkingMuted(value: warns);
+      final EngineTransport transport = openTransport();
+      session.seeded = _inCall.copyWith(transport: transport);
+      await session.setSelfMute(isMuted: true);
+      expect(transport.call.microphone.detectsMutedSpeech, detects);
+      expect(transport.call.microphone.open, isFalse);
+    });
+  }
 
   test('a mute right after an unmute is not dropped', () async {
     session.seeded = _inCall;

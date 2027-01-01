@@ -156,7 +156,7 @@ FavoritesManifestItem favoriteManifestItem(
       slug: source.slug,
       url: source.url,
     ),
-    sendAs: wire.sendAs.json ?? 'link',
+    sendAs: wire.sendAs == 'attachment' ? 'attachment' : 'link',
     favoritedAt: wire.favoritedAt.toUtc().toIso8601String(),
   );
 }

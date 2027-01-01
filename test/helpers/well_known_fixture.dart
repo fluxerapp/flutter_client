@@ -15,6 +15,7 @@ WellKnownFluxerResponse wellKnownFixture({
   bool? instantAccounts,
   String? instantAccountAvailability,
   bool? discoveryEnabled,
+  bool? soundboard,
   bool? proxyAttachmentsThroughApi,
   List<Map<String, dynamic>>? connectionProviders,
 }) {
@@ -49,6 +50,7 @@ WellKnownFluxerResponse wellKnownFixture({
       'instant_accounts': ?instantAccounts,
       'instant_account_availability': ?instantAccountAvailability,
       'discovery_enabled': ?discoveryEnabled,
+      'soundboard': ?soundboard,
       'proxy_attachments_through_api': ?proxyAttachmentsThroughApi,
     },
     'registration': <String, dynamic>{

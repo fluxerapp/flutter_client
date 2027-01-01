@@ -50,6 +50,7 @@ import 'package:fluxer_app/features/settings/providers/guild/settings_tab_provid
 import 'package:fluxer_app/features/settings/providers/guild/sticker_settings_provider.dart';
 import 'package:fluxer_app/features/settings/providers/guild/webhooks_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/settings/guild_sounds.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_section_outline_controller.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_section_outline_listener.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_section_outline_scope.dart';
@@ -522,6 +523,10 @@ class GuildSettingsTabBody extends ConsumerWidget {
             scrollController: scrollController,
           ),
         ),
+      GuildSettingsTab.soundboard => SoundboardGuildSettings(
+        guildId: guildId,
+        scrollController: scrollController,
+      ),
       GuildSettingsTab.webhooks =>
         ref
             .watch(guildWebhooksProvider(guildId))

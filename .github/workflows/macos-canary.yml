@@ -70,20 +70,10 @@ jobs:
         uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
         with:
           channel: stable
-          flutter-version: 3.50.2
+          flutter-version: 3.50.4
 
-      - name: Set up Rust and native asset build hooks
-        run: |
-          if ! command -v cargo >/dev/null 2>&1; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-              | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-            . "$HOME/.cargo/env"
-          fi
-          rustup show active-toolchain || rustup toolchain install stable
-          rustup target add aarch64-apple-darwin x86_64-apple-darwin
-          (cd fluxer && rustup toolchain install && rustup target add aarch64-apple-darwin x86_64-apple-darwin)
-          flutter config --enable-native-assets
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh aarch64-apple-darwin x86_64-apple-darwin
 
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:fluxer_app/core/api/attachment_request_auth.dart';
+import 'package:fluxer_app/core/media/network_restored.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/media/seen_media_urls.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -97,6 +98,7 @@ class _RetryingNetworkImageState extends State<RetryingNetworkImage> {
 
   @override
   void dispose() {
+    NetworkRestored.instance.removeListener(_retryNow);
     _retryTimer?.cancel();
     _stopWatchingCompletion();
     super.dispose();
@@ -186,6 +188,17 @@ class _RetryingNetworkImageState extends State<RetryingNetworkImage> {
     }
     _retryTimer?.cancel();
     _retryTimer = Timer(mediaLoadRetryDelay(_failures), _retry);
+    NetworkRestored.instance
+      ..removeListener(_retryNow)
+      ..addListener(_retryNow);
+  }
+
+  void _retryNow() {
+    NetworkRestored.instance.removeListener(_retryNow);
+    if (_retryTimer case final Timer timer) {
+      timer.cancel();
+      _retry();
+    }
   }
 
   void _retry() {

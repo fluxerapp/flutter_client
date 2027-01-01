@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_signal.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/utils/audio/visualizer_level.dart';
@@ -120,15 +121,19 @@ class VoiceMeshPeer extends ChangeNotifier implements VoiceMediaParticipant {
   bool get hasCamera => _published.containsKey(VoiceMeshSource.camera);
 
   @override
-  VideoTrack? get cameraTrack => _attachedTrack(VoiceMeshSource.camera);
+  VoiceVideo? get cameraTrack =>
+      WebRtcVoiceVideo.of(_attachedTrack(VoiceMeshSource.camera));
 
   @override
   bool get hasScreenShare =>
       _published.containsKey(VoiceMeshSource.screenShare);
 
   @override
-  VideoTrack? get screenShareTrack =>
-      _attachedTrack(VoiceMeshSource.screenShare);
+  VoiceVideo? get screenShareTrack =>
+      WebRtcVoiceVideo.of(_attachedTrack(VoiceMeshSource.screenShare));
+
+  @override
+  bool get hasSeparateScreenShareAudio => false;
 
   @override
   bool get hasScreenShareAudio =>

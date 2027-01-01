@@ -71,7 +71,7 @@ class _ReconnectingScreenState extends ConsumerState<ReconnectingScreen> {
     _nudgeInFlight = true;
     try {
       final GatewayConnection connection = ref.read(gatewayConnectionProvider);
-      await nudgeGatewayConnectionReconnect(connection, forceReconnect: true);
+      await nudgeGatewayReconnect(connection);
     } on Exception catch (error, stackTrace) {
       talker.warning('[Gateway] Reconnect nudge failed', error, stackTrace);
     } finally {

@@ -65,6 +65,7 @@ Future<GuildAction?> showGuildBottomSheet(
           developerMode: developerMode,
           tabsShown: environment.tabsShown,
           isTouchPrimary: environment.isTouchPrimary,
+          hasSoundboard: environment.hasSoundboard,
           canEditCommunityProfile: environment.canEditCommunityProfile,
           isStockCommunity: environment.isStockCommunity,
           guild: guild,

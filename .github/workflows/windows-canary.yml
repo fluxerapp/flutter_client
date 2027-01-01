@@ -68,33 +68,17 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Provide unzip for Flutter setup
-        run: |
-          mkdir -p "$RUNNER_TEMP/unzip-shim"
-          cat > "$RUNNER_TEMP/unzip-shim/unzip" <<'EOF'
-          #!/usr/bin/env bash
-          set -eu
-          if [ "$#" -ne 5 ] || [ "$1 $2 $4" != "-q -o -d" ]; then
-            echo "unzip shim only supports: unzip -q -o <archive> -d <directory>" >&2
-            exit 2
-          fi
-          exec "$(cygpath --sysdir)/tar.exe" -xf "$3" -C "$5"
-          EOF
-          chmod +x "$RUNNER_TEMP/unzip-shim/unzip"
-          printf '%s\\unzip-shim\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+        run: bash tool/provide_windows_unzip.sh
 
       - name: Set up Flutter
         # Temp use while waiting for a pr: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
         with:
           channel: stable
-          flutter-version: 3.50.2
+          flutter-version: 3.50.4
 
-      - name: Set up Rust and native asset build hooks
-        run: |
-          rustup show active-toolchain || rustup toolchain install stable
-          rustup target add x86_64-pc-windows-msvc
-          (cd fluxer && rustup toolchain install && rustup target add x86_64-pc-windows-msvc)
-          flutter config --enable-native-assets
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh x86_64-pc-windows-msvc
 
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73

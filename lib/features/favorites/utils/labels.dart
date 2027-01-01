@@ -1,8 +1,8 @@
 import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/picker_view.dart';
 import 'package:fluxer_app/features/favorites/utils/collection.dart';
-import 'package:fluxer_app/features/favorites/utils/file_size.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/shared/utils/file_size.dart';
 import 'package:fluxer_dart/export.dart' as sdk;
 import 'package:intl/intl.dart';
 
@@ -67,7 +67,7 @@ String favoriteMetaLine(FluxerLocalizations l10n, FavoriteItem item) {
   if (item.kind == sdk.FavoriteKind.link) {
     detail = favoriteHost(item.source.url ?? item.url);
   } else if (item.size > 0) {
-    detail = favoriteFileSize(l10n, item.size);
+    detail = fileSizeLabel(l10n, item.size);
   }
   return detail == null ? kind : l10n.favoriteItemsMeta(kind, detail);
 }

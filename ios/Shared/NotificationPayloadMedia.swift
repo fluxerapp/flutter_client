@@ -2,6 +2,8 @@
 import Foundation
 
 enum NotificationPayloadMedia {
+  private static let pictureMaxWidth = 720
+
   static func resolveImageUrl(from userInfo: [AnyHashable: Any]) -> URL? {
     if isMediaDisabled(in: userInfo) {
       return nil
@@ -11,10 +13,36 @@ enum NotificationPayloadMedia {
         return nil
       }
       if let url = imageUrl(in: nested) {
-        return url
+        return pictureNotificationURL(url)
       }
     }
-    return imageUrl(in: userInfo)
+    return imageUrl(in: userInfo).map(pictureNotificationURL)
+  }
+
+  static func pictureNotificationURL(_ url: URL) -> URL {
+    guard isMediaServerPicture(url), url.pathExtension.lowercased() != "gif",
+      var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+    else {
+      return url
+    }
+    let replaced: Set<String> = ["width", "height", "format", "fmt", "animated"]
+    var items = (components.queryItems ?? []).filter { !replaced.contains($0.name.lowercased()) }
+    items.append(URLQueryItem(name: "width", value: "\(pictureMaxWidth)"))
+    items.append(URLQueryItem(name: "format", value: "png"))
+    items.append(URLQueryItem(name: "animated", value: "false"))
+    components.queryItems = items
+    return components.url ?? url
+  }
+
+  private static func isMediaServerPicture(_ url: URL) -> Bool {
+    let parts = url.path.split(separator: "/")
+    if parts.contains("external") {
+      return true
+    }
+    guard let index = parts.firstIndex(of: "attachments"), index + 3 < parts.count else {
+      return false
+    }
+    return parts[(index + 1)...(index + 2)].allSatisfy { UInt64($0) != nil }
   }
 
   static func resolveAvatarUrl(from userInfo: [AnyHashable: Any]) -> URL? {

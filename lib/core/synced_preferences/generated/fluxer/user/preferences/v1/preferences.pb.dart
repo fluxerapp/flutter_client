@@ -3128,6 +3128,7 @@ class KeybindCombo extends $pb.GeneratedMessage {
     $core.bool? bothSides,
     $core.int? mouseButton,
     $core.int? gamepadButton,
+    $core.Iterable<$core.String>? chord,
   }) {
     final result = KeybindCombo._();
     if (key != null) result.key = key;
@@ -3143,6 +3144,7 @@ class KeybindCombo extends $pb.GeneratedMessage {
     if (bothSides != null) result.bothSides = bothSides;
     if (mouseButton != null) result.mouseButton = mouseButton;
     if (gamepadButton != null) result.gamepadButton = gamepadButton;
+    if (chord != null) result.chord.addAll(chord);
     return result;
   }
 
@@ -3175,6 +3177,7 @@ class KeybindCombo extends $pb.GeneratedMessage {
         fieldType: $pb.PbFieldType.OU3)
     ..aI(13, _omitFieldNames ? '' : 'gamepadButton',
         fieldType: $pb.PbFieldType.OU3)
+    ..pPS(14, _omitFieldNames ? '' : 'chord')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3315,6 +3318,9 @@ class KeybindCombo extends $pb.GeneratedMessage {
   $core.bool hasGamepadButton() => $_has(12);
   @$pb.TagNumber(13)
   void clearGamepadButton() => $_clearField(13);
+
+  @$pb.TagNumber(14)
+  $pb.PbList<$core.String> get chord => $_getList(13);
 }
 
 class ChannelFrecencyEntry extends $pb.GeneratedMessage {

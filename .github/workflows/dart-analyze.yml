@@ -33,7 +33,7 @@ jobs:
         uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
         with:
           channel: stable
-          flutter-version: 3.50.2
+          flutter-version: 3.50.4
 
       - name: Restore pub cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -100,6 +100,9 @@ jobs:
       - name: Analyze project source
         run: bash tool/flutter_analyze.sh
 
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh
+
       - name: Install GTK, X11 and Xi headers
         run: |
           sudo apt-get update
@@ -120,7 +123,7 @@ jobs:
         uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
         with:
           channel: stable
-          flutter-version: 3.50.2
+          flutter-version: 3.50.4
 
       - name: Restore pub cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -138,19 +141,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-build-runner-
 
-      - name: Set up Rust
-        run: |
-          if ! command -v cargo >/dev/null 2>&1; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-              | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-            . "$HOME/.cargo/env"
-          fi
-          rustup show active-toolchain || rustup toolchain install stable
-          (cd fluxer && rustup toolchain install)
-
-      - name: Enable native asset build hooks
-        run: flutter config --enable-native-assets
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh
 
       - name: Configure dev build tree
         run: dart tool/configure_build.dart --profile=dev
@@ -179,6 +171,7 @@ jobs:
           - fluxer_markdown
           - fluxer_fcm
           - fluxer_markdown_native
+          - fluxer_voice
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -188,7 +181,7 @@ jobs:
         uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
         with:
           channel: stable
-          flutter-version: 3.50.2
+          flutter-version: 3.50.4
 
       - name: Restore pub cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -198,17 +191,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
-      - name: Set up Rust
+      - name: Set up native builds
         if: startsWith(matrix.package, 'fluxer_markdown')
-        run: |
-          if ! command -v cargo >/dev/null 2>&1; then
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-              | sh -s -- -y --profile minimal --default-toolchain stable
-            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-            . "$HOME/.cargo/env"
-          fi
-          rustup show active-toolchain || rustup toolchain install stable
-          (cd fluxer && rustup toolchain install)
+        run: bash tool/setup_native_builds.sh
 
       - name: Enable native asset build hooks
         run: flutter config --enable-native-assets

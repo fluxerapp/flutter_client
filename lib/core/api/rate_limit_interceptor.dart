@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:fluxer_app/core/api/retry_after.dart';
 
 const _kPacedExtraKey = '_rateLimitPaced';
+const _kUnpacedPaths = <String>['/reports/', '/send-soundboard-sound'];
 
 class _PaceHit {
   const _PaceHit({required this.until, required this.global, this.note});
@@ -46,7 +47,7 @@ class RateLimitPacer {
       global: isGlobalRateLimit(headers: response.headers, data: response.data),
       note: _messageFromBody(response.data),
     );
-    if (!options.uri.path.contains('/reports/')) {
+    if (!_kUnpacedPaths.any(options.uri.path.contains)) {
       _pacing[_pathKey(options)] = hit;
     }
     if (hit.global) {

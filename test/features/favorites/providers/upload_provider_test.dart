@@ -11,9 +11,9 @@ import 'package:fluxer_app/features/favorites/domain/favorite_item.dart';
 import 'package:fluxer_app/features/favorites/domain/upload_file.dart';
 import 'package:fluxer_app/features/favorites/providers/items_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/upload_provider.dart';
-import 'package:fluxer_app/features/favorites/utils/file_size.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
+import 'package:fluxer_app/shared/utils/file_size.dart';
 import 'package:riverpod/src/framework.dart' show Override;
 
 import '../../../helpers/test_l10n.dart';
@@ -115,7 +115,7 @@ void main() {
       _summary(container),
       testL10n.favoriteItemsUploadTooLarge(
         'huge.mp4',
-        favoriteFileSize(testL10n, _kLimit),
+        fileSizeLabel(testL10n, _kLimit),
       ),
     );
   });
@@ -209,7 +209,7 @@ void main() {
       _summary(container),
       testL10n.favoriteItemsRestoreTooLarge(
         'Gone',
-        favoriteFileSize(testL10n, _kLimit),
+        fileSizeLabel(testL10n, _kLimit),
       ),
     );
   });

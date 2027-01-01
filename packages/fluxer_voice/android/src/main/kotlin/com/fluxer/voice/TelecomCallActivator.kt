@@ -1,6 +1,5 @@
 package com.fluxer.voice
 
-import android.os.Build
 import android.os.Handler
 import android.telecom.Connection
 import com.hiennv.flutter_callkit_incoming.CallkitConnection
@@ -14,10 +13,6 @@ internal class TelecomCallActivator(
     private val log: (String) -> Unit = {},
 ) {
     fun ensureActive(callId: String, onResult: (NativeTelecomCallStatus) -> Unit) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            onResult(NativeTelecomCallStatus.MISSING)
-            return
-        }
         attempt(callId, 0L, onResult)
     }
 

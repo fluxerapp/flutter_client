@@ -5,6 +5,7 @@ import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
+import 'package:fluxer_app/core/media/disk_image_cache.dart';
 import 'package:fluxer_app/core/platform/android_proc_info.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/talker.dart';
@@ -25,9 +26,6 @@ bool isFluxerLowMemoryDevice([int? totalMemoryBytes]) {
   final int? total = totalMemoryBytes ?? androidTotalMemoryBytes();
   return total != null && total < kLowMemoryDeviceMaxTotalBytes;
 }
-
-const int kNetworkImageDiskCacheMaxObjects = 5000;
-const Duration kNetworkImageDiskCacheStalePeriod = Duration(days: 30);
 
 ({int bytes, int entries}) fluxerImageCacheBudget({
   required bool isDesktop,
@@ -59,12 +57,9 @@ void configureFluxerImageCache({int? totalMemoryBytes}) {
   PaintingBinding.instance.imageCache
     ..maximumSizeBytes = budget.bytes
     ..maximumSize = budget.entries;
-  CachedNetworkImageProvider.defaultCacheManager = DefaultCacheManager(
-    stalePeriod: kNetworkImageDiskCacheStalePeriod,
-    maxNrOfCacheObjects: kNetworkImageDiskCacheMaxObjects,
+  CachedNetworkImageProvider.defaultCacheManager = DiskImageCache(
     // path_provider's Linux temporary directory is $TMPDIR or /tmp, which is
     // cleared at boot and shared by every user and release channel.
-    // ignore: undefined_named_parameter -- analyzer resolves the stub export, the dart:io DefaultCacheManager declares it
     cacheDirectoryProvider: Platform.isLinux
         ? getApplicationCacheDirectory
         : null,

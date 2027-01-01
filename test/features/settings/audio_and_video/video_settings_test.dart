@@ -11,11 +11,11 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
-import 'package:fluxer_app/features/settings/presentation/widgets/audio_and_video/screen_share_premium_card.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/audio_and_video/video_control_group.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/audio_and_video/video_settings.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/ui/plutonium_upsell/fluxer_plutonium_upsell.dart';
+import 'package:fluxer_app/features/ui/plutonium_upsell/fluxer_premium_card.dart';
 import 'package:fluxer_app/features/ui/settings/fluxer_settings_compact_select_row.dart';
 import 'package:fluxer_app/features/voice/domain/video_quality_caps.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
@@ -126,7 +126,7 @@ void main() {
       expect(find.text('Streaming mode'), findsOneWidget);
       expect(find.text('Screen share quality'), findsOneWidget);
       expect(find.text('720p'), findsWidgets);
-      expect(find.byType(VoiceScreenSharePremiumCard), findsOneWidget);
+      expect(find.byType(FluxerPremiumCard), findsOneWidget);
       expect(find.text('Get Plutonium'), findsOneWidget);
       expect(
         find.text('Frame rates above 30 FPS require Plutonium'),
@@ -166,7 +166,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byType(VoiceScreenSharePremiumCard), findsNothing);
+      expect(find.byType(FluxerPremiumCard), findsNothing);
       expect(
         find.text(
           'This instance currently allows screen sharing up to 720p at 30 FPS.',

@@ -4,13 +4,14 @@ import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/spinner/fluxer_loading_spinner.dart';
 import 'package:fluxer_app/features/ui/voice/blocked_participant_placeholder.dart';
-import 'package:fluxer_app/features/ui/voice/cached_video_track.dart';
 import 'package:fluxer_app/features/ui/voice/call_avatar.dart';
 import 'package:fluxer_app/features/ui/voice/participant_tracks_builder.dart';
 import 'package:fluxer_app/features/ui/voice/screen_share_audio.dart';
 import 'package:fluxer_app/features/ui/voice/stream_preview_image.dart';
+import 'package:fluxer_app/features/ui/voice/video_view.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/participant_tile_source.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
 import 'package:fluxer_app/features/voice/utils/media/video_claims.dart';
 import 'package:fluxer_app/features/voice/utils/media/video_subscription.dart';
@@ -271,7 +272,7 @@ class _VoiceParticipantMediaTileState extends State<VoiceParticipantMediaTile> {
         participant: participant,
         isScreenShare: isScreenShareTile,
         builder:
-            (BuildContext context, VideoTrack? track, AudioTrack? audioTrack) {
+            (BuildContext context, VoiceVideo? track, AudioTrack? audioTrack) {
               if (track != null) {
                 if (widget.omitVideoTrack) {
                   if (showRemoteStreamPreview) {
@@ -315,8 +316,8 @@ class _VoiceParticipantMediaTileState extends State<VoiceParticipantMediaTile> {
                   mirrorMode = VideoViewMirrorMode.off;
                 }
                 final Widget videoChild = _SettledVideoSize(
-                  child: VoiceCachedVideoTrack(
-                    track: track,
+                  child: VoiceVideoView(
+                    video: track,
                     fit: fit,
                     mirrorMode: mirrorMode,
                   ),
@@ -384,7 +385,9 @@ class _VoiceParticipantMediaTileState extends State<VoiceParticipantMediaTile> {
                   : _avatarStack(
                       context,
                       showVideoPending: isScreenShareTile
-                          ? widget.voice.selfStream
+                          ? widget.voice.selfStream &&
+                                !(isOwnScreenShareTile &&
+                                    hasOwnScreenSharePublication)
                           : widget.voice.selfVideo,
                       backgroundColor: widget.backgroundColor,
                     );

@@ -63,6 +63,7 @@ import 'package:fluxer_app/features/settings/presentation/user_settings_modal.da
 import 'package:fluxer_app/features/settings/providers/view_models/user_settings_view_model.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/background_bleed.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/verify_encryption/profile_button.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
@@ -705,6 +706,13 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
                   onEditProfile: () =>
                       UserSettingsModal.show(context, openProfileSection: true),
                 ),
+                if (!isCurrentUser)
+                  VerifyEncryptionProfileButton(
+                    userId: userId,
+                    displayName: displayName,
+                    onOpen: _requestClose,
+                    padding: EdgeInsets.only(top: layout.s3),
+                  ),
                 if (widget.useCurrentUserCache) ...[
                   SizedBox(height: layout.s3),
                   const UserProfileSelfCard(),
@@ -971,6 +979,13 @@ class _UserProfileViewState extends ConsumerState<UserProfileView> {
           UserProfileVoiceActivitySection(
             userId: userId,
             onNavigate: _requestClose,
+            padding: EdgeInsets.only(top: layout.s2),
+          ),
+        if (!isWebhook && !isCurrentUser)
+          VerifyEncryptionProfileButton(
+            userId: userId,
+            displayName: displayName,
+            onOpen: _requestClose,
             padding: EdgeInsets.only(top: layout.s2),
           ),
         if (!isWebhook) ...<Widget>[

@@ -17,18 +17,27 @@ class SampleHandler: RPBroadcastSampleHandler {
 
     private var clientConnection: SocketConnection?
     private var uploader: SampleUploader?
+    private lazy var audioUploader = AudioUploader(path: audioSocketFilePath)
 
     private var frameCount: Int = 0
     private var connectionOpenAttempts: Int = 0
     private var connectTimer: DispatchSourceTimer?
 
     var socketFilePath: String {
+      sharedPath("rtc_SSFD")
+    }
+
+    private var audioSocketFilePath: String {
+      sharedPath("fluxer_audio")
+    }
+
+    private func sharedPath(_ name: String) -> String {
       let sharedContainer = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Constants.appGroupIdentifier)
       if sharedContainer == nil {
         os_log(.error, log: broadcastLogger, "app group container is nil for %{public}s", Constants.appGroupIdentifier)
         return ""
       }
-      let socketPath = sharedContainer?.appendingPathComponent("rtc_SSFD").path ?? ""
+      let socketPath = sharedContainer?.appendingPathComponent(name).path ?? ""
       os_log(.debug, log: broadcastLogger, "resolved socket path: %{public}s", socketPath)
       return socketPath
     }
@@ -68,6 +77,7 @@ class SampleHandler: RPBroadcastSampleHandler {
         connectTimer?.cancel()
         connectTimer = nil
         clientConnection?.close()
+        audioUploader.close()
     }
 
     override func processSampleBuffer(_ sampleBuffer: CMSampleBuffer, with sampleBufferType: RPSampleBufferType) {
@@ -78,6 +88,8 @@ class SampleHandler: RPBroadcastSampleHandler {
                 os_log(.debug, log: broadcastLogger, "received first video frame")
             }
             uploader?.send(sample: sampleBuffer)
+        case RPSampleBufferType.audioApp:
+            audioUploader.send(sample: sampleBuffer)
         default:
             break
         }

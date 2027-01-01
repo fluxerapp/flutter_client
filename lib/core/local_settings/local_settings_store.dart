@@ -8,6 +8,7 @@ import 'package:fluxer_app/core/local_settings/local_setting_id.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_legacy_import.dart';
+import 'package:fluxer_app/core/local_settings/voice_volume_migration.dart';
 import 'package:fluxer_app/core/talker.dart';
 
 const Duration kLocalSettingsWriteDelay = Duration(milliseconds: 300);
@@ -24,6 +25,8 @@ class LocalSettingsStore extends ChangeNotifier {
 
   bool get isPersistent => _dao != null;
 
+  bool get hasUnsavedChanges => _pending.isNotEmpty;
+
   Future<void> load() async {
     if (isPersistent) {
       return;
@@ -36,12 +39,21 @@ class LocalSettingsStore extends ChangeNotifier {
           await _importLegacy(database)) {
         stored = await database.localSettingsDao.loadAll();
       }
+      final Map<LocalSettingId, String> converted =
+          stored.containsKey(kLocalSettingsLegacyImportId)
+          ? convertVoiceVolumes(stored)
+          : const <LocalSettingId, String>{};
       for (final MapEntry<LocalSettingId, String> entry in stored.entries) {
         if (!_pending.containsKey(entry.key)) {
           _values[entry.key] = entry.value;
         }
       }
       _dao = database.localSettingsDao;
+      converted.forEach((LocalSettingId id, String value) {
+        if (!_pending.containsKey(id)) {
+          _write(id, value);
+        }
+      });
       _separateTabSettings();
     } on Object catch (error, stackTrace) {
       talker.error('[LocalSettings] Load failed', error, stackTrace);

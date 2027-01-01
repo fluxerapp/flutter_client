@@ -6,6 +6,7 @@ import 'package:fluxer_app/core/desktop/permissions/mac_permissions_provider.dar
 import 'package:fluxer_app/core/desktop/permissions/mac_permissions_state.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/audio_and_video/input_and_output_settings.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/audio_and_video/video_settings.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/voice_entrance_sound_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/voice_mic_test_section.dart';
@@ -13,11 +14,15 @@ import 'package:fluxer_app/features/settings/presentation/widgets/voice_push_to_
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_prompts_preferences_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/settings/join_sound_section.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/settings/volume_slider.dart';
+import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/audio_processing_options.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/change_audio_output_row.dart';
+import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/media_devices_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
 import 'package:fluxer_app/features/voice/utils/media/device_label.dart';
@@ -42,8 +47,6 @@ class UserAudioAndVideo extends ConsumerStatefulWidget {
 }
 
 class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
-  static const double _kDeviceMenuMinWidth = 280;
-
   @override
   void initState() {
     super.initState();
@@ -74,30 +77,6 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
           ),
         )
         .toList();
-  }
-
-  Widget _deviceRow(
-    FluxerLocalizations l10n, {
-    required String label,
-    required String value,
-    required List<VoiceMediaDeviceOption> devices,
-    required ValueChanged<String> onChanged,
-  }) {
-    final List<VoiceMediaDeviceOption> options = withDefaultVoiceMediaDevice(
-      devices,
-    );
-    final bool isAvailable = options.any(
-      (VoiceMediaDeviceOption device) => device.deviceId == value,
-    );
-    return FluxerSettingsCompactSelectRow<String>(
-      label: label,
-      value: isAvailable ? value : kDefaultVoiceDeviceId,
-      items: _deviceItems(l10n, options),
-      controlWidth: FluxerSettingsSelectWidth.wide,
-      menuMinWidth: _kDeviceMenuMinWidth,
-      wrapMenuText: true,
-      onChanged: onChanged,
-    );
   }
 
   Widget _volumePercentageLabel(double value) {
@@ -156,6 +135,7 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
     final VoicePromptsPreferences promptsNotifier = ref.read(
       voicePromptsPreferencesProvider.notifier,
     );
+    final bool soundboard = ref.watch(userSoundboardActiveProvider);
     final bool canSwitchSpeaker = AudioManager.instance.canSwitchSpeakerphone;
     final bool useNativeVoiceAudioRoutePicker =
         showNativeVoiceAudioRoutePicker();
@@ -178,27 +158,7 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
                   useAndroidVoiceOutputRoutePicker)
                 const VoiceChangeAudioOutputSettingsRow()
               else if (isFluxerDesktopOs)
-                FluxerSettingsSubsection(
-                  title: l10n.audioAndVideoInputAndOutputTitle,
-                  children: <Widget>[
-                    _deviceRow(
-                      l10n,
-                      label: l10n.audioAndVideoInputDeviceLabel,
-                      value: settings.inputDeviceId,
-                      devices: devices.audioInputs,
-                      onChanged: (String value) =>
-                          unawaited(settingsNotifier.setInputDeviceId(value)),
-                    ),
-                    _deviceRow(
-                      l10n,
-                      label: l10n.audioAndVideoOutputDeviceLabel,
-                      value: settings.outputDeviceId,
-                      devices: devices.audioOutputs,
-                      onChanged: (String value) =>
-                          unawaited(settingsNotifier.setOutputDeviceId(value)),
-                    ),
-                  ],
-                )
+                const VoiceInputAndOutputSettings()
               else ...<Widget>[
                 FluxerSelect<String>(
                   label: l10n.audioAndVideoInputDeviceLabel,
@@ -253,10 +213,25 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
                   ),
                 ],
               ),
+              if (soundboard)
+                FluxerSettingsSubsection(
+                  title: l10n.soundboardVolume,
+                  children: const <Widget>[SoundboardVolumeSlider()],
+                ),
               if (!isTouchPrimaryInput(ref))
                 FluxerSettingsSubsection(
                   title: l10n.audioAndVideoInputModeTitle,
                   children: const <Widget>[VoicePushToTalkSettings()],
+                ),
+              if ((isFluxerAppleOs || isFluxerNativeAndroid) &&
+                  ref.watch(engineSupportedProvider))
+                FluxerSettingsSwitchItem(
+                  label: l10n.audioAndVideoMutedSpeechLabel,
+                  description: l10n.audioAndVideoMutedSpeechDescription,
+                  value: settings.warnWhenTalkingMuted,
+                  onChanged: (bool value) => unawaited(
+                    settingsNotifier.setWarnWhenTalkingMuted(value: value),
+                  ),
                 ),
               FluxerSettingsSubsection(
                 title: l10n.audioAndVideoVoiceProcessingSectionTitle,
@@ -269,7 +244,12 @@ class _UserAudioAndVideoState extends ConsumerState<UserAudioAndVideo> {
               FluxerSettingsSubsection(
                 title: l10n.entranceSoundSectionTitle,
                 description: l10n.entranceSoundSectionDescription,
-                children: const <Widget>[VoiceEntranceSoundSection()],
+                children: <Widget>[
+                  if (soundboard)
+                    const JoinSoundSection()
+                  else
+                    const VoiceEntranceSoundSection(),
+                ],
               ),
             ],
           ),

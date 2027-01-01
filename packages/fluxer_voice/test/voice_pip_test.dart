@@ -91,6 +91,37 @@ void main() {
     expect(api.configs.last.sourceRect, isNull);
   });
 
+  test('engine video is named by its own id', () async {
+    await FluxerVoicePip.instance.arm(
+      const VoicePipRequest(
+        source: VoicePipVideoSource.engineVideo('4:session'),
+        aspect: Size(16, 9),
+      ),
+    );
+    final NativePipVideoSource source = api.configs.single.source;
+    expect(source.kind, NativePipVideoSourceKind.engineVideo);
+    expect(source.trackId, '4:session');
+  });
+
+  test('buttons reach the platform when they change', () async {
+    final FluxerVoicePip pip = FluxerVoicePip.instance;
+    VoicePipRequest withButton(NativePipActionKind kind) => VoicePipRequest(
+      source: request.source,
+      aspect: request.aspect,
+      actions: <NativePipAction>[NativePipAction(kind: kind, label: kind.name)],
+    );
+    await pip.arm(withButton(NativePipActionKind.mute));
+    await pip.arm(withButton(NativePipActionKind.mute));
+    await pip.arm(withButton(NativePipActionKind.unmute));
+    expect(
+      api.configs.map((NativePipConfig config) => config.actions?.single.kind),
+      <NativePipActionKind>[
+        NativePipActionKind.mute,
+        NativePipActionKind.unmute,
+      ],
+    );
+  });
+
   test('disarm only reaches the platform when armed', () async {
     final FluxerVoicePip pip = FluxerVoicePip.instance;
     await pip.disarm();

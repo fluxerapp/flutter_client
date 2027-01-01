@@ -73,6 +73,7 @@ WellKnownFluxerResponse _wellKnownWithMessageLength(int length) {
     registration: const InstanceRegistrationSchema(
       mode: InstanceRegistrationModeSchema.open,
       adminRegistrationUrlsEnabled: false,
+      pendingApprovalMessage: null,
     ),
     community: const InstanceCommunitySchema(
       singleCommunity: false,
@@ -109,6 +110,7 @@ WellKnownFluxerResponse _wellKnownWithMessageLength(int length) {
         themeColor: null,
         statusPageUrl: null,
         statusPageInstatus: false,
+        statusPageFormat: null,
         statusPageIncidentHistoryUrl: null,
         premiumProductName: 'Plutonium',
         premiumInfoUrl: null,

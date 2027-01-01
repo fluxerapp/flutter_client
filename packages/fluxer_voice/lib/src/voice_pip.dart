@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'package:fluxer_voice/src/messages.g.dart';
@@ -11,6 +12,9 @@ sealed class VoicePipVideoSource {
 
   const factory VoicePipVideoSource.webRtcTrack(String trackId) =
       VoicePipWebRtcTrackSource;
+
+  const factory VoicePipVideoSource.engineVideo(String videoId) =
+      VoicePipEngineVideoSource;
 
   NativePipVideoSource toMessage();
 }
@@ -39,12 +43,36 @@ final class VoicePipWebRtcTrackSource extends VoicePipVideoSource {
 }
 
 @immutable
+final class VoicePipEngineVideoSource extends VoicePipVideoSource {
+  const VoicePipEngineVideoSource(this.videoId);
+
+  final String videoId;
+
+  @override
+  NativePipVideoSource toMessage() {
+    return NativePipVideoSource(
+      kind: NativePipVideoSourceKind.engineVideo,
+      trackId: videoId,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is VoicePipEngineVideoSource && other.videoId == videoId;
+  }
+
+  @override
+  int get hashCode => Object.hash(VoicePipEngineVideoSource, videoId);
+}
+
+@immutable
 class VoicePipRequest {
   const VoicePipRequest({
     required this.source,
     required this.aspect,
     this.sourceRect,
     this.mirror = false,
+    this.actions = const <NativePipAction>[],
   });
 
   static const int _aspectPrecision = 1000;
@@ -53,6 +81,7 @@ class VoicePipRequest {
   final Size aspect;
   final Rect? sourceRect;
   final bool mirror;
+  final List<NativePipAction> actions;
 
   (int, int) get aspectRatio {
     final double width = aspect.width;
@@ -80,6 +109,7 @@ class VoicePipRequest {
               width: rect.width,
               height: rect.height,
             ),
+      actions: actions.isEmpty ? null : actions,
     );
   }
 
@@ -89,11 +119,18 @@ class VoicePipRequest {
         other.source == source &&
         other.aspectRatio == aspectRatio &&
         other.sourceRect == sourceRect &&
-        other.mirror == mirror;
+        other.mirror == mirror &&
+        listEquals(other.actions, actions);
   }
 
   @override
-  int get hashCode => Object.hash(source, aspectRatio, sourceRect, mirror);
+  int get hashCode => Object.hash(
+    source,
+    aspectRatio,
+    sourceRect,
+    mirror,
+    Object.hashAll(actions),
+  );
 }
 
 @immutable
@@ -102,6 +139,7 @@ class VoicePipEvent {
     required this.active,
     required this.restoreRequested,
     this.size,
+    this.action,
   });
 
   factory VoicePipEvent.fromMessage(NativePipEvent message) {
@@ -111,12 +149,14 @@ class VoicePipEvent {
       active: message.active,
       restoreRequested: message.restoreRequested,
       size: width == null || height == null ? null : Size(width, height),
+      action: message.action,
     );
   }
 
   final bool active;
   final bool restoreRequested;
   final Size? size;
+  final NativePipActionKind? action;
 }
 
 class FluxerVoicePip {

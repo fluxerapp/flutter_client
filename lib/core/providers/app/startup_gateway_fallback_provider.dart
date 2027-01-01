@@ -11,6 +11,8 @@ import 'package:fluxer_app/core/talker.dart';
 
 const Duration kStartupGatewayFallbackDelay = Duration(seconds: 6);
 
+const Duration kStartupUncachedFallbackDelay = Duration(seconds: 20);
+
 const Duration kStartupCacheFirstIndicatorDelay = Duration(seconds: 3);
 
 const Duration kStartupOfflineConfirmDelay = Duration(seconds: 2);
@@ -140,23 +142,30 @@ class StartupGatewayFallbackNotifier extends Notifier<StartupGatewayFallback> {
       await _fallBack(generation, deviceOffline: false);
       return;
     }
+    final bool hasCache = await _hasCache();
+    if (!_isCurrent(generation)) {
+      return;
+    }
     _cancelTimer();
-    _timer = Timer(
-      state == StartupGatewayFallback.cacheFirst
-          ? kStartupCacheFirstIndicatorDelay
-          : kStartupGatewayFallbackDelay,
-      () {
-        _timer = null;
-        unawaited(_fallBack(generation, deviceOffline: false));
-      },
-    );
+    final Duration delay = switch (state) {
+      StartupGatewayFallback.cacheFirst => kStartupCacheFirstIndicatorDelay,
+      _ when hasCache => kStartupGatewayFallbackDelay,
+      _ => kStartupUncachedFallbackDelay,
+    };
+    _timer = Timer(delay, () {
+      _timer = null;
+      unawaited(_fallBack(generation, deviceOffline: false));
+    });
+  }
+
+  Future<bool> _hasCache() async {
+    final String? userId = ref.read(currentUserIdProvider);
+    return userId != null &&
+        await hasCachedShellData(ref.read(fluxerDatabaseProvider), userId);
   }
 
   Future<void> _fallBack(int generation, {required bool deviceOffline}) async {
-    final String? userId = ref.read(currentUserIdProvider);
-    final bool hasCache =
-        userId != null &&
-        await hasCachedShellData(ref.read(fluxerDatabaseProvider), userId);
+    final bool hasCache = await _hasCache();
     if (!_isCurrent(generation)) {
       return;
     }

@@ -1,4 +1,8 @@
+import 'package:flutter/foundation.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
+import 'package:fluxer_app/features/voice/domain/screen_share_cursor.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 
 enum VoiceProcessingMode {
   voice,
@@ -17,24 +21,38 @@ enum NoiseSuppressionBackend {
   none,
   standard,
   gate,
-  rnnoise;
+  rnnoise,
+  apple;
 
   static const Set<NoiseSuppressionBackend> native = <NoiseSuppressionBackend>{
     gate,
     rnnoise,
   };
 
+  static List<NoiseSuppressionBackend> get available =>
+      <NoiseSuppressionBackend>[
+        for (final NoiseSuppressionBackend backend in values)
+          if (backend != apple || isFluxerAppleOs) backend,
+      ];
+
+  static NoiseSuppressionBackend get recommended =>
+      isFluxerAppleOs ? apple : rnnoise;
+
+  NoiseSuppressionBackend get inEngine => switch (this) {
+    gate || standard => rnnoise,
+    none || rnnoise || apple => this,
+  };
+
+  NoiseSuppressionBackend get inWebRtc => this == apple ? rnnoise : this;
+
   bool get isNative => native.contains(this);
 
-  bool get isEnhanced => this == rnnoise;
+  bool get isEnhanced => this == rnnoise || this == apple;
 
   static NoiseSuppressionBackend? fromJson(String? value) {
     return NoiseSuppressionBackend.values.asNameMap()[value];
   }
 }
-
-const NoiseSuppressionBackend kDefaultNoiseSuppressionBackend =
-    NoiseSuppressionBackend.rnnoise;
 
 enum CameraResolution {
   low,
@@ -103,9 +121,12 @@ enum VoiceCameraFacing {
 }
 
 const String kDefaultVoiceDeviceId = 'default';
+const String kSameAsVoiceDeviceId = 'same_as_voice';
 const int kDefaultVoiceVolumePercent = 100;
 const int kMinVoiceVolumePercent = 0;
 const int kMaxVoiceVolumePercent = 200;
+const int kMaxEngineVolumePercent = 800;
+const int kMaxBalancePercent = 100;
 const int kDefaultVideoFrameRate = 30;
 const int kMinVideoFrameRate = 15;
 const int kMaxVideoFrameRate = 120;
@@ -116,6 +137,7 @@ enum ScreenShareCodecPreference { auto, av1, h265, vp9, h264, vp8 }
 const Set<String> kVoiceAccountSettingFields = <String>{
   'participantVolumes',
   'participantLocalMutes',
+  'participantBalances',
   'streamAudioVolumes',
   'streamAudioMuted',
   'entranceSoundVolumes',
@@ -130,6 +152,7 @@ class VoiceSettingsState {
   const VoiceSettingsState({
     this.inputDeviceId = kDefaultVoiceDeviceId,
     this.outputDeviceId = kDefaultVoiceDeviceId,
+    this.streamOutputDeviceId = kSameAsVoiceDeviceId,
     this.videoDeviceId = kDefaultVoiceDeviceId,
     this.inputVolume = kDefaultVoiceVolumePercent,
     this.outputVolume = kDefaultVoiceVolumePercent,
@@ -137,6 +160,10 @@ class VoiceSettingsState {
     this.noiseSuppressionBackend,
     this.echoCancellation = true,
     this.autoGainControl = true,
+    this.stereoMicrophone = false,
+    this.inputChannels = const <String, EngineInputChannels>{},
+    this.systemEffects = const <String, bool>{},
+    this.warnWhenTalkingMuted = true,
     this.outputRoute = VoiceOutputRoute.speaker,
     this.outputRouteOverride,
     this.outputDeviceOverride,
@@ -149,6 +176,7 @@ class VoiceSettingsState {
     this.screenShareBitrate,
     this.participantVolumes = const <String, int>{},
     this.participantLocalMutes = const <String, bool>{},
+    this.participantBalances = const <String, int>{},
     this.streamAudioVolumes = const <String, int>{},
     this.streamAudioMuted = const <String, bool>{},
     this.entranceSoundVolumes = const <String, int>{},
@@ -157,6 +185,9 @@ class VoiceSettingsState {
     this.showVoiceConnectionId = true,
     this.showConnectionVolumeControls = false,
     this.preferredScreenShareCodec = ScreenShareCodecPreference.auto,
+    this.screenShareEncoder = EngineEncoderPreference.automatic,
+    this.screenShareCursor = ScreenShareCursor.automatic,
+    this.warnAboutSoftwareEncoder = true,
     this.suppressNewDeviceAlerts = false,
     this.pauseOwnScreenSharePreviewOnUnfocus = true,
     this.prioritizeSpeakingParticipants = false,
@@ -167,10 +198,12 @@ class VoiceSettingsState {
     this.disableScreenSharePip = false,
     this.alwaysShowCallControls = false,
     this.shareScreenAudio = true,
+    this.shareAudioMuted = false,
   });
 
   final String inputDeviceId;
   final String outputDeviceId;
+  final String streamOutputDeviceId;
   final String videoDeviceId;
   final int inputVolume;
   final int outputVolume;
@@ -178,6 +211,10 @@ class VoiceSettingsState {
   final NoiseSuppressionBackend? noiseSuppressionBackend;
   final bool echoCancellation;
   final bool autoGainControl;
+  final bool stereoMicrophone;
+  final Map<String, EngineInputChannels> inputChannels;
+  final Map<String, bool> systemEffects;
+  final bool warnWhenTalkingMuted;
   final VoiceOutputRoute outputRoute;
   final VoiceOutputRoute? outputRouteOverride;
   final int? outputDeviceOverride;
@@ -190,6 +227,7 @@ class VoiceSettingsState {
   final int? screenShareBitrate;
   final Map<String, int> participantVolumes;
   final Map<String, bool> participantLocalMutes;
+  final Map<String, int> participantBalances;
   final Map<String, int> streamAudioVolumes;
   final Map<String, bool> streamAudioMuted;
   final Map<String, int> entranceSoundVolumes;
@@ -198,6 +236,9 @@ class VoiceSettingsState {
   final bool showVoiceConnectionId;
   final bool showConnectionVolumeControls;
   final ScreenShareCodecPreference preferredScreenShareCodec;
+  final EngineEncoderPreference screenShareEncoder;
+  final ScreenShareCursor screenShareCursor;
+  final bool warnAboutSoftwareEncoder;
   final bool suppressNewDeviceAlerts;
   final bool pauseOwnScreenSharePreviewOnUnfocus;
   final bool prioritizeSpeakingParticipants;
@@ -208,13 +249,20 @@ class VoiceSettingsState {
   final bool disableScreenSharePip;
   final bool alwaysShowCallControls;
   final bool shareScreenAudio;
+  final bool shareAudioMuted;
 
   bool get shouldMirrorOwnCamera =>
       mirrorCamera && cameraFacing == VoiceCameraFacing.front;
 
+  EngineInputChannels get activeInputChannels =>
+      inputChannels[inputDeviceId] ?? EngineInputChannels.firstTwo;
+
+  bool get usesSystemEffects => systemEffects[inputDeviceId] ?? false;
+
   VoiceSettingsState copyWith({
     String? inputDeviceId,
     String? outputDeviceId,
+    String? streamOutputDeviceId,
     String? videoDeviceId,
     int? inputVolume,
     int? outputVolume,
@@ -222,6 +270,10 @@ class VoiceSettingsState {
     NoiseSuppressionBackend? noiseSuppressionBackend,
     bool? echoCancellation,
     bool? autoGainControl,
+    bool? stereoMicrophone,
+    Map<String, EngineInputChannels>? inputChannels,
+    Map<String, bool>? systemEffects,
+    bool? warnWhenTalkingMuted,
     VoiceOutputRoute? outputRoute,
     VoiceOutputRoute? outputRouteOverride,
     int? outputDeviceOverride,
@@ -236,6 +288,7 @@ class VoiceSettingsState {
     bool clearScreenShareBitrate = false,
     Map<String, int>? participantVolumes,
     Map<String, bool>? participantLocalMutes,
+    Map<String, int>? participantBalances,
     Map<String, int>? streamAudioVolumes,
     Map<String, bool>? streamAudioMuted,
     Map<String, int>? entranceSoundVolumes,
@@ -244,6 +297,9 @@ class VoiceSettingsState {
     bool? showVoiceConnectionId,
     bool? showConnectionVolumeControls,
     ScreenShareCodecPreference? preferredScreenShareCodec,
+    EngineEncoderPreference? screenShareEncoder,
+    ScreenShareCursor? screenShareCursor,
+    bool? warnAboutSoftwareEncoder,
     bool? suppressNewDeviceAlerts,
     bool? pauseOwnScreenSharePreviewOnUnfocus,
     bool? prioritizeSpeakingParticipants,
@@ -254,10 +310,12 @@ class VoiceSettingsState {
     bool? disableScreenSharePip,
     bool? alwaysShowCallControls,
     bool? shareScreenAudio,
+    bool? shareAudioMuted,
   }) {
     return VoiceSettingsState(
       inputDeviceId: inputDeviceId ?? this.inputDeviceId,
       outputDeviceId: outputDeviceId ?? this.outputDeviceId,
+      streamOutputDeviceId: streamOutputDeviceId ?? this.streamOutputDeviceId,
       videoDeviceId: videoDeviceId ?? this.videoDeviceId,
       inputVolume: inputVolume ?? this.inputVolume,
       outputVolume: outputVolume ?? this.outputVolume,
@@ -266,6 +324,10 @@ class VoiceSettingsState {
           noiseSuppressionBackend ?? this.noiseSuppressionBackend,
       echoCancellation: echoCancellation ?? this.echoCancellation,
       autoGainControl: autoGainControl ?? this.autoGainControl,
+      stereoMicrophone: stereoMicrophone ?? this.stereoMicrophone,
+      inputChannels: inputChannels ?? this.inputChannels,
+      systemEffects: systemEffects ?? this.systemEffects,
+      warnWhenTalkingMuted: warnWhenTalkingMuted ?? this.warnWhenTalkingMuted,
       outputRoute: outputRoute ?? this.outputRoute,
       outputRouteOverride: clearOutputRouteOverride
           ? null
@@ -286,6 +348,7 @@ class VoiceSettingsState {
       participantVolumes: participantVolumes ?? this.participantVolumes,
       participantLocalMutes:
           participantLocalMutes ?? this.participantLocalMutes,
+      participantBalances: participantBalances ?? this.participantBalances,
       streamAudioVolumes: streamAudioVolumes ?? this.streamAudioVolumes,
       streamAudioMuted: streamAudioMuted ?? this.streamAudioMuted,
       entranceSoundVolumes: entranceSoundVolumes ?? this.entranceSoundVolumes,
@@ -298,6 +361,10 @@ class VoiceSettingsState {
           showConnectionVolumeControls ?? this.showConnectionVolumeControls,
       preferredScreenShareCodec:
           preferredScreenShareCodec ?? this.preferredScreenShareCodec,
+      screenShareEncoder: screenShareEncoder ?? this.screenShareEncoder,
+      screenShareCursor: screenShareCursor ?? this.screenShareCursor,
+      warnAboutSoftwareEncoder:
+          warnAboutSoftwareEncoder ?? this.warnAboutSoftwareEncoder,
       suppressNewDeviceAlerts:
           suppressNewDeviceAlerts ?? this.suppressNewDeviceAlerts,
       pauseOwnScreenSharePreviewOnUnfocus:
@@ -314,6 +381,7 @@ class VoiceSettingsState {
       alwaysShowCallControls:
           alwaysShowCallControls ?? this.alwaysShowCallControls,
       shareScreenAudio: shareScreenAudio ?? this.shareScreenAudio,
+      shareAudioMuted: shareAudioMuted ?? this.shareAudioMuted,
     );
   }
 
@@ -321,6 +389,7 @@ class VoiceSettingsState {
     return <String, Object?>{
       'inputDeviceId': inputDeviceId,
       'outputDeviceId': outputDeviceId,
+      'streamOutputDeviceId': streamOutputDeviceId,
       'videoDeviceId': videoDeviceId,
       'inputVolume': inputVolume,
       'outputVolume': outputVolume,
@@ -328,6 +397,13 @@ class VoiceSettingsState {
       'noiseSuppressionBackend': noiseSuppressionBackend?.name,
       'echoCancellation': echoCancellation,
       'autoGainControl': autoGainControl,
+      'stereoMicrophone': stereoMicrophone,
+      'inputChannels': inputChannels.map(
+        (String id, EngineInputChannels channels) =>
+            MapEntry<String, String>(id, channels.name),
+      ),
+      'systemEffects': systemEffects,
+      'warnWhenTalkingMuted': warnWhenTalkingMuted,
       'outputRoute': outputRoute.name,
       'cameraResolution': cameraResolution.name,
       'cameraFacing': cameraFacing.name,
@@ -338,6 +414,7 @@ class VoiceSettingsState {
       'screenShareBitrate': screenShareBitrate,
       'participantVolumes': participantVolumes,
       'participantLocalMutes': participantLocalMutes,
+      'participantBalances': participantBalances,
       'streamAudioVolumes': streamAudioVolumes,
       'streamAudioMuted': streamAudioMuted,
       'entranceSoundVolumes': entranceSoundVolumes,
@@ -346,6 +423,9 @@ class VoiceSettingsState {
       'showVoiceConnectionId': showVoiceConnectionId,
       'showConnectionVolumeControls': showConnectionVolumeControls,
       'preferredScreenShareCodec': preferredScreenShareCodec.name,
+      'screenShareEncoder': screenShareEncoder.name,
+      'screenShareCursor': screenShareCursor.name,
+      'warnAboutSoftwareEncoder': warnAboutSoftwareEncoder,
       'suppressNewDeviceAlerts': suppressNewDeviceAlerts,
       'pauseOwnScreenSharePreviewOnUnfocus':
           pauseOwnScreenSharePreviewOnUnfocus,
@@ -357,6 +437,7 @@ class VoiceSettingsState {
       'disableScreenSharePip': disableScreenSharePip,
       'alwaysShowCallControls': alwaysShowCallControls,
       'shareScreenAudio': shareScreenAudio,
+      'shareAudioMuted': shareAudioMuted,
     };
   }
 
@@ -383,6 +464,8 @@ class VoiceSettingsState {
       inputDeviceId: json['inputDeviceId'] as String? ?? kDefaultVoiceDeviceId,
       outputDeviceId:
           json['outputDeviceId'] as String? ?? kDefaultVoiceDeviceId,
+      streamOutputDeviceId:
+          json['streamOutputDeviceId'] as String? ?? kSameAsVoiceDeviceId,
       videoDeviceId: json['videoDeviceId'] as String? ?? kDefaultVoiceDeviceId,
       inputVolume: _clampVolume(json['inputVolume']),
       outputVolume: _clampVolume(json['outputVolume']),
@@ -392,6 +475,10 @@ class VoiceSettingsState {
       noiseSuppressionBackend: _resolveNoiseSuppressionBackend(json),
       echoCancellation: json['echoCancellation'] as bool? ?? true,
       autoGainControl: json['autoGainControl'] as bool? ?? true,
+      stereoMicrophone: json['stereoMicrophone'] as bool? ?? false,
+      inputChannels: _parseInputChannels(json['inputChannels']),
+      systemEffects: _parseStreamAudioMuted(json['systemEffects']),
+      warnWhenTalkingMuted: json['warnWhenTalkingMuted'] as bool? ?? true,
       outputRoute: _outputRouteFromJson(json),
       cameraResolution: CameraResolution.fromJson(
         json['cameraResolution'] as String?,
@@ -406,14 +493,19 @@ class VoiceSettingsState {
       screenShareBitrate: _screenShareBitrateFromJson(
         json['screenShareBitrate'],
       ),
-      participantVolumes: _parseParticipantVolumes(json['participantVolumes']),
+      participantVolumes: _parseRemoteVolumes(json['participantVolumes']),
       participantLocalMutes: _parseStreamAudioMuted(
         json['participantLocalMutes'],
       ),
-      streamAudioVolumes: _parseParticipantVolumes(json['streamAudioVolumes']),
+      participantBalances: _parsePercents(
+        json['participantBalances'],
+        clampBalancePercent,
+      ),
+      streamAudioVolumes: _parseRemoteVolumes(json['streamAudioVolumes']),
       streamAudioMuted: _parseStreamAudioMuted(json['streamAudioMuted']),
-      entranceSoundVolumes: _parseParticipantVolumes(
+      entranceSoundVolumes: _parsePercents(
         json['entranceSoundVolumes'],
+        clampVoiceVolumePercent,
       ),
       entranceSoundMutes: _parseStreamAudioMuted(json['entranceSoundMutes']),
       showVoiceConnectionAvatarStack:
@@ -424,6 +516,15 @@ class VoiceSettingsState {
       preferredScreenShareCodec: _screenShareCodecFromJson(
         json['preferredScreenShareCodec'] as String?,
       ),
+      screenShareEncoder:
+          EngineEncoderPreference.values
+              .asNameMap()[json['screenShareEncoder']] ??
+          EngineEncoderPreference.automatic,
+      screenShareCursor:
+          ScreenShareCursor.values.asNameMap()[json['screenShareCursor']] ??
+          ScreenShareCursor.automatic,
+      warnAboutSoftwareEncoder:
+          json['warnAboutSoftwareEncoder'] as bool? ?? true,
       suppressNewDeviceAlerts:
           json['suppressNewDeviceAlerts'] as bool? ?? false,
       pauseOwnScreenSharePreviewOnUnfocus:
@@ -439,6 +540,7 @@ class VoiceSettingsState {
       disableScreenSharePip: json['disableScreenSharePip'] as bool? ?? false,
       alwaysShowCallControls: json['alwaysShowCallControls'] as bool? ?? false,
       shareScreenAudio: json['shareScreenAudio'] as bool? ?? true,
+      shareAudioMuted: json['shareAudioMuted'] as bool? ?? false,
     );
   }
 }
@@ -448,7 +550,14 @@ Map<String, Object?> changedVoiceFields(
   Map<String, Object?> next,
 ) => <String, Object?>{
   for (final MapEntry<String, Object?> entry in next.entries)
-    if (entry.value != previous[entry.key]) entry.key: entry.value,
+    if (!_isSameSetting(entry.value, previous[entry.key]))
+      entry.key: entry.value,
+};
+
+bool _isSameSetting(Object? first, Object? second) => switch ((first, second)) {
+  (final Map<String, Object?> first, final Map<String, Object?> second) =>
+    mapEquals(first, second),
+  _ => first == second,
 };
 
 ScreenShareCodecPreference _screenShareCodecFromJson(String? value) {
@@ -487,7 +596,21 @@ VoiceOutputRoute _outputRouteFromJson(Map<String, Object?> json) {
   );
 }
 
-Map<String, int> _parseParticipantVolumes(Object? value) {
+Map<String, EngineInputChannels> _parseInputChannels(Object? value) {
+  final Map<String, EngineInputChannels> known = EngineInputChannels.values
+      .asNameMap();
+  return value is Map<Object?, Object?>
+      ? <String, EngineInputChannels>{
+          for (final MapEntry<Object?, Object?> entry in value.entries)
+            '${entry.key}': ?known[entry.value],
+        }
+      : const <String, EngineInputChannels>{};
+}
+
+Map<String, int> _parseRemoteVolumes(Object? value) =>
+    _parsePercents(value, clampRemoteVolumePercent);
+
+Map<String, int> _parsePercents(Object? value, int Function(int) clamp) {
   if (value is! Map<Object?, Object?>) {
     return const <String, int>{};
   }
@@ -500,7 +623,7 @@ Map<String, int> _parseParticipantVolumes(Object? value) {
     if (entry.value is! num) {
       continue;
     }
-    parsed[userId] = clampVoiceVolumePercent((entry.value! as num).round());
+    parsed[userId] = clamp((entry.value! as num).round());
   }
   return parsed;
 }
@@ -565,4 +688,12 @@ int? _screenShareBitrateFromJson(Object? value) {
 
 int clampVoiceVolumePercent(int value) {
   return value.clamp(kMinVoiceVolumePercent, kMaxVoiceVolumePercent);
+}
+
+int clampRemoteVolumePercent(int value) {
+  return value.clamp(kMinVoiceVolumePercent, kMaxEngineVolumePercent);
+}
+
+int clampBalancePercent(int value) {
+  return value.clamp(-kMaxBalancePercent, kMaxBalancePercent);
 }

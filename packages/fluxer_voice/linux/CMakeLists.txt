@@ -9,6 +9,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/../native/noise_filter.cmake")
 add_library(${PLUGIN_NAME} SHARED
   "fluxer_voice_plugin.cc"
   "noise_filter.g.cc"
+  "portal_sources.cc"
 )
 apply_standard_settings(${PLUGIN_NAME})
 set_target_properties(${PLUGIN_NAME} PROPERTIES

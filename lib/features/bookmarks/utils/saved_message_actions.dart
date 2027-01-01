@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart'
     show FluxerDatabase;
-import 'package:fluxer_app/core/limits/instance_limit_provider.dart';
 import 'package:fluxer_app/core/providers/database_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/bookmarks/data/saved_messages_repository.dart';
@@ -13,7 +12,6 @@ import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/utils/api_error_presentation.dart';
-import 'package:fluxer_dart/constants.dart';
 
 Future<void> toggleSavedMessageBookmark({
   required WidgetRef ref,
@@ -57,13 +55,7 @@ Future<void> _unsaveMessageBookmark({
 }
 
 Future<void> _showBookmarkError(WidgetRef ref, Object error) {
-  return showApiErrorFromRoot(
-    ApiErrorAction.saveBookmark,
-    error,
-    details: ApiErrorDetails(
-      count: ref.read(instanceLimitProvider(LimitKeys.maxBookmarks)),
-    ),
-  );
+  return showApiErrorFromRoot(ApiErrorAction.saveBookmark, error);
 }
 
 void _showBookmarkToast(

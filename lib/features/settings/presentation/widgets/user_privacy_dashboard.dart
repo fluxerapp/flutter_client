@@ -7,6 +7,7 @@ import 'package:fluxer_app/features/settings/presentation/widgets/privacy/connec
 import 'package:fluxer_app/features/settings/presentation/widgets/privacy/data_request_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/privacy/profile_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/privacy/sensitive_content_section.dart';
+import 'package:fluxer_app/features/settings/presentation/widgets/privacy/voice_encryption_section.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/wide_settings_content_layout.dart';
 import 'package:fluxer_app/features/settings/providers/view_models/privacy_dashboard_view_model.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
@@ -70,6 +71,7 @@ class UserPrivacyDashboard extends ConsumerWidget {
           PrivacyCommunicationSection(),
           PrivacyActivitySharingSection(),
           PrivacySensitiveContentSection(),
+          PrivacyVoiceEncryptionSection(),
           PrivacyDataExportSection(),
           PrivacyDataDeletionSection(),
         ],

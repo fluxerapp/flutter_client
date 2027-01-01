@@ -234,10 +234,25 @@ enum class NativeTelecomCallStatus(val raw: Int) {
 }
 
 enum class NativePipVideoSourceKind(val raw: Int) {
-  WEB_RTC_TRACK(0);
+  WEB_RTC_TRACK(0),
+  ENGINE_VIDEO(1);
 
   companion object {
     fun ofRaw(raw: Int): NativePipVideoSourceKind? {
+      return values().firstOrNull { it.raw == raw }
+    }
+  }
+}
+
+enum class NativePipActionKind(val raw: Int) {
+  MUTE(0),
+  UNMUTE(1),
+  DEAFEN(2),
+  UNDEAFEN(3),
+  DISCONNECT(4);
+
+  companion object {
+    fun ofRaw(raw: Int): NativePipActionKind? {
       return values().firstOrNull { it.raw == raw }
     }
   }
@@ -302,7 +317,9 @@ data class NativeVoiceSessionState (
   val activeDeviceId: Long? = null,
   val telecom: Boolean,
   val micSilenced: Boolean,
-  val inputMismatch: Boolean? = null
+  val inputMismatch: Boolean? = null,
+  val microphoneMuted: Boolean? = null,
+  val externalCall: Boolean? = null
 )
  {
   companion object {
@@ -316,7 +333,9 @@ data class NativeVoiceSessionState (
       val telecom = pigeonVar_list[6] as Boolean
       val micSilenced = pigeonVar_list[7] as Boolean
       val inputMismatch = pigeonVar_list[8] as Boolean?
-      return NativeVoiceSessionState(type, active, route, routes, devices, activeDeviceId, telecom, micSilenced, inputMismatch)
+      val microphoneMuted = pigeonVar_list[9] as Boolean?
+      val externalCall = pigeonVar_list[10] as Boolean?
+      return NativeVoiceSessionState(type, active, route, routes, devices, activeDeviceId, telecom, micSilenced, inputMismatch, microphoneMuted, externalCall)
     }
   }
   fun toList(): List<Any?> {
@@ -330,6 +349,8 @@ data class NativeVoiceSessionState (
       telecom,
       micSilenced,
       inputMismatch,
+      microphoneMuted,
+      externalCall,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -340,7 +361,7 @@ data class NativeVoiceSessionState (
       return true
     }
     val other = other as NativeVoiceSessionState
-    return MessagesPigeonUtils.deepEquals(this.type, other.type) && MessagesPigeonUtils.deepEquals(this.active, other.active) && MessagesPigeonUtils.deepEquals(this.route, other.route) && MessagesPigeonUtils.deepEquals(this.routes, other.routes) && MessagesPigeonUtils.deepEquals(this.devices, other.devices) && MessagesPigeonUtils.deepEquals(this.activeDeviceId, other.activeDeviceId) && MessagesPigeonUtils.deepEquals(this.telecom, other.telecom) && MessagesPigeonUtils.deepEquals(this.micSilenced, other.micSilenced) && MessagesPigeonUtils.deepEquals(this.inputMismatch, other.inputMismatch)
+    return MessagesPigeonUtils.deepEquals(this.type, other.type) && MessagesPigeonUtils.deepEquals(this.active, other.active) && MessagesPigeonUtils.deepEquals(this.route, other.route) && MessagesPigeonUtils.deepEquals(this.routes, other.routes) && MessagesPigeonUtils.deepEquals(this.devices, other.devices) && MessagesPigeonUtils.deepEquals(this.activeDeviceId, other.activeDeviceId) && MessagesPigeonUtils.deepEquals(this.telecom, other.telecom) && MessagesPigeonUtils.deepEquals(this.micSilenced, other.micSilenced) && MessagesPigeonUtils.deepEquals(this.inputMismatch, other.inputMismatch) && MessagesPigeonUtils.deepEquals(this.microphoneMuted, other.microphoneMuted) && MessagesPigeonUtils.deepEquals(this.externalCall, other.externalCall)
   }
 
   override fun hashCode(): Int {
@@ -354,10 +375,12 @@ data class NativeVoiceSessionState (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.telecom)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.micSilenced)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.inputMismatch)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.microphoneMuted)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.externalCall)
     return result
   }
   override fun toString(): String {
-    return "NativeVoiceSessionState(type=$type, active=$active, route=$route, routes=$routes, devices=$devices, activeDeviceId=$activeDeviceId, telecom=$telecom, micSilenced=$micSilenced, inputMismatch=$inputMismatch)"
+    return "NativeVoiceSessionState(type=$type, active=$active, route=$route, routes=$routes, devices=$devices, activeDeviceId=$activeDeviceId, telecom=$telecom, micSilenced=$micSilenced, inputMismatch=$inputMismatch, microphoneMuted=$microphoneMuted, externalCall=$externalCall)"
   }
 }
 
@@ -493,12 +516,54 @@ data class NativePipRect (
 }
 
 /** Generated class from Pigeon that represents data sent in messages. */
+data class NativePipAction (
+  val kind: NativePipActionKind,
+  val label: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): NativePipAction {
+      val kind = pigeonVar_list[0] as NativePipActionKind
+      val label = pigeonVar_list[1] as String
+      return NativePipAction(kind, label)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      kind,
+      label,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as NativePipAction
+    return MessagesPigeonUtils.deepEquals(this.kind, other.kind) && MessagesPigeonUtils.deepEquals(this.label, other.label)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.kind)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.label)
+    return result
+  }
+  override fun toString(): String {
+    return "NativePipAction(kind=$kind, label=$label)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
 data class NativePipConfig (
   val source: NativePipVideoSource,
   val aspectWidth: Long,
   val aspectHeight: Long,
   val sourceRect: NativePipRect? = null,
-  val mirror: Boolean
+  val mirror: Boolean,
+  val actions: List<NativePipAction>? = null
 )
  {
   companion object {
@@ -508,7 +573,8 @@ data class NativePipConfig (
       val aspectHeight = pigeonVar_list[2] as Long
       val sourceRect = pigeonVar_list[3] as NativePipRect?
       val mirror = pigeonVar_list[4] as Boolean
-      return NativePipConfig(source, aspectWidth, aspectHeight, sourceRect, mirror)
+      val actions = pigeonVar_list[5] as List<NativePipAction>?
+      return NativePipConfig(source, aspectWidth, aspectHeight, sourceRect, mirror, actions)
     }
   }
   fun toList(): List<Any?> {
@@ -518,6 +584,7 @@ data class NativePipConfig (
       aspectHeight,
       sourceRect,
       mirror,
+      actions,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -528,7 +595,7 @@ data class NativePipConfig (
       return true
     }
     val other = other as NativePipConfig
-    return MessagesPigeonUtils.deepEquals(this.source, other.source) && MessagesPigeonUtils.deepEquals(this.aspectWidth, other.aspectWidth) && MessagesPigeonUtils.deepEquals(this.aspectHeight, other.aspectHeight) && MessagesPigeonUtils.deepEquals(this.sourceRect, other.sourceRect) && MessagesPigeonUtils.deepEquals(this.mirror, other.mirror)
+    return MessagesPigeonUtils.deepEquals(this.source, other.source) && MessagesPigeonUtils.deepEquals(this.aspectWidth, other.aspectWidth) && MessagesPigeonUtils.deepEquals(this.aspectHeight, other.aspectHeight) && MessagesPigeonUtils.deepEquals(this.sourceRect, other.sourceRect) && MessagesPigeonUtils.deepEquals(this.mirror, other.mirror) && MessagesPigeonUtils.deepEquals(this.actions, other.actions)
   }
 
   override fun hashCode(): Int {
@@ -538,10 +605,11 @@ data class NativePipConfig (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.aspectHeight)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.sourceRect)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.mirror)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.actions)
     return result
   }
   override fun toString(): String {
-    return "NativePipConfig(source=$source, aspectWidth=$aspectWidth, aspectHeight=$aspectHeight, sourceRect=$sourceRect, mirror=$mirror)"
+    return "NativePipConfig(source=$source, aspectWidth=$aspectWidth, aspectHeight=$aspectHeight, sourceRect=$sourceRect, mirror=$mirror, actions=$actions)"
   }
 }
 
@@ -550,7 +618,8 @@ data class NativePipEvent (
   val active: Boolean,
   val restoreRequested: Boolean,
   val width: Double? = null,
-  val height: Double? = null
+  val height: Double? = null,
+  val action: NativePipActionKind? = null
 )
  {
   companion object {
@@ -559,7 +628,8 @@ data class NativePipEvent (
       val restoreRequested = pigeonVar_list[1] as Boolean
       val width = pigeonVar_list[2] as Double?
       val height = pigeonVar_list[3] as Double?
-      return NativePipEvent(active, restoreRequested, width, height)
+      val action = pigeonVar_list[4] as NativePipActionKind?
+      return NativePipEvent(active, restoreRequested, width, height, action)
     }
   }
   fun toList(): List<Any?> {
@@ -568,6 +638,7 @@ data class NativePipEvent (
       restoreRequested,
       width,
       height,
+      action,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -578,7 +649,7 @@ data class NativePipEvent (
       return true
     }
     val other = other as NativePipEvent
-    return MessagesPigeonUtils.deepEquals(this.active, other.active) && MessagesPigeonUtils.deepEquals(this.restoreRequested, other.restoreRequested) && MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height)
+    return MessagesPigeonUtils.deepEquals(this.active, other.active) && MessagesPigeonUtils.deepEquals(this.restoreRequested, other.restoreRequested) && MessagesPigeonUtils.deepEquals(this.width, other.width) && MessagesPigeonUtils.deepEquals(this.height, other.height) && MessagesPigeonUtils.deepEquals(this.action, other.action)
   }
 
   override fun hashCode(): Int {
@@ -587,10 +658,11 @@ data class NativePipEvent (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.restoreRequested)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.width)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.height)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.action)
     return result
   }
   override fun toString(): String {
-    return "NativePipEvent(active=$active, restoreRequested=$restoreRequested, width=$width, height=$height)"
+    return "NativePipEvent(active=$active, restoreRequested=$restoreRequested, width=$width, height=$height, action=$action)"
   }
 }
 private open class MessagesPigeonCodec : StandardMessageCodec() {
@@ -617,36 +689,46 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         }
       }
       133.toByte() -> {
-        return (readValue(buffer) as? List<Any?>)?.let {
-          NativeVoiceDevice.fromList(it)
+        return (readValue(buffer) as Long?)?.let {
+          NativePipActionKind.ofRaw(it.toInt())
         }
       }
       134.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          NativeVoiceSessionState.fromList(it)
+          NativeVoiceDevice.fromList(it)
         }
       }
       135.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          NativeVoiceActiveRoute.fromList(it)
+          NativeVoiceSessionState.fromList(it)
         }
       }
       136.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          NativePipVideoSource.fromList(it)
+          NativeVoiceActiveRoute.fromList(it)
         }
       }
       137.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          NativePipRect.fromList(it)
+          NativePipVideoSource.fromList(it)
         }
       }
       138.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
-          NativePipConfig.fromList(it)
+          NativePipRect.fromList(it)
         }
       }
       139.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          NativePipAction.fromList(it)
+        }
+      }
+      140.toByte() -> {
+        return (readValue(buffer) as? List<Any?>)?.let {
+          NativePipConfig.fromList(it)
+        }
+      }
+      141.toByte() -> {
         return (readValue(buffer) as? List<Any?>)?.let {
           NativePipEvent.fromList(it)
         }
@@ -672,32 +754,40 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(132)
         writeValue(stream, value.raw.toLong())
       }
-      is NativeVoiceDevice -> {
+      is NativePipActionKind -> {
         stream.write(133)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is NativeVoiceSessionState -> {
+      is NativeVoiceDevice -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is NativeVoiceActiveRoute -> {
+      is NativeVoiceSessionState -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is NativePipVideoSource -> {
+      is NativeVoiceActiveRoute -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is NativePipRect -> {
+      is NativePipVideoSource -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is NativePipConfig -> {
+      is NativePipRect -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is NativePipEvent -> {
+      is NativePipAction -> {
         stream.write(139)
+        writeValue(stream, value.toList())
+      }
+      is NativePipConfig -> {
+        stream.write(140)
+        writeValue(stream, value.toList())
+      }
+      is NativePipEvent -> {
+        stream.write(141)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -712,6 +802,8 @@ val MessagesPigeonMethodCodec = StandardMethodCodec(MessagesPigeonCodec())
 interface VoiceAudioSessionHostApi {
   fun acquire(owner: String, callback: (Result<Unit>) -> Unit)
   fun release(owner: String, callback: (Result<Unit>) -> Unit)
+  fun setMicrophoneSession(session: Long?, callback: (Result<Unit>) -> Unit)
+  fun clearMicrophoneMute(callback: (Result<Unit>) -> Unit)
   fun setPreferredRoute(route: NativeVoiceRoute, explicit: Boolean, deviceId: Long?, callback: (Result<Unit>) -> Unit)
   fun refreshRoute(callback: (Result<Unit>) -> Unit)
   fun state(callback: (Result<NativeVoiceSessionState>) -> Unit)
@@ -755,6 +847,42 @@ interface VoiceAudioSessionHostApi {
             val args = message as List<Any?>
             val ownerArg = args[0] as String
             api.release(ownerArg) { result: Result<Unit> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(MessagesPigeonUtils.wrapError(error))
+              } else {
+                reply.reply(MessagesPigeonUtils.wrapResult(null))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fluxer_voice.VoiceAudioSessionHostApi.setMicrophoneSession$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val sessionArg = args[0] as Long?
+            api.setMicrophoneSession(sessionArg) { result: Result<Unit> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(MessagesPigeonUtils.wrapError(error))
+              } else {
+                reply.reply(MessagesPigeonUtils.wrapResult(null))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fluxer_voice.VoiceAudioSessionHostApi.clearMicrophoneMute$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            api.clearMicrophoneMute{ result: Result<Unit> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(MessagesPigeonUtils.wrapError(error))

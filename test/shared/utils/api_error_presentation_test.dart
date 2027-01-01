@@ -625,7 +625,7 @@ void main() {
       expect(other.body, 'Failed to remove reaction');
     });
 
-    test('pins and bookmarks name the limit', () {
+    test('pins and bookmarks explain what went wrong', () {
       _expectCopy(
         ApiErrorAction.pinMessage,
         null,
@@ -638,18 +638,18 @@ void main() {
         'Failed to unpin message',
         'You cannot interact with this user right now.',
       );
-      final ApiErrorDialog bookmarks =
-          presentApiError(
-                testL10n,
-                ApiErrorAction.saveBookmark,
-                code: 'MAX_BOOKMARKS',
-                details: const ApiErrorDetails(count: 50),
-              )
-              as ApiErrorDialog;
-      expect(bookmarks.title, 'Bookmark limit reached');
-      expect(
-        bookmarks.body,
-        "You're at 50 bookmarks. Remove one to add another.",
+      _expectCopy(
+        ApiErrorAction.saveBookmark,
+        'MAX_BOOKMARKS',
+        testL10n.errorSomethingWentWrongTitle,
+        'Bookmark limit reached on this server.',
+        apiMessage: 'Bookmark limit reached on this server.',
+      );
+      _expectCopy(
+        ApiErrorAction.saveBookmark,
+        null,
+        testL10n.errorSomethingWentWrongTitle,
+        testL10n.errorUnexpectedTryAgain,
       );
     });
   });
@@ -1148,5 +1148,21 @@ void main() {
       container.read(toastProvider).map((ToastEntry e) => e.toast.message),
       contains("You can't add new reactions while you're timed out."),
     );
+  });
+
+  test('any action that loses the network shows the same toast', () {
+    final RequestOptions options = RequestOptions(path: '/x');
+    for (final ApiErrorAction action in ApiErrorAction.values) {
+      final ApiErrorPresentation presentation = presentApiErrorFrom(
+        testL10n,
+        action,
+        DioException.connectionError(
+          requestOptions: options,
+          reason: 'Network is unreachable',
+        ),
+      );
+      expect(presentation, isA<ApiErrorToast>(), reason: action.name);
+      expect(presentation.body, testL10n.errorNoConnection);
+    }
   });
 }

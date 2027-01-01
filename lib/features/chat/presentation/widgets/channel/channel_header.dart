@@ -62,12 +62,14 @@ class ChannelHeader extends ConsumerWidget {
     this.channelId,
     this.showMessageActions = true,
     this.forceVoiceCallStyle = false,
+    this.callInfo,
     super.key,
   });
 
   final String? channelId;
   final bool showMessageActions;
   final bool forceVoiceCallStyle;
+  final Widget? callInfo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -251,6 +253,7 @@ class ChannelHeader extends ConsumerWidget {
                 dm: dm,
                 isPersonalNotes: isPersonalNotes,
                 highContrast: highContrast,
+                callInfo: callInfo,
               ),
             ),
             if (desktopPointer) const SizedBox(width: 16),

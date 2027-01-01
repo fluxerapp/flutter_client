@@ -17,11 +17,11 @@ import 'package:fluxer_app/features/settings/providers/preferences/sound_prefere
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/settings/utils/sound/sfx_playback.dart';
 import 'package:fluxer_app/features/ui/system_permissions/media_permission_blocked_modal.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_start_draft_provider.dart';
-import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
@@ -364,9 +364,11 @@ class LiveKitConnect {
   }
 
   Future<void> setSessionCameraEnabled({required bool enabled}) async {
-    final VoiceMeshTransport? mesh = state.mesh;
-    if (mesh != null) {
-      await mesh.setCamera(enabled ? _ctx.media.cameraCaptureOptions() : null);
+    final VoiceTransport? transport = state.transport;
+    if (transport != null) {
+      await transport.setCamera(
+        enabled ? _ctx.media.cameraCaptureOptions() : null,
+      );
       return;
     }
     final LocalParticipant? participant = state.liveKitRoom?.localParticipant;
@@ -410,9 +412,9 @@ class LiveKitConnect {
         );
         return;
       }
-      final VoiceMeshTransport? mesh = state.mesh;
+      final VoiceTransport? transport = state.transport;
       if (attempt != _ctx.connectGeneration ||
-          mesh != null && !mesh.isCameraOn) {
+          transport != null && !transport.isCameraOn) {
         return;
       }
       await _ctx.media.applySelfVoiceState(
@@ -459,7 +461,6 @@ class LiveKitConnect {
       connectionId: connectionId,
       connectionState: room.connectionState.name,
     );
-    _ctx.watchdogs.cancelLiveKitConnectWatchdog();
     onTransportConnected(
       attempt: attempt,
       resolvedChannelId: resolvedChannelId,
@@ -485,6 +486,7 @@ class LiveKitConnect {
       );
       _ctx.recovery.transportRecoveryGeneration = null;
     }
+    _ctx.watchdogs.cancelLiveKitConnectWatchdog();
     _ctx.recovery.completeTransportRecoveryAttempt(success: true);
     _ctx.localAudio.lastSelfAudioKey = null;
     _ctx.localAudio.lastCanPublishAudio = null;

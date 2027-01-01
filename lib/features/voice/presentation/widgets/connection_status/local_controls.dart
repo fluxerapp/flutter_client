@@ -6,11 +6,8 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/voice/domain/menu_device_kind.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/active_share_menu.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/hud_menu.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/stream_settings_menu.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/connection_status/share_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/device.dart';
-import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/open_item.dart';
 import 'package:fluxer_app/features/voice/providers/capability_providers.dart';
 import 'package:fluxer_app/features/voice/providers/self_can_stream_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
@@ -142,10 +139,10 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
                     )
                   : null,
               onContextMenu: desktop && canToggleScreen
-                  ? (TapDownDetails _) => _showScreenShareMenu(
+                  ? (TapDownDetails _) => showConnectionShareMenu(
                       anchor,
                       ref,
-                      isScreenSharing: isScreenSharing,
+                      isSharing: isScreenSharing,
                     )
                   : null,
             ),
@@ -173,32 +170,6 @@ class VoiceConnectionLocalControls extends ConsumerWidget {
       unawaited(startOrStopScreenShare(anchor, ref));
       return;
     }
-    _showScreenShareMenu(anchor, ref, isScreenSharing: true);
-  }
-
-  void _showScreenShareMenu(
-    BuildContext anchor,
-    WidgetRef ref, {
-    required bool isScreenSharing,
-  }) {
-    void openSettings() => unawaited(openVoiceVideoSettings(anchor, ref));
-    unawaited(
-      showVoiceHudMenu(
-        anchor,
-        ref,
-        builder: (VoidCallback close) => isScreenSharing
-            ? VoiceActiveShareMenu(
-                onClose: close,
-                onStop: () => unawaited(stopScreenShare(anchor, ref)),
-                onChangeSource: () =>
-                    unawaited(changeScreenShareSource(anchor, ref)),
-                onOpenSettings: openSettings,
-              )
-            : VoiceStreamSettingsMenu(
-                onClose: close,
-                onOpenSettings: openSettings,
-              ),
-      ),
-    );
+    showConnectionShareMenu(anchor, ref, isSharing: true);
   }
 }

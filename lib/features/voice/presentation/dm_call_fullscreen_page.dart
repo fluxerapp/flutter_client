@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/call_join_empty_s
 import 'package:fluxer_app/features/voice/presentation/widgets/call_phone_surface.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_hud/desktop_stage.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_grid.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stream_viewers/focused_stream_info.dart';
 import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
@@ -134,8 +135,17 @@ class _DmVoiceCallFullscreenPageState
                     style: context.textStyles.channelName,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  actions: const <Widget>[
-                    Padding(
+                  actions: <Widget>[
+                    if (inThisChannel && !usePhoneVoiceOverlay)
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: VoiceFocusedStreamInfo.kMaxWidth,
+                        ),
+                        child: VoiceFocusedStreamInfo(
+                          color: context.colors.textPrimary,
+                        ),
+                      ),
+                    const Padding(
                       padding: EdgeInsetsDirectional.only(end: 8),
                       child: FlipCameraButton(),
                     ),

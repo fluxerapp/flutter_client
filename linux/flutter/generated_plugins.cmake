@@ -13,6 +13,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   flutter_webrtc
   fluxer_clipboard
   fluxer_voice
+  fluxer_voice_native
   livekit_client
   media_kit_libs_linux
   record_linux

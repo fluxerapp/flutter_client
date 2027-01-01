@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/voice/domain/connect_failed_target.dart';
+import 'package:fluxer_app/features/voice/domain/connect_failure.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
+import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
@@ -69,7 +73,13 @@ class TransportRecovery {
   void onLiveKitTransportLost({required Room room, DisconnectReason? reason}) {
     final String? channelId = state.channelId;
     final bool recover =
-        voiceTransportLossAction(reason) == VoiceTransportLossAction.recover &&
+        voiceTransportLossAction(
+              reason,
+              gatewayConnected:
+                  ref.read(gatewayConnectionProvider).state ==
+                  GatewayState.connected,
+            ) ==
+            VoiceTransportLossAction.recover &&
         identical(state.liveKitRoom, room) &&
         state.isConnected &&
         channelId != null &&
@@ -81,14 +91,50 @@ class TransportRecovery {
       );
       return;
     }
+    recoverTransport(channelId: channelId, reason: reason);
+  }
+
+  void recoverTransport({required String channelId, DisconnectReason? reason}) {
     _ctx.connection.runVoiceAsync(
-      () => _recoverLiveKitTransport(
-        room: room,
-        channelId: channelId,
-        reason: reason,
-      ),
+      () => _recoverLiveKitTransport(channelId: channelId, reason: reason),
       label: 'recover voice transport',
     );
+  }
+
+  void rejoinUnderCurrentSession() {
+    final String? channelId = state.channelId;
+    if (!state.isConnected ||
+        state.mesh != null ||
+        channelId == null ||
+        channelId.isEmpty) {
+      return;
+    }
+    talker.info(
+      '[Voice] Rejoining voice under the new gateway session '
+      '(channelId=$channelId).',
+    );
+    _ctx.connection.runVoiceAsync(
+      () => _recoverLiveKitTransport(
+        channelId: channelId,
+        releaseConnectionId: state.activeConnectionId,
+      ),
+      label: 'rejoin voice under new session',
+    );
+  }
+
+  Future<bool> waitForGateway() async {
+    final GatewayConnection gateway = ref.read(gatewayConnectionProvider);
+    if (gateway.state == GatewayState.connected) {
+      return true;
+    }
+    final bool connected = await gateway.stateChanges
+        .map((GatewayState state) => state == GatewayState.connected)
+        .firstWhere((bool connected) => connected, orElse: () => false)
+        .timeout(kVoiceTransportRecoveryGatewayWait, onTimeout: () => false);
+    if (connected) {
+      await Future<void>.delayed(kVoiceTransportRecoveryDelays.first);
+    }
+    return connected;
   }
 
   void completeTransportRecoveryAttempt({required bool success}) {
@@ -111,8 +157,10 @@ class TransportRecovery {
     _ctx.media.detachLocalParticipantListener();
     final Room? room = _ctx.managedLiveKitRoom ?? state.liveKitRoom;
     _ctx.managedLiveKitRoom = null;
+    final VoiceTransport? transport = _ctx.managedTransport;
+    _ctx.managedTransport = null;
     clearE2eeSyncCache();
-    if (room != null) {
+    if (room != null || transport != null) {
       _ctx.screenShare.resetForReplacedTransport();
     }
     state = state.copyWith(
@@ -124,17 +172,20 @@ class TransportRecovery {
       clearActiveConnectionId: true,
     );
     completeTransportRecoveryAttempt(success: false);
-    if (room != null) {
+    if (room != null || transport != null) {
       await waitForVoiceMediaWidgetsToRelease();
       await drainVoiceMediaHandoffs(ref);
+    }
+    await transport?.close();
+    if (room != null) {
       await _ctx.teardown.disconnectAndDisposeRoom(room, reason: reason);
     }
   }
 
   Future<void> _recoverLiveKitTransport({
-    required Room room,
     required String channelId,
     DisconnectReason? reason,
+    String? releaseConnectionId,
   }) async {
     final String? guildId = normalizeVoiceGuildId(state.guildId);
     final VoiceState? self = _ctx.teardown.selfConnectionVoiceState();
@@ -152,7 +203,11 @@ class TransportRecovery {
     _ctx.watchdogs.cancelConnectWatchdog();
     _ctx.watchdogs.cancelLiveKitConnectWatchdog();
     cancelDeferredServerDisconnect();
-    _ctx.startWithVideoAfterConnect = self?.selfVideo ?? false;
+    _ctx.startWithVideoAfterConnect =
+        self?.selfVideo ??
+        state.liveKitRoom?.localParticipant?.isCameraEnabled() ??
+        state.transport?.isCameraOn ??
+        false;
     _ctx.connection.syncPendingSelfAudioFlags(
       selfMute: selfMute,
       selfDeaf: selfDeaf,
@@ -160,6 +215,12 @@ class TransportRecovery {
     _ctx.expectedGuildId = guildId;
     _ctx.expectedChannelId = channelId;
     await resetRecoveryConnectAttempt(reason: 'transport_lost');
+    if (releaseConnectionId != null && guildId != null) {
+      _ctx.teardown.sendVoiceDisconnectState(
+        guildId: guildId,
+        connectionId: releaseConnectionId,
+      );
+    }
     bool isCurrent() =>
         ref.mounted &&
         _ctx.connectGeneration == recovery &&
@@ -169,14 +230,20 @@ class TransportRecovery {
       if (!isCurrent()) {
         return;
       }
-      final GatewayConnection gateway = ref.read(gatewayConnectionProvider);
-      if (gateway.state != GatewayState.connected) {
-        continue;
+      final bool gatewayReady = await waitForGateway();
+      if (!isCurrent()) {
+        return;
       }
+      if (!gatewayReady) {
+        break;
+      }
+      final GatewayConnection gateway = ref.read(gatewayConnectionProvider);
       final Completer<bool> attempt = Completer<bool>();
       _transportRecoveryAttempt = attempt;
       _ctx.expectedGuildId = guildId;
       _ctx.expectedChannelId = channelId;
+      final DirectConsentState consent = ref.read(directConsentProvider);
+      final bool p2p = consent.isAgreed(channelId);
       final bool sent = gateway.updateVoiceState(
         GatewayVoiceStateUpdate(
           guildId: guildId,
@@ -186,6 +253,8 @@ class TransportRecovery {
           selfVideo: false,
           selfStream: false,
           isMobile: isFluxerNativeMobileOs,
+          p2p: p2p ? true : null,
+          p2pSequence: p2p ? consent.sequence : null,
         ),
       );
       if (!sent) {
@@ -202,7 +271,7 @@ class TransportRecovery {
       );
       if (!recovered &&
           isCurrent() &&
-          _ctx.connectLiveKitInFlight != null &&
+          (_ctx.connectLiveKitInFlight != null || state.transport != null) &&
           !attempt.isCompleted) {
         recovered = await attempt.future.timeout(
           kLiveKitConnectWatchdogDuration,
@@ -215,7 +284,8 @@ class TransportRecovery {
       if (!isCurrent()) {
         return;
       }
-      if (_ctx.connectLiveKitInFlight != null || state.liveKitRoom != null) {
+      if (_ctx.connectLiveKitInFlight != null ||
+          _ctx.connection.hasTransport()) {
         await resetRecoveryConnectAttempt(reason: 'transport_recovery_retry');
       }
     }
@@ -226,7 +296,20 @@ class TransportRecovery {
     talker.warning(
       '[Voice] Voice transport recovery gave up (channelId=$channelId).',
     );
+    final VoiceConnectFailure? failure = _ctx.connection.failureOnEngine(
+      VoiceConnectFailure.transportLost,
+    );
     await _ctx.teardown.leaveVoice(endCall: false);
-    state = state.copyWith(errorMessage: kVoiceSessionErrorTransportFailed);
+    state = state.copyWith(
+      errorMessage: kVoiceSessionErrorTransportFailed,
+      connectFailed: failure == null ? null : true,
+      connectFailedTarget: failure == null
+          ? null
+          : VoiceConnectFailedTarget(
+              channelId: channelId,
+              guildId: guildId,
+              failure: failure,
+            ),
+    );
   }
 }

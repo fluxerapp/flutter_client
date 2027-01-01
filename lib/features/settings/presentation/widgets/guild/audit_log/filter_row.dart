@@ -8,6 +8,7 @@ import 'package:fluxer_app/features/settings/domain/guild/audit_log_constants.da
 import 'package:fluxer_app/features/settings/domain/guild/audit_log_state.dart';
 import 'package:fluxer_app/features/settings/providers/guild/audit_log_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/soundboard/providers/guild_active_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -31,6 +32,9 @@ class GuildAuditLogFilterRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final bool soundboardEnabled = ref.watch(
+      guildHasSoundboardProvider(guildId),
+    );
     final List<FluxerSelectItem<String>> userItems = <FluxerSelectItem<String>>[
       FluxerSelectItem<String>(
         value: kGuildAuditLogAllUsersFilterValue,
@@ -59,7 +63,9 @@ class GuildAuditLogFilterRow extends ConsumerWidget {
             label: l10n.guildSettingsAuditLogFilterAllActions,
             icon: PhosphorIconsFill.funnelSimple,
           ),
-          ...GuildAuditLogConstants.filterableActions.map(
+          ...GuildAuditLogConstants.filterableActions(
+            soundboardEnabled: soundboardEnabled,
+          ).map(
             (AuditLogActionType action) => FluxerSelectItem<String>(
               value: action.json?.toString() ?? '',
               label: GuildAuditLogConstants.getActionLabel(action, l10n),

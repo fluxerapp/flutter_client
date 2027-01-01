@@ -39,6 +39,15 @@ void main() {
     expect(limits.hasUnlimitedStickers, isTrue);
   });
 
+  test('more sound slots come with a community feature', () {
+    int sounds(List<String> features) => resolveGuildExpressionLimits(
+      guild: Guild(id: 'guild-1', name: 'Guild', features: features),
+      limits: buildLimits(),
+    ).maxSounds;
+    expect(sounds(const <String>[]), 8);
+    expect(sounds(const <String>[GuildFeatures.moreSoundboard]), 96);
+  });
+
   test('guild limits resolve from well-known overrides above defaults', () {
     final GuildExpressionLimits limits = resolveGuildExpressionLimits(
       guild: baseGuild,

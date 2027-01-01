@@ -34,6 +34,7 @@ List<GuildPermissionCategorySpec> generateGuildPermissionSpec(
   FluxerLocalizations l10n, {
   bool stages = false,
   bool polls = false,
+  bool soundboard = false,
 }) {
   return <GuildPermissionCategorySpec>[
     GuildPermissionCategorySpec(
@@ -96,6 +97,10 @@ List<GuildPermissionCategorySpec> generateGuildPermissionSpec(
         _entry(l10n, PermissionBits.connect),
         _entry(l10n, PermissionBits.speak),
         _entry(l10n, PermissionBits.stream),
+        if (soundboard) ...<GuildPermissionEntry>[
+          _entry(l10n, PermissionBits.useSoundboard),
+          _entry(l10n, PermissionBits.useExternalSounds),
+        ],
         _entry(l10n, PermissionBits.useVad),
         _entry(l10n, PermissionBits.prioritySpeaker),
         _entry(l10n, PermissionBits.muteMembers),
@@ -159,6 +164,8 @@ String permissionTitle(FluxerLocalizations l10n, int permission) {
     PermissionBits.connect => l10n.permissionConnect,
     PermissionBits.speak => l10n.permissionSpeak,
     PermissionBits.stream => l10n.permissionStreamVideo,
+    PermissionBits.useSoundboard => l10n.permissionUseSoundboard,
+    PermissionBits.useExternalSounds => l10n.permissionUseExternalSounds,
     PermissionBits.useVad => l10n.permissionUseVoiceActivity,
     PermissionBits.prioritySpeaker => l10n.permissionPrioritySpeaker,
     PermissionBits.muteMembers => l10n.permissionMuteMembers,
@@ -206,6 +213,9 @@ String? permissionDescription(FluxerLocalizations l10n, int permission) {
     PermissionBits.moderateMembers => l10n.permissionTimeOutMembersDescription,
     PermissionBits.viewChannelMembers =>
       l10n.permissionViewChannelMembersDescription,
+    PermissionBits.useSoundboard => l10n.permissionUseSoundboardDescription,
+    PermissionBits.useExternalSounds =>
+      l10n.permissionUseExternalSoundsDescription,
     PermissionBits.useVad => l10n.permissionUseVoiceActivityDescription,
     PermissionBits.moveMembers => l10n.permissionMoveMembersDescription,
     PermissionBits.requestToSpeak => l10n.permissionRequestToSpeakDescription,

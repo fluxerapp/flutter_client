@@ -1,6 +1,7 @@
 import 'package:fluxer_app/core/audio/notification_sound_cooldown.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_codec.dart';
 import 'package:fluxer_app/core/local_settings/local_setting_key.dart';
+import 'package:fluxer_app/core/media/disk_image_cache_limits.dart';
 
 abstract final class LocalSettingKeys {
   static const DeviceFlag hapticsEnabled = DeviceFlag(
@@ -13,6 +14,18 @@ abstract final class LocalSettingKeys {
   static const DeviceFlag openCommunitiesToLastChannel = DeviceFlag(
     'open_communities_to_last_channel',
   );
+
+  static const DeviceSettingKey<int> imageCacheMaxBytes = DeviceSettingKey<int>(
+    'image_cache_max_bytes',
+    defaultValue: DiskImageCacheLimits.kAutomaticBytes,
+    codec: IntSettingCodec(),
+  );
+  static const DeviceSettingKey<int> imageCacheMaxIdleDays =
+      DeviceSettingKey<int>(
+        'image_cache_max_idle_days',
+        defaultValue: DiskImageCacheLimits.kDefaultIdleDays,
+        codec: IntSettingCodec(),
+      );
 
   static const DeviceFlag streamerModeManualEnabled = DeviceFlag(
     'streamer_mode_manual_enabled',
@@ -220,6 +233,16 @@ abstract final class LocalSettingKeys {
   static const AccountSettingKey<LocalSettingJson> voiceAccount =
       AccountSettingKey<LocalSettingJson>(
         'voice_account_settings',
+        defaultValue: <String, Object?>{},
+        codec: JsonSettingCodec(),
+      );
+
+  static const DeviceFlag voiceSavedIdentity = DeviceFlag(
+    'voice_saved_identity',
+  );
+  static const AccountSettingKey<LocalSettingJson> voiceVerifiedPeople =
+      AccountSettingKey<LocalSettingJson>(
+        'voice_verified_people',
         defaultValue: <String, Object?>{},
         codec: JsonSettingCodec(),
       );

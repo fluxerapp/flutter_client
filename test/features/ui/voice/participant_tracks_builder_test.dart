@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/ui/voice/participant_tracks_builder.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:livekit_client/livekit_client.dart';
 
@@ -9,13 +10,16 @@ class _FakeVideoTrack extends Fake implements VideoTrack {}
 class _FakeParticipant extends ChangeNotifier implements VoiceMediaParticipant {
   VideoTrack? camera;
 
+  @override
+  bool hasScreenShare = false;
+
   void emit() => notifyListeners();
 
   @override
-  VideoTrack? get cameraTrack => camera;
+  VoiceVideo? get cameraTrack => WebRtcVoiceVideo.of(camera);
 
   @override
-  VideoTrack? get screenShareTrack => null;
+  VoiceVideo? get screenShareTrack => null;
 
   @override
   AudioTrack? get screenShareAudioTrack => null;
@@ -29,13 +33,13 @@ void main() {
     WidgetTester tester,
   ) async {
     final _FakeParticipant participant = _FakeParticipant();
-    final List<VideoTrack?> builds = <VideoTrack?>[];
+    final List<VoiceVideo?> builds = <VoiceVideo?>[];
 
     await tester.pumpWidget(
       VoiceParticipantTracksBuilder(
         participant: participant,
         isScreenShare: false,
-        builder: (BuildContext _, VideoTrack? track, AudioTrack? _) {
+        builder: (BuildContext _, VoiceVideo? track, AudioTrack? _) {
           builds.add(track);
           return const SizedBox.shrink();
         },
@@ -53,6 +57,31 @@ void main() {
       ..emit();
     await tester.pump();
     expect(builds, hasLength(2));
-    expect(builds.last, same(track));
+    expect(builds.last?.webRtcTrack, same(track));
+  });
+
+  testWidgets('rebuilds when a share without a local track goes live', (
+    WidgetTester tester,
+  ) async {
+    final _FakeParticipant participant = _FakeParticipant();
+    int builds = 0;
+    await tester.pumpWidget(
+      VoiceParticipantTracksBuilder(
+        participant: participant,
+        isScreenShare: true,
+        builder: (BuildContext _, VoiceVideo? _, AudioTrack? _) {
+          builds++;
+          return const SizedBox.shrink();
+        },
+      ),
+    );
+    participant
+      ..hasScreenShare = true
+      ..emit();
+    await tester.pump();
+    expect(builds, 2);
+    participant.emit();
+    await tester.pump();
+    expect(builds, 2);
   });
 }

@@ -33,8 +33,7 @@ const Duration _kSendLookupClockSkew = Duration(minutes: 2);
 
 bool sendMaybeCreated(Object error) =>
     error is DioException &&
-    ((error.response?.statusCode ?? 0) >= 500 ||
-        error.type == DioExceptionType.receiveTimeout);
+    ((error.response?.statusCode ?? 0) >= 500 || requestMayHaveLanded(error));
 
 class MessageListLoadResult {
   const MessageListLoadResult({

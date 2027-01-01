@@ -163,7 +163,9 @@ enum PushNotificationPayload {
       }
       return NativeStrings.text("PUSH_PREVIEW_MATURE", "Message in an 18+ channel")
     default:
-      return nil
+      return isMediaWithoutText(userInfo)
+        ? NativeStrings.text("PUSH_PREVIEW_ATTACHMENT", "Attachment")
+        : nil
     }
   }
 
@@ -343,8 +345,16 @@ enum PushNotificationPayload {
     if isClearPayload(from: userInfo) || replyMessageId(from: userInfo) == nil {
       return false
     }
-    let body = (userInfo["body"] as? String) ?? ""
-    return body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    return payloadText("body", in: userInfo) == nil && !isMediaWithoutText(userInfo)
+  }
+
+  private static func isMediaWithoutText(_ userInfo: [AnyHashable: Any]) -> Bool {
+    guard payloadText("body", in: userInfo) == nil,
+      let hasMedia = payloadText("has_media", in: userInfo)?.lowercased()
+    else {
+      return false
+    }
+    return hasMedia == "true" || hasMedia == "1"
   }
 
   static func hasDisplayableAlert(title: String, body: String) -> Bool {
@@ -647,16 +657,16 @@ enum PushNotificationPayload {
       return nil
     }
     let parts = normalized.split(separator: "/").map(String.init)
-    guard parts.count >= 4 else {
+    guard parts.count >= 3 else {
       return nil
     }
-    if parts[2] == "@me" || parts[2] == "@favorites" {
-      return parts[3]
+    if parts[1] == "@me" || parts[1] == "@favorites" {
+      return parts[2]
     }
-    if parts[3] == "members" {
+    if parts[2] == "members" {
       return nil
     }
-    return parts[3]
+    return parts[2]
   }
 
   static func messageIsCoveredByAck(messageId: String?, upToMessageId: String?) -> Bool {

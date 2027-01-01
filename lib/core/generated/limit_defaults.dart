@@ -21,6 +21,8 @@ abstract final class RestrictedLimitDefaults {
   static const int maxAttachmentsPerMessage = 10;
   static const int maxBioLength = 320;
   static const int maxBotAttachmentFileSize = 52428800;
+  static const int maxCameraBitrate = 4000000;
+  static const int maxCameraFrameRate = 60;
   static const int maxCameraResolution = 720;
   static const int maxChannelsPerCategory = 50;
   static const int maxCustomBackgrounds = 1;
@@ -38,6 +40,8 @@ abstract final class RestrictedLimitDefaults {
   static const int maxGuildInvites = 1000;
   static const int maxGuildMembers = 1000000;
   static const int maxGuildRoles = 250;
+  static const int maxGuildSoundboardSounds = 8;
+  static const int maxGuildSoundboardSoundsMore = 96;
   static const int maxGuildStickers = 500;
   static const int maxGuildStickersMore = 500;
   static const int maxGuildVisits = 10;
@@ -51,6 +55,7 @@ abstract final class RestrictedLimitDefaults {
   static const int maxPrivateChannelsPerUser = 250;
   static const int maxReactionsPerMessage = 30;
   static const int maxRelationships = 1000;
+  static const int maxScreenShareAudioBitrate = 128000;
   static const int maxScreenShareBitrate = 9000000;
   static const int maxScreenShareFrameRate = 30;
   static const int maxScreenShareResolution = 720;
@@ -59,6 +64,7 @@ abstract final class RestrictedLimitDefaults {
   static const int maxWebhooksPerChannel = 15;
   static const int maxWebhooksPerGuild = 1000;
   static const int stickerMaxSize = 524288;
+  static const int voiceQosClass = 1;
 
   static const Map<String, int> values = <String, int>{
     LimitKeys.avatarMaxSize: avatarMaxSize,
@@ -78,6 +84,8 @@ abstract final class RestrictedLimitDefaults {
     LimitKeys.maxAttachmentsPerMessage: maxAttachmentsPerMessage,
     LimitKeys.maxBioLength: maxBioLength,
     LimitKeys.maxBotAttachmentFileSize: maxBotAttachmentFileSize,
+    LimitKeys.maxCameraBitrate: maxCameraBitrate,
+    LimitKeys.maxCameraFrameRate: maxCameraFrameRate,
     LimitKeys.maxCameraResolution: maxCameraResolution,
     LimitKeys.maxChannelsPerCategory: maxChannelsPerCategory,
     LimitKeys.maxCustomBackgrounds: maxCustomBackgrounds,
@@ -95,6 +103,8 @@ abstract final class RestrictedLimitDefaults {
     LimitKeys.maxGuildInvites: maxGuildInvites,
     LimitKeys.maxGuildMembers: maxGuildMembers,
     LimitKeys.maxGuildRoles: maxGuildRoles,
+    LimitKeys.maxGuildSoundboardSounds: maxGuildSoundboardSounds,
+    LimitKeys.maxGuildSoundboardSoundsMore: maxGuildSoundboardSoundsMore,
     LimitKeys.maxGuildStickers: maxGuildStickers,
     LimitKeys.maxGuildStickersMore: maxGuildStickersMore,
     LimitKeys.maxGuildVisits: maxGuildVisits,
@@ -108,6 +118,7 @@ abstract final class RestrictedLimitDefaults {
     LimitKeys.maxPrivateChannelsPerUser: maxPrivateChannelsPerUser,
     LimitKeys.maxReactionsPerMessage: maxReactionsPerMessage,
     LimitKeys.maxRelationships: maxRelationships,
+    LimitKeys.maxScreenShareAudioBitrate: maxScreenShareAudioBitrate,
     LimitKeys.maxScreenShareBitrate: maxScreenShareBitrate,
     LimitKeys.maxScreenShareFrameRate: maxScreenShareFrameRate,
     LimitKeys.maxScreenShareResolution: maxScreenShareResolution,
@@ -116,6 +127,7 @@ abstract final class RestrictedLimitDefaults {
     LimitKeys.maxWebhooksPerChannel: maxWebhooksPerChannel,
     LimitKeys.maxWebhooksPerGuild: maxWebhooksPerGuild,
     LimitKeys.stickerMaxSize: stickerMaxSize,
+    LimitKeys.voiceQosClass: voiceQosClass,
   };
 }
 
@@ -137,6 +149,8 @@ abstract final class StockLimitDefaults {
   static const int maxAttachmentsPerMessage = 10;
   static const int maxBioLength = 320;
   static const int maxBotAttachmentFileSize = 52428800;
+  static const int maxCameraBitrate = 4000000;
+  static const int maxCameraFrameRate = 60;
   static const int maxCameraResolution = 720;
   static const int maxChannelsPerCategory = 50;
   static const int maxCustomBackgrounds = 15;
@@ -154,6 +168,8 @@ abstract final class StockLimitDefaults {
   static const int maxGuildInvites = 1000;
   static const int maxGuildMembers = 1000000;
   static const int maxGuildRoles = 250;
+  static const int maxGuildSoundboardSounds = 8;
+  static const int maxGuildSoundboardSoundsMore = 96;
   static const int maxGuildStickers = 500;
   static const int maxGuildStickersMore = 500;
   static const int maxGuildVisits = 10;
@@ -167,6 +183,7 @@ abstract final class StockLimitDefaults {
   static const int maxPrivateChannelsPerUser = 250;
   static const int maxReactionsPerMessage = 30;
   static const int maxRelationships = 1000;
+  static const int maxScreenShareAudioBitrate = 128000;
   static const int maxScreenShareBitrate = 9000000;
   static const int maxScreenShareFrameRate = 30;
   static const int maxScreenShareResolution = 720;
@@ -175,6 +192,7 @@ abstract final class StockLimitDefaults {
   static const int maxWebhooksPerChannel = 15;
   static const int maxWebhooksPerGuild = 1000;
   static const int stickerMaxSize = 524288;
+  static const int voiceQosClass = 1;
 
   static const Map<String, int> values = <String, int>{
     LimitKeys.avatarMaxSize: avatarMaxSize,
@@ -194,6 +212,8 @@ abstract final class StockLimitDefaults {
     LimitKeys.maxAttachmentsPerMessage: maxAttachmentsPerMessage,
     LimitKeys.maxBioLength: maxBioLength,
     LimitKeys.maxBotAttachmentFileSize: maxBotAttachmentFileSize,
+    LimitKeys.maxCameraBitrate: maxCameraBitrate,
+    LimitKeys.maxCameraFrameRate: maxCameraFrameRate,
     LimitKeys.maxCameraResolution: maxCameraResolution,
     LimitKeys.maxChannelsPerCategory: maxChannelsPerCategory,
     LimitKeys.maxCustomBackgrounds: maxCustomBackgrounds,
@@ -211,6 +231,8 @@ abstract final class StockLimitDefaults {
     LimitKeys.maxGuildInvites: maxGuildInvites,
     LimitKeys.maxGuildMembers: maxGuildMembers,
     LimitKeys.maxGuildRoles: maxGuildRoles,
+    LimitKeys.maxGuildSoundboardSounds: maxGuildSoundboardSounds,
+    LimitKeys.maxGuildSoundboardSoundsMore: maxGuildSoundboardSoundsMore,
     LimitKeys.maxGuildStickers: maxGuildStickers,
     LimitKeys.maxGuildStickersMore: maxGuildStickersMore,
     LimitKeys.maxGuildVisits: maxGuildVisits,
@@ -224,6 +246,7 @@ abstract final class StockLimitDefaults {
     LimitKeys.maxPrivateChannelsPerUser: maxPrivateChannelsPerUser,
     LimitKeys.maxReactionsPerMessage: maxReactionsPerMessage,
     LimitKeys.maxRelationships: maxRelationships,
+    LimitKeys.maxScreenShareAudioBitrate: maxScreenShareAudioBitrate,
     LimitKeys.maxScreenShareBitrate: maxScreenShareBitrate,
     LimitKeys.maxScreenShareFrameRate: maxScreenShareFrameRate,
     LimitKeys.maxScreenShareResolution: maxScreenShareResolution,
@@ -232,5 +255,6 @@ abstract final class StockLimitDefaults {
     LimitKeys.maxWebhooksPerChannel: maxWebhooksPerChannel,
     LimitKeys.maxWebhooksPerGuild: maxWebhooksPerGuild,
     LimitKeys.stickerMaxSize: stickerMaxSize,
+    LimitKeys.voiceQosClass: voiceQosClass,
   };
 }

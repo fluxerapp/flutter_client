@@ -129,7 +129,7 @@ final class VoicePipController: NSObject, VoicePipHostApi, AVPictureInPictureCon
     config = nil
     pipController?.canStartPictureInPictureAutomaticallyFromInline = false
     if active {
-      pipController?.stopPictureInPicture()
+      close()
     } else {
       tearDown()
     }
@@ -137,8 +137,18 @@ final class VoicePipController: NSObject, VoicePipHostApi, AVPictureInPictureCon
 
   func stop() throws {
     if active {
-      pipController?.stopPictureInPicture()
+      close()
     }
+  }
+
+  private func close() {
+    guard UIApplication.shared.applicationState == .background else {
+      pipController?.stopPictureInPicture()
+      return
+    }
+    active = false
+    tearDown()
+    emit(restoreRequested: false)
   }
 
   private func ensurePipController() -> AVPictureInPictureController? {
@@ -193,6 +203,9 @@ final class VoicePipController: NSObject, VoicePipHostApi, AVPictureInPictureCon
     switch source.kind {
     case .webRtcTrack:
       return PipVideoSourceDescriptor(kind: WebRtcPipVideoSource.kind, id: source.trackId)
+    case .engineVideo:
+      return PipVideoSourceDescriptor(
+        kind: PipVideoSourceDescriptor.engineVideoKind, id: source.trackId)
     }
   }
 

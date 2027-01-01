@@ -1,13 +1,17 @@
 import Flutter
 import UIKit
+import flutter_webrtc
 
 public final class FluxerVoicePlugin: NSObject, FlutterPlugin {
   private let activeRoute = VoiceActiveRouteBridge()
   private let callGuard = SystemVoiceCallGuard()
+  private let camera: MultitaskingCamera
   private let noiseFilter = VoiceNoiseFilter()
   private let pip: VoicePipController
 
   private init(registrar: FlutterPluginRegistrar) {
+    camera = MultitaskingCamera(
+      plugin: FlutterWebRTCPlugin.instance(for: registrar.messenger()))
     pip = VoicePipController { [weak registrar] in
       registrar?.viewController?.view
     }

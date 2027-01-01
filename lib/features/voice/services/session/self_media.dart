@@ -12,13 +12,14 @@ import 'package:fluxer_app/features/settings/providers/preferences/voice_setting
 import 'package:fluxer_app/features/settings/utils/sound/sfx_playback.dart';
 import 'package:fluxer_app/features/ui/system_permissions/media_permission_blocked_modal.dart';
 import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/local_voice_state_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
-import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/features/voice/utils/audio/effective_audio_state.dart';
+import 'package:fluxer_app/features/voice/utils/callkit/microphone_service.dart';
 import 'package:fluxer_app/features/voice/utils/media/camera_platform.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -59,6 +60,7 @@ class SelfMedia {
       if (!ref.mounted || !micGranted) {
         return;
       }
+      unawaited(refreshAndroidMicrophoneService());
     }
     if (!nextMute && _ctx.pendingSelfDeaf) {
       final LocalVoiceState local = ref.read(localVoiceStateProvider.notifier);
@@ -150,13 +152,13 @@ class SelfMedia {
     );
   }
 
-  bool get _isMeshCameraMissing {
-    final VoiceMeshTransport? mesh = state.mesh;
-    return mesh != null && !mesh.isCameraOn;
+  bool get _isCameraMissing {
+    final VoiceTransport? transport = state.transport;
+    return transport != null && !transport.isCameraOn;
   }
 
-  Future<void> reportLostMeshCamera() async {
-    if (!_isMeshCameraMissing ||
+  Future<void> reportLostCamera() async {
+    if (!_isCameraMissing ||
         !(_ctx.teardown.selfConnectionVoiceState()?.selfVideo ?? false)) {
       return;
     }
@@ -209,7 +211,7 @@ class SelfMedia {
         );
         return;
       }
-      if (nextVideo && _isMeshCameraMissing) {
+      if (nextVideo && _isCameraMissing) {
         return;
       }
       await applySelfVoiceState(
@@ -266,10 +268,10 @@ class SelfMedia {
       await ref
           .read(voiceSettingsProvider.notifier)
           .setCameraFacing(nextFacing);
-      final VoiceMeshTransport? mesh = s.mesh;
+      final VoiceTransport? transport = s.transport;
       final Room? room = s.liveKitRoom;
-      if (mesh != null) {
-        await mesh.applyCameraOptions(cameraCaptureOptions());
+      if (transport != null) {
+        await transport.applyCameraOptions(cameraCaptureOptions());
       } else if (room != null) {
         await _ctx.hotSwap.voiceSettingsApplicator().refreshCamera(
           room: room,

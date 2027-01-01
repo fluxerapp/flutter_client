@@ -1,7 +1,7 @@
 import 'package:fluxer_app/features/favorites/providers/copies_provider.dart';
-import 'package:fluxer_app/features/favorites/utils/file_size.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
+import 'package:fluxer_app/shared/utils/file_size.dart';
 import 'package:fluxer_app/shared/utils/relative_time.dart';
 import 'package:intl/intl.dart';
 
@@ -48,7 +48,7 @@ String favoritesCopiesHeading(
 String _countAndSize(FluxerLocalizations l10n, FavoritesCopiesState state) =>
     l10n.favoriteItemsCopiesCountAndSize(
       state.files,
-      favoriteFileSize(l10n, state.bytes),
+      fileSizeLabel(l10n, state.bytes),
     );
 
 String? _relativeTime(FluxerLocalizations l10n, DateTime? at, DateTime now) =>
@@ -139,7 +139,7 @@ List<FavoritesCopiesFact> favoritesCopiesFacts(
       label: state.phone
           ? l10n.favoriteItemsCopiesStorageUsed
           : l10n.favoriteItemsCopiesOnDisk,
-      value: favoriteFileSize(l10n, state.bytes),
+      value: fileSizeLabel(l10n, state.bytes),
     ),
     (
       label: l10n.favoriteItemsCopiesLastCopied,

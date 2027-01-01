@@ -3,6 +3,7 @@ package com.fluxer.voice.screenshare
 internal class ScreenShareServiceController(
     private val startService: (title: String, text: String) -> Unit,
     private val stopService: () -> Unit,
+    private val serviceLost: () -> Unit = {},
 ) {
     private var startPending = false
     private var stopRequested = false
@@ -52,7 +53,11 @@ internal class ScreenShareServiceController(
     }
 
     fun onDestroyed() {
+        val lost = isRunning
         isRunning = false
+        if (lost) {
+            serviceLost()
+        }
     }
 
     private fun complete(started: Boolean) {

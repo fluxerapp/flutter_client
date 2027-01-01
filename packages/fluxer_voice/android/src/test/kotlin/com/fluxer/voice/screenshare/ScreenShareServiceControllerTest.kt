@@ -8,6 +8,7 @@ import org.junit.Test
 class ScreenShareServiceControllerTest {
     private val calls = mutableListOf<String>()
     private val results = mutableListOf<Boolean>()
+    private var losses = 0
     private var startError: RuntimeException? = null
     private val controller = ScreenShareServiceController(
         startService = { title, text ->
@@ -15,6 +16,7 @@ class ScreenShareServiceControllerTest {
             startError?.let { throw it }
         },
         stopService = { calls.add("stop") },
+        serviceLost = { losses++ },
     )
 
     private fun start() = controller.start("Fluxer", "Sharing") { results.add(it) }
@@ -115,5 +117,28 @@ class ScreenShareServiceControllerTest {
         assertFalse(controller.onStartCommand { false })
         assertEquals(listOf(false), results)
         assertFalse(controller.isRunning)
+    }
+
+    @Test
+    fun onlyAServiceTheSystemEndedIsReportedAsLost() {
+        start()
+        controller.onStartCommand { true }
+        controller.stop()
+        controller.onDestroyed()
+        assertEquals(0, losses)
+
+        start()
+        controller.onStartCommand { true }
+        controller.onDestroyed()
+        controller.onDestroyed()
+        assertEquals(1, losses)
+    }
+
+    @Test
+    fun aRefusedServiceIsNotReportedAsLost() {
+        start()
+        controller.onStartCommand { false }
+        controller.onDestroyed()
+        assertEquals(0, losses)
     }
 }

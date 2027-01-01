@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/database_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/reconnect_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/core/utils/message_mention_resolver.dart';
@@ -798,6 +799,29 @@ class ChannelSwitcher {
         await draftApplied;
         return;
       }
+      Future<bool> showStoredHistory({required bool isSyncing}) =>
+          _showStoredHistory(
+            channelId,
+            fetchOrdinal: cacheOrdinal,
+            currentUserId: currentUserId,
+            isSyncing: isSyncing,
+            stillCurrent: () =>
+                isCurrentSwitch() && state.channelId == channelId,
+          );
+      if (isLinkDown(ref) && await showStoredHistory(isSyncing: true)) {
+        unawaited(
+          _ctx.sync.refreshMessagesFromNetwork(
+            channelId,
+            isDirectLatestLoad: true,
+            shouldApplyResult: isCurrentSwitch,
+          ),
+        );
+        await draftApplied;
+        return;
+      }
+      if (!isCurrentSwitch() || state.channelId != channelId) {
+        return;
+      }
       if (!_isBlankLoadingFor(channelId)) {
         _replaceLiveWindow(
           channelId: channelId,
@@ -829,6 +853,13 @@ class ChannelSwitcher {
         shouldApplyResult: isCurrentSwitch,
       );
       mark('net');
+      if (isCurrentSwitch() &&
+          state.channelId == channelId &&
+          state.messages.isEmpty &&
+          state.messageLoadFailed &&
+          _ctx.sync.syncRetryTimer != null) {
+        await showStoredHistory(isSyncing: false);
+      }
       await draftApplied;
     } finally {
       if (cacheFetchOrdinal != null) {
@@ -838,7 +869,7 @@ class ChannelSwitcher {
         await _ctx.realtime.disarmWindowSwap(cacheSwapToken);
       }
       if (isCurrentSwitch()) {
-        _ctx.outbox.resendSendsAwaitingReconnect();
+        _ctx.outbox.flushQueuedSends();
       }
       debugPrint(
         '[ChatViewModel] switchChannel($channelId) completed in '
@@ -846,6 +877,47 @@ class ChannelSwitcher {
         '${phaseMarks.isEmpty ? '' : ' [${phaseMarks.join(' ')}]'}',
       );
     }
+  }
+
+  Future<bool> _showStoredHistory(
+    String channelId, {
+    required int fetchOrdinal,
+    required String? currentUserId,
+    required bool isSyncing,
+    required bool Function() stillCurrent,
+  }) async {
+    final List<Message> stored = mergeMentionHighlightFlags(
+      await _ctx.pagination.newestStoredRun(
+        channelId,
+        limit: _kInitialPageSize,
+      ),
+      currentUserId: currentUserId,
+    );
+    if (stored.isEmpty || !stillCurrent()) {
+      return false;
+    }
+    final bool reachesTail = await _ctx.pagination.loadedWindowIsPresent(
+      stored,
+    );
+    await _ctx.realtime.warmWindowDisplay(channelId, stored);
+    if (!stillCurrent()) {
+      return false;
+    }
+    _replaceLiveWindow(
+      channelId: channelId,
+      messages: _ctx.mutations.finalizeLoadedMessages(
+        channelId,
+        stored,
+        fetchOrdinal,
+      ),
+      isLoading: false,
+      isSyncingMessages: isSyncing,
+      hasMoreMessages: stored.first.type != messageTypeThreadStarterMessage,
+      hasMoreNewerMessages: !reachesTail,
+    );
+    _ctx.sync.invalidateMessageCacheTrust();
+    _deferMessageReferencesLoaded(channelId: channelId, messages: stored);
+    return true;
   }
 
   void _deferMessageReferencesLoaded({

@@ -425,6 +425,7 @@ Future<void> updateGuildUserSettings(
     case GuildAction.settingsRoles:
     case GuildAction.settingsEmoji:
     case GuildAction.settingsStickers:
+    case GuildAction.settingsSoundboard:
     case GuildAction.settingsSafetyModeration:
     case GuildAction.settingsActivityLog:
     case GuildAction.settingsWebhooks:

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/video.dart';
 import 'package:fluxer_app/features/voice/utils/media/video_claims.dart';
 import 'package:fluxer_app/features/voice/utils/media/video_subscription.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -39,13 +40,16 @@ class _FakeParticipant extends ChangeNotifier implements VoiceMediaParticipant {
   bool get hasCamera => true;
 
   @override
-  VideoTrack? get cameraTrack => track;
+  VoiceVideo? get cameraTrack => WebRtcVoiceVideo.of(track);
 
   @override
   bool get hasScreenShare => true;
 
   @override
-  VideoTrack? get screenShareTrack => track;
+  VoiceVideo? get screenShareTrack => WebRtcVoiceVideo.of(track);
+
+  @override
+  bool hasSeparateScreenShareAudio = false;
 
   @override
   bool get hasScreenShareAudio => true;
@@ -365,5 +369,27 @@ void main() {
       claim.release();
       await tester.pump(kVoiceVideoUnsubscribeGrace);
     });
+  });
+
+  testWidgets('a hidden share stops only when its audio is separate', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(VoiceVideoClaims.debugResetBackgroundFocus);
+    for (final bool separate in <bool>[false, true]) {
+      final _FakeParticipant participant = _FakeParticipant()
+        ..hasSeparateScreenShareAudio = separate;
+      final VoiceVideoClaim claim = VoiceVideoClaims.of(
+        participant,
+      ).claim(TrackSource.screenShareVideo, quality: VideoQuality.HIGH);
+      await tester.pump();
+      VoiceVideoClaims.setBackgroundFocus(backgrounded: true);
+      await tester.pump(kVoiceVideoUnsubscribeGrace);
+      expect(participant.video.last.wanted, !separate);
+      VoiceVideoClaims.setBackgroundFocus(backgrounded: false);
+      await tester.pump();
+      expect(participant.video.last.wanted, isTrue);
+      claim.release();
+      await tester.pump(kVoiceVideoUnsubscribeGrace);
+    }
   });
 }

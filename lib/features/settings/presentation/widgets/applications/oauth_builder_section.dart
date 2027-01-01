@@ -19,6 +19,7 @@ class ApplicationOauthBuilderSection extends StatelessWidget {
     required this.onTogglePermission,
     required this.onRedirectChanged,
     required this.onCopyUrl,
+    required this.soundboard,
     this.isFirst = false,
     super.key,
   });
@@ -33,6 +34,7 @@ class ApplicationOauthBuilderSection extends StatelessWidget {
   final ValueChanged<int> onTogglePermission;
   final ValueChanged<String> onRedirectChanged;
   final VoidCallback onCopyUrl;
+  final bool soundboard;
   final bool isFirst;
 
   @override
@@ -42,6 +44,7 @@ class ApplicationOauthBuilderSection extends StatelessWidget {
     final List<GuildPermissionEntry> permissions = generateGuildPermissionSpec(
       l10n,
       polls: true,
+      soundboard: soundboard,
     ).expand((category) => category.permissions).toList();
     final List<String> scopes = selectedScopes.toList();
     final bool isBotOnly = scopes.length == 1 && scopes.first == 'bot';

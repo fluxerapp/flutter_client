@@ -1,0 +1,222 @@
+name: Voice engine
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - canary
+    paths:
+      - "ios/BroadcastExtension/**"
+      - "lib/features/voice/**"
+      - "packages/fluxer_voice/**"
+      - "packages/fluxer_voice_native/**"
+      - "tool/install_rust_toolchain.sh"
+      - "tool/setup_native_builds.sh"
+      - ".github/workflows/voice-engine.yml"
+      - "fluxer"
+  pull_request:
+    branches:
+      - canary
+    paths:
+      - "ios/BroadcastExtension/**"
+      - "lib/features/voice/**"
+      - "packages/fluxer_voice/**"
+      - "packages/fluxer_voice_native/**"
+      - "tool/install_rust_toolchain.sh"
+      - "tool/setup_native_builds.sh"
+      - ".github/workflows/voice-engine.yml"
+      - "fluxer"
+
+permissions:
+  contents: read
+
+env:
+  ENGINE: ../packages/fluxer_voice_native/rust/Cargo.toml
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+
+      - name: Set up Flutter
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+
+      - name: Restore cargo cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ${{ runner.os }}-voice-engine-${{ hashFiles('packages/fluxer_voice_native/rust/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-voice-engine-
+
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh
+
+      - name: Run package tests
+        working-directory: packages/fluxer_voice_native
+        run: |
+          flutter pub get
+          bash ../../tool/flutter_test_ci.sh
+
+      - name: Use the OpenSSL and FFmpeg from the build hook
+        run: |
+          SHARED="$PWD/packages/fluxer_voice_native/.dart_tool/hooks_runner/shared/fluxer_voice_native/build"
+          OPENSSL_ROOT_DIR="$(ls -d "$SHARED"/openssl-x86_64-unknown-linux-gnu-*/)"
+          FLUXER_FFMPEG_DIR="$(ls -d "$SHARED"/ffmpeg-x86_64-unknown-linux-gnu-*/)"
+          {
+            echo "OPENSSL_ROOT_DIR=${OPENSSL_ROOT_DIR%/}"
+            echo "FLUXER_FFMPEG_DIR=${FLUXER_FFMPEG_DIR%/}"
+          } >> "$GITHUB_ENV"
+
+      - name: Check the crate
+        working-directory: fluxer
+        run: |
+          rustup component add clippy rustfmt
+          cargo fmt --manifest-path "$ENGINE" --check
+          cargo clippy --manifest-path "$ENGINE" --locked --all-targets --features virtual-audio,ffmpeg -- -D warnings
+
+      - name: Build the voice server
+        working-directory: fluxer
+        run: cargo build --locked -p fluxer-voice-server
+
+      - name: Run Rust tests
+        working-directory: fluxer
+        env:
+          FLUXER_VOICE_SERVER_BIN: ${{ github.workspace }}/fluxer/target/debug/fluxer-voice
+        run: cargo test --manifest-path "$ENGINE" --locked --lib --features virtual-audio,ffmpeg
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh aarch64-linux-android
+
+      - name: Prepare the app
+        run: |
+          dart tool/configure_build.dart --profile=oss
+          flutter pub get
+          dart run build_runner build
+
+      - name: Build the app
+        run: |
+          flutter build apk --debug --target-platform android-arm64 \
+            --flavor canaryUnifiedpush \
+            --dart-define-from-file=tool/dart_defines/canary.json \
+            --dart-define=PUSH_PROVIDER=unifiedpush
+
+      - name: Run Kotlin tests
+        working-directory: android
+        run: ./gradlew :fluxer_voice_native:testDebugUnitTest
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+
+      - name: Set up Flutter
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh aarch64-apple-ios-sim x86_64-apple-ios
+
+      - name: Prepare the app
+        run: |
+          flutter config --enable-swift-package-manager
+          dart tool/configure_build.dart --profile=dev
+          flutter pub get
+          dart run build_runner build
+
+      - name: Build the app
+        run: |
+          flutter build ios --simulator --debug --flavor canary \
+            --dart-define-from-file=tool/dart_defines/canary.json
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          submodules: recursive
+
+      - name: Provide unzip for Flutter setup
+        run: bash tool/provide_windows_unzip.sh
+
+      - name: Set up Flutter
+        uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
+        with:
+          channel: stable
+          flutter-version: 3.50.4
+
+      - name: Set up native builds
+        run: bash tool/setup_native_builds.sh x86_64-pc-windows-msvc
+
+      - name: Restore pub cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~\AppData\Local\Pub\Cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Run package tests
+        working-directory: packages/fluxer_voice_native
+        run: |
+          flutter pub get
+          bash ../../tool/flutter_test_ci.sh
+
+      - name: Run Windows video tests
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/voice
+          FLUXER_VOICE_DAVE_STATIC: "1"
+          NASM: C:\Program Files\NASM\nasm.exe
+        run: |
+          OPENSSL_ROOT_DIR="$(cygpath -m "$(ls -d "$PWD"/packages/fluxer_voice_native/.dart_tool/hooks_runner/shared/fluxer_voice_native/build/openssl-x86_64-pc-windows-msvc-*/)")"
+          export OPENSSL_ROOT_DIR
+          cd fluxer
+          cargo test --manifest-path "$ENGINE" --locked --lib --features desktop-video -- codecs:: desktop:: --nocapture
+
+      - name: Prepare the app
+        run: |
+          dart tool/configure_build.dart --profile=oss
+          flutter pub get
+          bash tool/prefetch_native_rust_toolchains.sh
+          dart run build_runner build
+
+      - name: Build the app
+        run: flutter build windows --debug --dart-define-from-file=tool/dart_defines/canary.json

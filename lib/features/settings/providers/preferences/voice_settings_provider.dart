@@ -2,7 +2,9 @@ import 'package:fluxer_app/core/local_settings/local_setting_keys.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store.dart';
 import 'package:fluxer_app/core/local_settings/local_settings_store_provider.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
+import 'package:fluxer_app/features/voice/domain/screen_share_cursor.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'voice_settings_provider.g.dart';
@@ -40,6 +42,10 @@ class VoiceSettings extends _$VoiceSettings {
     _update(state.copyWith(outputDeviceId: value));
   }
 
+  Future<void> setStreamOutputDeviceId(String value) async {
+    _update(state.copyWith(streamOutputDeviceId: value));
+  }
+
   Future<void> setVideoDeviceId(String value) async {
     _update(state.copyWith(videoDeviceId: value));
   }
@@ -66,6 +72,33 @@ class VoiceSettings extends _$VoiceSettings {
 
   Future<void> setAutoGainControl({required bool value}) async {
     _update(state.copyWith(autoGainControl: value));
+  }
+
+  Future<void> setStereoMicrophone({required bool value}) async {
+    _update(state.copyWith(stereoMicrophone: value));
+  }
+
+  Future<void> setActiveInputChannels(EngineInputChannels value) async {
+    final Map<String, EngineInputChannels> next =
+        Map<String, EngineInputChannels>.of(state.inputChannels)
+          ..remove(state.inputDeviceId);
+    if (value != EngineInputChannels.firstTwo) {
+      next[state.inputDeviceId] = value;
+    }
+    _update(state.copyWith(inputChannels: next));
+  }
+
+  Future<void> setUsesSystemEffects({required bool value}) async {
+    final Map<String, bool> next = Map<String, bool>.of(state.systemEffects)
+      ..remove(state.inputDeviceId);
+    if (value) {
+      next[state.inputDeviceId] = true;
+    }
+    _update(state.copyWith(systemEffects: next));
+  }
+
+  Future<void> setWarnWhenTalkingMuted({required bool value}) async {
+    _update(state.copyWith(warnWhenTalkingMuted: value));
   }
 
   Future<void> setOutputRoute(VoiceOutputRoute route) async {
@@ -156,6 +189,18 @@ class VoiceSettings extends _$VoiceSettings {
     _update(state.copyWith(preferredScreenShareCodec: value));
   }
 
+  Future<void> setScreenShareEncoder(EngineEncoderPreference value) async {
+    _update(state.copyWith(screenShareEncoder: value));
+  }
+
+  Future<void> setScreenShareCursor(ScreenShareCursor value) async {
+    _update(state.copyWith(screenShareCursor: value));
+  }
+
+  Future<void> setWarnAboutSoftwareEncoder({required bool value}) async {
+    _update(state.copyWith(warnAboutSoftwareEncoder: value));
+  }
+
   Future<void> setSuppressNewDeviceAlerts({required bool value}) async {
     _update(state.copyWith(suppressNewDeviceAlerts: value));
   }
@@ -198,13 +243,27 @@ class VoiceSettings extends _$VoiceSettings {
     _update(state.copyWith(shareScreenAudio: value));
   }
 
+  Future<void> setShareAudioMuted({required bool value}) async {
+    _update(state.copyWith(shareAudioMuted: value));
+  }
+
   Future<void> setParticipantVolume(String userId, int value) async {
-    final int clamped = clampVoiceVolumePercent(value);
+    final int clamped = clampRemoteVolumePercent(value);
     final Map<String, int> nextVolumes = Map<String, int>.from(
       state.participantVolumes,
     );
     nextVolumes[userId] = clamped;
     _update(state.copyWith(participantVolumes: nextVolumes));
+  }
+
+  Future<void> setParticipantBalance(String userId, int value) async {
+    final Map<String, int> next = Map<String, int>.of(state.participantBalances)
+      ..remove(userId);
+    final int balance = clampBalancePercent(value);
+    if (balance != 0) {
+      next[userId] = balance;
+    }
+    _update(state.copyWith(participantBalances: next));
   }
 
   Future<void> setParticipantLocalMuted(
@@ -238,7 +297,7 @@ class VoiceSettings extends _$VoiceSettings {
   }
 
   Future<void> setStreamVolume(String streamKey, int value) async {
-    final int clamped = clampVoiceVolumePercent(value);
+    final int clamped = clampRemoteVolumePercent(value);
     final Map<String, int> nextVolumes = Map<String, int>.from(
       state.streamAudioVolumes,
     );

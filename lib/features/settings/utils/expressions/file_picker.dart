@@ -24,6 +24,19 @@ abstract final class ExpressionFilePicker {
     'svg',
   ];
 
+  static const List<String> _soundExtensions = <String>[
+    'mp3',
+    'ogg',
+    'opus',
+    'wav',
+    'm4a',
+    'aac',
+    'flac',
+    'aiff',
+    'aif',
+    'caf',
+  ];
+
   static const List<String> _stickerExtensions = <String>[
     'jpg',
     'jpeg',
@@ -73,6 +86,12 @@ abstract final class ExpressionFilePicker {
       allowMultiple: false,
     );
   }
+
+  static Future<ExpressionPickResult?> pickSound() async =>
+      (await _pickFromFilePicker(
+        extensions: _soundExtensions,
+        allowMultiple: false,
+      )).firstOrNull;
 
   static Future<List<ExpressionPickResult>> _pickFromFilePicker({
     required List<String> extensions,

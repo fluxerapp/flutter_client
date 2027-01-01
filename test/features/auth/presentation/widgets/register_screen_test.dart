@@ -576,6 +576,7 @@ InstanceConfigSnapshot _snapshot({
       registration: InstanceRegistrationSchema(
         mode: mode,
         adminRegistrationUrlsEnabled: adminRegistrationUrlsEnabled,
+        pendingApprovalMessage: null,
       ),
       community: const InstanceCommunitySchema(
         singleCommunity: false,
@@ -607,6 +608,7 @@ InstanceConfigSnapshot _snapshot({
           themeColor: null,
           statusPageUrl: null,
           statusPageInstatus: false,
+          statusPageFormat: null,
           statusPageIncidentHistoryUrl: null,
           premiumProductName: 'Plutonium',
           premiumInfoUrl: null,

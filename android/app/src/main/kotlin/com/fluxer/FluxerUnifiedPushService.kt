@@ -88,17 +88,15 @@ class FluxerUnifiedPushService : UnifiedPushService() {
     }
 
     private fun buildForegroundNotification(): Notification {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            getSystemService(NotificationManager::class.java)?.createNotificationChannel(
-                NotificationChannel(
-                    FOREGROUND_CHANNEL_ID,
-                    FOREGROUND_CHANNEL_NAME,
-                    NotificationManager.IMPORTANCE_MIN,
-                ).apply {
-                    setShowBadge(false)
-                },
-            )
-        }
+        getSystemService(NotificationManager::class.java)?.createNotificationChannel(
+            NotificationChannel(
+                FOREGROUND_CHANNEL_ID,
+                FOREGROUND_CHANNEL_NAME,
+                NotificationManager.IMPORTANCE_MIN,
+            ).apply {
+                setShowBadge(false)
+            },
+        )
         return NotificationCompat.Builder(this, FOREGROUND_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_fluxer)
             .setColor(PUSH_ACCENT_COLOR)

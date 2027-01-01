@@ -162,7 +162,7 @@ class AudioRouteRecovery {
     try {
       await _runAudioRouteRecoveryStep(
         'restartAndroidMicrophone',
-        _ctx.localAudio.refreshMicrophone,
+        () => _ctx.localAudio.refreshMicrophone(reopen: true),
       );
     } finally {
       _isRecoveringAudioRoute = false;

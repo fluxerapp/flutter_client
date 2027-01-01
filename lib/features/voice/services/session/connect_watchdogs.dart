@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/features/voice/domain/connect_failed_target.dart';
+import 'package:fluxer_app/features/voice/domain/connect_failure.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
@@ -61,6 +63,9 @@ class ConnectWatchdogs {
           generation: generation,
           errorMessage: kVoiceSessionErrorTransportFailed,
           reason: 'livekit_watchdog',
+          failure: _ctx.connection.failureOnEngine(
+            VoiceConnectFailure.connectTimeout,
+          ),
         ),
       );
     });
@@ -88,6 +93,17 @@ class ConnectWatchdogs {
         '(generation=$generation, channelId=$channelId, '
         'guildId=$guildId).',
       );
+      final VoiceConnectFailure? failure = _ctx.connection.failureOnEngine(
+        VoiceConnectFailure.gatewayTimeout,
+      );
+      final VoiceConnectFailedTarget? target =
+          failure == null || channelId == null
+          ? null
+          : VoiceConnectFailedTarget(
+              channelId: channelId,
+              guildId: guildId,
+              failure: failure,
+            );
       _ctx.connectGeneration++;
       _ctx.expectedGuildId = null;
       _ctx.expectedChannelId = null;
@@ -110,6 +126,8 @@ class ConnectWatchdogs {
         isConnecting: false,
         isConnected: false,
         errorMessage: kVoiceSessionErrorTransportFailed,
+        connectFailed: target == null ? null : true,
+        connectFailedTarget: target,
         clearRoom: true,
         clearChannel: true,
         clearActiveConnectionId: true,

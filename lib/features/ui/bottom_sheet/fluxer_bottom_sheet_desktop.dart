@@ -480,6 +480,7 @@ Alignment _revealAlignment(FluxerDesktopPlacement placement) {
   return switch (placement) {
     FluxerDesktopPlacement.belowStart => Alignment.topLeft,
     FluxerDesktopPlacement.belowCenter => Alignment.topCenter,
+    FluxerDesktopPlacement.aboveCenter => Alignment.bottomCenter,
     FluxerDesktopPlacement.belowEnd => Alignment.topRight,
     FluxerDesktopPlacement.aboveStart => Alignment.bottomLeft,
     FluxerDesktopPlacement.aboveEnd => Alignment.bottomRight,

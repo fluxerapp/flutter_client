@@ -12,7 +12,11 @@ import 'package:fluxer_app/features/settings/providers/preferences/voice_setting
 import 'package:fluxer_app/features/voice/domain/screen_share_source.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/callkit_engine_gate_provider.dart';
+import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
+import 'package:fluxer_app/features/voice/providers/direct_consent_provider.dart';
+import 'package:fluxer_app/features/voice/providers/priority_speaker_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/providers/stream_audio_provider.dart';
 import 'package:fluxer_app/features/voice/providers/track_handoff_provider.dart';
 import 'package:fluxer_app/features/voice/providers/transmit_provider.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
@@ -20,6 +24,7 @@ import 'package:fluxer_app/features/voice/utils/connection/call_switch_confirm.d
 import 'package:fluxer_app/features/voice/utils/media/track_renderer_cache.dart';
 import 'package:fluxer_app/features/voice/utils/screen_share/screen_share_audio_session.dart';
 import 'package:fluxer_dart/gateway.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -64,6 +69,8 @@ const List<Duration> kMicPublishFailureRetryDelays = <Duration>[
 ];
 
 const Duration kPostReadyVoiceReassertDelay = Duration(seconds: 3);
+
+const Duration kUnavailableGuildVoiceGrace = Duration(minutes: 1);
 
 String? normalizeVoiceGuildId(String? value) {
   if (value == null || value.isEmpty) {
@@ -117,9 +124,25 @@ class VoiceSession extends _$VoiceSession {
         blockedUserIdsProvider,
         (_, _) => unawaited(applyAllParticipantVolumes()),
       )
+      ..listen<VoiceStreamAudioPrefsState>(
+        voiceStreamAudioProvider,
+        (_, _) => _ctx.engine.applyStreamVolumes(),
+      )
+      ..listen<DirectConsentState>(
+        directConsentProvider,
+        (_, _) => _ctx.engine.applyDirectConsent(),
+      )
       ..listen<bool>(
         voiceMicrophoneGateOpenProvider,
         (_, bool open) => _ctx.localAudio.applyMicrophoneGate(open: open),
+      )
+      ..listen<bool>(
+        voicePrioritySpeakerProvider,
+        (_, _) => _ctx.localAudio.refreshMicrophoneGate(),
+      )
+      ..listen<Map<String, int>>(
+        connectionVolumesProvider,
+        (_, _) => unawaited(applyAllParticipantVolumes()),
       )
       ..listen<VoiceSettingsState>(voiceSettingsProvider, (
         VoiceSettingsState? previous,
@@ -127,6 +150,9 @@ class VoiceSession extends _$VoiceSession {
       ) {
         if (previous == next) {
           return;
+        }
+        if (previous?.shareAudioMuted != next.shareAudioMuted) {
+          _ctx.engine.applyShareAudio();
         }
         _ctx.connection.runVoiceAsync(
           () => _ctx.localAudio.onVoiceSettingsChanged(previous, next),
@@ -237,6 +263,18 @@ class VoiceSession extends _$VoiceSession {
   void handleVoiceServerUpdate(VoiceServerUpdateEvent event) =>
       _ctx.connection.handleVoiceServerUpdate(event);
 
+  void handleVoiceServerFluxerUpdate(VoiceServerFluxerUpdateEvent event) =>
+      _ctx.connection.handleVoiceServerFluxerUpdate(event);
+
+  void handleStreamCreate(StreamCreateEvent event) =>
+      _ctx.engine.onStreamCreate(event);
+
+  void handleStreamServerUpdate(StreamServerUpdateEvent event) =>
+      _ctx.engine.onStreamServerUpdate(event);
+
+  void handleStreamDelete(StreamDeleteEvent event) =>
+      _ctx.engine.onStreamDelete(event);
+
   void handleVoiceServerP2pUpdate(VoiceServerP2pUpdateEvent event) =>
       _ctx.connection.handleVoiceServerP2pUpdate(event);
 
@@ -254,6 +292,12 @@ class VoiceSession extends _$VoiceSession {
 
   void handleGuildDeleted(String guildId) =>
       _ctx.events.handleGuildDeleted(guildId);
+
+  bool handleGuildUnavailable(String guildId) =>
+      _ctx.events.handleGuildUnavailable(guildId);
+
+  void handleGuildAvailable(String guildId) =>
+      _ctx.events.handleGuildAvailable(guildId);
 
   void handleEntranceSoundPlay(EntranceSoundPlayEvent event) =>
       _ctx.events.handleEntranceSoundPlay(event);
@@ -273,6 +317,10 @@ class VoiceSession extends _$VoiceSession {
       _ctx.teardown.leaveInterruptedGatewayVoice(channelId);
 
   void clearError() => _ctx.teardown.clearError();
+
+  bool get wantsMute => _ctx.pendingSelfMute;
+
+  bool get wantsDeafen => _ctx.pendingSelfDeaf;
 
   Future<void> toggleSelfMute() => _ctx.media.toggleSelfMute();
 
@@ -305,6 +353,9 @@ class VoiceSession extends _$VoiceSession {
     screenShareNotificationText: screenShareNotificationText,
     source: source,
   );
+
+  Future<VideoSnapshot?> snapshotScreenShare({required int maxLongEdge}) =>
+      _ctx.screenShare.snapshotScreenShare(maxLongEdge: maxLongEdge);
 
   Future<void> handleChannelUpdated(String channelId) =>
       _ctx.events.handleChannelUpdated(channelId);

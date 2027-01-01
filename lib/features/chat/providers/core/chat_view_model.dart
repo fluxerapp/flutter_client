@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:fluxer_app/core/providers/app/ui_lifecycle_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/gateway_ready_provider.dart';
+import 'package:fluxer_app/core/providers/gateway/reconnect_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/session_recovery_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/chat/domain/message.dart';
@@ -97,12 +98,18 @@ class ChatViewModel extends _$ChatViewModel {
       })
       ..listen<int>(gatewaySessionRecoveryProvider, (int? previous, int next) {
         if (previous != next) {
-          _ctx.outbox.resendSendsAwaitingReconnect();
+          _ctx.outbox.flushQueuedSendsNow();
           _ctx.sync.resumePendingSyncRetry();
           if (state.channelId.isNotEmpty &&
               _ctx.sync.messagesNeedResync(state.channelId)) {
             _ctx.sync.onSessionNeedsMessageResync();
           }
+        }
+      })
+      ..listen<bool>(gatewayDeviceOfflineProvider, (_, bool offline) {
+        if (!offline) {
+          _ctx.outbox.flushQueuedSendsNow();
+          _ctx.sync.resumePendingSyncRetry();
         }
       })
       ..listen<int>(gatewayFullRecoveryProvider, (int? previous, int next) {

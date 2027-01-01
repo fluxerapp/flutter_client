@@ -1,29 +1,31 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:fluxer_app/core/system_permissions/media_permission_error.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_kind.dart';
 import 'package:fluxer_app/core/system_permissions/system_permission_service.dart';
 import 'package:fluxer_app/core/talker.dart';
+import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/presentation/widgets/audio_level_meter.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/ui/system_permissions/media_permission_blocked_modal.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
+import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/services/mic_test/engine.dart';
+import 'package:fluxer_app/features/voice/services/mic_test/mic_test.dart';
+import 'package:fluxer_app/features/voice/services/mic_test/web_rtc.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
-import 'package:fluxer_app/features/voice/utils/audio/device_selection.dart';
 import 'package:fluxer_app/features/voice/utils/audio/speaker_route.dart';
-import 'package:fluxer_app/features/voice/utils/audio/visualizer_level.dart';
-import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
-import 'package:livekit_client/livekit_client.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 
 class VoiceMicTestSection extends ConsumerStatefulWidget {
   const VoiceMicTestSection({super.key});
@@ -34,184 +36,131 @@ class VoiceMicTestSection extends ConsumerStatefulWidget {
 }
 
 class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
-  LocalAudioTrack? _track;
-  AudioVisualizer? _visualizer;
-  EventsListener<AudioVisualizerEvent>? _visualizerListener;
-  RTCVideoRenderer? _playbackRenderer;
-  RTCPeerConnection? _loopbackLocalPeerConnection;
-  RTCPeerConnection? _loopbackRemotePeerConnection;
-  final ValueNotifier<double> _levelNotifier = ValueNotifier<double>(0);
-  bool _isRunning = false;
-
   static const double _actionGap = 10;
-  static const Map<String, dynamic> _loopbackConfiguration = <String, dynamic>{
-    'iceServers': <Map<String, dynamic>>[],
-    'sdpSemantics': 'unified-plan',
-  };
+
+  VoiceMicTest? _test;
+  bool _starting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref
+      ..listenManual<VoiceSettingsState>(
+        voiceSettingsProvider,
+        (_, VoiceSettingsState settings) => unawaited(_test?.update(settings)),
+      )
+      ..listenManual<bool>(
+        voiceSessionProvider.select((VoiceSessionState s) => s.isInVoice),
+        (_, bool inVoice) {
+          if (inVoice) {
+            unawaited(_stopTest());
+          }
+        },
+      );
+  }
 
   @override
   void dispose() {
-    unawaited(_disposeTestResources());
-    unawaited(releaseNativeVoiceAudioSession(kVoiceMicTestAudioOwner));
-    _levelNotifier.dispose();
+    unawaited(_release(_test));
     super.dispose();
   }
 
+  bool get _isInVoice => ref.read(voiceSessionProvider).isInVoice;
+
   Future<void> _startTest() async {
-    if (_isRunning) {
+    if (_starting || _test != null || _isInVoice) {
       return;
     }
-    if (ref.read(voiceSessionProvider).isConnected) {
-      return;
+    _starting = true;
+    try {
+      if (await ensureSystemPermission(
+            context,
+            SystemPermissionKind.microphone,
+          ) &&
+          mounted) {
+        await _openTest();
+      }
+    } finally {
+      _starting = false;
     }
-    final bool micOk = await ensureSystemPermission(
-      context,
-      SystemPermissionKind.microphone,
-    );
-    if (!micOk || !mounted) {
-      return;
-    }
-    await ref.read(voiceNoiseFilterProvider.notifier).prepareCapture();
-    if (!mounted) {
-      return;
-    }
-    final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+  }
+
+  Future<void> _openTest() async {
     final VoiceSettingsApplicator applicator = ref.read(
       voiceSettingsApplicatorProvider,
     );
+    VoiceMicTest? test;
     try {
+      test = await _createTest(applicator);
       await acquireNativeVoiceAudioSession(kVoiceMicTestAudioOwner);
-      await applicator.applySpeakerOutput(settings: settings);
-      await _configureOutputDevice(settings.outputDeviceId);
-      final LocalAudioTrack track = await createVoiceMicrophoneTrack(
-        applicator.buildAudioCaptureOptions(settings),
-      );
-      _track = track;
-      await track.start();
-      await Helper.setVolume(
-        inputVoiceVolumePercentToGain(settings.inputVolume),
-        track.mediaStreamTrack,
-      );
-      final AudioVisualizer visualizer = createVisualizer(
-        track,
-        options: const AudioVisualizerOptions(barCount: 8),
-      );
-      _visualizer = visualizer;
-      _visualizerListener = visualizer.createListener()
-        ..on<AudioVisualizerEvent>((AudioVisualizerEvent event) {
-          if (!mounted) {
-            return;
-          }
-          _levelNotifier.value = audioVisualizerPeak(event);
-        });
-      await visualizer.start();
-      await _startPlayback(track, settings);
-      if (!mounted) {
-        await _disposeTestResources();
+      if (!mounted || _isInVoice) {
+        await _release(test);
         return;
       }
-      setState(() => _isRunning = true);
+      _test = test;
+      final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+      await applicator.applySpeakerOutput(settings: settings);
+      await test.start(settings);
+      if (!mounted || !identical(_test, test)) {
+        await _release(test);
+        return;
+      }
+      setState(() {});
     } on Object catch (error, stackTrace) {
       talker.error('Failed to start mic test', error, stackTrace);
       if (isMediaPermissionDeniedError(error)) {
-        unawaited(
-          handleMediaPermissionBlocked(MediaPermissionBlockedKind.microphone),
+        _reportBlocked();
+      }
+      if (mounted) {
+        setState(() => _test = null);
+      }
+      await _release(test);
+    }
+  }
+
+  Future<VoiceMicTest> _createTest(VoiceSettingsApplicator applicator) async {
+    if (ref.read(expectsEngineProvider)) {
+      final EngineClient? client = await ref.read(engineClientProvider.future);
+      if (client != null) {
+        return EngineVoiceMicTest(
+          client,
+          applicator: applicator,
+          onFault: _onFault,
         );
       }
-      await _stopTest();
+    }
+    if (mounted) {
+      await ref.read(voiceNoiseFilterProvider.notifier).prepareCapture();
+    }
+    return WebRtcVoiceMicTest(applicator: applicator);
+  }
+
+  void _onFault(EngineAudioFault fault) {
+    talker.warning('Mic test stopped: ${fault.name}');
+    if (fault == EngineAudioFault.microphonePermission) {
+      _reportBlocked();
+    }
+    if (fault != EngineAudioFault.playout) {
+      unawaited(_stopTest());
     }
   }
 
-  Future<void> _configureOutputDevice(String outputDeviceId) async {
-    if (AudioManager.instance.canSwitchSpeakerphone) {
-      return;
-    }
-    await voiceDeviceSelection.applyOutput(outputDeviceId);
-  }
-
-  Future<void> _startPlayback(
-    LocalAudioTrack track,
-    VoiceSettingsState settings,
-  ) async {
-    final RTCVideoRenderer renderer = RTCVideoRenderer();
-    _playbackRenderer = renderer;
-    await renderer.initialize();
-    final double outputVolume = boostedVoiceVolumePercentToTrackVolume(
-      settings.outputVolume,
-    );
-    final String? outputDeviceId = _resolveOutputDeviceId(
-      settings.outputDeviceId,
-    );
-    final RTCPeerConnection localPeerConnection = await createPeerConnection(
-      _loopbackConfiguration,
-    );
-    _loopbackLocalPeerConnection = localPeerConnection;
-    final RTCPeerConnection remotePeerConnection = await createPeerConnection(
-      _loopbackConfiguration,
-    );
-    _loopbackRemotePeerConnection = remotePeerConnection;
-    remotePeerConnection.onTrack = (RTCTrackEvent event) {
-      if (event.track.kind == 'audio' && event.streams.isNotEmpty) {
-        renderer.srcObject = event.streams.first;
-      }
-    };
-    await localPeerConnection.addTrack(
-      track.mediaStreamTrack,
-      track.mediaStream,
-    );
-    final RTCSessionDescription offer = await localPeerConnection.createOffer();
-    await localPeerConnection.setLocalDescription(offer);
-    await remotePeerConnection.setRemoteDescription(offer);
-    final RTCSessionDescription answer = await remotePeerConnection
-        .createAnswer();
-    await remotePeerConnection.setLocalDescription(answer);
-    await localPeerConnection.setRemoteDescription(answer);
-    if (outputDeviceId != null) {
-      await renderer.audioOutput(outputDeviceId);
-    }
-    await renderer.setVolume(outputVolume);
-  }
-
-  String? _resolveOutputDeviceId(String outputDeviceId) {
-    if (outputDeviceId == kDefaultVoiceDeviceId || outputDeviceId.isEmpty) {
-      return null;
-    }
-    return outputDeviceId;
-  }
+  void _reportBlocked() => unawaited(
+    handleMediaPermissionBlocked(MediaPermissionBlockedKind.microphone),
+  );
 
   Future<void> _stopTest() async {
-    await _disposeTestResources();
-    await releaseNativeVoiceAudioSession(kVoiceMicTestAudioOwner);
-    if (!mounted) {
+    final VoiceMicTest? test = _test;
+    if (test == null || !mounted) {
       return;
     }
-    _levelNotifier.value = 0;
-    setState(() => _isRunning = false);
+    setState(() => _test = null);
+    await _release(test);
   }
 
-  Future<void> _disposeTestResources() async {
-    await _visualizerListener?.dispose();
-    _visualizerListener = null;
-    await _visualizer?.stop();
-    await _visualizer?.dispose();
-    _visualizer = null;
-    await _disposePlayback();
-    await _track?.stop();
-    _track = null;
-  }
-
-  Future<void> _disposePlayback() async {
-    await _loopbackLocalPeerConnection?.close();
-    await _loopbackLocalPeerConnection?.dispose();
-    _loopbackLocalPeerConnection = null;
-    await _loopbackRemotePeerConnection?.close();
-    await _loopbackRemotePeerConnection?.dispose();
-    _loopbackRemotePeerConnection = null;
-    if (_playbackRenderer != null) {
-      _playbackRenderer!.srcObject = null;
-      await _playbackRenderer!.dispose();
-      _playbackRenderer = null;
-    }
+  Future<void> _release(VoiceMicTest? test) async {
+    await test?.stop();
+    await releaseNativeVoiceAudioSession(kVoiceMicTestAudioOwner);
   }
 
   @override
@@ -223,7 +172,8 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
       voiceSessionProvider.select((VoiceSessionState state) => state.isInVoice),
     );
     final bool canInteract = !voiceSessionActive;
-    final String actionLabel = _isRunning
+    final VoiceMicTest? test = _test;
+    final String actionLabel = test != null
         ? l10n.audioAndVideoMicTestStopLabel
         : l10n.audioAndVideoMicTestStartLabel;
 
@@ -238,23 +188,17 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
         child: Row(
           children: [
             Expanded(
-              child: ValueListenableBuilder<double>(
-                valueListenable: _levelNotifier,
-                builder: (BuildContext context, double level, Widget? child) {
-                  return AudioLevelMeter(
-                    semanticLabel: l10n.voiceMenuInputLevel,
-                    level: _isRunning ? level : 0,
-                    inactiveColor: colors.backgroundModifierAccent,
-                    inactiveBorderColor: colors.textPrimary.withValues(
-                      alpha: 0.1,
+              child: test == null
+                  ? _meter(l10n, colors, 0)
+                  : ValueListenableBuilder<double>(
+                      valueListenable: test.level,
+                      builder: (BuildContext _, double level, Widget? _) =>
+                          _meter(l10n, colors, level),
                     ),
-                  );
-                },
-              ),
             ),
             const SizedBox(width: _actionGap),
             _MicTestActionButton(
-              isRunning: _isRunning,
+              isRunning: test != null,
               canInteract: canInteract,
               actionLabel: actionLabel,
               onStart: _startTest,
@@ -265,6 +209,17 @@ class _VoiceMicTestSectionState extends ConsumerState<VoiceMicTestSection> {
       ),
     );
   }
+
+  AudioLevelMeter _meter(
+    FluxerLocalizations l10n,
+    FluxerColorTheme colors,
+    double level,
+  ) => AudioLevelMeter(
+    semanticLabel: l10n.voiceMenuInputLevel,
+    level: level,
+    inactiveColor: colors.backgroundModifierAccent,
+    inactiveBorderColor: colors.textPrimary.withValues(alpha: 0.1),
+  );
 }
 
 class _MicTestActionButton extends StatelessWidget {

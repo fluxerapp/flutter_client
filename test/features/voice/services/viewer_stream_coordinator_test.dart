@@ -208,7 +208,7 @@ void main() {
   test('follows the track when the voice state is not streaming yet', () async {
     final _Participant participant = _Participant();
     addTearDown(participant.dispose);
-    start(_Session(_connected.copyWith(mesh: _Mesh(participant))));
+    start(_Session(_connected.copyWith(transport: _Mesh(participant))));
     voiceStates().updateBulk(<VoiceState>[_self, _stoppedStreamer]);
     await pumpEventQueue();
     watch('theirs|screen');
@@ -250,7 +250,7 @@ void main() {
   test('stops listening when the account closes', () async {
     final _Participant participant = _Participant();
     addTearDown(participant.dispose);
-    start(_Session(_connected.copyWith(mesh: _Mesh(participant))));
+    start(_Session(_connected.copyWith(transport: _Mesh(participant))));
     voiceStates().updateBulk(<VoiceState>[_self, _stoppedStreamer]);
     await pumpEventQueue();
     watch('theirs|screen');

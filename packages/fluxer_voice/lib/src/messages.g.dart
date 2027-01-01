@@ -111,7 +111,9 @@ enum NativeVoiceDeviceKind {
 
 enum NativeTelecomCallStatus { active, inactive, missing }
 
-enum NativePipVideoSourceKind { webRtcTrack }
+enum NativePipVideoSourceKind { webRtcTrack, engineVideo }
+
+enum NativePipActionKind { mute, unmute, deafen, undeafen, disconnect }
 
 class NativeVoiceDevice {
   NativeVoiceDevice({
@@ -183,6 +185,8 @@ class NativeVoiceSessionState {
     required this.telecom,
     required this.micSilenced,
     this.inputMismatch,
+    this.microphoneMuted,
+    this.externalCall,
   });
 
   String type;
@@ -203,6 +207,10 @@ class NativeVoiceSessionState {
 
   bool? inputMismatch;
 
+  bool? microphoneMuted;
+
+  bool? externalCall;
+
   List<Object?> _toList() {
     return <Object?>[
       type,
@@ -214,6 +222,8 @@ class NativeVoiceSessionState {
       telecom,
       micSilenced,
       inputMismatch,
+      microphoneMuted,
+      externalCall,
     ];
   }
 
@@ -233,6 +243,8 @@ class NativeVoiceSessionState {
       telecom: result[6]! as bool,
       micSilenced: result[7]! as bool,
       inputMismatch: result[8] as bool?,
+      microphoneMuted: result[9] as bool?,
+      externalCall: result[10] as bool?,
     );
   }
 
@@ -253,7 +265,9 @@ class NativeVoiceSessionState {
         _deepEquals(activeDeviceId, other.activeDeviceId) &&
         _deepEquals(telecom, other.telecom) &&
         _deepEquals(micSilenced, other.micSilenced) &&
-        _deepEquals(inputMismatch, other.inputMismatch);
+        _deepEquals(inputMismatch, other.inputMismatch) &&
+        _deepEquals(microphoneMuted, other.microphoneMuted) &&
+        _deepEquals(externalCall, other.externalCall);
   }
 
   @override
@@ -262,7 +276,7 @@ class NativeVoiceSessionState {
 
   @override
   String toString() {
-    return 'NativeVoiceSessionState(type: $type, active: $active, route: $route, routes: $routes, devices: $devices, activeDeviceId: $activeDeviceId, telecom: $telecom, micSilenced: $micSilenced, inputMismatch: $inputMismatch)';
+    return 'NativeVoiceSessionState(type: $type, active: $active, route: $route, routes: $routes, devices: $devices, activeDeviceId: $activeDeviceId, telecom: $telecom, micSilenced: $micSilenced, inputMismatch: $inputMismatch, microphoneMuted: $microphoneMuted, externalCall: $externalCall)';
   }
 }
 
@@ -415,6 +429,51 @@ class NativePipRect {
   }
 }
 
+class NativePipAction {
+  NativePipAction({required this.kind, required this.label});
+
+  NativePipActionKind kind;
+
+  String label;
+
+  List<Object?> _toList() {
+    return <Object?>[kind, label];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static NativePipAction decode(Object result) {
+    result as List<Object?>;
+    return NativePipAction(
+      kind: result[0]! as NativePipActionKind,
+      label: result[1]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! NativePipAction || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(kind, other.kind) && _deepEquals(label, other.label);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'NativePipAction(kind: $kind, label: $label)';
+  }
+}
+
 class NativePipConfig {
   NativePipConfig({
     required this.source,
@@ -422,6 +481,7 @@ class NativePipConfig {
     required this.aspectHeight,
     this.sourceRect,
     required this.mirror,
+    this.actions,
   });
 
   NativePipVideoSource source;
@@ -434,8 +494,17 @@ class NativePipConfig {
 
   bool mirror;
 
+  List<NativePipAction>? actions;
+
   List<Object?> _toList() {
-    return <Object?>[source, aspectWidth, aspectHeight, sourceRect, mirror];
+    return <Object?>[
+      source,
+      aspectWidth,
+      aspectHeight,
+      sourceRect,
+      mirror,
+      actions,
+    ];
   }
 
   Object encode() {
@@ -450,6 +519,7 @@ class NativePipConfig {
       aspectHeight: result[2]! as int,
       sourceRect: result[3] as NativePipRect?,
       mirror: result[4]! as bool,
+      actions: (result[5] as List<Object?>?)?.cast<NativePipAction>(),
     );
   }
 
@@ -466,7 +536,8 @@ class NativePipConfig {
         _deepEquals(aspectWidth, other.aspectWidth) &&
         _deepEquals(aspectHeight, other.aspectHeight) &&
         _deepEquals(sourceRect, other.sourceRect) &&
-        _deepEquals(mirror, other.mirror);
+        _deepEquals(mirror, other.mirror) &&
+        _deepEquals(actions, other.actions);
   }
 
   @override
@@ -475,7 +546,7 @@ class NativePipConfig {
 
   @override
   String toString() {
-    return 'NativePipConfig(source: $source, aspectWidth: $aspectWidth, aspectHeight: $aspectHeight, sourceRect: $sourceRect, mirror: $mirror)';
+    return 'NativePipConfig(source: $source, aspectWidth: $aspectWidth, aspectHeight: $aspectHeight, sourceRect: $sourceRect, mirror: $mirror, actions: $actions)';
   }
 }
 
@@ -485,6 +556,7 @@ class NativePipEvent {
     required this.restoreRequested,
     this.width,
     this.height,
+    this.action,
   });
 
   bool active;
@@ -495,8 +567,10 @@ class NativePipEvent {
 
   double? height;
 
+  NativePipActionKind? action;
+
   List<Object?> _toList() {
-    return <Object?>[active, restoreRequested, width, height];
+    return <Object?>[active, restoreRequested, width, height, action];
   }
 
   Object encode() {
@@ -510,6 +584,7 @@ class NativePipEvent {
       restoreRequested: result[1]! as bool,
       width: result[2] as double?,
       height: result[3] as double?,
+      action: result[4] as NativePipActionKind?,
     );
   }
 
@@ -525,7 +600,8 @@ class NativePipEvent {
     return _deepEquals(active, other.active) &&
         _deepEquals(restoreRequested, other.restoreRequested) &&
         _deepEquals(width, other.width) &&
-        _deepEquals(height, other.height);
+        _deepEquals(height, other.height) &&
+        _deepEquals(action, other.action);
   }
 
   @override
@@ -534,7 +610,7 @@ class NativePipEvent {
 
   @override
   String toString() {
-    return 'NativePipEvent(active: $active, restoreRequested: $restoreRequested, width: $width, height: $height)';
+    return 'NativePipEvent(active: $active, restoreRequested: $restoreRequested, width: $width, height: $height, action: $action)';
   }
 }
 
@@ -557,26 +633,32 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is NativePipVideoSourceKind) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    } else if (value is NativeVoiceDevice) {
+    } else if (value is NativePipActionKind) {
       buffer.putUint8(133);
-      writeValue(buffer, value.encode());
-    } else if (value is NativeVoiceSessionState) {
+      writeValue(buffer, value.index);
+    } else if (value is NativeVoiceDevice) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is NativeVoiceActiveRoute) {
+    } else if (value is NativeVoiceSessionState) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is NativePipVideoSource) {
+    } else if (value is NativeVoiceActiveRoute) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is NativePipRect) {
+    } else if (value is NativePipVideoSource) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is NativePipConfig) {
+    } else if (value is NativePipRect) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is NativePipEvent) {
+    } else if (value is NativePipAction) {
       buffer.putUint8(139);
+      writeValue(buffer, value.encode());
+    } else if (value is NativePipConfig) {
+      buffer.putUint8(140);
+      writeValue(buffer, value.encode());
+    } else if (value is NativePipEvent) {
+      buffer.putUint8(141);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -599,18 +681,23 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : NativePipVideoSourceKind.values[value];
       case 133:
-        return NativeVoiceDevice.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : NativePipActionKind.values[value];
       case 134:
-        return NativeVoiceSessionState.decode(readValue(buffer)!);
+        return NativeVoiceDevice.decode(readValue(buffer)!);
       case 135:
-        return NativeVoiceActiveRoute.decode(readValue(buffer)!);
+        return NativeVoiceSessionState.decode(readValue(buffer)!);
       case 136:
-        return NativePipVideoSource.decode(readValue(buffer)!);
+        return NativeVoiceActiveRoute.decode(readValue(buffer)!);
       case 137:
-        return NativePipRect.decode(readValue(buffer)!);
+        return NativePipVideoSource.decode(readValue(buffer)!);
       case 138:
-        return NativePipConfig.decode(readValue(buffer)!);
+        return NativePipRect.decode(readValue(buffer)!);
       case 139:
+        return NativePipAction.decode(readValue(buffer)!);
+      case 140:
+        return NativePipConfig.decode(readValue(buffer)!);
+      case 141:
         return NativePipEvent.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -670,6 +757,44 @@ class VoiceAudioSessionHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
       <Object?>[owner],
     );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<void> setMicrophoneSession(int? session) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fluxer_voice.VoiceAudioSessionHostApi.setMicrophoneSession$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[session],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<void> clearMicrophoneMute() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fluxer_voice.VoiceAudioSessionHostApi.clearMicrophoneMute$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     _extractReplyValueOrThrow(

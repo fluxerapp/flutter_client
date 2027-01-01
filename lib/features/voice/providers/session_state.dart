@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/features/voice/domain/connect_failed_target.dart';
 import 'package:fluxer_app/features/voice/domain/media_participant.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
+import 'package:fluxer_app/features/voice/services/engine/transport.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -17,7 +19,7 @@ class VoiceSessionState {
     this.voiceServerEndpoint,
     this.activeConnectionId,
     this.liveKitRoom,
-    this.mesh,
+    this.transport,
     this.e2eeKey,
     this.connectFailed = false,
     this.connectFailedTarget,
@@ -32,10 +34,20 @@ class VoiceSessionState {
   final String? voiceServerEndpoint;
   final String? activeConnectionId;
   final Room? liveKitRoom;
-  final VoiceMeshTransport? mesh;
+  final VoiceTransport? transport;
   final String? e2eeKey;
   final bool connectFailed;
   final VoiceConnectFailedTarget? connectFailedTarget;
+
+  VoiceMeshTransport? get mesh => switch (transport) {
+    final VoiceMeshTransport mesh => mesh,
+    _ => null,
+  };
+
+  EngineTransport? get engine => switch (transport) {
+    final EngineTransport engine => engine,
+    _ => null,
+  };
 
   bool get isInVoice =>
       (isConnecting || isConnected) &&
@@ -56,7 +68,7 @@ class VoiceSessionState {
 
   VoiceMediaRoom? get media {
     final Room? room = liveKitRoom;
-    return mesh ?? (room == null ? null : VoiceLiveKitMediaRoom.of(room));
+    return transport ?? (room == null ? null : VoiceLiveKitMediaRoom.of(room));
   }
 
   @override
@@ -74,12 +86,13 @@ class VoiceSessionState {
         other.voiceServerEndpoint == voiceServerEndpoint &&
         other.activeConnectionId == activeConnectionId &&
         identical(other.liveKitRoom, liveKitRoom) &&
-        identical(other.mesh, mesh) &&
+        identical(other.transport, transport) &&
         other.e2eeKey == e2eeKey &&
         other.connectFailed == connectFailed &&
         other.connectFailedTarget?.channelId ==
             connectFailedTarget?.channelId &&
-        other.connectFailedTarget?.guildId == connectFailedTarget?.guildId;
+        other.connectFailedTarget?.guildId == connectFailedTarget?.guildId &&
+        other.connectFailedTarget?.failure == connectFailedTarget?.failure;
   }
 
   @override
@@ -93,11 +106,12 @@ class VoiceSessionState {
     voiceServerEndpoint,
     activeConnectionId,
     identityHashCode(liveKitRoom),
-    identityHashCode(mesh),
+    identityHashCode(transport),
     e2eeKey,
     connectFailed,
     connectFailedTarget?.channelId,
     connectFailedTarget?.guildId,
+    connectFailedTarget?.failure,
   );
 
   VoiceSessionState copyWith({
@@ -110,7 +124,7 @@ class VoiceSessionState {
     String? voiceServerEndpoint,
     String? activeConnectionId,
     Room? liveKitRoom,
-    VoiceMeshTransport? mesh,
+    VoiceTransport? transport,
     String? e2eeKey,
     bool? connectFailed,
     VoiceConnectFailedTarget? connectFailedTarget,
@@ -136,7 +150,7 @@ class VoiceSessionState {
           ? null
           : (activeConnectionId ?? this.activeConnectionId),
       liveKitRoom: clearRoom ? null : (liveKitRoom ?? this.liveKitRoom),
-      mesh: clearRoom ? null : (mesh ?? this.mesh),
+      transport: clearRoom ? null : (transport ?? this.transport),
       e2eeKey: (clearRoom || clearE2eeKey) ? null : (e2eeKey ?? this.e2eeKey),
       connectFailed:
           !clearConnectFailed && (connectFailed ?? this.connectFailed),

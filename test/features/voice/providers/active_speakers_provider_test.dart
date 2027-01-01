@@ -28,7 +28,7 @@ class _MeshVoiceSession extends VoiceSession {
   final VoiceMeshTransport mesh;
 
   @override
-  VoiceSessionState build() => VoiceSessionState(mesh: mesh);
+  VoiceSessionState build() => VoiceSessionState(transport: mesh);
 }
 
 void main() {

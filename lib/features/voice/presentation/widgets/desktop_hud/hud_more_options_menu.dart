@@ -9,6 +9,7 @@ import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/op
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/region_items.dart';
 import 'package:fluxer_app/features/voice/providers/call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
+import 'package:fluxer_app/features/voice/providers/expected_engine_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/utils/audio/noise_suppression_labels.dart';
@@ -121,8 +122,9 @@ class VoiceHudMoreOptionsMenu extends ConsumerWidget {
         FluxerMenuSectionHeader(
           label: l10n.audioAndVideoNoiseSuppressionSectionTitle,
         ),
-        for (final NoiseSuppressionBackend backend
-            in NoiseSuppressionBackend.values)
+        for (final NoiseSuppressionBackend backend in ref.watch(
+          noiseSuppressionChoicesProvider,
+        ))
           FluxerMenuRadioItem(
             label: noiseSuppressionBackendLabel(l10n, backend),
             isSelected: selectedBackend == backend,

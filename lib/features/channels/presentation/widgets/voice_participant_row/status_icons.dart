@@ -11,6 +11,7 @@ class VoiceParticipantStatusIcons extends StatelessWidget {
     required this.showDeaf,
     required this.deafDanger,
     required this.selfStream,
+    this.hasPriority = false,
     this.desktop = false,
     super.key,
   });
@@ -22,11 +23,18 @@ class VoiceParticipantStatusIcons extends StatelessWidget {
   final bool showDeaf;
   final bool deafDanger;
   final bool selfStream;
+  final bool hasPriority;
 
   Widget _buildDesktop(BuildContext context) {
     final Color muted = context.colors.textPrimaryMuted;
     const Color guildAction = Color(0xFFEF4444);
     final List<Widget> icons = <Widget>[
+      if (hasPriority)
+        PhosphorIcon(
+          PhosphorIconsFill.megaphoneSimple,
+          size: 16,
+          color: context.colors.textPrimary,
+        ),
       if (selfVideo)
         PhosphorIcon(PhosphorIconsFill.videoCamera, size: 16, color: muted),
       if (showMic)
@@ -62,6 +70,15 @@ class VoiceParticipantStatusIcons extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (hasPriority)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 4),
+            child: PhosphorIcon(
+              PhosphorIconsFill.megaphoneSimple,
+              size: 14,
+              color: context.colors.textPrimary,
+            ),
+          ),
         if (selfVideo)
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 4),

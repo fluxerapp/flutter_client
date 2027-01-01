@@ -27,6 +27,8 @@ class FluxerPopout extends StatefulWidget {
     this.fadeOnDesktop = true,
     this.backgroundColor,
     this.semanticLabel,
+    this.rises = false,
+    this.borderRadius,
     super.key,
   });
 
@@ -37,6 +39,8 @@ class FluxerPopout extends StatefulWidget {
   final bool fadeOnDesktop;
   final Color? backgroundColor;
   final String? semanticLabel;
+  final bool rises;
+  final BorderRadius? borderRadius;
 
   @override
   State<FluxerPopout> createState() => _FluxerPopoutState();
@@ -51,6 +55,9 @@ class _FluxerPopoutState extends State<FluxerPopout>
   late final Animation<double> _scaleAnimation;
 
   static const double _screenPadding = 8;
+  static const Duration _kRise = Duration(milliseconds: 180);
+  static const Duration _kFall = Duration(milliseconds: 120);
+  static const double _kRiseDistance = 4;
 
   @override
   void initState() {
@@ -82,10 +89,19 @@ class _FluxerPopoutState extends State<FluxerPopout>
   bool get _desktop => usesDesktopPointerUi(context);
 
   void _syncMotion() {
-    _animationController.duration = _desktop
-        ? context.motion.popout
-        : context.motion.normal;
-    _curve.curve = _desktop ? Curves.easeInOut : Curves.easeOut;
+    final bool still = MediaQuery.disableAnimationsOf(context);
+    _animationController
+      ..duration = widget.rises
+          ? still
+                ? Duration.zero
+                : _kRise
+          : _desktop
+          ? context.motion.popout
+          : context.motion.normal
+      ..reverseDuration = widget.rises && !still ? _kFall : null;
+    _curve.curve = _desktop && !widget.rises
+        ? Curves.easeInOut
+        : Curves.easeOut;
   }
 
   void _toggle() {
@@ -141,7 +157,7 @@ class _FluxerPopoutState extends State<FluxerPopout>
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: widget.backgroundColor ?? colors.backgroundFloating,
-          borderRadius: layout.radiusLg,
+          borderRadius: widget.borderRadius ?? layout.radiusLg,
           border: Border.all(color: colors.backgroundModifierAccent),
           boxShadow: const [
             BoxShadow(
@@ -176,13 +192,27 @@ class _FluxerPopoutState extends State<FluxerPopout>
                 target: target,
                 position: widget.position,
                 gap: widget.gap ?? (_desktop ? 8 : 4),
+                keepsAnchorClear: widget.rises,
                 padding:
                     MediaQuery.paddingOf(context) +
                     const EdgeInsets.all(_screenPadding),
               ),
               child: FadeTransition(
                 opacity: _curve,
-                child: _desktop
+                child: widget.rises
+                    ? AnimatedBuilder(
+                        animation: _curve,
+                        builder: (BuildContext context, Widget? child) =>
+                            Transform.translate(
+                              offset: Offset(
+                                0,
+                                _kRiseDistance * (1 - _curve.value),
+                              ),
+                              child: child,
+                            ),
+                        child: panel,
+                      )
+                    : _desktop
                     ? ScaleTransition(
                         scale: _scaleAnimation,
                         alignment: _scaleAlignment(),
@@ -216,12 +246,16 @@ class _FluxerPopoutLayoutDelegate extends SingleChildLayoutDelegate {
     required this.position,
     required this.gap,
     required this.padding,
+    required this.keepsAnchorClear,
   });
 
   final Rect target;
   final FluxerPopoutPosition position;
   final double gap;
   final EdgeInsets padding;
+  final bool keepsAnchorClear;
+
+  static const double _kMinClearHeight = 240;
 
   @override
   Size getSize(BoxConstraints constraints) => constraints.biggest;
@@ -229,9 +263,15 @@ class _FluxerPopoutLayoutDelegate extends SingleChildLayoutDelegate {
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     final Size size = constraints.biggest;
+    final double clear = target.top - gap - padding.top;
     return BoxConstraints(
       maxWidth: math.max(0, size.width - padding.horizontal),
-      maxHeight: math.max(0, size.height - padding.vertical),
+      maxHeight:
+          keepsAnchorClear &&
+              position == FluxerPopoutPosition.above &&
+              clear >= _kMinClearHeight
+          ? clear
+          : math.max(0, size.height - padding.vertical),
     );
   }
 
@@ -285,6 +325,7 @@ class _FluxerPopoutLayoutDelegate extends SingleChildLayoutDelegate {
     return target != oldDelegate.target ||
         position != oldDelegate.position ||
         gap != oldDelegate.gap ||
+        keepsAnchorClear != oldDelegate.keepsAnchorClear ||
         padding != oldDelegate.padding;
   }
 }

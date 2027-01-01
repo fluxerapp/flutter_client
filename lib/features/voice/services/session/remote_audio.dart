@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
-import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
+import 'package:fluxer_app/features/voice/services/engine/transport.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/utils/audio/participant_volume_utils.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -23,6 +25,10 @@ class RemoteAudio {
   Ref get ref => _ctx.ref;
 
   Future<void> applyParticipantVolume(String userId) async {
+    if (state.engine case final EngineTransport engine) {
+      _ctx.engine.applyParticipantVolumes(engine, <String>[userId]);
+      return;
+    }
     final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
     await applyParticipantVolumeToMedia(
       media: state.media,
@@ -32,17 +38,23 @@ class RemoteAudio {
         userId: userId,
       ),
       outputVolumePercent: settings.outputVolume,
+      connectionVolumes: ref.read(connectionVolumesProvider),
       locallyMuted: _effectiveLocalMutes(settings)[userId] ?? false,
     );
   }
 
   Future<void> applyAllParticipantVolumes() async {
+    if (state.engine case final EngineTransport engine) {
+      _ctx.engine.applyAllVolumes(engine);
+      return;
+    }
     final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
     await applyAllParticipantVolumesToMedia(
       media: state.media,
       participantVolumes: settings.participantVolumes,
       participantLocalMutes: _effectiveLocalMutes(settings),
       outputVolumePercent: settings.outputVolume,
+      connectionVolumes: ref.read(connectionVolumesProvider),
     );
   }
 
@@ -76,6 +88,10 @@ class RemoteAudio {
           userId: userId,
         ),
         outputVolumePercent: settings.outputVolume,
+        connectionVolumePercent: connectionVolumeFor(
+          participant.identity,
+          ref.read(connectionVolumesProvider),
+        ),
         locallyMuted: _effectiveLocalMutes(settings)[userId] ?? false,
       );
     } on Object catch (error) {
@@ -129,10 +145,10 @@ class RemoteAudio {
     if (_ctx.connection.shouldDeferWebRtcMediaWork('reconcile_remote_audio')) {
       return;
     }
-    final VoiceMeshTransport? mesh = state.mesh;
+    final VoiceTransport? transport = state.transport;
     final Room? room = state.liveKitRoom;
-    if (mesh != null) {
-      mesh.setDeafened(deafened: deaf);
+    if (transport != null) {
+      transport.setDeafened(deafened: deaf);
     } else if (room != null) {
       await _reconcileLiveKitRemoteAudio(room, deaf: deaf, reason: reason);
     }

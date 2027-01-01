@@ -17,11 +17,11 @@ import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
 import 'package:fluxer_app/features/favorites/providers/intro_provider.dart';
 import 'package:fluxer_app/features/favorites/providers/picker_request_provider.dart';
 import 'package:fluxer_app/features/favorites/utils/autofill.dart';
-import 'package:fluxer_app/features/favorites/utils/file_size.dart';
 import 'package:fluxer_app/features/favorites/utils/map_limited.dart';
 import 'package:fluxer_app/features/ui/toast/fluxer_toast.dart';
 import 'package:fluxer_app/features/ui/toast/toast_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
+import 'package:fluxer_app/shared/utils/file_size.dart';
 import 'package:fluxer_app/shared/utils/snowflake_time.dart';
 import 'package:fluxer_dart/export.dart' as sdk;
 
@@ -942,7 +942,7 @@ class FavoriteItemsNotifier extends Notifier<FavoritesCollection> {
         _showError(
           l10n.favoriteItemsRestoreTooLarge(
             name,
-            favoriteFileSize(l10n, maxBytes),
+            fileSizeLabel(l10n, maxBytes),
           ),
         );
       case FavoriteRestoreOutcome.failed:

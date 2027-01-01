@@ -15,24 +15,24 @@ void main() {
       );
     });
 
-    test('composes percents then boosts', () {
+    test('multiplies both volumes', () {
       expect(
         resolveParticipantTrackVolume(
           participantVolumePercent: 50,
           outputVolumePercent: 50,
         ),
-        closeTo(boostedVoiceVolumePercentToTrackVolume(25), 0.0001),
+        closeTo(0.125 * 0.125, 0.0001),
       );
     });
 
-    test('clamps composed boost at 200 percent', () {
-      expect(
-        resolveParticipantTrackVolume(
-          participantVolumePercent: 150,
-          outputVolumePercent: 150,
-        ),
-        closeTo(boostedVoiceVolumePercentToTrackVolume(200), 0.0001),
+    test('only the engine plays a member above 200 percent', () {
+      double at(int maxVolumePercent) => resolveParticipantTrackVolume(
+        participantVolumePercent: 800,
+        outputVolumePercent: 100,
+        maxVolumePercent: maxVolumePercent,
       );
+      expect(at(kMaxVoiceVolumePercent), closeTo(4, 0.0001));
+      expect(at(kMaxEngineVolumePercent), closeTo(8, 0.0001));
     });
 
     test('applies output volume when participant volume is default', () {

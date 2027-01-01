@@ -8,6 +8,7 @@ VoiceState _voiceState({
   String channelId = 'channel-1',
   String? guildId = 'guild-1',
   bool? e2eeCapable,
+  bool fluxerVoice = false,
 }) {
   return VoiceState(
     userId: userId,
@@ -15,6 +16,7 @@ VoiceState _voiceState({
     guildId: guildId,
     connectionId: connectionId,
     e2eeCapable: e2eeCapable,
+    fluxerVoice: fluxerVoice,
   );
 }
 
@@ -71,6 +73,26 @@ void main() {
       );
     });
   });
+
+  for (final bool secondIsCapable in <bool>[true, false]) {
+    test('an engine call shows no status, other capable=$secondIsCapable', () {
+      expect(
+        computeChannelE2eeStatusFromStates(
+          connectedStates: <VoiceState>[
+            _voiceState(e2eeCapable: true, fluxerVoice: true),
+            _voiceState(
+              userId: 'user-2',
+              connectionId: 'connection-2',
+              e2eeCapable: secondIsCapable,
+              fluxerVoice: true,
+            ),
+          ],
+          emptyChannelStatus: ChannelE2eeStatus.encrypted,
+        ),
+        ChannelE2eeStatus.none,
+      );
+    });
+  }
 
   group('computeChannelE2eeStatus', () {
     test('returns none when guild lacks VOICE_E2EE feature', () {

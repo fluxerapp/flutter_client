@@ -57,6 +57,22 @@ void main() {
       );
     });
 
+    test('soundboard is off unless the instance turns it on', () {
+      expect(InstanceRuntimeConfig.defaults.soundboardEnabled, isFalse);
+      for (final bool? soundboard in <bool?>[null, false, true]) {
+        expect(
+          InstanceRuntimeConfig.fromWellKnown(
+            wellKnownFixture(
+              media: 'https://chat.example/media',
+              staticCdn: 'https://chat.example/static',
+              soundboard: soundboard,
+            ),
+          ).soundboardEnabled,
+          soundboard ?? false,
+        );
+      }
+    });
+
     test('blocks public register when closed unless a URL code is present', () {
       const InstanceRuntimeConfig closed = InstanceRuntimeConfig(
         productName: 'Acme',

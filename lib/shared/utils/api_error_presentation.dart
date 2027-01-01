@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/api/api_exception.dart';
+import 'package:fluxer_app/core/api/transient_network_error.dart';
 import 'package:fluxer_app/core/router/shell_navigator_keys.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/settings/presentation/user_settings_modal.dart';
@@ -333,16 +334,10 @@ _ErrorCopy _copyFor(
           ? l10n.chatPinBlockedMessage
           : l10n.chatPinFailedMessage,
     ),
-    ApiErrorAction.saveBookmark =>
-      code == 'MAX_BOOKMARKS'
-          ? (
-              title: l10n.bookmarkLimitTitle,
-              body: l10n.bookmarkLimitMessage(details.count ?? 0),
-            )
-          : (
-              title: l10n.errorSomethingWentWrongTitle,
-              body: _apiMessageOr(apiMessage, l10n.errorUnexpectedTryAgain),
-            ),
+    ApiErrorAction.saveBookmark => (
+      title: l10n.errorSomethingWentWrongTitle,
+      body: _apiMessageOr(apiMessage, l10n.errorUnexpectedTryAgain),
+    ),
     ApiErrorAction.deleteChannel => _deleteChannelCopy(
       l10n,
       code,
@@ -812,6 +807,9 @@ ApiErrorPresentation presentApiErrorFrom(
   Object error, {
   ApiErrorDetails details = const ApiErrorDetails(),
 }) {
+  if (isNetworkFailure(error)) {
+    return ApiErrorToast(body: l10n.errorNoConnection);
+  }
   final ApiException exception = ApiException.from(error);
   return presentApiError(
     l10n,

@@ -9,6 +9,8 @@ import 'package:fluxer_app/features/voice/domain/media_participant.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
+import 'package:fluxer_app/features/voice/providers/remote_volume_max_provider.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
@@ -38,6 +40,11 @@ class VoiceParticipantMenuCapabilities {
     required this.isWatching,
     required this.showVolume,
     required this.volumePercent,
+    required this.maxVolumePercent,
+    required this.showBalance,
+    required this.balancePercent,
+    required this.showConnectionVolume,
+    required this.connectionVolumePercent,
     required this.isLocallyMuted,
     required this.showStreamControls,
     required this.streamVolumePercent,
@@ -64,6 +71,11 @@ class VoiceParticipantMenuCapabilities {
   final bool isWatching;
   final bool showVolume;
   final int volumePercent;
+  final int maxVolumePercent;
+  final bool showBalance;
+  final int balancePercent;
+  final bool showConnectionVolume;
+  final int connectionVolumePercent;
   final bool isLocallyMuted;
   final bool showStreamControls;
   final int streamVolumePercent;
@@ -195,12 +207,21 @@ VoiceParticipantMenuCapabilities buildVoiceParticipantMenuCapabilities({
   final bool isBlocked = ref.watch(
     blockedUserIdsProvider.select((Set<String> ids) => ids.contains(userId)),
   );
-  final bool showVolume =
-      !isCurrentUser &&
+  final bool isHeard =
       isViewerInVoice &&
       !target.isScreenShareTile &&
       !isOwnDevice &&
       !isBlocked;
+  final bool showVolume = isHeard && !isCurrentUser;
+  final bool showConnectionVolume =
+      isHeard && settings.showConnectionVolumeControls;
+  final int connectionVolumePercent =
+      ref.watch(
+        connectionVolumesProvider.select(
+          (Map<String, int> volumes) => volumes[voice.connectionId],
+        ),
+      ) ??
+      kDefaultVoiceVolumePercent;
   final bool showDisplayPreferences = isCurrentUser && isViewerInVoice;
   final bool prioritizeSpeakingParticipants =
       settings.prioritizeSpeakingParticipants;
@@ -222,6 +243,11 @@ VoiceParticipantMenuCapabilities buildVoiceParticipantMenuCapabilities({
     isWatching: isWatching,
     showVolume: showVolume,
     volumePercent: volumePercent,
+    maxVolumePercent: ref.watch(remoteVolumeMaxProvider),
+    showBalance: showVolume && session.engine != null,
+    balancePercent: settings.participantBalances[userId] ?? 0,
+    showConnectionVolume: showConnectionVolume,
+    connectionVolumePercent: connectionVolumePercent,
     isLocallyMuted: isLocallyMuted,
     showStreamControls: showStreamControls,
     streamVolumePercent: streamVolumePercent,

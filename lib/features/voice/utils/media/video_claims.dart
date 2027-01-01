@@ -133,7 +133,10 @@ class VoiceVideoClaims {
   }
 
   bool _isSuspended(TrackSource source) {
-    return _backgrounded && source == TrackSource.camera && !_isFocus(source);
+    return _backgrounded &&
+        !_isFocus(source) &&
+        (source == TrackSource.camera ||
+            _participant.hasSeparateScreenShareAudio);
   }
 
   void _suspend(TrackSource source, _SourceClaims state) {

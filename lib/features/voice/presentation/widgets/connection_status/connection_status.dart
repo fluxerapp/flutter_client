@@ -6,14 +6,8 @@ import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
-import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
-import 'package:fluxer_app/features/dm/domain/dm_conversation.dart';
-import 'package:fluxer_app/features/dm/providers/dm_view_model.dart';
-import 'package:fluxer_app/features/guilds/domain/guild.dart';
-import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/widgets/user_panel_widgets.dart';
-import 'package:fluxer_app/features/ui/action_menu/fluxer_action_menu.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
 import 'package:fluxer_app/features/ui/popout/fluxer_popout.dart';
 import 'package:fluxer_app/features/ui/tappable/fluxer_gesture_detector.dart';
@@ -23,6 +17,7 @@ import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/audio_processing_modal.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/connection_status/avatar_stack.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/connection_status/details_popout.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/connection_status/display_options_menu.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/connection_status/local_controls.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/connection_status/signal_strength_icon.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stage/controls/accept_invite_button.dart';
@@ -36,13 +31,13 @@ import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
 import 'package:fluxer_app/features/voice/utils/audio/noise_suppression_labels.dart';
 import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
+import 'package:fluxer_app/features/voice/utils/connection/session_channel_label.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
 import 'package:fluxer_app/features/voice/utils/menu_anchor.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
-import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 import 'package:fluxer_dart/gateway.dart';
 
 class VoiceConnectionStatus extends ConsumerWidget {
@@ -196,49 +191,16 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
         ? null
         : ref.watch(voiceStateForConnectionProvider(connectionId));
 
-    final String channelLabel;
-    final String guildLabel;
-    final String? channelId = voice.channelId;
-    if (_isGuildVoice) {
-      final String? channelName = channelId == null
-          ? null
-          : ref.watch(
-              channelListViewModelProvider.select(
-                (ChannelListState state) =>
-                    findChannelById(state, channelId)?.name,
-              ),
-            );
-      channelLabel = channelName ?? channelId ?? '';
-      final String? guildId = voice.guildId;
-      guildLabel =
-          ref.watch(
-            guildListViewModelProvider.select(
-              (s) => s.guilds
-                  .where((Guild g) => g.id == guildId)
-                  .firstOrNull
-                  ?.name,
-            ),
-          ) ??
-          '';
-    } else {
-      final String? dmName = channelId == null
-          ? null
-          : ref.watch(
-              dmViewModelProvider.select((s) {
-                final DmConversation? dm = findDmById(
-                  s.conversations,
-                  channelId,
-                );
-                return dm == null ? null : dmConversationDisplayName(l10n, dm);
-              }),
-            );
-      channelLabel = dmName ?? channelId ?? '';
-      guildLabel = '';
-    }
+    final String channelId = voice.channelId!;
+    final VoiceChannelLabel channel = watchVoiceChannelLabel(
+      ref,
+      l10n,
+      guildId: voice.guildId,
+      channelId: channelId,
+    );
 
     final String? stageChannelId =
         _isGuildVoice &&
-            channelId != null &&
             ref
                 .read(stageChannelIndexProvider(readAccountUserId(ref)))
                 .isStage(channelId)
@@ -277,9 +239,7 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
         connectionId != null &&
         stageRole == null;
 
-    final String channelSourceLabel = _isGuildVoice
-        ? '$channelLabel / $guildLabel'
-        : channelLabel;
+    final String channelSourceLabel = channel.text;
     final bool desktop = usesDesktopPointerUi(context);
 
     return Padding(
@@ -313,11 +273,10 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
                           CustomSemanticsAction(
                             label: l10n.a11yMoreOptions,
                           ): () => unawaited(
-                            _showDisplayOptions(
+                            showConnectionDisplayOptions(
                               context,
                               ref,
                               voiceMenuAnchor(context),
-                              desktop: desktop,
                             ),
                           ),
                         };
@@ -328,11 +287,10 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
                         onTap: toggle,
                         onSecondaryTapUp: (TapUpDetails details) {
                           unawaited(
-                            _showDisplayOptions(
+                            showConnectionDisplayOptions(
                               context,
                               ref,
                               details.globalPosition,
-                              desktop: desktop,
                             ),
                           );
                         },
@@ -345,11 +303,10 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
                           excludeFromSemantics: true,
                           onLongPressStart: (LongPressStartDetails details) {
                             unawaited(
-                              _showDisplayOptions(
+                              showConnectionDisplayOptions(
                                 context,
                                 ref,
                                 details.globalPosition,
-                                desktop: desktop,
                               ),
                             );
                           },
@@ -426,16 +383,15 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
           if (desktop)
             _DesktopChannelSourceLink(
               semanticLabel: l10n.voiceJumpToChannel(channelSourceLabel),
-              channelLabel: channelLabel,
-              guildLabel: _isGuildVoice ? guildLabel : null,
+              channelLabel: channel.channel,
+              guildLabel: channel.guild,
               onTap: () => _navigateToChannel(context, ref),
               onSecondaryTapUp: (TapUpDetails details) {
                 unawaited(
-                  _showDisplayOptions(
+                  showConnectionDisplayOptions(
                     context,
                     ref,
                     details.globalPosition,
-                    desktop: desktop,
                   ),
                 );
               },
@@ -449,11 +405,10 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
                 customSemanticsActions: <CustomSemanticsAction, VoidCallback>{
                   CustomSemanticsAction(label: l10n.a11yMoreOptions): () =>
                       unawaited(
-                        _showDisplayOptions(
+                        showConnectionDisplayOptions(
                           context,
                           ref,
                           voiceMenuAnchor(context),
-                          desktop: desktop,
                         ),
                       ),
                 },
@@ -465,13 +420,7 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
                         color: colors.textSecondary,
                         height: 16 / 12,
                       ),
-                      children: _isGuildVoice
-                          ? <InlineSpan>[
-                              TextSpan(text: channelLabel),
-                              const TextSpan(text: ' / '),
-                              TextSpan(text: guildLabel),
-                            ]
-                          : <InlineSpan>[TextSpan(text: channelLabel)],
+                      text: channelSourceLabel,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -522,70 +471,6 @@ class _ResolvedVoiceConnectionStatus extends ConsumerWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Future<void> _showDisplayOptions(
-    BuildContext context,
-    WidgetRef ref,
-    Offset position, {
-    required bool desktop,
-  }) async {
-    final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
-    await FluxerActionMenu.show(
-      context,
-      position: position,
-      builder: (BuildContext menuContext, VoidCallback close) {
-        void toggleAvatars() {
-          close();
-          unawaited(
-            ref
-                .read(voiceSettingsProvider.notifier)
-                .setShowVoiceConnectionAvatarStack(
-                  value: !settings.showVoiceConnectionAvatarStack,
-                ),
-          );
-        }
-
-        void toggleConnectionId() {
-          close();
-          unawaited(
-            ref
-                .read(voiceSettingsProvider.notifier)
-                .setShowVoiceConnectionId(
-                  value: !settings.showVoiceConnectionId,
-                ),
-          );
-        }
-
-        if (desktop) {
-          return <Widget>[
-            FluxerMenuCheckboxItem(
-              label: l10n.voiceShowCallAvatars,
-              isChecked: settings.showVoiceConnectionAvatarStack,
-              onPressed: toggleAvatars,
-            ),
-            FluxerMenuCheckboxItem(
-              label: l10n.voiceShowConnectionId,
-              isChecked: settings.showVoiceConnectionId,
-              onPressed: toggleConnectionId,
-            ),
-          ];
-        }
-        return <Widget>[
-          FluxerMenuRadioItem(
-            label: l10n.voiceShowCallAvatars,
-            isSelected: settings.showVoiceConnectionAvatarStack,
-            onPressed: toggleAvatars,
-          ),
-          FluxerMenuRadioItem(
-            label: l10n.voiceShowConnectionId,
-            isSelected: settings.showVoiceConnectionId,
-            onPressed: toggleConnectionId,
-          ),
-        ];
-      },
     );
   }
 }

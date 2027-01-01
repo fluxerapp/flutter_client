@@ -125,6 +125,20 @@
   "@gatewayConnectedToast": {
     "description": "Banner shown when the gateway connection is restored."
   },
+  "errorNoConnection": "No connection. Check your internet and try again.",
+  "@errorNoConnection": {
+    "description": "Toast shown when any action failed because the device is offline or the connection dropped before the server answered."
+  },
+  "gatewayUnreachableToast": "Can't reach {domain}. Trying again…",
+  "@gatewayUnreachableToast": {
+    "description": "Banner shown instead of the reconnecting message when the device is online but the instance has not answered for a while. The app keeps showing cached content and reconnects on its own. domain is the instance host, for example fluxer.com.",
+    "placeholders": {
+      "domain": {
+        "type": "String",
+        "example": "fluxer.com"
+      }
+    }
+  },
   "gatewayOfflineToast": "You're offline. Fluxer reconnects when you're back online.",
   "@gatewayOfflineToast": {
     "description": "Banner shown instead of the reconnecting message when the device has no network connection. The app keeps showing cached content and reconnects on its own."
@@ -8015,6 +8029,22 @@
   "@voiceE2eeUpdateRequired": {
     "description": "Shown when the gateway rejects a voice join with VOICE_E2EE_REQUIRED."
   },
+  "voiceEngineUnsupportedError": "This call uses Fluxer's new voice system, which isn't available in this app yet.",
+  "@voiceEngineUnsupportedError": {
+    "description": "Shown when the gateway refuses a join because the call runs on the new voice system and this app can't join it."
+  },
+  "voiceEngineUnavailableError": "The new voice system is unavailable right now. Try again shortly.",
+  "@voiceEngineUnavailableError": {
+    "description": "Shown when no server of the new voice system can take the call."
+  },
+  "voiceUdpBlockedError": "Your network blocks the connection voice needs (UDP).",
+  "@voiceUdpBlockedError": {
+    "description": "Shown when a call fails because the network blocks UDP."
+  },
+  "voiceOverLimitError": "You left the call because your camera or screen share kept using more than its limit.",
+  "@voiceOverLimitError": {
+    "description": "Shown when the voice server ends the connection for sending above its media limits."
+  },
   "voiceMicPublishFailedStayConnected": "Couldn't start your microphone. You're still in the call.",
   "@voiceMicPublishFailedStayConnected": {
     "description": "Non-fatal voice error when LiveKit mic publish fails but the room connection remains active."
@@ -8461,6 +8491,36 @@
     "description": "Voice participant context menu item to community-deafen another member."
   },
   "voiceParticipantMenuUserVolume": "User volume",
+  "voiceParticipantMenuUserBalance": "User balance",
+  "@voiceParticipantMenuUserBalance": {
+    "description": "Slider in a voice participant's menu that moves their voice to the left or right speaker."
+  },
+  "voiceBalanceCenter": "Center",
+  "@voiceBalanceCenter": {
+    "description": "Value of the user balance slider when a voice plays equally from both speakers."
+  },
+  "voiceBalanceLeft": "Left {percent}",
+  "@voiceBalanceLeft": {
+    "description": "Value of the user balance slider when a voice is moved to the left speaker. {percent} is a percentage such as 40%.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceBalanceRight": "Right {percent}",
+  "@voiceBalanceRight": {
+    "description": "Value of the user balance slider when a voice is moved to the right speaker. {percent} is a percentage such as 40%.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceParticipantMenuConnectionVolume": "Connection volume",
+  "@voiceParticipantMenuConnectionVolume": {
+    "description": "Slider in a voice participant's menu that sets the volume of one of their devices."
+  },
   "@voiceParticipantMenuUserVolume": {
     "description": "Voice participant context menu slider label for per-user volume."
   },
@@ -14503,6 +14563,62 @@
   "@audioAndVideoOutputDeviceLabel": {
     "description": "Label for speaker output device selection."
   },
+  "audioAndVideoStreamOutputLabel": "Stream output",
+  "@audioAndVideoStreamOutputLabel": {
+    "description": "Label for the device that plays the sound of streams, apart from voices."
+  },
+  "audioAndVideoStreamOutputDescription": "Pick another device to hear streams apart from voices.",
+  "@audioAndVideoStreamOutputDescription": {
+    "description": "Help text under the stream output device picker."
+  },
+  "audioAndVideoStreamOutputSameAsVoice": "Same as voice",
+  "@audioAndVideoStreamOutputSameAsVoice": {
+    "description": "Option that plays streams on the same device as voices."
+  },
+  "audioAndVideoInputChannelsLabel": "Input channels",
+  "@audioAndVideoInputChannelsLabel": {
+    "description": "Label of the picker for which channels of an audio interface are sent."
+  },
+  "audioAndVideoInputChannelsDescription": "Only these channels are sent. Other channels, like the loopback of an audio interface, stay out of your mic.",
+  "@audioAndVideoInputChannelsDescription": {
+    "description": "Help text under the input channels picker."
+  },
+  "audioAndVideoInputChannelFirst": "Channel 1",
+  "@audioAndVideoInputChannelFirst": {
+    "description": "Input channels option that sends only the first channel."
+  },
+  "audioAndVideoInputChannelSecond": "Channel 2",
+  "@audioAndVideoInputChannelSecond": {
+    "description": "Input channels option that sends only the second channel."
+  },
+  "audioAndVideoInputChannelFirstTwo": "Channels 1 and 2",
+  "@audioAndVideoInputChannelFirstTwo": {
+    "description": "Input channels option that sends the first two channels."
+  },
+  "audioAndVideoWindowsEffectsLabel": "Use Windows audio effects",
+  "@audioAndVideoWindowsEffectsLabel": {
+    "description": "Switch that lets Windows and microphone driver effects process the microphone."
+  },
+  "audioAndVideoWindowsEffectsDescription": "Keeps the effects Windows and your microphone software add, like an equalizer, noise removal or boost. Applies to this microphone only.",
+  "@audioAndVideoWindowsEffectsDescription": {
+    "description": "Help text under the Windows audio effects switch."
+  },
+  "audioAndVideoStereoMicrophoneLabel": "Stereo microphone",
+  "@audioAndVideoStereoMicrophoneLabel": {
+    "description": "Switch that sends both channels of a stereo microphone."
+  },
+  "audioAndVideoStereoMicrophoneDescription": "Sends both channels of a stereo microphone. Needs all processing off and a channel at 64 kbps or higher.",
+  "@audioAndVideoStereoMicrophoneDescription": {
+    "description": "Help text under the stereo microphone switch."
+  },
+  "audioAndVideoNoiseSuppressionStereo": "Not available with stereo input",
+  "@audioAndVideoNoiseSuppressionStereo": {
+    "description": "Shown under the noise suppression picker while the stereo microphone is on."
+  },
+  "audioAndVideoNoiseSuppressionWindowsActive": "Windows audio effects already reduce noise on this microphone. None is recommended.",
+  "@audioAndVideoNoiseSuppressionWindowsActive": {
+    "description": "Shown under the noise suppression picker when Windows already removes noise. None is the option that turns noise suppression off."
+  },
   "audioAndVideoDefaultDeviceLabel": "Default",
   "@audioAndVideoDefaultDeviceLabel": {
     "description": "Label for the system default audio or video device."
@@ -14571,6 +14687,14 @@
   "@audioAndVideoAutoGainControlDescription": {
     "description": "Description for automatic gain control toggle."
   },
+  "audioAndVideoMutedSpeechLabel": "Warn me if I talk while muted",
+  "@audioAndVideoMutedSpeechLabel": {
+    "description": "Toggle label for the reminder shown when the user talks with a muted microphone."
+  },
+  "audioAndVideoMutedSpeechDescription": "During calls, shows a reminder with an unmute button.",
+  "@audioAndVideoMutedSpeechDescription": {
+    "description": "Description for the toggle that warns the user when they talk while muted."
+  },
   "audioAndVideoNoiseSuppressionGateLabel": "Noise gate",
   "@audioAndVideoNoiseSuppressionGateLabel": {
     "description": "Noise suppression option for the noise gate backend."
@@ -14590,6 +14714,18 @@
   "audioAndVideoNoiseSuppressionRnnoiseDescription": "Recommended. Removes noise like typing and fans while you talk.",
   "@audioAndVideoNoiseSuppressionRnnoiseDescription": {
     "description": "Explains the RNNoise noise suppression option."
+  },
+  "audioAndVideoNoiseSuppressionRnnoiseAlternativeDescription": "Removes noise like typing and fans while you talk.",
+  "@audioAndVideoNoiseSuppressionRnnoiseAlternativeDescription": {
+    "description": "Explains the RNNoise noise suppression option on Apple devices, where the Apple option is recommended instead."
+  },
+  "audioAndVideoNoiseSuppressionAppleDescription": "Recommended. Your device removes the noise, and you can pick a mic mode during calls.",
+  "@audioAndVideoNoiseSuppressionAppleDescription": {
+    "description": "Explains the Apple noise suppression option. Mic mode is the system feature with Standard, Voice Isolation and Wide Spectrum."
+  },
+  "audioAndVideoNoiseSuppressionAppleNeedsEcho": "Apple noise suppression only works with echo cancellation on. Using RNNoise instead.",
+  "@audioAndVideoNoiseSuppressionAppleNeedsEcho": {
+    "description": "Shown when Apple noise suppression is selected while echo cancellation is off. RNNoise is another noise suppression option."
   },
   "audioAndVideoNoiseSuppressionFallback": "{requested} could not start. Using {effective} instead.",
   "@audioAndVideoNoiseSuppressionFallback": {
@@ -15690,6 +15826,86 @@
   "advancedSettingScreenShareCodecVp9": "VP9",
   "advancedSettingScreenShareCodecH264": "H.264",
   "advancedSettingScreenShareCodecVp8": "VP8",
+  "advancedSettingScreenShareEncoderLabel": "Encoder path",
+  "advancedSettingScreenShareEncoderDescription": "Encoder preference for screen shares. Takes effect the next time you join voice.",
+  "advancedSettingScreenShareEncoderNoHardware": "No hardware encoder was found on this device, so Prefer hardware works like Automatic.",
+  "advancedSettingScreenShareEncoderAutomatic": "Automatic",
+  "advancedSettingScreenShareEncoderHardware": "Prefer hardware",
+  "advancedSettingScreenShareEncoderSoftware": "Prefer software",
+  "advancedSettingsCategoryMediaCache": "Media cache",
+  "@advancedSettingsCategoryMediaCache": {
+    "description": "Title of the advanced settings section about images saved on this device."
+  },
+  "advancedSettingsMediaCacheSectionDescription": "Images, GIFs, stickers, avatars and video previews are saved so they load faster. These settings only apply to this device.",
+  "@advancedSettingsMediaCacheSectionDescription": {
+    "description": "Description under the Media cache section title in advanced settings."
+  },
+  "advancedSettingMediaCacheLimitLabel": "Cache limit",
+  "@advancedSettingMediaCacheLimitLabel": {
+    "description": "Label of the select that caps how much space saved media can use."
+  },
+  "advancedSettingMediaCacheLimitDescription": "The most space saved media can use. The least recently used files are removed first.",
+  "@advancedSettingMediaCacheLimitDescription": {
+    "description": "Description of the Cache limit select."
+  },
+  "advancedSettingMediaCacheLimitAutomatic": "Automatic",
+  "@advancedSettingMediaCacheLimitAutomatic": {
+    "description": "Cache limit choice that lets the app decide how much media to keep."
+  },
+  "advancedSettingMediaCacheKeepLabel": "Keep unused media for",
+  "@advancedSettingMediaCacheKeepLabel": {
+    "description": "Label of the select for how long saved media is kept after it was last shown. The values are a number of days."
+  },
+  "advancedSettingMediaCacheKeepDescription": "Saved media you haven't seen for this long is removed when the app starts.",
+  "@advancedSettingMediaCacheKeepDescription": {
+    "description": "Description of the Keep unused media for select."
+  },
+  "advancedSettingMediaCacheKeepDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@advancedSettingMediaCacheKeepDays": {
+    "description": "Choice of the Keep unused media for select.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "advancedSettingMediaCacheClearLabel": "Clear media cache",
+  "@advancedSettingMediaCacheClearLabel": {
+    "description": "Label of the row that deletes saved media from this device."
+  },
+  "advancedSettingMediaCacheClearDescription": "Removes saved media from this device. It downloads again when you need it.",
+  "@advancedSettingMediaCacheClearDescription": {
+    "description": "Description of the Clear media cache row."
+  },
+  "advancedSettingMediaCacheUsage": "Using {size} on this device.",
+  "@advancedSettingMediaCacheUsage": {
+    "description": "Shows how much space saved media takes up. size is a file size such as 199.2 MB.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "advancedSettingMediaCacheClearAction": "Clear",
+  "@advancedSettingMediaCacheClearAction": {
+    "description": "Button in the Clear media cache row that opens the confirmation."
+  },
+  "advancedSettingMediaCacheClearConfirmTitle": "Clear media cache?",
+  "@advancedSettingMediaCacheClearConfirmTitle": {
+    "description": "Title of the confirmation before saved media is deleted."
+  },
+  "advancedSettingMediaCacheClearConfirmDescription": "Images, GIFs, stickers, avatars and video previews will be removed from this device and download again when you need them. Your messages and downloaded files aren't affected.",
+  "@advancedSettingMediaCacheClearConfirmDescription": {
+    "description": "Text of the confirmation before saved media is deleted."
+  },
+  "advancedSettingMediaCacheClearedToast": "Media cache cleared",
+  "@advancedSettingMediaCacheClearedToast": {
+    "description": "Toast shown after saved media was deleted."
+  },
+  "advancedSettingMediaCacheClearFailedToast": "Couldn't clear the media cache. Try again.",
+  "@advancedSettingMediaCacheClearFailedToast": {
+    "description": "Toast shown when deleting saved media failed."
+  },
   "advancedSettingPauseScreenSharePreviewLabel": "Pause my screen share preview in the background",
   "advancedSettingHideStreamPreviewLabel": "Hide my stream preview thumbnail",
   "advancedSettingDeveloperModeLabel": "Enable developer mode",
@@ -18480,6 +18696,18 @@
   "@auditLogActionStickerDelete": {
     "description": "Audit log action filter label."
   },
+  "auditLogActionSoundboardSoundCreate": "Sound added",
+  "@auditLogActionSoundboardSoundCreate": {
+    "description": "Audit log action filter label."
+  },
+  "auditLogActionSoundboardSoundUpdate": "Sound updated",
+  "@auditLogActionSoundboardSoundUpdate": {
+    "description": "Audit log action filter label."
+  },
+  "auditLogActionSoundboardSoundDelete": "Sound deleted",
+  "@auditLogActionSoundboardSoundDelete": {
+    "description": "Audit log action filter label."
+  },
   "auditLogActionMessageDelete": "Message deleted",
   "@auditLogActionMessageDelete": {
     "description": "Audit log action filter label."
@@ -19006,6 +19234,42 @@
   "auditLogSummaryStickerDelete": "{actor} deleted the sticker {target}.",
   "@auditLogSummaryStickerDelete": {
     "description": "Activity log entry summary.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLogSummarySoundboardSoundCreate": "{actor} added the sound {target}.",
+  "@auditLogSummarySoundboardSoundCreate": {
+    "description": "Activity log entry summary for a soundboard sound.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLogSummarySoundboardSoundUpdate": "{actor} updated the sound {target}.",
+  "@auditLogSummarySoundboardSoundUpdate": {
+    "description": "Activity log entry summary for a soundboard sound.",
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "auditLogSummarySoundboardSoundDelete": "{actor} deleted the sound {target}.",
+  "@auditLogSummarySoundboardSoundDelete": {
+    "description": "Activity log entry summary for a soundboard sound.",
     "placeholders": {
       "actor": {
         "type": "String"
@@ -21410,6 +21674,115 @@
   "voiceP2pUnavailableError": "P2P calls are unavailable right now.",
   "@voiceP2pUnavailableError": {
     "description": "Shown when the server rejects a P2P call."
+  },
+  "voiceDirectUnavailableError": "Calls that connect people directly are turned off right now, so you left this channel. You can join again once they are back on.",
+  "@voiceDirectUnavailableError": {
+    "description": "Shown when the voice server ends a call in a channel that connects people directly because that kind of call was turned off."
+  },
+  "voiceDirectConnectedStatus": "Direct",
+  "@voiceDirectConnectedStatus": {
+    "description": "Short status in a call whose sound and video go straight to the other people instead of through the voice server. Shown as a small badge."
+  },
+  "voiceDirectRelayStatus": "Direct through relay",
+  "@voiceDirectRelayStatus": {
+    "description": "Short status in a direct call that goes through a relay server hiding both IP addresses. Shown as a small badge."
+  },
+  "voiceDirectHostedStatus": "On the voice server",
+  "@voiceDirectHostedStatus": {
+    "description": "Short status in a call that could connect people directly but goes through the voice server right now. Shown as a small badge."
+  },
+  "voiceDirectNoticeUnsupported": "This app can't connect directly yet.",
+  "@voiceDirectNoticeUnsupported": {
+    "description": "Explains why a call goes through the voice server: direct calls are not available in this app."
+  },
+  "voiceDirectNoticePeerUnsupported": "The other person's app can't connect directly.",
+  "@voiceDirectNoticePeerUnsupported": {
+    "description": "Explains why a call goes through the voice server: the other person uses an app without direct calls."
+  },
+  "voiceDirectNoticeDisabled": "Direct calls are turned off right now.",
+  "@voiceDirectNoticeDisabled": {
+    "description": "Explains why a call goes through the voice server: the service has turned direct calls off for now."
+  },
+  "voiceDirectNoticeThirdMember": "Someone else is joining.",
+  "@voiceDirectNoticeThirdMember": {
+    "description": "Explains why a direct call moved back to the voice server: a third person is joining."
+  },
+  "voiceDirectNoticeFailed": "A direct connection couldn't be made. The app will try again.",
+  "@voiceDirectNoticeFailed": {
+    "description": "Explains why a call goes through the voice server: connecting directly did not work."
+  },
+  "voiceDirectNoticeLost": "The direct connection dropped. The app will try again.",
+  "@voiceDirectNoticeLost": {
+    "description": "Explains why a call moved back to the voice server: the direct connection stopped working."
+  },
+  "voiceDirectNoticeMoving": "The call is moving to another voice server.",
+  "@voiceDirectNoticeMoving": {
+    "description": "Explains why a direct call goes through the voice server for a moment."
+  },
+  "voiceDirectNoticeConsent": "Direct connection is off.",
+  "@voiceDirectNoticeConsent": {
+    "description": "Explains why a call goes through the voice server: one of the people turned direct connection off."
+  },
+  "voiceDirectNoticeGrant": "A moderator setting keeps this call on the voice server.",
+  "@voiceDirectNoticeGrant": {
+    "description": "Explains why a call goes through the voice server: a moderator muted, deafened or stopped the video of someone in it."
+  },
+  "voiceDirectScreenHosted": "Screen shares in this call go through the voice server.",
+  "@voiceDirectScreenHosted": {
+    "description": "Shown in a direct call whose screen shares still go through the voice server."
+  },
+  "voiceDirectMeshConsentOff": "You won't hear anyone in this channel until you turn direct connection back on or leave.",
+  "@voiceDirectMeshConsentOff": {
+    "description": "Shown in a channel that connects everyone directly after you turned direct connection off."
+  },
+  "voiceDirectUnreachable": "Can't reach {name} directly.",
+  "@voiceDirectUnreachable": {
+    "description": "Shown when this app cannot connect to one person in a channel that connects everyone directly. The name is that person.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDirectConnectionLabel": "Direct connection",
+  "@voiceDirectConnectionLabel": {
+    "description": "Label of a switch in the call details. When on, sound and video go straight to the other people."
+  },
+  "voiceDirectConnectionDescription": "The other person can see your IP address in a direct call unless you hide it.",
+  "@voiceDirectConnectionDescription": {
+    "description": "Description under the direct connection switch."
+  },
+  "voiceDirectRelayOnlyLabel": "Hide my IP address in direct calls",
+  "@voiceDirectRelayOnlyLabel": {
+    "description": "Label of a switch in the call details. When on, direct calls go through a relay server."
+  },
+  "voiceDirectRelayOnlyDescription": "Direct calls go through a relay server. This can add a little delay.",
+  "@voiceDirectRelayOnlyDescription": {
+    "description": "Description under the switch that hides your IP address in direct calls."
+  },
+  "voiceDirectMeshOffTitle": "You can't hear anyone right now",
+  "@voiceDirectMeshOffTitle": {
+    "description": "Title of the sheet shown after turning direct connection off in a channel that connects everyone directly."
+  },
+  "voiceDirectMeshOffDescription": "This channel connects people directly. With direct connections off, you stay in the channel but nobody can hear or see you, and you can't hear or see them, until you turn direct connections back on or leave.",
+  "@voiceDirectMeshOffDescription": {
+    "description": "Text of the sheet shown after turning direct connection off in a channel that connects everyone directly."
+  },
+  "voiceDirectMeshOffStay": "Stay",
+  "@voiceDirectMeshOffStay": {
+    "description": "Button that keeps you in a channel without sound or video after turning direct connection off."
+  },
+  "voiceDirectMeshOffRestore": "Turn direct connections back on",
+  "@voiceDirectMeshOffRestore": {
+    "description": "Button that turns direct connection on again so you can hear people."
+  },
+  "voiceDirectMeshOffLeave": "Leave channel",
+  "@voiceDirectMeshOffLeave": {
+    "description": "Button that leaves the channel after turning direct connection off."
+  },
+  "voiceP2pNativeRequiredError": "This channel connects people directly, which this app can't do yet.",
+  "@voiceP2pNativeRequiredError": {
+    "description": "Shown when joining a voice channel fails because everyone in it connects directly to each other on the new voice system, which this app does not support yet."
   },
   "voiceP2pConsentRequiredError": "This call is P2P and needs your agreement to join.",
   "@voiceP2pConsentRequiredError": {
@@ -24567,6 +24940,30 @@
   "voiceMenuInputProfile": "Input profile",
   "@voiceMenuInputProfile": {
     "description": "Voice settings menu submenu for the microphone processing profile."
+  },
+  "voiceMicrophoneMode": "Mic mode",
+  "@voiceMicrophoneMode": {
+    "description": "Name of the system microphone mode setting on iPhone, iPad and Mac. Opens the system picker."
+  },
+  "voiceMicrophoneModeStandard": "Standard",
+  "@voiceMicrophoneModeStandard": {
+    "description": "Apple microphone mode: standard voice processing. Use the name Apple uses in Control Center."
+  },
+  "voiceMicrophoneModeVoiceIsolation": "Voice Isolation",
+  "@voiceMicrophoneModeVoiceIsolation": {
+    "description": "Apple microphone mode that removes everything but the voice. Use the name Apple uses in Control Center."
+  },
+  "voiceMicrophoneModeWideSpectrum": "Wide Spectrum",
+  "@voiceMicrophoneModeWideSpectrum": {
+    "description": "Apple microphone mode that keeps the sounds around the user. Use the name Apple uses in Control Center."
+  },
+  "voiceMicrophoneBlocked": "Your phone is blocking your microphone. Check your phone's microphone access, or close other apps that use it.",
+  "@voiceMicrophoneBlocked": {
+    "description": "Warning during a call on Android when the system gives the app silence instead of the microphone. The cause is not known: a privacy switch, or another app that uses the microphone."
+  },
+  "voiceMutedSpeech": "You're talking, but your microphone is muted.",
+  "@voiceMutedSpeech": {
+    "description": "Reminder shown during a call when the user talks while muted. Has an Unmute button."
   },
   "voiceMenuInputLevel": "Input level",
   "@voiceMenuInputLevel": {
@@ -29815,5 +30212,1107 @@
   "inboxMentionsHidden": "This account's own mention filters hide some mentions here.",
   "@inboxMentionsHidden": {
     "description": "Shown in the inbox under another account when that account filters out @everyone, role or community mentions that this inbox would show."
+  },
+  "soundboardTitle": "Soundboard",
+  "@soundboardTitle": {
+    "description": "Title of the soundboard that plays short sounds for everyone in the voice channel."
+  },
+  "soundboardDefaultSounds": "Default sounds",
+  "@soundboardDefaultSounds": {
+    "description": "Heading of the soundboard section with the sounds every user can play."
+  },
+  "soundboardPreview": "Preview",
+  "@soundboardPreview": {
+    "description": "Button that plays a soundboard sound only for you, without sending it to the channel."
+  },
+  "soundboardPreviewSound": "Preview: {name}",
+  "@soundboardPreviewSound": {
+    "description": "Screen reader label of the button that plays a soundboard sound only for you.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Horn"
+      }
+    }
+  },
+  "soundboardPlayHint": "Play for everyone in the call",
+  "@soundboardPlayHint": {
+    "description": "Screen reader hint of a sound in the soundboard that plays when it is activated."
+  },
+  "soundboardHoldHint": "Tap to play for everyone. Hold to hear it just for you.",
+  "@soundboardHoldHint": {
+    "description": "Short explanation at the top of the soundboard on phones and tablets."
+  },
+  "soundboardNoPermission": "You don't have permission to use the soundboard here.",
+  "@soundboardNoPermission": {
+    "description": "Notice in the soundboard when the user cannot play sounds in this voice channel."
+  },
+  "soundboardVoiceBlocked": "You can't play sounds while you're deafened or muted by a moderator.",
+  "@soundboardVoiceBlocked": {
+    "description": "Notice in the soundboard when the user is deafened, server muted or suppressed and so cannot play sounds."
+  },
+  "soundboardEmpty": "There are no sounds here yet.",
+  "@soundboardEmpty": {
+    "description": "Empty state of the soundboard when no community or default sounds are available."
+  },
+  "soundboardSearch": "Search sounds",
+  "@soundboardSearch": {
+    "description": "Placeholder of the search field in the soundboard."
+  },
+  "soundboardNoResults": "No sounds match your search.",
+  "@soundboardNoResults": {
+    "description": "Shown in the soundboard when no sound name matches the search text."
+  },
+  "soundboardSendFailed": "Couldn't play that sound.",
+  "@soundboardSendFailed": {
+    "description": "Error toast when sending a soundboard sound to the voice channel fails."
+  },
+  "soundboardCallBusy": "Too many sounds in this call, try again in {seconds}s",
+  "@soundboardCallBusy": {
+    "description": "Error toast when the voice call has played too many soundboard sounds recently. {seconds} is a whole number of seconds; the s after it is the abbreviation for seconds.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "soundboardUnavailable": "This sound can't be played here.",
+  "@soundboardUnavailable": {
+    "description": "Shown for a greyed-out soundboard sound that the user cannot play in the current voice channel."
+  },
+  "soundboardMuteUser": "Mute soundboard",
+  "@soundboardMuteUser": {
+    "description": "Voice menu checkbox label that locally silences a user's soundboard and entrance sounds."
+  },
+  "soundboardVolume": "Soundboard volume",
+  "@soundboardVolume": {
+    "description": "Slider label for how loud soundboard and entrance sounds play for you."
+  },
+  "soundboardSlots": "Soundboard sounds",
+  "@soundboardSlots": {
+    "description": "Heading of the slot counter in the community soundboard settings."
+  },
+  "soundboardUpload": "Upload sound",
+  "@soundboardUpload": {
+    "description": "Button that uploads a new sound in the community soundboard settings."
+  },
+  "soundboardUploadRequirements": "Sounds can be up to 5.2 seconds long. Longer files can be trimmed before upload, and every sound is saved as a small Ogg file.",
+  "@soundboardUploadRequirements": {
+    "description": "Description of the upload limits in the community soundboard settings."
+  },
+  "soundboardNoSlotsTitle": "No sound slots available",
+  "@soundboardNoSlotsTitle": {
+    "description": "Title of the error shown when the community has no free soundboard slots."
+  },
+  "soundboardNoSlotsDescription": "You can't add more sounds. Delete a sound to make room.",
+  "@soundboardNoSlotsDescription": {
+    "description": "Body of the error shown when the community has no free soundboard slots. Do not suggest upgrades."
+  },
+  "soundboardLoadFailed": "Couldn't load the sounds. Try again later.",
+  "@soundboardLoadFailed": {
+    "description": "Error text in the community soundboard settings when the sound list fails to load."
+  },
+  "soundboardGuildEmpty": "This community has no sounds yet.",
+  "@soundboardGuildEmpty": {
+    "description": "Empty state of the community soundboard settings."
+  },
+  "soundboardAddedBy": "Added by {username}",
+  "@soundboardAddedBy": {
+    "description": "Secondary text under a soundboard sound name showing the person who uploaded it.",
+    "placeholders": {
+      "username": {
+        "type": "String",
+        "example": "robin"
+      }
+    }
+  },
+  "soundboardOverSlots": "Not available with the current number of slots",
+  "@soundboardOverSlots": {
+    "description": "Secondary text for a soundboard sound past the slot limit of the community, so it cannot be played."
+  },
+  "soundboardEditSoundLabel": "Edit: {name}",
+  "@soundboardEditSoundLabel": {
+    "description": "Screen reader label of the button that edits a soundboard sound.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Horn"
+      }
+    }
+  },
+  "soundboardDeleteSoundLabel": "Delete: {name}",
+  "@soundboardDeleteSoundLabel": {
+    "description": "Screen reader label of the button that deletes a soundboard sound.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Horn"
+      }
+    }
+  },
+  "soundboardDeleteTitle": "Delete sound",
+  "@soundboardDeleteTitle": {
+    "description": "Title of the confirmation for deleting a sound."
+  },
+  "soundboardDeleteDescription": "Delete {name}? It will stop playing for everyone and anyone using it as an entrance sound loses it.",
+  "@soundboardDeleteDescription": {
+    "description": "Body of the confirmation for deleting a community soundboard sound. {name} is the sound name.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Horn"
+      }
+    }
+  },
+  "soundboardDeleteFailed": "Couldn't delete the sound. {detail}",
+  "@soundboardDeleteFailed": {
+    "description": "Error toast when deleting a community soundboard sound fails. {detail} is the reason from the server.",
+    "placeholders": {
+      "detail": {
+        "type": "String",
+        "example": "Missing permissions"
+      }
+    }
+  },
+  "soundboardAddTitle": "Add sound",
+  "@soundboardAddTitle": {
+    "description": "Title of the form that uploads a new soundboard sound for a community and sets its name."
+  },
+  "soundboardEditTitle": "Edit sound",
+  "@soundboardEditTitle": {
+    "description": "Title of the form that edits an existing soundboard sound of a community."
+  },
+  "soundboardNameLabel": "Name",
+  "@soundboardNameLabel": {
+    "description": "Label of the soundboard sound name field."
+  },
+  "soundboardEmojiLabel": "Emoji",
+  "@soundboardEmojiLabel": {
+    "description": "Label of the soundboard sound emoji picker."
+  },
+  "soundboardPickEmoji": "Pick an emoji",
+  "@soundboardPickEmoji": {
+    "description": "Screen reader label of the button that opens the emoji picker for a soundboard sound."
+  },
+  "soundboardRemoveEmoji": "Remove",
+  "@soundboardRemoveEmoji": {
+    "description": "Button that clears the emoji of a soundboard sound."
+  },
+  "soundboardVolumeLabel": "Volume",
+  "@soundboardVolumeLabel": {
+    "description": "Label of the slider that sets how loud a soundboard sound plays for everyone."
+  },
+  "soundboardUploadAction": "Upload",
+  "@soundboardUploadAction": {
+    "description": "Primary button that uploads a new soundboard sound."
+  },
+  "soundboardSaveFailed": "Couldn't save the sound. {detail}",
+  "@soundboardSaveFailed": {
+    "description": "Error toast when creating or editing a soundboard sound fails. {detail} is the reason from the server.",
+    "placeholders": {
+      "detail": {
+        "type": "String",
+        "example": "Missing permissions"
+      }
+    }
+  },
+  "soundboardTrimTitle": "Trim sound",
+  "@soundboardTrimTitle": {
+    "description": "Title of the form that crops an audio file down to the soundboard sound length limit."
+  },
+  "soundboardTrimHelp": "Drag the handles to choose up to 5.2 seconds of audio. The selected region is what gets uploaded.",
+  "@soundboardTrimHelp": {
+    "description": "Help text in the soundboard sound trimmer."
+  },
+  "soundboardTrimUse": "Use selection",
+  "@soundboardTrimUse": {
+    "description": "Primary button that accepts the selected part of the audio in the soundboard sound trimmer."
+  },
+  "soundboardTrimPlay": "Play selection",
+  "@soundboardTrimPlay": {
+    "description": "Button that plays the selected part of the audio in the soundboard sound trimmer."
+  },
+  "soundboardTrimSelection": "Selection: {length} (max {limit})",
+  "@soundboardTrimSelection": {
+    "description": "Length of the selected part of the audio in the soundboard sound trimmer. Both values are durations such as 2.50s.",
+    "placeholders": {
+      "length": {
+        "type": "String",
+        "example": "2.50s"
+      },
+      "limit": {
+        "type": "String",
+        "example": "5.20s"
+      }
+    }
+  },
+  "soundboardTrimRange": "{start} → {end}",
+  "@soundboardTrimRange": {
+    "description": "Start and end of the selected part of the audio in the soundboard sound trimmer. Both values are durations such as 2.50s.",
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "0.00s"
+      },
+      "end": {
+        "type": "String",
+        "example": "5.20s"
+      }
+    }
+  },
+  "soundboardTrimSeconds": "{seconds}s",
+  "@soundboardTrimSeconds": {
+    "description": "A duration in seconds, written as short as possible. {seconds} is a formatted number such as 2.50.",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "2.50"
+      }
+    }
+  },
+  "soundboardTrimTooLarge": "Trimmed clip is over the {limit} size limit. Try a shorter selection.",
+  "@soundboardTrimTooLarge": {
+    "description": "Error in the soundboard sound trimmer when the converted sound is too large. {limit} is a file size.",
+    "placeholders": {
+      "limit": {
+        "type": "String",
+        "example": "512.0 KB"
+      }
+    }
+  },
+  "soundboardTrimDecodeFailed": "Could not decode this audio file.",
+  "@soundboardTrimDecodeFailed": {
+    "description": "Error in the soundboard sound trimmer when the chosen file is not readable audio."
+  },
+  "soundboardTrimStart": "Selection start",
+  "@soundboardTrimStart": {
+    "description": "Screen reader label for the draggable start handle in the audio waveform."
+  },
+  "soundboardTrimEnd": "Selection end",
+  "@soundboardTrimEnd": {
+    "description": "Screen reader label for the draggable end handle in the audio waveform."
+  },
+  "permissionUseSoundboard": "Use soundboard",
+  "@permissionUseSoundboard": {
+    "description": "Permission name: allows playing soundboard sounds in voice channels."
+  },
+  "permissionUseSoundboardDescription": "Play sounds from the soundboard in voice channels.",
+  "@permissionUseSoundboardDescription": {
+    "description": "Permission description for Use soundboard at community scope."
+  },
+  "permissionUseSoundboardChannelDescription": "Play sounds from the soundboard in this voice channel.",
+  "@permissionUseSoundboardChannelDescription": {
+    "description": "Permission description for Use soundboard at channel scope."
+  },
+  "permissionUseExternalSounds": "Use external sounds",
+  "@permissionUseExternalSounds": {
+    "description": "Permission name: allows playing soundboard sounds from other communities."
+  },
+  "permissionUseExternalSoundsDescription": "Play soundboard sounds from other communities in voice channels.",
+  "@permissionUseExternalSoundsDescription": {
+    "description": "Permission description for Use external sounds at community scope."
+  },
+  "permissionUseExternalSoundsChannelDescription": "Play soundboard sounds from other communities in this voice channel.",
+  "@permissionUseExternalSoundsChannelDescription": {
+    "description": "Permission description for Use external sounds at channel scope."
+  },
+  "premiumPagePerkSoundboard": "Use soundboard sounds from your communities in any voice channel or call",
+  "@premiumPagePerkSoundboard": {
+    "description": "Premium perk about soundboard sounds."
+  },
+  "joinSoundPlayOthers": "Play other people's entrance sounds",
+  "@joinSoundPlayOthers": {
+    "description": "Switch label in the entrance sound settings. Turns custom entrance sounds of other people in your voice channel on or off."
+  },
+  "joinSoundPlayOthersDescription": "When this is off, you hear only the regular join sound.",
+  "@joinSoundPlayOthersDescription": {
+    "description": "Description of the switch for other people's entrance sounds."
+  },
+  "joinSoundLabel": "Sound",
+  "@joinSoundLabel": {
+    "description": "Label of the select that chooses your entrance sound."
+  },
+  "joinSoundNone": "None",
+  "@joinSoundNone": {
+    "description": "Option that turns the entrance sound off."
+  },
+  "joinSoundMissing": "Sound not available",
+  "@joinSoundMissing": {
+    "description": "Option shown when the chosen entrance sound no longer exists."
+  },
+  "joinSoundDefault": "Default sound",
+  "@joinSoundDefault": {
+    "description": "Description of an entrance sound option every user can use."
+  },
+  "joinSoundEarlier": "Your earlier entrance sound",
+  "@joinSoundEarlier": {
+    "description": "Description of an entrance sound option uploaded before entrance sounds moved to the soundboard."
+  },
+  "joinSoundAllHint": "Plays when you join a voice channel in a community that has no entrance sound of its own.",
+  "@joinSoundAllHint": {
+    "description": "Hint under the entrance sound for all communities."
+  },
+  "joinSoundGuildHint": "Plays when you join a voice channel in this community.",
+  "@joinSoundGuildHint": {
+    "description": "Hint under the entrance sound of one community."
+  },
+  "joinSoundInheritedHint": "This community uses your entrance sound for all communities.",
+  "@joinSoundInheritedHint": {
+    "description": "Hint when the selected community has no entrance sound of its own and the one for all communities applies."
+  },
+  "joinSoundEarlierTitle": "Your earlier entrance sounds",
+  "@joinSoundEarlierTitle": {
+    "description": "Heading of the list of entrance sounds uploaded before entrance sounds moved to the soundboard."
+  },
+  "joinSoundEarlierHint": "Only you can use these, and only as your entrance sound.",
+  "@joinSoundEarlierHint": {
+    "description": "Hint under the heading of the earlier entrance sounds."
+  },
+  "joinSoundUse": "Use",
+  "@joinSoundUse": {
+    "description": "Button that makes an earlier entrance sound your entrance sound."
+  },
+  "joinSoundUseLabel": "Use: {name}",
+  "@joinSoundUseLabel": {
+    "description": "Screen reader label of the button that makes an earlier entrance sound your entrance sound.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Horn"
+      }
+    }
+  },
+  "joinSoundDeleteDescription": "Delete {name}? This can't be undone, and earlier entrance sounds can't be added again.",
+  "@joinSoundDeleteDescription": {
+    "description": "Body of the confirmation for deleting an earlier entrance sound.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Horn"
+      }
+    }
+  },
+  "joinSoundSaved": "Entrance sound saved",
+  "@joinSoundSaved": {
+    "description": "Toast after choosing an entrance sound."
+  },
+  "joinSoundSaveFailed": "Couldn't save your entrance sound.",
+  "@joinSoundSaveFailed": {
+    "description": "Error toast when choosing an entrance sound fails."
+  },
+  "joinSoundDeleted": "Sound deleted",
+  "@joinSoundDeleted": {
+    "description": "Toast after deleting an earlier entrance sound."
+  },
+  "joinSoundDeleteFailed": "Couldn't delete that sound.",
+  "@joinSoundDeleteFailed": {
+    "description": "Error toast when deleting an earlier entrance sound fails."
+  },
+  "joinSoundPremiumTitle": "Entrance sounds with {premiumProductName}",
+  "@joinSoundPremiumTitle": {
+    "description": "Title of the card that explains entrance sounds need the premium plan. {premiumProductName} is the plan name.",
+    "placeholders": {
+      "premiumProductName": {
+        "type": "String",
+        "example": "Plutonium"
+      }
+    }
+  },
+  "joinSoundPremiumDescription": "Pick a soundboard sound that plays for everyone when you join a voice channel.",
+  "@joinSoundPremiumDescription": {
+    "description": "Body of the card that explains entrance sounds need the premium plan."
+  },
+  "joinSoundDisabled": "Entrance sounds are not enabled on this instance.",
+  "@joinSoundDisabled": {
+    "description": "Shown in the entrance sound settings when the instance has no entrance sounds."
+  },
+  "voiceStreamViewersCount": "{count, plural, =1{1 watching} other{{count} watching}}",
+  "@voiceStreamViewersCount": {
+    "description": "Screen reader label of the eye badge on a screen share tile. {count} is how many people are watching.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "voiceStreamSpectators": "Spectators",
+  "@voiceStreamSpectators": {
+    "description": "Name of the list of people watching a screen share."
+  },
+  "voiceStreamSpectatorsHeader": "Spectators - {count}",
+  "@voiceStreamSpectatorsHeader": {
+    "description": "Header of the list of people watching a screen share.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "voiceStreamSpectatorOpenProfile": "View profile for {displayName}",
+  "@voiceStreamSpectatorOpenProfile": {
+    "description": "Screen reader label of a person in the list of people watching a screen share. Activating it opens their profile.",
+    "placeholders": {
+      "displayName": {
+        "type": "String",
+        "example": "Hampus"
+      }
+    }
+  },
+  "voiceStreamSpectatorOnPhone": "On a phone",
+  "@voiceStreamSpectatorOnPhone": {
+    "description": "Screen reader note for a person who is watching a screen share on a phone."
+  },
+  "voiceDetailsTabs": "Voice connection details",
+  "@voiceDetailsTabs": {
+    "description": "Screen reader name of the tabs in the voice connection details."
+  },
+  "voiceDetailsConnection": "Connection",
+  "@voiceDetailsConnection": {
+    "description": "Tab in the voice connection details with ping, packet loss and other call statistics."
+  },
+  "voiceDetailsPrivacy": "Privacy",
+  "@voiceDetailsPrivacy": {
+    "description": "Tab in the voice connection details with the encryption state and privacy code."
+  },
+  "voiceDetailsOpen": "Connection stats",
+  "@voiceDetailsOpen": {
+    "description": "Button in a call that opens the voice connection details, and the title of the sheet it opens."
+  },
+  "voicePrivacyEncrypted": "End-to-end encrypted",
+  "@voicePrivacyEncrypted": {
+    "description": "State line in the Privacy tab when the call is encrypted."
+  },
+  "voicePrivacySettingUp": "Setting up encryption",
+  "@voicePrivacySettingUp": {
+    "description": "State line in the Privacy tab while the call is not encrypted yet."
+  },
+  "voicePrivacyAlone": "No one else is here yet",
+  "@voicePrivacyAlone": {
+    "description": "Shown under End-to-end encrypted while you are the only one in the call."
+  },
+  "voicePrivacyAloneHint": "You're the only one here. A privacy code shows up once someone else joins.",
+  "@voicePrivacyAloneHint": {
+    "description": "Shown in the Privacy view while you are alone in an encrypted call, where no privacy code exists yet."
+  },
+  "voicePrivacyCode": "Privacy code",
+  "@voicePrivacyCode": {
+    "description": "Label above the code that people in a call compare to check that nobody listens in."
+  },
+  "voicePrivacyCodeHint": "Everyone in the call sees the same code.",
+  "@voicePrivacyCodeHint": {
+    "description": "Hint below the privacy code of a call."
+  },
+  "voicePrivacyCodeWaiting": "Your privacy code shows up here once encryption is set up.",
+  "@voicePrivacyCodeWaiting": {
+    "description": "Hint shown instead of the privacy code while encryption is being set up."
+  },
+  "voicePrivacyCopyCode": "Copy code",
+  "@voicePrivacyCopyCode": {
+    "description": "Button that copies the privacy code of a call."
+  },
+  "voicePrivacyStreams": "Streams",
+  "@voicePrivacyStreams": {
+    "description": "Heading of the list of screen shares and their privacy codes."
+  },
+  "voicePrivacyStreamSecuring": "Securing stream",
+  "@voicePrivacyStreamSecuring": {
+    "description": "Shown for a screen share whose encryption is being set up."
+  },
+  "voicePrivacyStreamNotWatched": "Watch to see the code",
+  "@voicePrivacyStreamNotWatched": {
+    "description": "Shown instead of the privacy code of a screen share that you are not watching."
+  },
+  "voicePrivacyStreamNoViewers": "No viewers yet",
+  "@voicePrivacyStreamNoViewers": {
+    "description": "Shown instead of the privacy code of your own screen share while nobody watches it."
+  },
+  "voicePrivacyPreviewsNote": "Preview images aren't end-to-end encrypted.",
+  "@voicePrivacyPreviewsNote": {
+    "description": "Note below the list of screen shares in the Privacy tab."
+  },
+  "voicePrivacyPeople": "People",
+  "@voicePrivacyPeople": {
+    "description": "Heading of the list of other people in the call in the Privacy tab. Each row has a Verify button."
+  },
+  "voicePrivacyCallMember": "Call member",
+  "@voicePrivacyCallMember": {
+    "description": "Name shown for someone in the call whose real name is not known yet."
+  },
+  "voiceVerifyAction": "Verify",
+  "@voiceVerifyAction": {
+    "description": "Button next to a person in the Privacy tab. Opens the window with the code to compare."
+  },
+  "voiceVerified": "Verified",
+  "@voiceVerified": {
+    "description": "Shown with a check mark once you have verified a person in the call."
+  },
+  "voiceVerifyEncryption": "Verify encryption",
+  "@voiceVerifyEncryption": {
+    "description": "Menu item, profile button and window title for comparing a code with someone in the call."
+  },
+  "voiceVerifyCompare": "Compare these numbers with {name}.",
+  "@voiceVerifyCompare": {
+    "description": "First line of the verification window.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceVerifyMark": "Mark as verified",
+  "@voiceVerifyMark": {
+    "description": "Button that saves that the numbers match."
+  },
+  "voiceVerifyRotationNote": "The code changes every call unless you both use a saved identity.",
+  "@voiceVerifyRotationNote": {
+    "description": "Note below the code. A saved identity is a setting under Privacy, Voice encryption."
+  },
+  "voiceVerifyOnlyThisCall": "Verified for this call only.",
+  "@voiceVerifyOnlyThisCall": {
+    "description": "Note after verifying someone while this device could not save its own identity to the account."
+  },
+  "voiceVerifyFailed": "Couldn't save this verification. Try again.",
+  "@voiceVerifyFailed": {
+    "description": "Error shown when saving a verified person fails."
+  },
+  "privacyVoiceEncryptionTitle": "Voice encryption",
+  "@privacyVoiceEncryptionTitle": {
+    "description": "Section title in the privacy settings."
+  },
+  "privacySavedIdentityLabel": "Use a saved identity on this device",
+  "@privacySavedIdentityLabel": {
+    "description": "Switch in the privacy settings. When on, this device keeps one encryption identity for all calls."
+  },
+  "privacySavedIdentityDescription": "Keeps your verification codes the same between calls. This device's public key is stored with {productName}.",
+  "@privacySavedIdentityDescription": {
+    "description": "Description of the saved identity switch.",
+    "placeholders": {
+      "productName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceStatsPacketLoss": "Packet loss",
+  "@voiceStatsPacketLoss": {
+    "description": "Label of the share of incoming audio that was lost in the last second."
+  },
+  "voiceStatsPercent": "{percent}%",
+  "@voiceStatsPercent": {
+    "description": "A percentage in the voice connection details, already formatted with one decimal.",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "0.5"
+      }
+    }
+  },
+  "voiceStatsPingGraph": "Latency graph",
+  "@voiceStatsPingGraph": {
+    "description": "Screen reader name of the ping graph in the voice connection details."
+  },
+  "voiceVideoPaused": "Video paused to keep the call smooth",
+  "@voiceVideoPaused": {
+    "description": "Shown over a camera or screen share that the voice server paused to save bandwidth."
+  },
+  "voiceVideoUndecodable": "Can't play this video on your device. Switching to a format that works.",
+  "@voiceVideoUndecodable": {
+    "description": "Shown over a camera or screen share that this device cannot decode."
+  },
+  "voiceVideoFrozen": "Video is frozen",
+  "@voiceVideoFrozen": {
+    "description": "Screen reader label of the spinner on a camera or screen share whose picture stopped."
+  },
+  "voiceVideoOpening": "Opening stream",
+  "@voiceVideoOpening": {
+    "description": "Screen reader label of the hourglass shown until the first picture of a screen share arrives."
+  },
+  "voiceShareEndedTitle": "Screen share ended",
+  "@voiceShareEndedTitle": {
+    "description": "Title of the dialog shown when a screen share stopped on its own."
+  },
+  "voiceShareEndedDescription": "The screen share source stopped sending video, so your screen share was stopped.",
+  "@voiceShareEndedDescription": {
+    "description": "Body of the dialog shown when the shared window or screen went away."
+  },
+  "voiceShareEndedEncodeFailed": "Your screen share stopped because your computer couldn't encode it. Try sharing again.",
+  "@voiceShareEndedEncodeFailed": {
+    "description": "Error toast when a screen share stops because of the video encoder."
+  },
+  "voiceShareEndedCallFull": "Your screen share stopped because this call can't take more video right now. Try again in a few minutes.",
+  "@voiceShareEndedCallFull": {
+    "description": "Error toast when the voice server has no room for a screen share."
+  },
+  "voiceShareEndedNotSecured": "Your screen share stopped because it couldn't be encrypted. Try sharing again.",
+  "@voiceShareEndedNotSecured": {
+    "description": "Error toast when encryption of a screen share fails."
+  },
+  "voiceShareEndedLocked": "Your screen share stopped because your phone was locked.",
+  "@voiceShareEndedLocked": {
+    "description": "Shown on Android after the system stopped the screen share when the phone locked."
+  },
+  "voiceShareAppHidden": "The app you're sharing isn't on screen, so others may not see it.",
+  "@voiceShareAppHidden": {
+    "description": "Shown on Android to the person who shares a single app when that app is covered or in the background."
+  },
+  "voiceShareEndedFailed": "Your screen share stopped and couldn't restart. Try sharing again.",
+  "@voiceShareEndedFailed": {
+    "description": "Error toast when a screen share loses its connection for good."
+  },
+  "voiceCameraEncodeFailed": "Your camera turned off because your computer couldn't encode its video. Try turning it on again.",
+  "@voiceCameraEncodeFailed": {
+    "description": "Error toast when the camera stops because of the video encoder."
+  },
+  "voiceShareEndedEncodeFailedPhone": "Your screen share stopped because your device couldn't encode it. Try sharing again.",
+  "@voiceShareEndedEncodeFailedPhone": {
+    "description": "Error toast on phones and tablets when a screen share stops because of the video encoder."
+  },
+  "voiceCameraEncodeFailedPhone": "Your camera turned off because your device couldn't encode its video. Try turning it on again.",
+  "@voiceCameraEncodeFailedPhone": {
+    "description": "Error toast on phones and tablets when the camera stops because of the video encoder."
+  },
+  "voiceWatchNotSecured": "Couldn't secure this stream. Try watching again.",
+  "@voiceWatchNotSecured": {
+    "description": "Error toast when encryption of a watched screen share fails."
+  },
+  "voiceWatchFailed": "Couldn't keep this stream playing. Try watching again.",
+  "@voiceWatchFailed": {
+    "description": "Error toast when the connection to a watched screen share is lost for good."
+  },
+  "voiceShareFramerateLowered": "Lowered to {framerate} FPS to keep up",
+  "@voiceShareFramerateLowered": {
+    "description": "Shown in the screen share settings while the frame rate is reduced because the computer or network is too slow.",
+    "placeholders": {
+      "framerate": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "voiceQualityEntitlement": "Your stream quality changed to match your plan.",
+  "@voiceQualityEntitlement": {
+    "description": "Notice bar when the video quality of a call is lowered."
+  },
+  "voiceQualityChannel": "Quality is limited by this channel's settings.",
+  "@voiceQualityChannel": {
+    "description": "Notice bar when the video quality of a call is lowered."
+  },
+  "voiceQualityCommunity": "Quality is limited by this community's settings.",
+  "@voiceQualityCommunity": {
+    "description": "Notice bar when the video quality of a call is lowered."
+  },
+  "voiceQualityStaff": "Quality for this call is limited by {productName} staff.",
+  "@voiceQualityStaff": {
+    "description": "Notice bar when the video quality of a call is lowered.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Fluxer"
+      }
+    }
+  },
+  "voiceQualityNodeBusy": "{productName}'s voice service is busy, so quality is lowered for now.",
+  "@voiceQualityNodeBusy": {
+    "description": "Notice bar when the video quality of a call is lowered.",
+    "placeholders": {
+      "productName": {
+        "type": "String",
+        "example": "Fluxer"
+      }
+    }
+  },
+  "voiceQualityOverLimit": "Your video went over its quality limit and has been paused.",
+  "@voiceQualityOverLimit": {
+    "description": "Notice bar when the voice server stopped a video that was larger than allowed."
+  },
+  "voiceQualityRestored": "Quality is back to normal.",
+  "@voiceQualityRestored": {
+    "description": "Notice bar when the video quality of a call is no longer lowered."
+  },
+  "voiceSoftwareEncoderPhone": "Your device can't use its video hardware for this screen share ({codec}). Quality may be lower and the battery may drain faster.",
+  "@voiceSoftwareEncoderPhone": {
+    "description": "Banner on phones and tablets when a screen share is encoded in software. {codec} is a video codec name.",
+    "placeholders": {
+      "codec": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceSoftwareEncoder": "Screen share is using software encoding ({codec}). Quality may be reduced and CPU usage increased. Your GPU may not support hardware encoding for this codec.",
+  "@voiceSoftwareEncoder": {
+    "description": "Notice bar when a screen share could not use the graphics card for encoding.",
+    "placeholders": {
+      "codec": {
+        "type": "String",
+        "example": "H.264"
+      }
+    }
+  },
+  "voiceShareWindowMinimized": "The window you're sharing is minimized. Restore it so others can see it.",
+  "@voiceShareWindowMinimized": {
+    "description": "Toast on Windows when the window you share gets minimized."
+  },
+  "screenShareCursor": "Show cursor",
+  "@screenShareCursor": {
+    "description": "Setting for whether the mouse pointer is visible in your screen share."
+  },
+  "screenShareCursorDescription": "Automatic shows the cursor when you share a screen and hides it when you share a window. Pick Never if a game's own cursor disappears while you share it.",
+  "@screenShareCursorDescription": {
+    "description": "Description of the setting for the mouse pointer in screen shares."
+  },
+  "screenShareCursorAutomatic": "Automatic",
+  "@screenShareCursorAutomatic": {
+    "description": "Option that shows the mouse pointer for screens and hides it for windows."
+  },
+  "screenShareCursorAlways": "Always",
+  "@screenShareCursorAlways": {
+    "description": "Option that always shows the mouse pointer in screen shares."
+  },
+  "screenShareCursorNever": "Never",
+  "@screenShareCursorNever": {
+    "description": "Option that never shows the mouse pointer in screen shares."
+  },
+  "voicePanelConnecting": "Connecting...",
+  "@voicePanelConnecting": {
+    "description": "Status in the voice panel above the user area. Keep it short, the panel is narrow."
+  },
+  "voicePanelSecuring": "Securing...",
+  "@voicePanelSecuring": {
+    "description": "Status in the voice panel while the call sets up end-to-end encryption, right before audio starts. Keep it short."
+  },
+  "voicePanelReconnecting": "Reconnecting...",
+  "@voicePanelReconnecting": {
+    "description": "Status in the voice panel above the user area. Keep it short, the panel is narrow."
+  },
+  "voicePanelConnected": "Voice connected",
+  "@voicePanelConnected": {
+    "description": "Status in the voice panel above the user area. Keep it short, the panel is narrow."
+  },
+  "voicePanelPoorConnection": "Poor connection",
+  "@voicePanelPoorConnection": {
+    "description": "Status in the voice panel and headline of the voice connection details when audio is very late or much of it is lost. Keep it short."
+  },
+  "voicePanelFailedTimeout": "Timed out",
+  "@voicePanelFailedTimeout": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelFailedNoReply": "No reply",
+  "@voicePanelFailedNoReply": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelFailedRefused": "Couldn't join",
+  "@voicePanelFailedRefused": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelFailedNoRoute": "No route",
+  "@voicePanelFailedNoRoute": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelFailedUnavailable": "Voice unavailable",
+  "@voicePanelFailedUnavailable": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelFailedLost": "Disconnected",
+  "@voicePanelFailedLost": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelFailedEngine": "Voice error",
+  "@voicePanelFailedEngine": {
+    "description": "Status in red in the voice panel when a call failed. Keep it short, the panel is narrow."
+  },
+  "voicePanelReasonTimeout": "The voice server took too long to answer.",
+  "@voicePanelReasonTimeout": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonNoReply": "Fluxer didn't reply to the join in time.",
+  "@voicePanelReasonNoReply": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonRefused": "The voice server turned down the join.",
+  "@voicePanelReasonRefused": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonNoRoute": "Your network seems to block UDP.",
+  "@voicePanelReasonNoRoute": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonUnavailable": "No voice server can take the call.",
+  "@voicePanelReasonUnavailable": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonLost": "The connection kept dropping.",
+  "@voicePanelReasonLost": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonEngine": "The voice engine hit an error.",
+  "@voicePanelReasonEngine": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelReasonTransport": "Fluxer couldn't reach the voice server.",
+  "@voicePanelReasonTransport": {
+    "description": "Short reason next to the Try again button in the voice panel, under the red status. Two short lines at most."
+  },
+  "voicePanelPriorityOn": "Priority speaker on",
+  "@voicePanelPriorityOn": {
+    "description": "Screen reader text for the megaphone icon in the voice panel while you hold the priority speaker key."
+  },
+  "voicePanelStreaming": "Streaming",
+  "@voicePanelStreaming": {
+    "description": "Title of the row in the voice panel while you share your screen. The shared window or screen is shown under it."
+  },
+  "voicePanelYourScreen": "Your screen",
+  "@voicePanelYourScreen": {
+    "description": "Shown under Streaming while you share a whole screen and its name is hidden."
+  },
+  "voicePanelWindow": "A window",
+  "@voicePanelWindow": {
+    "description": "Shown under Streaming while you share one window and its title is hidden."
+  },
+  "voicePanelSourceAndCamera": "{sourceName} and camera",
+  "@voicePanelSourceAndCamera": {
+    "description": "Shown under Streaming while your camera is on too. {sourceName} is the shared window title, or Your screen, or A window.",
+    "placeholders": {
+      "sourceName": {
+        "type": "String"
+      }
+    }
+  },
+  "voicePanelMuteStreamAudio": "Mute stream audio",
+  "@voicePanelMuteStreamAudio": {
+    "description": "Button that stops sending the sound of your screen share. Keep it short."
+  },
+  "voicePanelUnmuteStreamAudio": "Unmute stream audio",
+  "@voicePanelUnmuteStreamAudio": {
+    "description": "Button that sends the sound of your screen share again. Keep it short."
+  },
+  "voicePanelTurnOnCamera": "Turn on camera",
+  "@voicePanelTurnOnCamera": {
+    "description": "Button in the voice panel."
+  },
+  "voicePanelTurnOffCamera": "Turn off camera",
+  "@voicePanelTurnOffCamera": {
+    "description": "Button in the voice panel."
+  },
+  "voiceSpeakingWithPriority": "Speaking with priority",
+  "@voiceSpeakingWithPriority": {
+    "description": "Label of the megaphone icon next to a person in a call while they talk as priority speaker, so everyone else sounds quieter."
+  },
+  "voiceDetailsExcellent": "Excellent connection",
+  "@voiceDetailsExcellent": {
+    "description": "Headline of the voice connection details when audio arrives quickly and nothing is lost."
+  },
+  "voiceDetailsGood": "Good connection",
+  "@voiceDetailsGood": {
+    "description": "Headline of the voice connection details when audio is a little slower than usual."
+  },
+  "voiceDetailsUnstable": "Unstable connection",
+  "@voiceDetailsUnstable": {
+    "description": "Headline of the voice connection details when audio is late or some of it is lost."
+  },
+  "voiceDetailsConnectingHint": "Reaching the voice server.",
+  "@voiceDetailsConnectingHint": {
+    "description": "Explains the headline of the voice connection details."
+  },
+  "voiceDetailsSecuringHint": "Exchanging end-to-end encryption keys with everyone in the call.",
+  "@voiceDetailsSecuringHint": {
+    "description": "Explains the headline of the voice connection details."
+  },
+  "voiceDetailsReconnectingHint": "The connection dropped for a moment. Fluxer is getting you back in.",
+  "@voiceDetailsReconnectingHint": {
+    "description": "Explains the headline of the voice connection details."
+  },
+  "voiceDetailsMeasuringHint": "Audio is connected. Measuring the connection quality.",
+  "@voiceDetailsMeasuringHint": {
+    "description": "Explains the headline of the voice connection details."
+  },
+  "voiceDetailsSmoothHint": "Audio is flowing smoothly at {ping}.",
+  "@voiceDetailsSmoothHint": {
+    "description": "Explains the headline of the voice connection details. {ping} is a duration such as 42 ms.",
+    "placeholders": {
+      "ping": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDetailsLossHint": "{loss} of incoming audio is getting lost, so people may sound choppy.",
+  "@voiceDetailsLossHint": {
+    "description": "Explains the headline of the voice connection details. {loss} is a percentage such as 12.0%.",
+    "placeholders": {
+      "loss": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDetailsLatencyHint": "Audio takes {ping} to make the round trip, so replies may feel delayed.",
+  "@voiceDetailsLatencyHint": {
+    "description": "Explains the headline of the voice connection details. {ping} is a duration such as 320 ms.",
+    "placeholders": {
+      "ping": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDetailsAdviceTimeout": "The server may be busy. Wait a moment, then try again.",
+  "@voiceDetailsAdviceTimeout": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAdviceCheckConnection": "Check your internet connection, then try again.",
+  "@voiceDetailsAdviceCheckConnection": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAdviceRefused": "The channel may be full, or it may need a newer version of Fluxer.",
+  "@voiceDetailsAdviceRefused": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAdviceNoRoute": "Voice calls need UDP. Try another network, or ask whoever runs this one to allow UDP.",
+  "@voiceDetailsAdviceNoRoute": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAdviceUnavailable": "This usually clears up within a minute.",
+  "@voiceDetailsAdviceUnavailable": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAdviceLost": "Check your internet connection, then join again.",
+  "@voiceDetailsAdviceLost": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAdviceEngine": "Try again. If it keeps happening, copy the voice diagnostics for a bug report.",
+  "@voiceDetailsAdviceEngine": {
+    "description": "Advice in the voice connection details after a call failed. Tells the person what to do next."
+  },
+  "voiceDetailsAverage": "Average",
+  "@voiceDetailsAverage": {
+    "description": "Label in the voice connection details. The value below it is the average round trip time. Keep it short."
+  },
+  "voiceDetailsAudio": "Audio",
+  "@voiceDetailsAudio": {
+    "description": "Section heading in the voice connection details. Holds the microphone processing and input mode."
+  },
+  "voiceDetailsProcessingRaw": "Direct input, raw",
+  "@voiceDetailsProcessingRaw": {
+    "description": "Shown under Audio processing in the voice connection details."
+  },
+  "voiceDetailsProcessingFocused": "Focused voice",
+  "@voiceDetailsProcessingFocused": {
+    "description": "Shown under Audio processing in the voice connection details."
+  },
+  "voiceDetailsProcessingEnhanced": "Custom, enhanced noise suppression",
+  "@voiceDetailsProcessingEnhanced": {
+    "description": "Shown under Audio processing in the voice connection details."
+  },
+  "voiceDetailsProcessingStandard": "Custom, standard noise suppression",
+  "@voiceDetailsProcessingStandard": {
+    "description": "Shown under Audio processing in the voice connection details."
+  },
+  "voiceDetailsProcessingNone": "Custom, no noise suppression",
+  "@voiceDetailsProcessingNone": {
+    "description": "Shown under Audio processing in the voice connection details."
+  },
+  "voiceDetailsPushToTalk": "Push to talk",
+  "@voiceDetailsPushToTalk": {
+    "description": "Row in the voice connection details when your microphone only sends while you hold a key."
+  },
+  "voiceDetailsPushToTalkHint": "Hold {key} to talk",
+  "@voiceDetailsPushToTalkHint": {
+    "description": "Shown under Push to talk. {key} is the key the person set, such as F or Ctrl+Space.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDetailsPushToTalkNoKey": "Hold your push to talk key to talk",
+  "@voiceDetailsPushToTalkNoKey": {
+    "description": "Shown under Push to talk when the key has no name to show."
+  },
+  "voiceDetailsVoiceActivity": "Voice activity",
+  "@voiceDetailsVoiceActivity": {
+    "description": "Row in the voice connection details when your microphone sends whenever it hears you speak."
+  },
+  "voiceDetailsVoiceActivityHint": "Sends when you speak",
+  "@voiceDetailsVoiceActivityHint": {
+    "description": "Shown under Voice activity. Keep it short."
+  },
+  "voiceDetailsSelfMuted": "Your microphone is muted",
+  "@voiceDetailsSelfMuted": {
+    "description": "Shown under the input mode in the voice connection details. Keep it short."
+  },
+  "voiceDetailsSelfDeafened": "You are deafened and muted",
+  "@voiceDetailsSelfDeafened": {
+    "description": "Shown under the input mode in the voice connection details. Keep it short."
+  },
+  "voiceDetailsModeratorMuted": "Others cannot hear you until a moderator unmutes you",
+  "@voiceDetailsModeratorMuted": {
+    "description": "Shown under Muted by moderators in the voice connection details. Keep it short."
+  },
+  "voiceDetailsModeratorDeafened": "You cannot hear or speak until a moderator lets you",
+  "@voiceDetailsModeratorDeafened": {
+    "description": "Shown under Deafened by moderators in the voice connection details. Keep it short."
+  },
+  "voiceDetailsPriority": "Priority speaker",
+  "@voiceDetailsPriority": {
+    "description": "Row in the voice connection details when you may use priority speaker."
+  },
+  "voiceDetailsPriorityActive": "On, other people sound quieter",
+  "@voiceDetailsPriorityActive": {
+    "description": "Shown under Priority speaker while you hold its key. Keep it short."
+  },
+  "voiceDetailsPriorityAvailable": "Hold your priority speaker key to talk over others",
+  "@voiceDetailsPriorityAvailable": {
+    "description": "Shown under Priority speaker while you are not holding its key. Keep it short."
+  },
+  "voiceDetailsStreams": "Your streams",
+  "@voiceDetailsStreams": {
+    "description": "Section heading in the voice connection details. Lists what you share in the call right now."
+  },
+  "voiceDetailsStreamingSource": "Streaming {sourceName}",
+  "@voiceDetailsStreamingSource": {
+    "description": "Row for your screen share in the voice connection details. {sourceName} is the shared window title or display name.",
+    "placeholders": {
+      "sourceName": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceDetailsStreamingScreen": "Streaming your screen",
+  "@voiceDetailsStreamingScreen": {
+    "description": "Row for your screen share in the voice connection details."
+  },
+  "voiceDetailsStreamingWindow": "Streaming a window",
+  "@voiceDetailsStreamingWindow": {
+    "description": "Row for your screen share in the voice connection details."
+  },
+  "voiceDetailsStreamAudioShared": "Sharing audio",
+  "@voiceDetailsStreamAudioShared": {
+    "description": "Shown under your screen share when it includes its sound. Keep it short."
+  },
+  "voiceDetailsStreamAudioMuted": "Audio muted",
+  "@voiceDetailsStreamAudioMuted": {
+    "description": "Shown under your screen share when you muted its sound for everyone. Keep it short."
+  },
+  "voiceDetailsStreamAudioNone": "No audio",
+  "@voiceDetailsStreamAudioNone": {
+    "description": "Shown under your screen share when it has no sound. Keep it short."
+  },
+  "voiceDetailsCamera": "Camera",
+  "@voiceDetailsCamera": {
+    "description": "Row in the voice connection details while your camera is on."
+  },
+  "voiceDetailsCameraHint": "Everyone in the call can see you",
+  "@voiceDetailsCameraHint": {
+    "description": "Shown under Camera in the voice connection details. Keep it short."
+  },
+  "voiceDetailsVerified": "{total, plural, =1{{verified} of 1 person verified} other{{verified} of {total} people verified}}",
+  "@voiceDetailsVerified": {
+    "description": "Shown under End-to-end encrypted. {verified} is how many people you verified.",
+    "placeholders": {
+      "verified": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

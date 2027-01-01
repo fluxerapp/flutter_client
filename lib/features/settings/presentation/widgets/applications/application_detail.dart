@@ -20,6 +20,7 @@ import 'package:fluxer_app/features/settings/providers/view_models/applications_
 import 'package:fluxer_app/features/settings/utils/bot_username.dart';
 import 'package:fluxer_app/features/settings/utils/oauth_authorize_url.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -620,6 +621,7 @@ class _ApplicationDetailState extends ConsumerState<ApplicationDetail> {
                 botRequireCodeGrant: _botRequireCodeGrant,
                 authorizeUrl: authorizeUrl,
                 isFirst: twoCol,
+                soundboard: ref.watch(soundboardEnabledProvider),
                 onToggleScope: (scope) => setState(() {
                   if (!_builderScopes.add(scope)) {
                     _builderScopes.remove(scope);

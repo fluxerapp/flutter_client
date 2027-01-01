@@ -4,25 +4,16 @@ import 'package:fluxer_app/core/audio/enums/fluxer_sfx_clip.dart';
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
-import 'package:fluxer_app/core/providers/app/fluxer_sfx_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/core/talker.dart';
-import 'package:fluxer_app/features/settings/providers/preferences/sound_preferences_provider.dart';
-import 'package:fluxer_app/features/settings/utils/sound/sfx_playback.dart';
-import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
-import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
-import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
-import 'package:fluxer_app/features/voice/utils/connection/media_teardown.dart';
-import 'package:fluxer_app/features/voice/utils/connection/server_update_decision.dart';
 import 'package:fluxer_app/features/voice/utils/lifecycle/lifecycle_log.dart';
 import 'package:fluxer_dart/gateway.dart';
-import 'package:livekit_client/livekit_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 class MeshLink {
@@ -36,48 +27,25 @@ class MeshLink {
 
   Ref get ref => _ctx.ref;
 
-  Timer? meshConversionTimer;
+  Timer? _conversionTimer;
+
+  void cancelConversion() {
+    _conversionTimer?.cancel();
+    _conversionTimer = null;
+  }
 
   Future<void> connectMesh({
     required VoiceServerP2pUpdateEvent event,
     required String resolvedChannelId,
     required int attempt,
   }) async {
-    while (_ctx.connectLiveKitInFlight != null) {
-      await _ctx.connectLiveKitInFlight;
-      if (attempt != _ctx.connectGeneration) {
-        return;
-      }
-    }
-    while (_ctx.hotSwap.regionHotSwapInFlight != null) {
-      await _ctx.hotSwap.regionHotSwapInFlight;
-      if (attempt != _ctx.connectGeneration) {
-        return;
-      }
-    }
-    final String? moveFromChannelId = _ctx.voiceMovePreviousChannelId;
-    _ctx.voiceMovePreviousChannelId = null;
-    await _ctx.teardown.disconnectRoomOnly(
-      skipGatewayDisconnect: !shouldSendVoiceDisconnectForReplacedRoom(
-        state: state,
-        incomingConnectionId: event.connectionId,
-      ),
-      releaseAudioSession: false,
-      replacing: true,
+    final bool replaced = await _ctx.transports.replaceCurrent(
+      connectionId: event.connectionId,
+      channelId: resolvedChannelId,
+      isCurrent: _ctx.transports.claim(attempt),
     );
-    if (attempt != _ctx.connectGeneration) {
+    if (!replaced) {
       return;
-    }
-    if (moveFromChannelId != null &&
-        moveFromChannelId.isNotEmpty &&
-        moveFromChannelId != resolvedChannelId) {
-      unawaited(
-        playFluxerSoundEffect(
-          prefs: ref.read(soundPreferencesProvider),
-          sfx: ref.read(fluxerSfxProvider),
-          clip: FluxerSfxClip.userMove,
-        ),
-      );
     }
     final String? resolvedGuildId =
         normalizeVoiceGuildId(event.guildId) ?? _ctx.expectedGuildId;
@@ -105,20 +73,12 @@ class MeshLink {
         unawaited(_ctx.remoteAudio.applyParticipantVolume(userId));
       },
     );
-    _ctx.managedMesh = mesh;
-    _ctx.activeConnectionGuildId = resolvedGuildId;
-    _ctx.boundRoomAttemptId = attempt;
-    _ctx.intentionalLiveKitTeardown = false;
-    state = state.copyWith(
-      isConnecting: true,
-      isReconnecting: false,
-      activeConnectionId: event.connectionId,
-      mesh: mesh,
-      channelId: resolvedChannelId,
+    final bool attached = await _ctx.transports.attach(
+      mesh,
+      attempt: attempt,
       guildId: resolvedGuildId,
     );
-    await _ctx.teardown.acquireVoiceAudioSession();
-    if (attempt != _ctx.connectGeneration || !identical(state.mesh, mesh)) {
+    if (!attached) {
       return;
     }
     mesh.syncRoster(
@@ -130,31 +90,7 @@ class MeshLink {
       channelId: resolvedChannelId,
       connectionId: event.connectionId,
     );
-    _ctx.livekit.onTransportConnected(
-      attempt: attempt,
-      resolvedChannelId: resolvedChannelId,
-      resolvedGuildId: resolvedGuildId,
-      connectionId: event.connectionId,
-      localParticipant: mesh.local,
-    );
-    if (_ctx.startWithVideoAfterConnect) {
-      _ctx.startWithVideoAfterConnect = false;
-      unawaited(_ctx.livekit.enableCameraAfterConnect(attempt: attempt));
-    }
-  }
-
-  Future<void> closeMesh(VoiceMeshTransport mesh) async {
-    meshConversionTimer?.cancel();
-    meshConversionTimer = null;
-    if (identical(_ctx.managedMesh, mesh)) {
-      _ctx.managedMesh = null;
-    }
-    if (identical(state.mesh, mesh)) {
-      state = state.copyWith(clearRoom: true);
-      await waitForVoiceMediaWidgetsToRelease();
-      await drainVoiceMediaHandoffs(ref);
-    }
-    await mesh.close();
+    _ctx.transports.onConnected(mesh, attempt: attempt);
   }
 
   void syncMeshRoster(Map<String, VoiceState> voiceStates) {
@@ -170,23 +106,16 @@ class MeshLink {
       return;
     }
     if (own.p2p) {
-      meshConversionTimer?.cancel();
-      meshConversionTimer = null;
+      cancelConversion();
       if (change.added > 0 || change.removed > 0) {
-        unawaited(
-          playFluxerSoundEffect(
-            prefs: ref.read(soundPreferencesProvider),
-            sfx: ref.read(fluxerSfxProvider),
-            clip: change.added > 0
-                ? FluxerSfxClip.userJoin
-                : FluxerSfxClip.userLeave,
-          ),
+        _ctx.transports.playSound(
+          change.added > 0 ? FluxerSfxClip.userJoin : FluxerSfxClip.userLeave,
         );
       }
       return;
     }
-    meshConversionTimer ??= Timer(kMeshConversionTimeoutDuration, () {
-      meshConversionTimer = null;
+    _conversionTimer ??= Timer(kMeshConversionTimeoutDuration, () {
+      _conversionTimer = null;
       if (!identical(state.mesh, mesh)) {
         return;
       }
@@ -233,42 +162,5 @@ class MeshLink {
             p2p: false,
           ),
         );
-  }
-
-  Future<void> applyMeshSettingsChange(
-    VoiceMeshTransport mesh,
-    VoiceSettingsState next, {
-    required bool audioChanged,
-    required bool inputVolumeChanged,
-    required bool cameraChanged,
-    required bool screenShareQualityChanged,
-  }) async {
-    final VoiceSettingsApplicator applicator = _ctx.hotSwap
-        .voiceSettingsApplicator();
-    final double inputGain = inputVoiceVolumePercentToGain(next.inputVolume);
-    if (audioChanged) {
-      await mesh.refreshMicrophone(
-        options: applicator.buildAudioCaptureOptions(next),
-        inputGain: inputGain,
-      );
-    } else if (inputVolumeChanged) {
-      await mesh.applyInputGain(inputGain);
-    }
-    if (cameraChanged) {
-      try {
-        await mesh.applyCameraOptions(
-          applicator.buildCameraCaptureOptions(next),
-        );
-      } finally {
-        await _ctx.media.reportLostMeshCamera();
-      }
-    }
-    if (screenShareQualityChanged) {
-      await mesh.applyScreenShareTarget(
-        options: applicator.buildScreenShareCaptureOptions(next),
-        target: (VideoDimensions? source) =>
-            applicator.screenShareTarget(next, source: source),
-      );
-    }
   }
 }

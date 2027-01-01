@@ -72,7 +72,7 @@ double? screenShareContentAspectRatio(VoiceMediaParticipant? participant) {
   if (dimensions != null && dimensions.width > 0 && dimensions.height > 0) {
     return dimensions.width / dimensions.height;
   }
-  final VideoTrack? track = participant.screenShareTrack;
+  final VideoTrack? track = participant.screenShareTrack?.webRtcTrack;
   if (track != null) {
     try {
       final Map<String, dynamic> settings = track.mediaStreamTrack
@@ -134,7 +134,7 @@ VoiceStreamQuality voiceStreamQuality(VoiceMediaParticipant? participant) {
     return kEmptyVoiceStreamQuality;
   }
   final VideoDimensions? dimensions = participant.screenShareDimensions;
-  final VideoTrack? track = participant.screenShareTrack;
+  final VideoTrack? track = participant.screenShareTrack?.webRtcTrack;
   final VoiceStreamStatsSample settings = _voiceStreamSettings(track);
   final VoiceStreamStatsSample stats = voiceStreamMonitoredStats(track);
   return (
@@ -229,7 +229,7 @@ double? screenShareContentAspectRatioMonitored(
     return null;
   }
   final VoiceStreamStatsSample stats = voiceStreamMonitoredStats(
-    participant.screenShareTrack,
+    participant.screenShareTrack?.webRtcTrack,
   );
   if (stats.width > 0 && stats.height > 0) {
     return stats.width / stats.height;

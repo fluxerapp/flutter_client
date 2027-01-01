@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.telecom.CallAudioState
+import android.telephony.TelephonyManager
 import com.hiennv.flutter_callkit_incoming.CallkitConnection
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -25,6 +26,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.AudioDeviceInfoBuilder
+import org.robolectric.shadows.ShadowBuild
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.util.ReflectionHelpers
 import java.util.concurrent.TimeUnit
@@ -67,6 +69,8 @@ class VoiceAudioSessionTest {
     private var calls: List<CallkitConnection> = emptyList()
     private val events = mutableListOf<NativeVoiceSessionState>()
     private val telecomRequests = mutableListOf<Pair<String, VoiceOutputRoute>>()
+    private val hangUps = mutableListOf<String>()
+    private val endedHolds = mutableListOf<String>()
 
     @Before
     fun setUp() {
@@ -87,6 +91,8 @@ class VoiceAudioSessionTest {
             keepalive = keepalive,
             wifiLock = wifiLock,
             telecomRequest = { connection, route, _, _ -> telecomRequests.add(connection.callId to route) },
+            reportHangUp = { hangUps.add(it) },
+            reportHoldOver = { endedHolds.add(it) },
         )
     }
 
@@ -708,5 +714,323 @@ class VoiceAudioSessionTest {
         session.onRecordingChanged(false, AudioDeviceInfo.TYPE_BUILTIN_MIC)
 
         assertEquals(false, events.last().inputMismatch)
+    }
+
+    private fun handOffToTelecom(): CallkitConnection {
+        val connection = CallkitConnection(context, "live", Bundle())
+        connection.setActive()
+        calls = listOf(connection)
+        session.refreshRoute("telecomActive")
+        return connection
+    }
+
+    private fun setMode(mode: Int) {
+        audioManager.mode = mode
+        session.onModeChanged(mode)
+    }
+
+    private fun systemMute(muted: Boolean) {
+        audioManager.isMicrophoneMute = muted
+        context.sendBroadcast(Intent(AudioManager.ACTION_MICROPHONE_MUTE_CHANGED))
+        ShadowLooper.idleMainLooper()
+    }
+
+    private fun telecomCallWithHeadset(
+        settledMs: Long = 9_000,
+        route: Int = CallAudioState.ROUTE_BLUETOOTH,
+    ): CallkitConnection {
+        buds()
+        activate(VoiceOutputRoute.Speaker)
+        return handOffToTelecom().also {
+            setTelecomRoute(it, route)
+            idle(settledMs)
+        }
+    }
+
+    private fun drop(connection: CallkitConnection) {
+        connection.onDisconnect()
+        calls = calls.filter { it !== connection }
+        idle(2_000)
+    }
+
+    @Test
+    fun hangingUpFromAHeadsetIsReportedOnce() {
+        drop(telecomCallWithHeadset())
+        idle(3_000)
+
+        assertEquals(listOf("live"), hangUps)
+        assertTrue(session.diagnostics(), session.diagnostics().contains("verdict=UserHungUp"))
+    }
+
+    @Test
+    fun hangingUpOneOfTwoCallsIsReported() {
+        val connection = telecomCallWithHeadset()
+        calls = listOf(connection, CallkitConnection(context, "other", Bundle()))
+        idle(1_100)
+
+        drop(connection)
+
+        assertEquals(listOf("live"), hangUps)
+    }
+
+    @Test
+    fun aRejectedOrVanishedCallIsNotAHangUp() {
+        val rejected = telecomCallWithHeadset()
+        rejected.onReject()
+        calls = emptyList()
+        idle(2_000)
+        handOffToTelecom()
+        idle(9_000)
+        calls = emptyList()
+        idle(2_000)
+
+        assertTrue(hangUps.isEmpty())
+    }
+
+    @Test
+    fun aSamsungDropWithoutAHeadsetKeepsTheVoiceCallAndTakesTheRouteBack() {
+        ShadowBuild.setManufacturer("samsung")
+        activate(VoiceOutputRoute.Speaker)
+        val connection = handOffToTelecom()
+        idle(9_000)
+
+        drop(connection)
+
+        assertTrue(hangUps.isEmpty())
+        assertTrue(session.diagnostics(), session.diagnostics().contains("verdict=NoHangUpDevice"))
+        assertTrue(session.diagnostics(), session.diagnostics().contains("telecomOwnsRoute=false"))
+        assertEquals(1, audioManager.communicationDevice?.id)
+    }
+
+    @Test
+    fun aSamsungDropWithAWatchThatDoesNotPlayTheCallIsNotAHangUp() {
+        ShadowBuild.setManufacturer("samsung")
+
+        drop(telecomCallWithHeadset(route = CallAudioState.ROUTE_SPEAKER))
+
+        assertTrue(hangUps.isEmpty())
+        assertTrue(session.diagnostics(), session.diagnostics().contains("verdict=NoHangUpDevice"))
+    }
+
+    @Test
+    fun aSystemDropSoonAfterTheHandoffIsNotAHangUp() {
+        drop(telecomCallWithHeadset(settledMs = 2_100))
+
+        assertTrue(hangUps.isEmpty())
+    }
+
+    @Test
+    fun aSystemDropForAnotherCallThatShowsUpLateIsNotAHangUp() {
+        val connection = telecomCallWithHeadset()
+        connection.onDisconnect()
+        calls = emptyList()
+        session.onModeChanged(AudioManager.MODE_NORMAL)
+        idle(200)
+        audioManager.mode = AudioManager.MODE_IN_CALL
+        idle(2_000)
+
+        assertTrue(hangUps.isEmpty())
+    }
+
+    @Test
+    fun aHeldCallThatIsDroppedResumesOnceThePhoneCallIsOver() {
+        val connection = telecomCallWithHeadset()
+        connection.setOnHold()
+        setMode(AudioManager.MODE_IN_CALL)
+        idle(1_100)
+
+        drop(connection)
+        assertTrue(hangUps.isEmpty())
+        assertTrue(endedHolds.isEmpty())
+
+        setMode(AudioManager.MODE_NORMAL)
+        idle(1_100)
+        assertEquals(listOf("live"), endedHolds)
+    }
+
+    @Test
+    fun aSystemMuteIsReportedOnceItIsStableAndCanBeCleared() {
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Speaker)
+        assertEquals(false, events.last().microphoneMuted)
+
+        systemMute(true)
+        idle(500)
+        assertEquals(false, events.last().microphoneMuted)
+        idle(150)
+        assertEquals("microphoneMuted", events.last().type)
+        assertEquals(true, events.last().microphoneMuted)
+
+        session.clearMicrophoneMute()
+        assertFalse(audioManager.isMicrophoneMute)
+        assertEquals(false, events.last().microphoneMuted)
+    }
+
+    @Test
+    fun aMuteThatFlickersDuringTheHandoffIsIgnored() {
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Speaker)
+        handOffToTelecom()
+
+        systemMute(true)
+        idle(1_000)
+        systemMute(false)
+        idle(3_000)
+
+        assertTrue(events.none { it.microphoneMuted == true })
+    }
+
+    @Test
+    fun aMuteThatKeepsComingBackIsClearedOnceMoreAndThenShown() {
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Speaker)
+        systemMute(true)
+        idle(700)
+        session.clearMicrophoneMute()
+        events.clear()
+
+        systemMute(true)
+        idle(700)
+        assertFalse(audioManager.isMicrophoneMute)
+        assertTrue(events.none { it.microphoneMuted == true })
+        systemMute(true)
+        idle(700)
+        assertEquals(true, events.last().microphoneMuted)
+
+        session.clearMicrophoneMute()
+        assertFalse(audioManager.isMicrophoneMute)
+        assertEquals(false, events.last().microphoneMuted)
+    }
+
+    @Test
+    fun aPhoneCallThatLiftsTheMuteDoesNotUnmute() {
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Speaker)
+        idle(2_000)
+        systemMute(true)
+        idle(700)
+        assertEquals(true, events.last().microphoneMuted)
+
+        setMode(AudioManager.MODE_IN_CALL)
+        systemMute(false)
+        idle(5_000)
+        assertEquals(true, events.last().microphoneMuted)
+        assertEquals(true, events.last().externalCall)
+
+        setMode(AudioManager.MODE_NORMAL)
+        idle(5_000)
+        assertEquals(false, events.last().microphoneMuted)
+    }
+
+    @Test
+    fun aSystemMuteThroughTelecomIsFoundWithoutABroadcast() {
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Speaker)
+        handOffToTelecom()
+        idle(2_000)
+
+        audioManager.isMicrophoneMute = true
+        idle(1_800)
+
+        assertEquals(true, events.last().microphoneMuted)
+        audioManager.isMicrophoneMute = false
+    }
+
+    @Test
+    fun takingAndReleasingTheMicrophoneIsNotASystemMute() {
+        session.hasListeners = true
+        audioManager.isMicrophoneMute = true
+        activate(VoiceOutputRoute.Speaker)
+        session.release("call")
+        session.clearMicrophoneMute()
+
+        assertTrue(audioManager.isMicrophoneMute)
+        assertTrue(events.none { it.microphoneMuted == true })
+        audioManager.isMicrophoneMute = false
+    }
+
+    @Test
+    fun aPhoneCallWithoutTelecomIsReportedOnceItIsStableAndUntilItEnds() {
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Speaker)
+
+        setMode(AudioManager.MODE_RINGTONE)
+        setMode(AudioManager.MODE_IN_CALL)
+        idle(400)
+        assertTrue(events.none { it.externalCall == true })
+        idle(200)
+        assertEquals(true, events.last().externalCall)
+        setMode(AudioManager.MODE_NORMAL)
+        assertEquals(false, events.last().externalCall)
+    }
+
+    @Test
+    fun aPhoneCallThatEndsWithoutAnEventIsNoticed() {
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Speaker)
+        setMode(AudioManager.MODE_IN_CALL)
+        idle(600)
+        assertEquals(true, events.last().externalCall)
+
+        audioManager.mode = AudioManager.MODE_NORMAL
+        idle(1_100)
+
+        assertEquals(false, events.last().externalCall)
+    }
+
+    @Test
+    fun ourOwnTelecomCallInPhoneModeIsNotAPhoneCall() {
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Speaker)
+        handOffToTelecom()
+
+        setMode(AudioManager.MODE_IN_CALL)
+        idle(5_000)
+
+        assertTrue(events.none { it.externalCall == true })
+    }
+
+    @Test
+    fun aHoldWithoutAPhoneCallIsNotAPhoneCall() {
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Speaker)
+        handOffToTelecom().setOnHold()
+
+        idle(5_000)
+
+        assertTrue(events.none { it.externalCall == true })
+    }
+
+    @Test
+    fun aHoldForAPhoneCallCountsUntilWeResume() {
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Speaker)
+        val connection = handOffToTelecom()
+        connection.setOnHold()
+        setMode(AudioManager.MODE_IN_CALL)
+        idle(600)
+        assertEquals(true, events.last().externalCall)
+
+        connection.setActive()
+        idle(1_100)
+        assertEquals(false, events.last().externalCall)
+    }
+
+    @Test
+    @Config(sdk = [Build.VERSION_CODES.R])
+    fun aPhoneCallIsFoundAfterFocusLossOnOlderVersions() {
+        val telephony = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+        shadowOf(telephony).setCallState(TelephonyManager.CALL_STATE_OFFHOOK)
+        session.hasListeners = true
+        activate(VoiceOutputRoute.Speaker)
+
+        audioManager.mode = AudioManager.MODE_IN_CALL
+        session.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        idle(1_700)
+        assertEquals(true, events.last().externalCall)
+
+        audioManager.mode = AudioManager.MODE_NORMAL
+        idle(1_100)
+        assertEquals(false, events.last().externalCall)
     }
 }

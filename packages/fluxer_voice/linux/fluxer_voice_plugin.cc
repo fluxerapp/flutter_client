@@ -2,6 +2,7 @@
 
 #include "fluxer_noise_filter.h"
 #include "noise_filter.g.h"
+#include "portal_sources.h"
 #include "webrtc_instance.h"
 #include "webrtc_noise_filter.h"
 
@@ -42,4 +43,5 @@ void fluxer_voice_plugin_register_with_registrar(FlPluginRegistrar* registrar) {
   fluxer_voice_voice_noise_filter_host_api_set_method_handlers(
       fl_plugin_registrar_get_messenger(registrar), nullptr, &host_api_vtable,
       nullptr, nullptr);
+  offer_windows_in_screen_share_portal();
 }

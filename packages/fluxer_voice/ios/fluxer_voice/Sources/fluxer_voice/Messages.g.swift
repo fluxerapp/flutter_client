@@ -209,6 +209,15 @@ enum NativeTelecomCallStatus: Int, CaseIterable {
 
 enum NativePipVideoSourceKind: Int, CaseIterable {
   case webRtcTrack = 0
+  case engineVideo = 1
+}
+
+enum NativePipActionKind: Int, CaseIterable {
+  case mute = 0
+  case unmute = 1
+  case deafen = 2
+  case undeafen = 3
+  case disconnect = 4
 }
 
 /// Generated class from Pigeon that represents data sent in messages.
@@ -272,6 +281,8 @@ struct NativeVoiceSessionState: Hashable, CustomStringConvertible {
   var telecom: Bool
   var micSilenced: Bool
   var inputMismatch: Bool? = nil
+  var microphoneMuted: Bool? = nil
+  var externalCall: Bool? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -285,6 +296,8 @@ struct NativeVoiceSessionState: Hashable, CustomStringConvertible {
     let telecom = pigeonVar_list[6] as! Bool
     let micSilenced = pigeonVar_list[7] as! Bool
     let inputMismatch: Bool? = nilOrValue(pigeonVar_list[8])
+    let microphoneMuted: Bool? = nilOrValue(pigeonVar_list[9])
+    let externalCall: Bool? = nilOrValue(pigeonVar_list[10])
 
     return NativeVoiceSessionState(
       type: type,
@@ -295,7 +308,9 @@ struct NativeVoiceSessionState: Hashable, CustomStringConvertible {
       activeDeviceId: activeDeviceId,
       telecom: telecom,
       micSilenced: micSilenced,
-      inputMismatch: inputMismatch
+      inputMismatch: inputMismatch,
+      microphoneMuted: microphoneMuted,
+      externalCall: externalCall
     )
   }
   func toList() -> [Any?] {
@@ -309,13 +324,15 @@ struct NativeVoiceSessionState: Hashable, CustomStringConvertible {
       telecom,
       micSilenced,
       inputMismatch,
+      microphoneMuted,
+      externalCall,
     ]
   }
   static func == (lhs: NativeVoiceSessionState, rhs: NativeVoiceSessionState) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.type, rhs.type) && MessagesPigeonInternal.deepEquals(lhs.active, rhs.active) && MessagesPigeonInternal.deepEquals(lhs.route, rhs.route) && MessagesPigeonInternal.deepEquals(lhs.routes, rhs.routes) && MessagesPigeonInternal.deepEquals(lhs.devices, rhs.devices) && MessagesPigeonInternal.deepEquals(lhs.activeDeviceId, rhs.activeDeviceId) && MessagesPigeonInternal.deepEquals(lhs.telecom, rhs.telecom) && MessagesPigeonInternal.deepEquals(lhs.micSilenced, rhs.micSilenced) && MessagesPigeonInternal.deepEquals(lhs.inputMismatch, rhs.inputMismatch)
+    return MessagesPigeonInternal.deepEquals(lhs.type, rhs.type) && MessagesPigeonInternal.deepEquals(lhs.active, rhs.active) && MessagesPigeonInternal.deepEquals(lhs.route, rhs.route) && MessagesPigeonInternal.deepEquals(lhs.routes, rhs.routes) && MessagesPigeonInternal.deepEquals(lhs.devices, rhs.devices) && MessagesPigeonInternal.deepEquals(lhs.activeDeviceId, rhs.activeDeviceId) && MessagesPigeonInternal.deepEquals(lhs.telecom, rhs.telecom) && MessagesPigeonInternal.deepEquals(lhs.micSilenced, rhs.micSilenced) && MessagesPigeonInternal.deepEquals(lhs.inputMismatch, rhs.inputMismatch) && MessagesPigeonInternal.deepEquals(lhs.microphoneMuted, rhs.microphoneMuted) && MessagesPigeonInternal.deepEquals(lhs.externalCall, rhs.externalCall)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -329,10 +346,12 @@ struct NativeVoiceSessionState: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: telecom, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: micSilenced, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: inputMismatch, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: microphoneMuted, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: externalCall, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativeVoiceSessionState(type: \(String(describing: type)), active: \(String(describing: active)), route: \(String(describing: route)), routes: \(String(describing: routes)), devices: \(String(describing: devices)), activeDeviceId: \(String(describing: activeDeviceId)), telecom: \(String(describing: telecom)), micSilenced: \(String(describing: micSilenced)), inputMismatch: \(String(describing: inputMismatch)))"
+    return "NativeVoiceSessionState(type: \(String(describing: type)), active: \(String(describing: active)), route: \(String(describing: route)), routes: \(String(describing: routes)), devices: \(String(describing: devices)), activeDeviceId: \(String(describing: activeDeviceId)), telecom: \(String(describing: telecom)), micSilenced: \(String(describing: micSilenced)), inputMismatch: \(String(describing: inputMismatch)), microphoneMuted: \(String(describing: microphoneMuted)), externalCall: \(String(describing: externalCall)))"
   }
 }
 
@@ -467,12 +486,53 @@ struct NativePipRect: Hashable, CustomStringConvertible {
 }
 
 /// Generated class from Pigeon that represents data sent in messages.
+struct NativePipAction: Hashable, CustomStringConvertible {
+  var kind: NativePipActionKind
+  var label: String
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> NativePipAction? {
+    let kind = pigeonVar_list[0] as! NativePipActionKind
+    let label = pigeonVar_list[1] as! String
+
+    return NativePipAction(
+      kind: kind,
+      label: label
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      kind,
+      label,
+    ]
+  }
+  static func == (lhs: NativePipAction, rhs: NativePipAction) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return MessagesPigeonInternal.deepEquals(lhs.kind, rhs.kind) && MessagesPigeonInternal.deepEquals(lhs.label, rhs.label)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("NativePipAction")
+    MessagesPigeonInternal.deepHash(value: kind, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: label, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "NativePipAction(kind: \(String(describing: kind)), label: \(String(describing: label)))"
+  }
+}
+
+/// Generated class from Pigeon that represents data sent in messages.
 struct NativePipConfig: Hashable, CustomStringConvertible {
   var source: NativePipVideoSource
   var aspectWidth: Int64
   var aspectHeight: Int64
   var sourceRect: NativePipRect? = nil
   var mirror: Bool
+  var actions: [NativePipAction]? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -482,13 +542,15 @@ struct NativePipConfig: Hashable, CustomStringConvertible {
     let aspectHeight = pigeonVar_list[2] as! Int64
     let sourceRect: NativePipRect? = nilOrValue(pigeonVar_list[3])
     let mirror = pigeonVar_list[4] as! Bool
+    let actions: [NativePipAction]? = nilOrValue(pigeonVar_list[5])
 
     return NativePipConfig(
       source: source,
       aspectWidth: aspectWidth,
       aspectHeight: aspectHeight,
       sourceRect: sourceRect,
-      mirror: mirror
+      mirror: mirror,
+      actions: actions
     )
   }
   func toList() -> [Any?] {
@@ -498,13 +560,14 @@ struct NativePipConfig: Hashable, CustomStringConvertible {
       aspectHeight,
       sourceRect,
       mirror,
+      actions,
     ]
   }
   static func == (lhs: NativePipConfig, rhs: NativePipConfig) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.source, rhs.source) && MessagesPigeonInternal.deepEquals(lhs.aspectWidth, rhs.aspectWidth) && MessagesPigeonInternal.deepEquals(lhs.aspectHeight, rhs.aspectHeight) && MessagesPigeonInternal.deepEquals(lhs.sourceRect, rhs.sourceRect) && MessagesPigeonInternal.deepEquals(lhs.mirror, rhs.mirror)
+    return MessagesPigeonInternal.deepEquals(lhs.source, rhs.source) && MessagesPigeonInternal.deepEquals(lhs.aspectWidth, rhs.aspectWidth) && MessagesPigeonInternal.deepEquals(lhs.aspectHeight, rhs.aspectHeight) && MessagesPigeonInternal.deepEquals(lhs.sourceRect, rhs.sourceRect) && MessagesPigeonInternal.deepEquals(lhs.mirror, rhs.mirror) && MessagesPigeonInternal.deepEquals(lhs.actions, rhs.actions)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -514,10 +577,11 @@ struct NativePipConfig: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: aspectHeight, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: sourceRect, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: mirror, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: actions, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativePipConfig(source: \(String(describing: source)), aspectWidth: \(String(describing: aspectWidth)), aspectHeight: \(String(describing: aspectHeight)), sourceRect: \(String(describing: sourceRect)), mirror: \(String(describing: mirror)))"
+    return "NativePipConfig(source: \(String(describing: source)), aspectWidth: \(String(describing: aspectWidth)), aspectHeight: \(String(describing: aspectHeight)), sourceRect: \(String(describing: sourceRect)), mirror: \(String(describing: mirror)), actions: \(String(describing: actions)))"
   }
 }
 
@@ -527,6 +591,7 @@ struct NativePipEvent: Hashable, CustomStringConvertible {
   var restoreRequested: Bool
   var width: Double? = nil
   var height: Double? = nil
+  var action: NativePipActionKind? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -535,12 +600,14 @@ struct NativePipEvent: Hashable, CustomStringConvertible {
     let restoreRequested = pigeonVar_list[1] as! Bool
     let width: Double? = nilOrValue(pigeonVar_list[2])
     let height: Double? = nilOrValue(pigeonVar_list[3])
+    let action: NativePipActionKind? = nilOrValue(pigeonVar_list[4])
 
     return NativePipEvent(
       active: active,
       restoreRequested: restoreRequested,
       width: width,
-      height: height
+      height: height,
+      action: action
     )
   }
   func toList() -> [Any?] {
@@ -549,13 +616,14 @@ struct NativePipEvent: Hashable, CustomStringConvertible {
       restoreRequested,
       width,
       height,
+      action,
     ]
   }
   static func == (lhs: NativePipEvent, rhs: NativePipEvent) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return MessagesPigeonInternal.deepEquals(lhs.active, rhs.active) && MessagesPigeonInternal.deepEquals(lhs.restoreRequested, rhs.restoreRequested) && MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height)
+    return MessagesPigeonInternal.deepEquals(lhs.active, rhs.active) && MessagesPigeonInternal.deepEquals(lhs.restoreRequested, rhs.restoreRequested) && MessagesPigeonInternal.deepEquals(lhs.width, rhs.width) && MessagesPigeonInternal.deepEquals(lhs.height, rhs.height) && MessagesPigeonInternal.deepEquals(lhs.action, rhs.action)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -564,10 +632,11 @@ struct NativePipEvent: Hashable, CustomStringConvertible {
     MessagesPigeonInternal.deepHash(value: restoreRequested, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: width, hasher: &hasher)
     MessagesPigeonInternal.deepHash(value: height, hasher: &hasher)
+    MessagesPigeonInternal.deepHash(value: action, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativePipEvent(active: \(String(describing: active)), restoreRequested: \(String(describing: restoreRequested)), width: \(String(describing: width)), height: \(String(describing: height)))"
+    return "NativePipEvent(active: \(String(describing: active)), restoreRequested: \(String(describing: restoreRequested)), width: \(String(describing: width)), height: \(String(describing: height)), action: \(String(describing: action)))"
   }
 }
 
@@ -599,18 +668,26 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
       }
       return nil
     case 133:
-      return NativeVoiceDevice.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return NativePipActionKind(rawValue: enumResultAsInt)
+      }
+      return nil
     case 134:
-      return NativeVoiceSessionState.fromList(self.readValue() as! [Any?])
+      return NativeVoiceDevice.fromList(self.readValue() as! [Any?])
     case 135:
-      return NativeVoiceActiveRoute.fromList(self.readValue() as! [Any?])
+      return NativeVoiceSessionState.fromList(self.readValue() as! [Any?])
     case 136:
-      return NativePipVideoSource.fromList(self.readValue() as! [Any?])
+      return NativeVoiceActiveRoute.fromList(self.readValue() as! [Any?])
     case 137:
-      return NativePipRect.fromList(self.readValue() as! [Any?])
+      return NativePipVideoSource.fromList(self.readValue() as! [Any?])
     case 138:
-      return NativePipConfig.fromList(self.readValue() as! [Any?])
+      return NativePipRect.fromList(self.readValue() as! [Any?])
     case 139:
+      return NativePipAction.fromList(self.readValue() as! [Any?])
+    case 140:
+      return NativePipConfig.fromList(self.readValue() as! [Any?])
+    case 141:
       return NativePipEvent.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -632,26 +709,32 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? NativePipVideoSourceKind {
       super.writeByte(132)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeVoiceDevice {
+    } else if let value = value as? NativePipActionKind {
       super.writeByte(133)
-      super.writeValue(value.toList())
-    } else if let value = value as? NativeVoiceSessionState {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? NativeVoiceDevice {
       super.writeByte(134)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeVoiceActiveRoute {
+    } else if let value = value as? NativeVoiceSessionState {
       super.writeByte(135)
       super.writeValue(value.toList())
-    } else if let value = value as? NativePipVideoSource {
+    } else if let value = value as? NativeVoiceActiveRoute {
       super.writeByte(136)
       super.writeValue(value.toList())
-    } else if let value = value as? NativePipRect {
+    } else if let value = value as? NativePipVideoSource {
       super.writeByte(137)
       super.writeValue(value.toList())
-    } else if let value = value as? NativePipConfig {
+    } else if let value = value as? NativePipRect {
       super.writeByte(138)
       super.writeValue(value.toList())
-    } else if let value = value as? NativePipEvent {
+    } else if let value = value as? NativePipAction {
       super.writeByte(139)
+      super.writeValue(value.toList())
+    } else if let value = value as? NativePipConfig {
+      super.writeByte(140)
+      super.writeValue(value.toList())
+    } else if let value = value as? NativePipEvent {
+      super.writeByte(141)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -680,6 +763,8 @@ var messagesPigeonMethodCodec = FlutterStandardMethodCodec(readerWriter: Message
 protocol VoiceAudioSessionHostApi {
   func acquire(owner: String, completion: @escaping (Result<Void, Error>) -> Void)
   func release(owner: String, completion: @escaping (Result<Void, Error>) -> Void)
+  func setMicrophoneSession(session: Int64?, completion: @escaping (Result<Void, Error>) -> Void)
+  func clearMicrophoneMute(completion: @escaping (Result<Void, Error>) -> Void)
   func setPreferredRoute(route: NativeVoiceRoute, explicit: Bool, deviceId: Int64?, completion: @escaping (Result<Void, Error>) -> Void)
   func refreshRoute(completion: @escaping (Result<Void, Error>) -> Void)
   func state(completion: @escaping (Result<NativeVoiceSessionState, Error>) -> Void)
@@ -728,6 +813,38 @@ class VoiceAudioSessionHostApiSetup {
       }
     } else {
       releaseChannel.setMessageHandler(nil)
+    }
+    let setMicrophoneSessionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fluxer_voice.VoiceAudioSessionHostApi.setMicrophoneSession\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setMicrophoneSessionChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let sessionArg: Int64? = nilOrValue(args[0])
+        api.setMicrophoneSession(session: sessionArg) { result in
+          switch result {
+          case .success:
+            reply(wrapResult(nil))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      setMicrophoneSessionChannel.setMessageHandler(nil)
+    }
+    let clearMicrophoneMuteChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fluxer_voice.VoiceAudioSessionHostApi.clearMicrophoneMute\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      clearMicrophoneMuteChannel.setMessageHandler { _, reply in
+        api.clearMicrophoneMute { result in
+          switch result {
+          case .success:
+            reply(wrapResult(nil))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      clearMicrophoneMuteChannel.setMessageHandler(nil)
     }
     let setPreferredRouteChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fluxer_voice.VoiceAudioSessionHostApi.setPreferredRoute\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {

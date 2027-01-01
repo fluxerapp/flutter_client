@@ -1,4 +1,5 @@
 import Flutter
+import ImageIO
 import UIKit
 import XCTest
 
@@ -386,6 +387,26 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(PushNotificationPayload.resolveChannelId(from: userInfo), "chan-3")
   }
 
+  func testResolveChannelIdFromUrlWithoutMessageId() {
+    XCTAssertEqual(
+      PushNotificationPayload.resolveChannelId(from: ["url": "/channels/@me/dm-42"]),
+      "dm-42"
+    )
+    XCTAssertEqual(
+      PushNotificationPayload.resolveChannelId(
+        from: ["url": "https://fluxer.example/channels/guild-9/chan-3"]
+      ),
+      "chan-3"
+    )
+  }
+
+  func testResolveChannelIdIgnoresUrlsWithoutAChannel() {
+    XCTAssertNil(PushNotificationPayload.resolveChannelId(from: ["url": "/channels/@me"]))
+    XCTAssertNil(
+      PushNotificationPayload.resolveChannelId(from: ["url": "/channels/guild-9/members"])
+    )
+  }
+
   func testCustomEmojiImageUrlIsStaticWebpWithoutAnimatedParam() {
     let url = NotificationEmojiDecoder.customEmojiImageUrl(id: "99")
     XCTAssertEqual(url?.absoluteString, "https://fluxerusercontent.com/emojis/99.webp?size=96")
@@ -422,6 +443,12 @@ class RunnerTests: XCTestCase {
       result.imageUrls.first?.absoluteString,
       "https://fluxerusercontent.com/emojis/1.webp?size=96"
     )
+  }
+
+  func testDecodeKeepsCustomEmojiNamesNextToUnicodeShortcodes() {
+    let result = NotificationEmojiDecoder.decode(body: ":wave: <:wave:123> :wave:")
+    XCTAssertEqual(result.body, "👋 :wave: 👋")
+    XCTAssertEqual(result.imageUrls.count, 1)
   }
 
   func testDecodeResolvesUnicodeShortcodeWhenEmojiRegistryIsAvailable() {
@@ -568,6 +595,20 @@ class RunnerTests: XCTestCase {
         "body": "",
       ])
     )
+  }
+
+  func testImageOnlyEmbedIsAMessageWithAttachmentText() {
+    let imageOnly: [AnyHashable: Any] = ["message_id": "m", "body": "", "has_media": "true"]
+    XCTAssertFalse(PushNotificationPayload.isCallAlert(from: imageOnly))
+    XCTAssertEqual(
+      PushNotificationPayload.localizedPreviewBody(from: imageOnly),
+      NativeStrings.text("PUSH_PREVIEW_ATTACHMENT", "Attachment")
+    )
+    let withText: [AnyHashable: Any] = ["message_id": "m", "body": "hello", "has_media": "true"]
+    XCTAssertNil(PushNotificationPayload.localizedPreviewBody(from: withText))
+    let callMessage: [AnyHashable: Any] = ["message_id": "m", "body": "", "has_media": "false"]
+    XCTAssertTrue(PushNotificationPayload.isCallAlert(from: callMessage))
+    XCTAssertNil(PushNotificationPayload.localizedPreviewBody(from: callMessage))
   }
 
   func testCallRingPayloadCannotReplyAndHasNoMessageSound() {
@@ -757,5 +798,97 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(query.first(where: { $0.name == "animated" })?.value, "false")
     XCTAssertEqual(query.first(where: { $0.name == "size" })?.value, "64")
     XCTAssertEqual(query.first(where: { $0.name == "foo" })?.value, "bar")
+  }
+
+  func testMessageImageRequestsASmallPngAndKeepsTheSignature() {
+    let userInfo: [AnyHashable: Any] = [
+      "image_url":
+        "https://media.example/attachments/1/2/photo.webp?ex=6a&is=6b&hm=abc&width=4000&format=webp"
+    ]
+    XCTAssertEqual(
+      NotificationPayloadMedia.resolveImageUrl(from: userInfo)?.absoluteString,
+      "https://media.example/attachments/1/2/photo.webp?ex=6a&is=6b&hm=abc&width=720&format=png&animated=false"
+    )
+  }
+
+  func testProxiedEmbedImageRequestsASmallPng() {
+    let userInfo: [AnyHashable: Any] = [
+      "data": ["image_url": "https://chat.example/media/external/sig/v2/aHR0cHM6"]
+    ]
+    XCTAssertEqual(
+      NotificationPayloadMedia.resolveImageUrl(from: userInfo)?.absoluteString,
+      "https://chat.example/media/external/sig/v2/aHR0cHM6?width=720&format=png&animated=false"
+    )
+  }
+
+  func testGifAndUnproxiedImagesKeepTheirUrl() {
+    for url in [
+      "https://media.example/attachments/1/2/cat.gif?ex=6a",
+      "https://elsewhere.example/photo.webp?token=1",
+      "https://elsewhere.example/attachments/blog/2026/photo.webp",
+    ] {
+      XCTAssertEqual(
+        NotificationPayloadMedia.resolveImageUrl(from: ["image_url": url])?.absoluteString,
+        url
+      )
+    }
+  }
+
+  func testOnlySmallHeicImagesAreConverted() throws {
+    let small = try makeHeicFile(side: 64)
+    let large = try makeHeicFile(side: 1100)
+    let converted = NotificationImageAttachment.makeImageAttachment(
+      fileURL: small,
+      identifier: "small"
+    )
+    let skipped = NotificationImageAttachment.makeImageAttachment(
+      fileURL: large,
+      identifier: "large"
+    )
+    defer {
+      for file in converted.filesToRemove + skipped.filesToRemove {
+        try? FileManager.default.removeItem(at: file)
+      }
+    }
+    XCTAssertNotNil(converted.attachment)
+    XCTAssertNil(skipped.attachment)
+    XCTAssertEqual(skipped.filesToRemove, [large])
+  }
+
+  func testImageDownloadStopsAtTheSizeLimit() throws {
+    let limit = Int(NotificationImageAttachment.maxDownloadBytes)
+    for (size, isAccepted) in [(1_024, true), (limit + 1, false)] {
+      let source = FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString + ".png")
+      try Data(count: size).write(to: source)
+      defer { try? FileManager.default.removeItem(at: source) }
+      let finished = expectation(description: "\(size)")
+      NotificationImageAttachment.downloadImage(from: source) { file in
+        XCTAssertEqual(file != nil, isAccepted)
+        if let file {
+          try? FileManager.default.removeItem(at: file)
+        }
+        finished.fulfill()
+      }
+      wait(for: [finished], timeout: 5)
+    }
+  }
+
+  private func makeHeicFile(side: Int) throws -> URL {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let size = CGSize(width: side, height: side)
+    let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+      UIColor.red.setFill()
+      context.fill(CGRect(origin: .zero, size: size))
+    }
+    let file = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString + ".heic")
+    let destination = try XCTUnwrap(
+      CGImageDestinationCreateWithURL(file as CFURL, "public.heic" as CFString, 1, nil)
+    )
+    CGImageDestinationAddImage(destination, try XCTUnwrap(image.cgImage), nil)
+    XCTAssertTrue(CGImageDestinationFinalize(destination))
+    return file
   }
 }

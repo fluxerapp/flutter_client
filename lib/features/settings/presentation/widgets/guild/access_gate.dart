@@ -6,6 +6,7 @@ import 'package:fluxer_app/features/guilds/providers/guild_providers.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_sync_provider.dart';
 import 'package:fluxer_app/features/settings/domain/guild/settings_tab.dart';
 import 'package:fluxer_app/features/settings/providers/guild/settings_tab_providers.dart';
+import 'package:fluxer_app/features/soundboard/providers/guild_active_provider.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
@@ -56,6 +57,7 @@ class _GuildSettingsAccessGateState
       permissions: permissions,
       guild: guild,
       isTouchPrimary: isTouchPrimaryInput(ref),
+      hasSoundboard: ref.watch(guildHasSoundboardProvider(widget.guildId)),
     );
     if (!isVisible) {
       return Center(

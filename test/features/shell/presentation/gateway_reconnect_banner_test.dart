@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/core/providers/gateway/connection_provider.dart';
 import 'package:fluxer_app/core/providers/gateway/reconnect_provider.dart';
+import 'package:fluxer_app/core/providers/instance/active_instance_provider.dart';
+import 'package:fluxer_app/core/router/fluxer_router.dart';
 import 'package:fluxer_app/features/shell/presentation/gateway_reconnect_banner.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -131,5 +133,25 @@ void main() {
     await tester.pump(kReconnectBannerSuccessHold);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('names the instance once it stays unreachable', (tester) async {
+    final ProviderContainer container = await pumpBanner(tester);
+    container.read(gatewayReconnectBannerProvider.notifier).showReconnecting();
+    container.read(serverReachableProvider.notifier).setReachable(value: false);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 450));
+
+    final String message = testL10n.gatewayUnreachableToast(
+      container.read(activeInstanceDisplayDomainProvider),
+    );
+    expect(find.text(message), findsOneWidget);
+    expect(find.bySemanticsLabel(message), findsOneWidget);
+
+    container
+        .read(gatewayDeviceOfflineProvider.notifier)
+        .setOffline(value: true);
+    await tester.pump();
+    expect(find.text(testL10n.gatewayOfflineToast), findsOneWidget);
   });
 }

@@ -94,4 +94,39 @@ void main() {
       async.flushMicrotasks();
     });
   });
+
+  test('a first load without saved data gets longer before giving up', () {
+    fakeAsync((FakeAsync async) {
+      final FluxerDatabase db = FluxerDatabase.forTesting(
+        NativeDatabase.memory(),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          fluxerDatabaseProvider.overrideWithValue(db),
+          gatewayConnectivityCheckProvider.overrideWithValue(() async => true),
+        ],
+      );
+      container.read(appUiForegroundProvider.notifier).setResumed(true);
+      container.read(currentUserIdProvider.notifier).set('user-1');
+      container.read(startupGatewayFallbackProvider.notifier).arm();
+      async
+        ..flushMicrotasks()
+        ..elapse(kStartupGatewayFallbackDelay * 2);
+      expect(
+        container.read(startupGatewayFallbackProvider),
+        StartupGatewayFallback.none,
+      );
+
+      async.elapse(kStartupUncachedFallbackDelay);
+      expect(
+        container.read(startupGatewayFallbackProvider),
+        StartupGatewayFallback.unreachable,
+      );
+
+      container.dispose();
+      async.flushMicrotasks();
+      unawaited(db.close());
+      async.flushMicrotasks();
+    });
+  });
 }

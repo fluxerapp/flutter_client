@@ -1526,6 +1526,7 @@ const KeybindCombo$json = {
       '10': 'gamepadButton',
       '17': true
     },
+    {'1': 'chord', '3': 14, '4': 3, '5': 9, '10': 'chord'},
   ],
   '8': [
     {'1': '_code'},
@@ -1544,9 +1545,9 @@ final $typed_data.Uint8List keybindComboDescriptor = $convert.base64Decode(
     'RtZXRhEhsKBmdsb2JhbBgIIAEoCEgBUgZnbG9iYWyIAQESHQoHZW5hYmxlZBgJIAEoCEgCUgdl'
     'bmFibGVkiAEBEiMKDW1vZGlmaWVyX29ubHkYCiABKAhSDG1vZGlmaWVyT25seRIdCgpib3RoX3'
     'NpZGVzGAsgASgIUglib3RoU2lkZXMSJgoMbW91c2VfYnV0dG9uGAwgASgNSANSC21vdXNlQnV0'
-    'dG9uiAEBEioKDmdhbWVwYWRfYnV0dG9uGA0gASgNSARSDWdhbWVwYWRCdXR0b26IAQFCBwoFX2'
-    'NvZGVCCQoHX2dsb2JhbEIKCghfZW5hYmxlZEIPCg1fbW91c2VfYnV0dG9uQhEKD19nYW1lcGFk'
-    'X2J1dHRvbg==');
+    'dG9uiAEBEioKDmdhbWVwYWRfYnV0dG9uGA0gASgNSARSDWdhbWVwYWRCdXR0b26IAQESFAoFY2'
+    'hvcmQYDiADKAlSBWNob3JkQgcKBV9jb2RlQgkKB19nbG9iYWxCCgoIX2VuYWJsZWRCDwoNX21v'
+    'dXNlX2J1dHRvbkIRCg9fZ2FtZXBhZF9idXR0b24=');
 
 @$core.Deprecated('Use channelFrecencyEntryDescriptor instead')
 const ChannelFrecencyEntry$json = {

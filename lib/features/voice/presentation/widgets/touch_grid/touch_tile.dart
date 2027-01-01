@@ -16,6 +16,7 @@ class VoiceTouchTile extends ConsumerWidget {
     required this.media,
     required this.surfaceColor,
     this.overlay,
+    this.effect,
     super.key,
   });
 
@@ -24,6 +25,7 @@ class VoiceTouchTile extends ConsumerWidget {
   final Widget media;
   final Color surfaceColor;
   final Widget? overlay;
+  final Widget? effect;
 
   static const double _kRadius = 12;
 
@@ -69,6 +71,7 @@ class VoiceTouchTile extends ConsumerWidget {
                       : () => actions.watch(data.tile, data.slot),
                 ),
               VoiceTouchTileHud(data: data, actions: actions),
+              ?effect,
             ],
           ),
         ),

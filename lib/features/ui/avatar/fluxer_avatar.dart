@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/profile/domain/presence_status_labels.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/profile/providers/user_settings_status_provider.dart';
 import 'package:fluxer_app/features/ui/avatar/fluxer_avatar_status_badge.dart';
+import 'package:fluxer_app/features/ui/media/reload_on_network_restored.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
@@ -349,11 +350,16 @@ class FluxerNetworkAvatarImage extends StatelessWidget {
     final String? url = imageUrl ?? fallbackUrl;
     final Widget image = url == null
         ? finalError()
-        : networkImage(
-            url,
-            onError: () => fallbackUrl != null && url != fallbackUrl
-                ? networkImage(fallbackUrl, onError: finalError)
-                : finalError(),
+        : ReloadOnNetworkRestored(
+            builder: (BuildContext _, VoidCallback onFailed) => networkImage(
+              url,
+              onError: () {
+                onFailed();
+                return fallbackUrl != null && url != fallbackUrl
+                    ? networkImage(fallbackUrl, onError: finalError)
+                    : finalError();
+              },
+            ),
           );
     return ClipRRect(
       borderRadius: borderRadius ?? BorderRadius.circular(size / 2),

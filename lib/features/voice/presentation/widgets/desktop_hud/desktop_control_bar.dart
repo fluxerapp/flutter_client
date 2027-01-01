@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/control_button.dart';
+import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
 import 'package:fluxer_app/features/ui/voice/channel_control_panel_settings.dart';
 import 'package:fluxer_app/features/voice/domain/hud_tone.dart';
 import 'package:fluxer_app/features/voice/domain/menu_device_kind.dart';
@@ -52,7 +54,7 @@ class VoiceDesktopControlBar extends ConsumerWidget {
   static const double _kBorderWidth = 1;
   static const double _kGap = 4;
   static const double _kTouchGap = 10;
-  static const int _kMaxButtons = 6;
+  static const int _kMaxButtons = 7;
   static const int _kStageMaxButtons = 7;
   static const double _kRadius = VoiceHudControlButton.kRadius + _kPadding + 2;
 
@@ -229,6 +231,7 @@ class VoiceDesktopControlBar extends ConsumerWidget {
       settingsTooltip: l10n.voiceControlScreenShareSettings,
       onSettingsPressed: isConnected ? openScreenShareMenu : null,
     );
+    final bool hasSoundboard = ref.watch(soundboardCallProvider) != null;
     final double gapWidth = stage != null && !usesDesktopPointerUi(context)
         ? _kTouchGap
         : _kGap;
@@ -241,6 +244,10 @@ class VoiceDesktopControlBar extends ConsumerWidget {
             gap,
             camera,
             if (canScreenShare) ...<Widget>[gap, screen],
+            if (hasSoundboard) ...<Widget>[
+              gap,
+              const SoundboardControlButton(),
+            ],
             gap,
             VoiceHudControlButton(
               icon: PhosphorIconsBold.dotsThree,

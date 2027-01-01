@@ -2,6 +2,8 @@ package com.fluxer.voice.pip
 
 import android.graphics.Rect
 import android.os.Build
+import com.fluxer.voice.NativePipAction
+import com.fluxer.voice.NativePipActionKind
 import com.fluxer.voice.NativePipConfig
 import com.fluxer.voice.NativePipRect
 import com.fluxer.voice.NativePipVideoSource
@@ -88,5 +90,18 @@ class VoicePipParamsTest {
             Rect(10, 20, 330, 200),
             VoicePipParams.fitToAspect(Rect(10, 20, 330, 200), 16, 9),
         )
+    }
+
+    @Test
+    fun onlyTheFirstActionsThatFitAreKept() {
+        val actions = listOf(
+            NativePipAction(NativePipActionKind.MUTE, "mute"),
+            NativePipAction(NativePipActionKind.DISCONNECT, "leave"),
+            NativePipAction(NativePipActionKind.DEAFEN, "deafen"),
+        )
+        val config = config().copy(actions = actions)
+        assertEquals(actions, VoicePipParams.spec(config, 1f)?.actions)
+        assertEquals(actions.take(2), VoicePipParams.spec(config, 1f, maxActions = 2)?.actions)
+        assertEquals(emptyList<NativePipAction>(), VoicePipParams.spec(config(), 1f)?.actions)
     }
 }

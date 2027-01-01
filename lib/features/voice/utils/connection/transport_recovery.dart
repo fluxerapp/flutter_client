@@ -11,10 +11,17 @@ const List<Duration> kVoiceTransportRecoveryDelays = <Duration>[
   Duration(seconds: 30),
 ];
 
+const Duration kVoiceTransportRecoveryGatewayWait = Duration(minutes: 5);
+
 const Duration kVoiceTransportRecoveryAttemptTimeout = Duration(seconds: 20);
 
-VoiceTransportLossAction voiceTransportLossAction(DisconnectReason? reason) {
+VoiceTransportLossAction voiceTransportLossAction(
+  DisconnectReason? reason, {
+  bool gatewayConnected = true,
+}) {
   return switch (reason) {
+    DisconnectReason.participantRemoved when !gatewayConnected =>
+      VoiceTransportLossAction.recover,
     DisconnectReason.clientInitiated ||
     DisconnectReason.duplicateIdentity ||
     DisconnectReason.participantRemoved ||
@@ -22,6 +29,15 @@ VoiceTransportLossAction voiceTransportLossAction(DisconnectReason? reason) {
     _ => VoiceTransportLossAction.recover,
   };
 }
+
+bool voiceStateBelongsToOtherSession({
+  required String? voiceStateSessionId,
+  required String? gatewaySessionId,
+}) =>
+    voiceStateSessionId != null &&
+    voiceStateSessionId.isNotEmpty &&
+    gatewaySessionId != null &&
+    voiceStateSessionId != gatewaySessionId;
 
 bool shouldDeferVoiceServerUpdateWhileReconnecting({
   required String? sessionChannelId,

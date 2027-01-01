@@ -52,6 +52,8 @@ class NativeVoiceSessionState {
     required this.micSilenced,
     this.activeDeviceId,
     this.inputMismatch,
+    this.microphoneMuted,
+    this.externalCall,
   });
 
   String type;
@@ -63,6 +65,8 @@ class NativeVoiceSessionState {
   bool telecom;
   bool micSilenced;
   bool? inputMismatch;
+  bool? microphoneMuted;
+  bool? externalCall;
 }
 
 enum NativeTelecomCallStatus { active, inactive, missing }
@@ -74,7 +78,7 @@ class NativeVoiceActiveRoute {
   String? name;
 }
 
-enum NativePipVideoSourceKind { webRtcTrack }
+enum NativePipVideoSourceKind { webRtcTrack, engineVideo }
 
 class NativePipVideoSource {
   NativePipVideoSource({required this.kind, this.trackId});
@@ -97,6 +101,15 @@ class NativePipRect {
   double height;
 }
 
+enum NativePipActionKind { mute, unmute, deafen, undeafen, disconnect }
+
+class NativePipAction {
+  NativePipAction({required this.kind, required this.label});
+
+  NativePipActionKind kind;
+  String label;
+}
+
 class NativePipConfig {
   NativePipConfig({
     required this.source,
@@ -104,6 +117,7 @@ class NativePipConfig {
     required this.aspectHeight,
     required this.mirror,
     this.sourceRect,
+    this.actions,
   });
 
   NativePipVideoSource source;
@@ -111,6 +125,7 @@ class NativePipConfig {
   int aspectHeight;
   NativePipRect? sourceRect;
   bool mirror;
+  List<NativePipAction>? actions;
 }
 
 class NativePipEvent {
@@ -119,12 +134,14 @@ class NativePipEvent {
     required this.restoreRequested,
     this.width,
     this.height,
+    this.action,
   });
 
   bool active;
   bool restoreRequested;
   double? width;
   double? height;
+  NativePipActionKind? action;
 }
 
 @HostApi()
@@ -134,6 +151,12 @@ abstract class VoiceAudioSessionHostApi {
 
   @async
   void release(String owner);
+
+  @async
+  void setMicrophoneSession(int? session);
+
+  @async
+  void clearMicrophoneMute();
 
   @async
   void setPreferredRoute(

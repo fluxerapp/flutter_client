@@ -10,6 +10,7 @@ const Set<String> _advancedCategorySectionIds = {
   'advanced-settings-accessibility',
   'advanced-settings-chat',
   'advanced-settings-media',
+  'advanced-settings-media-cache',
   'advanced-settings-voice',
   'advanced-settings-notifications',
   'advanced-settings-desktop',
@@ -82,6 +83,7 @@ Set<String> knownUserSettingsFieldIdsForTab(String tab) {
         'communication',
         'active-now',
         'sensitive-content',
+        'voice-encryption',
         'data-export',
         'data-deletion',
       };
@@ -232,6 +234,8 @@ String? _scrollFieldLabel(FluxerLocalizations l10n, String scrollId) {
       return l10n.privacyDashboardCommunicationSection;
     case 'sensitive-content':
       return l10n.privacyDashboardSensitiveContentSection;
+    case 'voice-encryption':
+      return l10n.privacyVoiceEncryptionTitle;
     case 'data-export':
       return l10n.privacyDashboardDataExportSection;
     case 'data-deletion':
@@ -252,6 +256,8 @@ String? _scrollFieldLabel(FluxerLocalizations l10n, String scrollId) {
       return l10n.advancedSettingsCategoryChat;
     case 'advanced-settings-media':
       return l10n.advancedSettingsCategoryMedia;
+    case 'advanced-settings-media-cache':
+      return l10n.advancedSettingsCategoryMediaCache;
     case 'advanced-settings-voice':
       return l10n.advancedSettingsCategoryVoice;
     case 'advanced-settings-experimental':

@@ -117,11 +117,15 @@ void main() {
         activeDeviceId: 7,
         telecom: false,
         micSilenced: true,
+        microphoneMuted: true,
+        externalCall: true,
       ),
     );
 
     final VoiceAudioSessionEvent event = await next;
     expect(event.devicesChanged, isTrue);
+    expect(event.microphoneMuted, isTrue);
+    expect(event.externalCall, isTrue);
     expect(event.route, VoiceOutputRoute.bluetooth);
     expect(event.routes, contains(VoiceOutputRoute.earpiece));
     expect(event.devices.single.name, 'Buds');

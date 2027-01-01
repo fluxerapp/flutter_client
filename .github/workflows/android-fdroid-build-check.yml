@@ -46,7 +46,7 @@ jobs:
         uses: axi92/flutter-action@72633a794ba0b23276fa4fc465a6cacb758a90c5
         with:
           channel: stable
-          flutter-version: 3.50.2
+          flutter-version: 3.50.4
 
       - name: Restore pub cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -56,10 +56,15 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
+      - name: Install the packages from the F-Droid recipe
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake libclang-dev make perl
+
       - name: Install Rust
         run: |
           curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
-            | sh -s -- -y --profile minimal --default-toolchain 1.98.1
+            | sh -s -- -y --profile minimal --default-toolchain 1.100.1
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
 
       - name: Install fdroidserver

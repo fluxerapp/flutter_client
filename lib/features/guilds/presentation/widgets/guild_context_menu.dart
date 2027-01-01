@@ -38,6 +38,7 @@ Future<GuildAction?> showGuildContextMenu(
     hideMutedChannels: hideMutedChannels,
     developerMode: developerMode,
     isTouchPrimary: environment.isTouchPrimary,
+    hasSoundboard: environment.hasSoundboard,
     canEditCommunityProfile: environment.canEditCommunityProfile,
     isStockCommunity: environment.isStockCommunity,
     guild: guild,

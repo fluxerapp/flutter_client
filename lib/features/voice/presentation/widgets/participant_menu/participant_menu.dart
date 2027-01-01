@@ -18,6 +18,8 @@ import 'package:fluxer_app/features/profile/presentation/menus/items/sheet_heade
 import 'package:fluxer_app/features/profile/utils/menu_capabilities.dart';
 import 'package:fluxer_app/features/profile/utils/user_menu_state.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/mute_item.dart';
+import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/domain/participant_menu_surface.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/camera_preview/modal.dart';
@@ -26,9 +28,11 @@ import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/move_to_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/stage_items.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/stream_items.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/verification_item.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/settings_menus/volume_items.dart';
 import 'package:fluxer_app/features/voice/providers/call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
+import 'package:fluxer_app/features/voice/providers/connection_volume_provider.dart';
 import 'package:fluxer_app/features/voice/providers/local_video_disabled_provider.dart';
 import 'package:fluxer_app/features/voice/providers/participant_volume_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
@@ -224,12 +228,33 @@ List<Widget> buildVoiceParticipantMenuItems(
       voiceVolumeSliderItem(
         label: l10n.voiceParticipantMenuUserVolume,
         value: capabilities.volumePercent,
+        maxValue: capabilities.maxVolumePercent,
         commitOnEnd: true,
         onChanged: (int value) => unawaited(
           ref
               .read(voiceParticipantVolumeProvider.notifier)
               .setVolume(userId, value),
         ),
+      ),
+    if (capabilities.showBalance)
+      voiceBalanceSliderItem(
+        l10n,
+        value: capabilities.balancePercent,
+        onChanged: (int value) => unawaited(
+          ref
+              .read(voiceSettingsProvider.notifier)
+              .setParticipantBalance(userId, value),
+        ),
+      ),
+    if (capabilities.showConnectionVolume && connectionId != null)
+      voiceVolumeSliderItem(
+        label: l10n.voiceParticipantMenuConnectionVolume,
+        value: capabilities.connectionVolumePercent,
+        maxValue: capabilities.maxVolumePercent,
+        commitOnEnd: true,
+        onChanged: (int value) => ref
+            .read(connectionVolumesProvider.notifier)
+            .setVolume(connectionId, value),
       ),
   ];
 
@@ -278,7 +303,10 @@ List<Widget> buildVoiceParticipantMenuItems(
               .setMuted(userId, muted: !capabilities.isLocallyMuted),
         ),
       ),
-      voiceEntranceSoundSubmenuItem(l10n, ref, userId: userId),
+      if (ref.watch(soundboardCallProvider) == null)
+        voiceEntranceSoundSubmenuItem(l10n, ref, userId: userId)
+      else
+        soundboardMuteItem(l10n, ref, userId: userId),
     ],
     if (capabilities.canFocus)
       FluxerMenuItem(
@@ -340,6 +368,20 @@ List<Widget> buildVoiceParticipantMenuItems(
       includeNickname: true,
       includeModerationActions: false,
     );
+  }
+  if (!isSelf) {
+    final Widget? verification = voiceVerificationItem(
+      l10n,
+      ref,
+      hostContext: hostContext,
+      close: close,
+      userId: userId,
+      connectionId: connectionId,
+      displayName: userState.displayName,
+    );
+    if (verification != null) {
+      auxiliary.add(verification);
+    }
   }
   if (!isSelf && !isBot) {
     final Widget? invite = buildInviteToCommunityItem(scope);

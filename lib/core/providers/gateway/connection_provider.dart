@@ -10,6 +10,7 @@ import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/router/app_location_persistence.dart';
 import 'package:fluxer_app/core/router/route_kind.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/features/voice/providers/engine_provider.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -91,7 +92,7 @@ GatewayConnection gatewayConnection(Ref ref) {
     traceSync: FluxerObservability.instance.traceSync,
     properties: buildGatewayIdentifyProperties(clientProperties),
     prepareReady: buildReadyGuildRows,
-  );
+  )..supportsFluxerVoice = ref.read(engineSupportedProvider);
 
   ref.onDispose(connection.dispose);
   return connection;

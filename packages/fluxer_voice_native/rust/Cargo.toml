@@ -1,0 +1,178 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+[workspace]
+
+[package]
+name = "fluxer-voice-native"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[lib]
+name = "fluxer_voice_native"
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[features]
+dav1d = []
+desktop-video = [
+    "dav1d",
+    "dep:fast_image_resize",
+    "dep:openh264",
+    "dep:openh264-sys2",
+    "dep:yuv",
+    "vpx",
+]
+ffmpeg = ["desktop-video"]
+virtual-audio = ["cpal/custom"]
+vpx = []
+
+[dependencies]
+arc-swap = "1.9.3"
+base64 = "0.23.1"
+cpal = { package = "fluxer-voice-cpal", path = "cpal" }
+crossbeam-queue = "0.3.13"
+fast_image_resize = { version = "6.2.0", optional = true }
+fluxer-voice-client-core = { path = "../../../fluxer/fluxer_voice/client-core", features = ["native"] }
+fluxer-voice-dave = { path = "../../../fluxer/fluxer_voice/dave", default-features = false }
+fluxer-voice-protocol = { path = "../../../fluxer/fluxer_voice/protocol", features = ["transport"] }
+futures-util = { version = "0.3.34", default-features = false, features = ["sink", "std"] }
+hex = "0.4.3"
+ogg = "0.9.2"
+openh264 = { version = "0.9.10", optional = true }
+openh264-sys2 = { version = "0.9.10", optional = true }
+opusic-c = { version = "=1.6.1", features = ["dred"] }
+parking_lot = "0.12.5"
+rtrb = "0.3.6"
+rubato = "4.0.0"
+rustls = { version = "0.23.47", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+rustls-platform-verifier = "0.7.1"
+scrypt = { version = "0.12.0", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+symphonia = { version = "0.6.1", default-features = false, features = [
+    "aac",
+    "aiff",
+    "alac",
+    "caf",
+    "flac",
+    "id3v2",
+    "isomp4",
+    "mp3",
+    "ogg",
+    "opt-simd",
+    "pcm",
+    "vorbis",
+    "wav",
+] }
+tokio = { version = "1.54.1", default-features = false, features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["connect", "rustls-tls-native-roots"] }
+url = "2.5.8"
+yuv = { version = "0.8.23", optional = true }
+zeroize = { version = "1.9.1", features = ["serde"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Media_MediaFoundation",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Ole",
+    "Win32_System_Variant",
+] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.191"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6.2"
+objc2-audio-toolbox = { version = "0.3.2", default-features = false, features = [
+    "AUComponent",
+    "AudioComponent",
+    "AudioOutputUnit",
+    "AudioUnitProperties",
+    "objc2-core-audio-types",
+] }
+objc2-core-audio = { version = "0.3.2", features = [
+    "AudioHardware",
+    "HostTime",
+    "objc2",
+    "objc2-core-audio-types",
+    "objc2-foundation",
+] }
+objc2-core-audio-types = "0.3.2"
+objc2-core-foundation = { version = "0.3.2", features = ["CFBase", "CFString"] }
+objc2-foundation = { version = "0.3.2", features = ["NSProcessInfo"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2-foundation = { version = "0.3.2", features = ["NSProcessInfo"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+pipewire = { version = "0.10.1", features = ["v0_3_33"] }
+zbus = "6.9.0"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.62.2", features = [
+    "Wdk_System_SystemServices",
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_Media_KernelStreaming",
+    "Win32_Media_Multimedia",
+    "Win32_Security",
+    "Win32_Storage_EnhancedStorage",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Performance",
+    "Win32_System_Power",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Shell_PropertiesSystem",
+] }
+windows-core = "0.62.2"
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.22.4"
+ndk-context = "0.1.1"
+
+[build-dependencies]
+cc = "1.2.70"
+flate2 = "1.1.10"
+tar = "0.4.46"
+
+[dev-dependencies]
+hmac = "0.13.0"
+sha2 = "0.11.1"
+tokio = { version = "1.54.1", default-features = false, features = ["test-util"] }
+
+[profile.release]
+lto = "thin"
+opt-level = 3
+strip = "symbols"
+panic = "unwind"
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_lifetimes = "warn"
+
+[lints.clippy]
+await_holding_lock = "warn"
+dbg_macro = "deny"
+infallible_destructuring_match = "allow"
+
+[patch.crates-io]
+cpal = { path = "../../../fluxer/fluxer_voice/third-party/cpal" }
+nnnoiseless = { path = "../../../fluxer/fluxer_voice/third-party/nnnoiseless/nnnoiseless" }
+quinn-udp = { path = "../../../fluxer/fluxer_voice/third-party/quinn-udp" }
+sonora = { path = "../../../fluxer/fluxer_voice/third-party/sonora/sonora" }
+sonora-aec3 = { path = "../../../fluxer/fluxer_voice/third-party/sonora/sonora-aec3" }
+sonora-agc2 = { path = "../../../fluxer/fluxer_voice/third-party/sonora/sonora-agc2" }

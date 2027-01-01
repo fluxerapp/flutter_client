@@ -11,6 +11,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.app.OnPictureInPictureModeChangedProvider
 import androidx.core.app.PictureInPictureModeChangedInfo
 import androidx.core.util.Consumer
+import com.fluxer.voice.NativePipActionKind
 import com.fluxer.voice.NativePipConfig
 import com.fluxer.voice.NativePipEvent
 import com.fluxer.voice.PigeonEventSink
@@ -29,10 +30,10 @@ internal class VoicePipController(
     private var config: NativePipConfig? = null
     private var applied: AppliedSpec? = null
     private var sink: PigeonEventSink<NativePipEvent>? = null
+    private val actions = PipActions(context, ::onPressed)
 
     private val modeListener = Consumer<PictureInPictureModeChangedInfo> { info ->
-        val newConfig = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) info.newConfig else null
-        onModeChanged(info.isInPictureInPictureMode, newConfig)
+        onModeChanged(info.isInPictureInPictureMode, info.newConfig)
     }
 
     private val eventStream = object : VoicePipEventsStreamHandler() {
@@ -58,6 +59,8 @@ internal class VoicePipController(
         }
         messenger = null
         sink = null
+        config = null
+        actions.listen(false)
     }
 
     fun attachActivity(next: Activity?) {
@@ -75,7 +78,7 @@ internal class VoicePipController(
     }
 
     fun onUserLeaveHint() {
-        if (Build.VERSION.SDK_INT !in Build.VERSION_CODES.O until Build.VERSION_CODES.S) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             return
         }
         val activity = activity ?: return
@@ -88,33 +91,33 @@ internal class VoicePipController(
     }
 
     override fun isSupported(): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+        return context.packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
     }
 
     override fun arm(config: NativePipConfig) {
         this.config = config
+        actions.listen(!config.actions.isNullOrEmpty())
         applyParams()
     }
 
     override fun disarm() {
         config = null
+        actions.listen(false)
         applyParams()
     }
 
     override fun stop() {
         val activity = activity ?: return
-        if (isInPictureInPicture(activity)) {
+        if (activity.isInPictureInPictureMode) {
             activity.moveTaskToBack(false)
         }
     }
 
     private fun applyParams() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            return
-        }
         val activity = activity ?: return
-        val next = AppliedSpec(VoicePipParams.spec(config, density()))
+        val next = AppliedSpec(
+            VoicePipParams.spec(config, density(), activity.maxNumPictureInPictureActions),
+        )
         if (next == applied) {
             return
         }
@@ -133,11 +136,11 @@ internal class VoicePipController(
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     private fun buildParams(spec: VoicePipSpec): PictureInPictureParams {
         val builder = PictureInPictureParams.Builder()
             .setAspectRatio(Rational(spec.aspectWidth, spec.aspectHeight))
             .setSourceRectHint(spec.sourceRect)
+            .setActions(actions.build(spec.actions))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setAutoEnterEnabled(true)
             builder.setSeamlessResizeEnabled(false)
@@ -149,6 +152,7 @@ internal class VoicePipController(
     private fun disabledParams(): PictureInPictureParams {
         return PictureInPictureParams.Builder()
             .setAutoEnterEnabled(false)
+            .setActions(emptyList())
             .build()
     }
 
@@ -165,8 +169,14 @@ internal class VoicePipController(
         )
     }
 
-    private fun isInPictureInPicture(activity: Activity): Boolean {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && activity.isInPictureInPictureMode
+    private fun onPressed(kind: NativePipActionKind) {
+        sink?.success(
+            NativePipEvent(
+                active = activity?.isInPictureInPictureMode == true,
+                restoreRequested = false,
+                action = kind,
+            ),
+        )
     }
 
     private fun density(): Float = context.resources.displayMetrics.density

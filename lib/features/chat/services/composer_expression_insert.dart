@@ -18,7 +18,6 @@ import 'package:fluxer_app/features/favorites/domain/favorite_target.dart';
 import 'package:fluxer_app/features/favorites/domain/selection.dart';
 import 'package:fluxer_app/features/favorites/utils/link_marker.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_dart/export.dart' as sdk;
 import 'package:fluxer_markdown/fluxer_markdown.dart' show hasVisibleContent;
 
 class ComposerExpressionInsert {
@@ -92,7 +91,7 @@ class ComposerExpressionInsert {
       ref.read(chatViewModelProvider.notifier).updateMessageText('');
     }
     final bool asAttachment =
-        item.sendAs == sdk.FavoriteItemResponseSendAsSendAs.attachment &&
+        item.sendAs == 'attachment' &&
         !item.optimistic &&
         selection.autoSend &&
         (await _currentPermissions()).canShowAttachControls;

@@ -113,6 +113,15 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get gatewayConnectedToast => '연결됨';
 
   @override
+  String get errorNoConnection =>
+      'No connection. Check your internet and try again.';
+
+  @override
+  String gatewayUnreachableToast(String domain) {
+    return 'Can\'t reach $domain. Trying again…';
+  }
+
+  @override
   String get gatewayOfflineToast => '오프라인 상태입니다. 다시 온라인이 되면 Fluxer가 다시 연결됩니다.';
 
   @override
@@ -6052,6 +6061,22 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get voiceE2eeUpdateRequired => '이 암호화된 통화에 참여하려면 이 클라이언트를 업데이트해야 합니다.';
 
   @override
+  String get voiceEngineUnsupportedError =>
+      'This call uses Fluxer\'s new voice system, which isn\'t available in this app yet.';
+
+  @override
+  String get voiceEngineUnavailableError =>
+      'The new voice system is unavailable right now. Try again shortly.';
+
+  @override
+  String get voiceUdpBlockedError =>
+      'Your network blocks the connection voice needs (UDP).';
+
+  @override
+  String get voiceOverLimitError =>
+      'You left the call because your camera or screen share kept using more than its limit.';
+
+  @override
   String get voiceMicPublishFailedStayConnected =>
       '마이크를 시작할 수 없습니다. 통화에는 계속 연결되어 있습니다.';
 
@@ -6388,6 +6413,25 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get voiceParticipantMenuUserVolume => '사용자 볼륨';
+
+  @override
+  String get voiceParticipantMenuUserBalance => 'User balance';
+
+  @override
+  String get voiceBalanceCenter => 'Center';
+
+  @override
+  String voiceBalanceLeft(String percent) {
+    return 'Left $percent';
+  }
+
+  @override
+  String voiceBalanceRight(String percent) {
+    return 'Right $percent';
+  }
+
+  @override
+  String get voiceParticipantMenuConnectionVolume => 'Connection volume';
 
   @override
   String get voiceParticipantMenuStreamVolume => '스트림 볼륨';
@@ -11156,6 +11200,54 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get audioAndVideoOutputDeviceLabel => '출력 장치';
 
   @override
+  String get audioAndVideoStreamOutputLabel => 'Stream output';
+
+  @override
+  String get audioAndVideoStreamOutputDescription =>
+      'Pick another device to hear streams apart from voices.';
+
+  @override
+  String get audioAndVideoStreamOutputSameAsVoice => 'Same as voice';
+
+  @override
+  String get audioAndVideoInputChannelsLabel => 'Input channels';
+
+  @override
+  String get audioAndVideoInputChannelsDescription =>
+      'Only these channels are sent. Other channels, like the loopback of an audio interface, stay out of your mic.';
+
+  @override
+  String get audioAndVideoInputChannelFirst => 'Channel 1';
+
+  @override
+  String get audioAndVideoInputChannelSecond => 'Channel 2';
+
+  @override
+  String get audioAndVideoInputChannelFirstTwo => 'Channels 1 and 2';
+
+  @override
+  String get audioAndVideoWindowsEffectsLabel => 'Use Windows audio effects';
+
+  @override
+  String get audioAndVideoWindowsEffectsDescription =>
+      'Keeps the effects Windows and your microphone software add, like an equalizer, noise removal or boost. Applies to this microphone only.';
+
+  @override
+  String get audioAndVideoStereoMicrophoneLabel => 'Stereo microphone';
+
+  @override
+  String get audioAndVideoStereoMicrophoneDescription =>
+      'Sends both channels of a stereo microphone. Needs all processing off and a channel at 64 kbps or higher.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionStereo =>
+      'Not available with stereo input';
+
+  @override
+  String get audioAndVideoNoiseSuppressionWindowsActive =>
+      'Windows audio effects already reduce noise on this microphone. None is recommended.';
+
+  @override
   String get audioAndVideoDefaultDeviceLabel => '기본';
 
   @override
@@ -11212,6 +11304,13 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
       'Evens out your mic volume so you are not too quiet.';
 
   @override
+  String get audioAndVideoMutedSpeechLabel => 'Warn me if I talk while muted';
+
+  @override
+  String get audioAndVideoMutedSpeechDescription =>
+      'During calls, shows a reminder with an unmute button.';
+
+  @override
   String get audioAndVideoNoiseSuppressionGateLabel => 'Noise gate';
 
   @override
@@ -11229,6 +11328,18 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   @override
   String get audioAndVideoNoiseSuppressionRnnoiseDescription =>
       'Recommended. Removes noise like typing and fans while you talk.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionRnnoiseAlternativeDescription =>
+      'Removes noise like typing and fans while you talk.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionAppleDescription =>
+      'Recommended. Your device removes the noise, and you can pick a mic mode during calls.';
+
+  @override
+  String get audioAndVideoNoiseSuppressionAppleNeedsEcho =>
+      'Apple noise suppression only works with echo cancellation on. Using RNNoise instead.';
 
   @override
   String audioAndVideoNoiseSuppressionFallback(
@@ -12246,6 +12357,90 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get advancedSettingScreenShareCodecVp8 => 'VP8';
+
+  @override
+  String get advancedSettingScreenShareEncoderLabel => 'Encoder path';
+
+  @override
+  String get advancedSettingScreenShareEncoderDescription =>
+      'Encoder preference for screen shares. Takes effect the next time you join voice.';
+
+  @override
+  String get advancedSettingScreenShareEncoderNoHardware =>
+      'No hardware encoder was found on this device, so Prefer hardware works like Automatic.';
+
+  @override
+  String get advancedSettingScreenShareEncoderAutomatic => 'Automatic';
+
+  @override
+  String get advancedSettingScreenShareEncoderHardware => 'Prefer hardware';
+
+  @override
+  String get advancedSettingScreenShareEncoderSoftware => 'Prefer software';
+
+  @override
+  String get advancedSettingsCategoryMediaCache => 'Media cache';
+
+  @override
+  String get advancedSettingsMediaCacheSectionDescription =>
+      'Images, GIFs, stickers, avatars and video previews are saved so they load faster. These settings only apply to this device.';
+
+  @override
+  String get advancedSettingMediaCacheLimitLabel => 'Cache limit';
+
+  @override
+  String get advancedSettingMediaCacheLimitDescription =>
+      'The most space saved media can use. The least recently used files are removed first.';
+
+  @override
+  String get advancedSettingMediaCacheLimitAutomatic => 'Automatic';
+
+  @override
+  String get advancedSettingMediaCacheKeepLabel => 'Keep unused media for';
+
+  @override
+  String get advancedSettingMediaCacheKeepDescription =>
+      'Saved media you haven\'t seen for this long is removed when the app starts.';
+
+  @override
+  String advancedSettingMediaCacheKeepDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get advancedSettingMediaCacheClearLabel => 'Clear media cache';
+
+  @override
+  String get advancedSettingMediaCacheClearDescription =>
+      'Removes saved media from this device. It downloads again when you need it.';
+
+  @override
+  String advancedSettingMediaCacheUsage(String size) {
+    return 'Using $size on this device.';
+  }
+
+  @override
+  String get advancedSettingMediaCacheClearAction => 'Clear';
+
+  @override
+  String get advancedSettingMediaCacheClearConfirmTitle => 'Clear media cache?';
+
+  @override
+  String get advancedSettingMediaCacheClearConfirmDescription =>
+      'Images, GIFs, stickers, avatars and video previews will be removed from this device and download again when you need them. Your messages and downloaded files aren\'t affected.';
+
+  @override
+  String get advancedSettingMediaCacheClearedToast => 'Media cache cleared';
+
+  @override
+  String get advancedSettingMediaCacheClearFailedToast =>
+      'Couldn\'t clear the media cache. Try again.';
 
   @override
   String get advancedSettingPauseScreenSharePreviewLabel =>
@@ -14514,6 +14709,15 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   String get auditLogActionStickerDelete => '스티커 삭제됨';
 
   @override
+  String get auditLogActionSoundboardSoundCreate => 'Sound added';
+
+  @override
+  String get auditLogActionSoundboardSoundUpdate => 'Sound updated';
+
+  @override
+  String get auditLogActionSoundboardSoundDelete => 'Sound deleted';
+
+  @override
   String get auditLogActionMessageDelete => '메시지 삭제됨';
 
   @override
@@ -14761,6 +14965,21 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   @override
   String auditLogSummaryStickerDelete(String actor, String target) {
     return '$actor님이 스티커 $target을(를) 삭제했습니다.';
+  }
+
+  @override
+  String auditLogSummarySoundboardSoundCreate(String actor, String target) {
+    return '$actor added the sound $target.';
+  }
+
+  @override
+  String auditLogSummarySoundboardSoundUpdate(String actor, String target) {
+    return '$actor updated the sound $target.';
+  }
+
+  @override
+  String auditLogSummarySoundboardSoundDelete(String actor, String target) {
+    return '$actor deleted the sound $target.';
   }
 
   @override
@@ -17054,6 +17273,100 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get voiceP2pUnavailableError => '지금은 P2P 통화를 사용할 수 없습니다.';
+
+  @override
+  String get voiceDirectUnavailableError =>
+      'Calls that connect people directly are turned off right now, so you left this channel. You can join again once they are back on.';
+
+  @override
+  String get voiceDirectConnectedStatus => 'Direct';
+
+  @override
+  String get voiceDirectRelayStatus => 'Direct through relay';
+
+  @override
+  String get voiceDirectHostedStatus => 'On the voice server';
+
+  @override
+  String get voiceDirectNoticeUnsupported =>
+      'This app can\'t connect directly yet.';
+
+  @override
+  String get voiceDirectNoticePeerUnsupported =>
+      'The other person\'s app can\'t connect directly.';
+
+  @override
+  String get voiceDirectNoticeDisabled =>
+      'Direct calls are turned off right now.';
+
+  @override
+  String get voiceDirectNoticeThirdMember => 'Someone else is joining.';
+
+  @override
+  String get voiceDirectNoticeFailed =>
+      'A direct connection couldn\'t be made. The app will try again.';
+
+  @override
+  String get voiceDirectNoticeLost =>
+      'The direct connection dropped. The app will try again.';
+
+  @override
+  String get voiceDirectNoticeMoving =>
+      'The call is moving to another voice server.';
+
+  @override
+  String get voiceDirectNoticeConsent => 'Direct connection is off.';
+
+  @override
+  String get voiceDirectNoticeGrant =>
+      'A moderator setting keeps this call on the voice server.';
+
+  @override
+  String get voiceDirectScreenHosted =>
+      'Screen shares in this call go through the voice server.';
+
+  @override
+  String get voiceDirectMeshConsentOff =>
+      'You won\'t hear anyone in this channel until you turn direct connection back on or leave.';
+
+  @override
+  String voiceDirectUnreachable(String name) {
+    return 'Can\'t reach $name directly.';
+  }
+
+  @override
+  String get voiceDirectConnectionLabel => 'Direct connection';
+
+  @override
+  String get voiceDirectConnectionDescription =>
+      'The other person can see your IP address in a direct call unless you hide it.';
+
+  @override
+  String get voiceDirectRelayOnlyLabel => 'Hide my IP address in direct calls';
+
+  @override
+  String get voiceDirectRelayOnlyDescription =>
+      'Direct calls go through a relay server. This can add a little delay.';
+
+  @override
+  String get voiceDirectMeshOffTitle => 'You can\'t hear anyone right now';
+
+  @override
+  String get voiceDirectMeshOffDescription =>
+      'This channel connects people directly. With direct connections off, you stay in the channel but nobody can hear or see you, and you can\'t hear or see them, until you turn direct connections back on or leave.';
+
+  @override
+  String get voiceDirectMeshOffStay => 'Stay';
+
+  @override
+  String get voiceDirectMeshOffRestore => 'Turn direct connections back on';
+
+  @override
+  String get voiceDirectMeshOffLeave => 'Leave channel';
+
+  @override
+  String get voiceP2pNativeRequiredError =>
+      'This channel connects people directly, which this app can\'t do yet.';
 
   @override
   String get voiceP2pConsentRequiredError => '이 통화는 P2P 통화이므로 참여하려면 동의가 필요합니다.';
@@ -19460,6 +19773,26 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
 
   @override
   String get voiceMenuInputProfile => 'Input profile';
+
+  @override
+  String get voiceMicrophoneMode => 'Mic mode';
+
+  @override
+  String get voiceMicrophoneModeStandard => 'Standard';
+
+  @override
+  String get voiceMicrophoneModeVoiceIsolation => 'Voice Isolation';
+
+  @override
+  String get voiceMicrophoneModeWideSpectrum => 'Wide Spectrum';
+
+  @override
+  String get voiceMicrophoneBlocked =>
+      'Your phone is blocking your microphone. Check your phone\'s microphone access, or close other apps that use it.';
+
+  @override
+  String get voiceMutedSpeech =>
+      'You\'re talking, but your microphone is muted.';
 
   @override
   String get voiceMenuInputLevel => 'Input level';
@@ -23519,4 +23852,825 @@ class FluxerLocalizationsKo extends FluxerLocalizations {
   @override
   String get inboxMentionsHidden =>
       'This account\'s own mention filters hide some mentions here.';
+
+  @override
+  String get soundboardTitle => 'Soundboard';
+
+  @override
+  String get soundboardDefaultSounds => 'Default sounds';
+
+  @override
+  String get soundboardPreview => 'Preview';
+
+  @override
+  String soundboardPreviewSound(String name) {
+    return 'Preview: $name';
+  }
+
+  @override
+  String get soundboardPlayHint => 'Play for everyone in the call';
+
+  @override
+  String get soundboardHoldHint =>
+      'Tap to play for everyone. Hold to hear it just for you.';
+
+  @override
+  String get soundboardNoPermission =>
+      'You don\'t have permission to use the soundboard here.';
+
+  @override
+  String get soundboardVoiceBlocked =>
+      'You can\'t play sounds while you\'re deafened or muted by a moderator.';
+
+  @override
+  String get soundboardEmpty => 'There are no sounds here yet.';
+
+  @override
+  String get soundboardSearch => 'Search sounds';
+
+  @override
+  String get soundboardNoResults => 'No sounds match your search.';
+
+  @override
+  String get soundboardSendFailed => 'Couldn\'t play that sound.';
+
+  @override
+  String soundboardCallBusy(int seconds) {
+    return 'Too many sounds in this call, try again in ${seconds}s';
+  }
+
+  @override
+  String get soundboardUnavailable => 'This sound can\'t be played here.';
+
+  @override
+  String get soundboardMuteUser => 'Mute soundboard';
+
+  @override
+  String get soundboardVolume => 'Soundboard volume';
+
+  @override
+  String get soundboardSlots => 'Soundboard sounds';
+
+  @override
+  String get soundboardUpload => 'Upload sound';
+
+  @override
+  String get soundboardUploadRequirements =>
+      'Sounds can be up to 5.2 seconds long. Longer files can be trimmed before upload, and every sound is saved as a small Ogg file.';
+
+  @override
+  String get soundboardNoSlotsTitle => 'No sound slots available';
+
+  @override
+  String get soundboardNoSlotsDescription =>
+      'You can\'t add more sounds. Delete a sound to make room.';
+
+  @override
+  String get soundboardLoadFailed =>
+      'Couldn\'t load the sounds. Try again later.';
+
+  @override
+  String get soundboardGuildEmpty => 'This community has no sounds yet.';
+
+  @override
+  String soundboardAddedBy(String username) {
+    return 'Added by $username';
+  }
+
+  @override
+  String get soundboardOverSlots =>
+      'Not available with the current number of slots';
+
+  @override
+  String soundboardEditSoundLabel(String name) {
+    return 'Edit: $name';
+  }
+
+  @override
+  String soundboardDeleteSoundLabel(String name) {
+    return 'Delete: $name';
+  }
+
+  @override
+  String get soundboardDeleteTitle => 'Delete sound';
+
+  @override
+  String soundboardDeleteDescription(String name) {
+    return 'Delete $name? It will stop playing for everyone and anyone using it as an entrance sound loses it.';
+  }
+
+  @override
+  String soundboardDeleteFailed(String detail) {
+    return 'Couldn\'t delete the sound. $detail';
+  }
+
+  @override
+  String get soundboardAddTitle => 'Add sound';
+
+  @override
+  String get soundboardEditTitle => 'Edit sound';
+
+  @override
+  String get soundboardNameLabel => 'Name';
+
+  @override
+  String get soundboardEmojiLabel => 'Emoji';
+
+  @override
+  String get soundboardPickEmoji => 'Pick an emoji';
+
+  @override
+  String get soundboardRemoveEmoji => 'Remove';
+
+  @override
+  String get soundboardVolumeLabel => 'Volume';
+
+  @override
+  String get soundboardUploadAction => 'Upload';
+
+  @override
+  String soundboardSaveFailed(String detail) {
+    return 'Couldn\'t save the sound. $detail';
+  }
+
+  @override
+  String get soundboardTrimTitle => 'Trim sound';
+
+  @override
+  String get soundboardTrimHelp =>
+      'Drag the handles to choose up to 5.2 seconds of audio. The selected region is what gets uploaded.';
+
+  @override
+  String get soundboardTrimUse => 'Use selection';
+
+  @override
+  String get soundboardTrimPlay => 'Play selection';
+
+  @override
+  String soundboardTrimSelection(String length, String limit) {
+    return 'Selection: $length (max $limit)';
+  }
+
+  @override
+  String soundboardTrimRange(String start, String end) {
+    return '$start → $end';
+  }
+
+  @override
+  String soundboardTrimSeconds(String seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String soundboardTrimTooLarge(String limit) {
+    return 'Trimmed clip is over the $limit size limit. Try a shorter selection.';
+  }
+
+  @override
+  String get soundboardTrimDecodeFailed => 'Could not decode this audio file.';
+
+  @override
+  String get soundboardTrimStart => 'Selection start';
+
+  @override
+  String get soundboardTrimEnd => 'Selection end';
+
+  @override
+  String get permissionUseSoundboard => 'Use soundboard';
+
+  @override
+  String get permissionUseSoundboardDescription =>
+      'Play sounds from the soundboard in voice channels.';
+
+  @override
+  String get permissionUseSoundboardChannelDescription =>
+      'Play sounds from the soundboard in this voice channel.';
+
+  @override
+  String get permissionUseExternalSounds => 'Use external sounds';
+
+  @override
+  String get permissionUseExternalSoundsDescription =>
+      'Play soundboard sounds from other communities in voice channels.';
+
+  @override
+  String get permissionUseExternalSoundsChannelDescription =>
+      'Play soundboard sounds from other communities in this voice channel.';
+
+  @override
+  String get premiumPagePerkSoundboard =>
+      'Use soundboard sounds from your communities in any voice channel or call';
+
+  @override
+  String get joinSoundPlayOthers => 'Play other people\'s entrance sounds';
+
+  @override
+  String get joinSoundPlayOthersDescription =>
+      'When this is off, you hear only the regular join sound.';
+
+  @override
+  String get joinSoundLabel => 'Sound';
+
+  @override
+  String get joinSoundNone => 'None';
+
+  @override
+  String get joinSoundMissing => 'Sound not available';
+
+  @override
+  String get joinSoundDefault => 'Default sound';
+
+  @override
+  String get joinSoundEarlier => 'Your earlier entrance sound';
+
+  @override
+  String get joinSoundAllHint =>
+      'Plays when you join a voice channel in a community that has no entrance sound of its own.';
+
+  @override
+  String get joinSoundGuildHint =>
+      'Plays when you join a voice channel in this community.';
+
+  @override
+  String get joinSoundInheritedHint =>
+      'This community uses your entrance sound for all communities.';
+
+  @override
+  String get joinSoundEarlierTitle => 'Your earlier entrance sounds';
+
+  @override
+  String get joinSoundEarlierHint =>
+      'Only you can use these, and only as your entrance sound.';
+
+  @override
+  String get joinSoundUse => 'Use';
+
+  @override
+  String joinSoundUseLabel(String name) {
+    return 'Use: $name';
+  }
+
+  @override
+  String joinSoundDeleteDescription(String name) {
+    return 'Delete $name? This can\'t be undone, and earlier entrance sounds can\'t be added again.';
+  }
+
+  @override
+  String get joinSoundSaved => 'Entrance sound saved';
+
+  @override
+  String get joinSoundSaveFailed => 'Couldn\'t save your entrance sound.';
+
+  @override
+  String get joinSoundDeleted => 'Sound deleted';
+
+  @override
+  String get joinSoundDeleteFailed => 'Couldn\'t delete that sound.';
+
+  @override
+  String joinSoundPremiumTitle(String premiumProductName) {
+    return 'Entrance sounds with $premiumProductName';
+  }
+
+  @override
+  String get joinSoundPremiumDescription =>
+      'Pick a soundboard sound that plays for everyone when you join a voice channel.';
+
+  @override
+  String get joinSoundDisabled =>
+      'Entrance sounds are not enabled on this instance.';
+
+  @override
+  String voiceStreamViewersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count watching',
+      one: '1 watching',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceStreamSpectators => 'Spectators';
+
+  @override
+  String voiceStreamSpectatorsHeader(int count) {
+    return 'Spectators - $count';
+  }
+
+  @override
+  String voiceStreamSpectatorOpenProfile(String displayName) {
+    return 'View profile for $displayName';
+  }
+
+  @override
+  String get voiceStreamSpectatorOnPhone => 'On a phone';
+
+  @override
+  String get voiceDetailsTabs => 'Voice connection details';
+
+  @override
+  String get voiceDetailsConnection => 'Connection';
+
+  @override
+  String get voiceDetailsPrivacy => 'Privacy';
+
+  @override
+  String get voiceDetailsOpen => 'Connection stats';
+
+  @override
+  String get voicePrivacyEncrypted => 'End-to-end encrypted';
+
+  @override
+  String get voicePrivacySettingUp => 'Setting up encryption';
+
+  @override
+  String get voicePrivacyAlone => 'No one else is here yet';
+
+  @override
+  String get voicePrivacyAloneHint =>
+      'You\'re the only one here. A privacy code shows up once someone else joins.';
+
+  @override
+  String get voicePrivacyCode => 'Privacy code';
+
+  @override
+  String get voicePrivacyCodeHint => 'Everyone in the call sees the same code.';
+
+  @override
+  String get voicePrivacyCodeWaiting =>
+      'Your privacy code shows up here once encryption is set up.';
+
+  @override
+  String get voicePrivacyCopyCode => 'Copy code';
+
+  @override
+  String get voicePrivacyStreams => 'Streams';
+
+  @override
+  String get voicePrivacyStreamSecuring => 'Securing stream';
+
+  @override
+  String get voicePrivacyStreamNotWatched => 'Watch to see the code';
+
+  @override
+  String get voicePrivacyStreamNoViewers => 'No viewers yet';
+
+  @override
+  String get voicePrivacyPreviewsNote =>
+      'Preview images aren\'t end-to-end encrypted.';
+
+  @override
+  String get voicePrivacyPeople => 'People';
+
+  @override
+  String get voicePrivacyCallMember => 'Call member';
+
+  @override
+  String get voiceVerifyAction => 'Verify';
+
+  @override
+  String get voiceVerified => 'Verified';
+
+  @override
+  String get voiceVerifyEncryption => 'Verify encryption';
+
+  @override
+  String voiceVerifyCompare(String name) {
+    return 'Compare these numbers with $name.';
+  }
+
+  @override
+  String get voiceVerifyMark => 'Mark as verified';
+
+  @override
+  String get voiceVerifyRotationNote =>
+      'The code changes every call unless you both use a saved identity.';
+
+  @override
+  String get voiceVerifyOnlyThisCall => 'Verified for this call only.';
+
+  @override
+  String get voiceVerifyFailed =>
+      'Couldn\'t save this verification. Try again.';
+
+  @override
+  String get privacyVoiceEncryptionTitle => 'Voice encryption';
+
+  @override
+  String get privacySavedIdentityLabel => 'Use a saved identity on this device';
+
+  @override
+  String privacySavedIdentityDescription(String productName) {
+    return 'Keeps your verification codes the same between calls. This device\'s public key is stored with $productName.';
+  }
+
+  @override
+  String get voiceStatsPacketLoss => 'Packet loss';
+
+  @override
+  String voiceStatsPercent(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get voiceStatsPingGraph => 'Latency graph';
+
+  @override
+  String get voiceVideoPaused => 'Video paused to keep the call smooth';
+
+  @override
+  String get voiceVideoUndecodable =>
+      'Can\'t play this video on your device. Switching to a format that works.';
+
+  @override
+  String get voiceVideoFrozen => 'Video is frozen';
+
+  @override
+  String get voiceVideoOpening => 'Opening stream';
+
+  @override
+  String get voiceShareEndedTitle => 'Screen share ended';
+
+  @override
+  String get voiceShareEndedDescription =>
+      'The screen share source stopped sending video, so your screen share was stopped.';
+
+  @override
+  String get voiceShareEndedEncodeFailed =>
+      'Your screen share stopped because your computer couldn\'t encode it. Try sharing again.';
+
+  @override
+  String get voiceShareEndedCallFull =>
+      'Your screen share stopped because this call can\'t take more video right now. Try again in a few minutes.';
+
+  @override
+  String get voiceShareEndedNotSecured =>
+      'Your screen share stopped because it couldn\'t be encrypted. Try sharing again.';
+
+  @override
+  String get voiceShareEndedLocked =>
+      'Your screen share stopped because your phone was locked.';
+
+  @override
+  String get voiceShareAppHidden =>
+      'The app you\'re sharing isn\'t on screen, so others may not see it.';
+
+  @override
+  String get voiceShareEndedFailed =>
+      'Your screen share stopped and couldn\'t restart. Try sharing again.';
+
+  @override
+  String get voiceCameraEncodeFailed =>
+      'Your camera turned off because your computer couldn\'t encode its video. Try turning it on again.';
+
+  @override
+  String get voiceShareEndedEncodeFailedPhone =>
+      'Your screen share stopped because your device couldn\'t encode it. Try sharing again.';
+
+  @override
+  String get voiceCameraEncodeFailedPhone =>
+      'Your camera turned off because your device couldn\'t encode its video. Try turning it on again.';
+
+  @override
+  String get voiceWatchNotSecured =>
+      'Couldn\'t secure this stream. Try watching again.';
+
+  @override
+  String get voiceWatchFailed =>
+      'Couldn\'t keep this stream playing. Try watching again.';
+
+  @override
+  String voiceShareFramerateLowered(int framerate) {
+    return 'Lowered to $framerate FPS to keep up';
+  }
+
+  @override
+  String get voiceQualityEntitlement =>
+      'Your stream quality changed to match your plan.';
+
+  @override
+  String get voiceQualityChannel =>
+      'Quality is limited by this channel\'s settings.';
+
+  @override
+  String get voiceQualityCommunity =>
+      'Quality is limited by this community\'s settings.';
+
+  @override
+  String voiceQualityStaff(String productName) {
+    return 'Quality for this call is limited by $productName staff.';
+  }
+
+  @override
+  String voiceQualityNodeBusy(String productName) {
+    return '$productName\'s voice service is busy, so quality is lowered for now.';
+  }
+
+  @override
+  String get voiceQualityOverLimit =>
+      'Your video went over its quality limit and has been paused.';
+
+  @override
+  String get voiceQualityRestored => 'Quality is back to normal.';
+
+  @override
+  String voiceSoftwareEncoderPhone(String codec) {
+    return 'Your device can\'t use its video hardware for this screen share ($codec). Quality may be lower and the battery may drain faster.';
+  }
+
+  @override
+  String voiceSoftwareEncoder(String codec) {
+    return 'Screen share is using software encoding ($codec). Quality may be reduced and CPU usage increased. Your GPU may not support hardware encoding for this codec.';
+  }
+
+  @override
+  String get voiceShareWindowMinimized =>
+      'The window you\'re sharing is minimized. Restore it so others can see it.';
+
+  @override
+  String get screenShareCursor => 'Show cursor';
+
+  @override
+  String get screenShareCursorDescription =>
+      'Automatic shows the cursor when you share a screen and hides it when you share a window. Pick Never if a game\'s own cursor disappears while you share it.';
+
+  @override
+  String get screenShareCursorAutomatic => 'Automatic';
+
+  @override
+  String get screenShareCursorAlways => 'Always';
+
+  @override
+  String get screenShareCursorNever => 'Never';
+
+  @override
+  String get voicePanelConnecting => 'Connecting...';
+
+  @override
+  String get voicePanelSecuring => 'Securing...';
+
+  @override
+  String get voicePanelReconnecting => 'Reconnecting...';
+
+  @override
+  String get voicePanelConnected => 'Voice connected';
+
+  @override
+  String get voicePanelPoorConnection => 'Poor connection';
+
+  @override
+  String get voicePanelFailedTimeout => 'Timed out';
+
+  @override
+  String get voicePanelFailedNoReply => 'No reply';
+
+  @override
+  String get voicePanelFailedRefused => 'Couldn\'t join';
+
+  @override
+  String get voicePanelFailedNoRoute => 'No route';
+
+  @override
+  String get voicePanelFailedUnavailable => 'Voice unavailable';
+
+  @override
+  String get voicePanelFailedLost => 'Disconnected';
+
+  @override
+  String get voicePanelFailedEngine => 'Voice error';
+
+  @override
+  String get voicePanelReasonTimeout =>
+      'The voice server took too long to answer.';
+
+  @override
+  String get voicePanelReasonNoReply =>
+      'Fluxer didn\'t reply to the join in time.';
+
+  @override
+  String get voicePanelReasonRefused =>
+      'The voice server turned down the join.';
+
+  @override
+  String get voicePanelReasonNoRoute => 'Your network seems to block UDP.';
+
+  @override
+  String get voicePanelReasonUnavailable =>
+      'No voice server can take the call.';
+
+  @override
+  String get voicePanelReasonLost => 'The connection kept dropping.';
+
+  @override
+  String get voicePanelReasonEngine => 'The voice engine hit an error.';
+
+  @override
+  String get voicePanelReasonTransport =>
+      'Fluxer couldn\'t reach the voice server.';
+
+  @override
+  String get voicePanelPriorityOn => 'Priority speaker on';
+
+  @override
+  String get voicePanelStreaming => 'Streaming';
+
+  @override
+  String get voicePanelYourScreen => 'Your screen';
+
+  @override
+  String get voicePanelWindow => 'A window';
+
+  @override
+  String voicePanelSourceAndCamera(String sourceName) {
+    return '$sourceName and camera';
+  }
+
+  @override
+  String get voicePanelMuteStreamAudio => 'Mute stream audio';
+
+  @override
+  String get voicePanelUnmuteStreamAudio => 'Unmute stream audio';
+
+  @override
+  String get voicePanelTurnOnCamera => 'Turn on camera';
+
+  @override
+  String get voicePanelTurnOffCamera => 'Turn off camera';
+
+  @override
+  String get voiceSpeakingWithPriority => 'Speaking with priority';
+
+  @override
+  String get voiceDetailsExcellent => 'Excellent connection';
+
+  @override
+  String get voiceDetailsGood => 'Good connection';
+
+  @override
+  String get voiceDetailsUnstable => 'Unstable connection';
+
+  @override
+  String get voiceDetailsConnectingHint => 'Reaching the voice server.';
+
+  @override
+  String get voiceDetailsSecuringHint =>
+      'Exchanging end-to-end encryption keys with everyone in the call.';
+
+  @override
+  String get voiceDetailsReconnectingHint =>
+      'The connection dropped for a moment. Fluxer is getting you back in.';
+
+  @override
+  String get voiceDetailsMeasuringHint =>
+      'Audio is connected. Measuring the connection quality.';
+
+  @override
+  String voiceDetailsSmoothHint(String ping) {
+    return 'Audio is flowing smoothly at $ping.';
+  }
+
+  @override
+  String voiceDetailsLossHint(String loss) {
+    return '$loss of incoming audio is getting lost, so people may sound choppy.';
+  }
+
+  @override
+  String voiceDetailsLatencyHint(String ping) {
+    return 'Audio takes $ping to make the round trip, so replies may feel delayed.';
+  }
+
+  @override
+  String get voiceDetailsAdviceTimeout =>
+      'The server may be busy. Wait a moment, then try again.';
+
+  @override
+  String get voiceDetailsAdviceCheckConnection =>
+      'Check your internet connection, then try again.';
+
+  @override
+  String get voiceDetailsAdviceRefused =>
+      'The channel may be full, or it may need a newer version of Fluxer.';
+
+  @override
+  String get voiceDetailsAdviceNoRoute =>
+      'Voice calls need UDP. Try another network, or ask whoever runs this one to allow UDP.';
+
+  @override
+  String get voiceDetailsAdviceUnavailable =>
+      'This usually clears up within a minute.';
+
+  @override
+  String get voiceDetailsAdviceLost =>
+      'Check your internet connection, then join again.';
+
+  @override
+  String get voiceDetailsAdviceEngine =>
+      'Try again. If it keeps happening, copy the voice diagnostics for a bug report.';
+
+  @override
+  String get voiceDetailsAverage => 'Average';
+
+  @override
+  String get voiceDetailsAudio => 'Audio';
+
+  @override
+  String get voiceDetailsProcessingRaw => 'Direct input, raw';
+
+  @override
+  String get voiceDetailsProcessingFocused => 'Focused voice';
+
+  @override
+  String get voiceDetailsProcessingEnhanced =>
+      'Custom, enhanced noise suppression';
+
+  @override
+  String get voiceDetailsProcessingStandard =>
+      'Custom, standard noise suppression';
+
+  @override
+  String get voiceDetailsProcessingNone => 'Custom, no noise suppression';
+
+  @override
+  String get voiceDetailsPushToTalk => 'Push to talk';
+
+  @override
+  String voiceDetailsPushToTalkHint(String key) {
+    return 'Hold $key to talk';
+  }
+
+  @override
+  String get voiceDetailsPushToTalkNoKey =>
+      'Hold your push to talk key to talk';
+
+  @override
+  String get voiceDetailsVoiceActivity => 'Voice activity';
+
+  @override
+  String get voiceDetailsVoiceActivityHint => 'Sends when you speak';
+
+  @override
+  String get voiceDetailsSelfMuted => 'Your microphone is muted';
+
+  @override
+  String get voiceDetailsSelfDeafened => 'You are deafened and muted';
+
+  @override
+  String get voiceDetailsModeratorMuted =>
+      'Others cannot hear you until a moderator unmutes you';
+
+  @override
+  String get voiceDetailsModeratorDeafened =>
+      'You cannot hear or speak until a moderator lets you';
+
+  @override
+  String get voiceDetailsPriority => 'Priority speaker';
+
+  @override
+  String get voiceDetailsPriorityActive => 'On, other people sound quieter';
+
+  @override
+  String get voiceDetailsPriorityAvailable =>
+      'Hold your priority speaker key to talk over others';
+
+  @override
+  String get voiceDetailsStreams => 'Your streams';
+
+  @override
+  String voiceDetailsStreamingSource(String sourceName) {
+    return 'Streaming $sourceName';
+  }
+
+  @override
+  String get voiceDetailsStreamingScreen => 'Streaming your screen';
+
+  @override
+  String get voiceDetailsStreamingWindow => 'Streaming a window';
+
+  @override
+  String get voiceDetailsStreamAudioShared => 'Sharing audio';
+
+  @override
+  String get voiceDetailsStreamAudioMuted => 'Audio muted';
+
+  @override
+  String get voiceDetailsStreamAudioNone => 'No audio';
+
+  @override
+  String get voiceDetailsCamera => 'Camera';
+
+  @override
+  String get voiceDetailsCameraHint => 'Everyone in the call can see you';
+
+  @override
+  String voiceDetailsVerified(int verified, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$verified of $total people verified',
+      one: '$verified of 1 person verified',
+    );
+    return '$_temp0';
+  }
 }

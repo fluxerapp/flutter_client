@@ -32,19 +32,17 @@ class VoicePipControllerTest {
     }
 
     @Test
-    @Config(sdk = [Build.VERSION_CODES.N_MR1])
-    fun androidSevenIsANoOp() {
+    @Config(sdk = [Build.VERSION_CODES.O])
+    fun androidEightOpensWhenLeavingTheApp() {
         enablePipFeature()
         val controller = VoicePipController(RuntimeEnvironment.getApplication())
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         controller.attachActivity(activity)
+        assertTrue(controller.isSupported())
 
-        assertFalse(controller.isSupported())
         controller.arm(config)
         controller.onUserLeaveHint()
-        controller.stop()
-        controller.disarm()
-        assertFalse(activity.isInPictureInPictureMode)
+        assertTrue(activity.isInPictureInPictureMode)
     }
 
     @Test

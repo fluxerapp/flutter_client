@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:fluxer_app/core/api/retry_interceptor.dart';
 import 'package:fluxer_app/core/database/fluxer_database.dart' as db;
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -10,17 +11,20 @@ import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
 import 'package:fluxer_app/core/talker.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/ui/system_permissions/media_permission_blocked_modal.dart';
+import 'package:fluxer_app/features/voice/domain/transport.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/providers/noise_filter_provider.dart';
+import 'package:fluxer_app/features/voice/providers/priority_speaker_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/transmit_provider.dart';
-import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
+import 'package:fluxer_app/features/voice/providers/voice_activity_gate_provider.dart';
 import 'package:fluxer_app/features/voice/services/session/context.dart';
 import 'package:fluxer_app/features/voice/services/settings_applicator.dart';
 import 'package:fluxer_app/features/voice/session_errors.dart';
 import 'package:fluxer_app/features/voice/utils/audio/device_selection.dart';
 import 'package:fluxer_app/features/voice/utils/audio/effective_audio_state.dart';
+import 'package:fluxer_app/features/voice/utils/audio/microphone_mute_tone.dart';
 import 'package:fluxer_app/features/voice/utils/audio/processing_profile.dart';
 import 'package:fluxer_app/features/voice/utils/audio/publish_options.dart';
 import 'package:fluxer_app/features/voice/utils/audio/volume_utils.dart';
@@ -83,26 +87,33 @@ class LocalAudio {
     return bitrate;
   }
 
+  bool _microphoneWanted = false;
+
   Future<void> setSessionMicrophoneEnabled({required bool enabled}) async {
+    _microphoneWanted = enabled;
     if (_ctx.connection.shouldDeferWebRtcMediaWork('microphone_publish')) {
       return;
     }
     if (enabled) {
-      await _prepareNoiseFilter();
-      if (!ref.mounted) {
+      await _prepareCapture();
+      if (!ref.mounted || !_microphoneWanted) {
         return;
       }
     }
     final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
     final VoiceSettingsApplicator applicator = _ctx.hotSwap
         .voiceSettingsApplicator();
-    final VoiceMeshTransport? mesh = state.mesh;
-    if (mesh != null) {
+    final VoiceTransport? transport = state.transport;
+    if (transport != null) {
       final int channelBitrate = await currentChannelBitrate();
-      mesh.setMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
-      await mesh.setMicrophoneEnabled(
+      if (enabled != _microphoneWanted) {
+        return;
+      }
+      refreshMicrophoneGate();
+      await transport.setMicrophoneEnabled(
         enabled: enabled,
         options: applicator.buildAudioCaptureOptions(settings),
+        engine: engineCapture(settings),
         inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
         maxBitrate: channelBitrate,
       );
@@ -119,17 +130,39 @@ class LocalAudio {
       channelBitrate: await currentChannelBitrate(),
     );
     if (enabled) {
-      applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+      refreshMicrophoneGate();
     }
   }
 
-  Future<void> _prepareNoiseFilter() =>
-      ref.read(voiceNoiseFilterProvider.notifier).prepareCapture();
+  Future<void> _prepareCapture() async {
+    await silenceSystemMuteTone();
+    if (ref.mounted) {
+      await ref.read(voiceNoiseFilterProvider.notifier).prepareCapture();
+    }
+  }
+
+  void refreshMicrophoneGate() =>
+      applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
 
   void applyMicrophoneGate({required bool open}) {
-    final VoiceMeshTransport? mesh = state.mesh;
-    if (mesh != null) {
-      mesh.setMicrophoneGate(open: open);
+    final VoiceTransport? transport = state.transport;
+    if (transport != null) {
+      final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
+      transport.setMicrophoneGate((
+        open: open,
+        pushToTalk: ref.read(voicePushToTalkActiveProvider),
+        priority:
+            ref.read(voicePrioritySpeakerProvider) &&
+            _ctx.permissions.canPrioritySpeakInChannel(),
+        activityThreshold: voiceActivityGateApplies(settings)
+            ? settings.vadThreshold
+            : null,
+      ));
+      state.engine?.setMutedSpeechDetection(
+        enabled:
+            settings.warnWhenTalkingMuted &&
+            defaultTargetPlatform == TargetPlatform.android,
+      );
       return;
     }
     final LocalTrackPublication? publication = state
@@ -143,15 +176,17 @@ class LocalAudio {
     track.mediaStreamTrack.enabled = open;
   }
 
-  Future<void> refreshMicrophone() async {
+  Future<void> refreshMicrophone({bool reopen = false}) async {
     final VoiceSettingsState settings = ref.read(voiceSettingsProvider);
     final VoiceSettingsApplicator applicator = _ctx.hotSwap
         .voiceSettingsApplicator();
-    final VoiceMeshTransport? mesh = state.mesh;
-    if (mesh != null) {
-      await mesh.refreshMicrophone(
+    final VoiceTransport? transport = state.transport;
+    if (transport != null) {
+      await transport.refreshMicrophone(
         options: applicator.buildAudioCaptureOptions(settings),
+        engine: engineCapture(settings),
         inputGain: inputVoiceVolumePercentToGain(settings.inputVolume),
+        reopen: reopen,
       );
       return;
     }
@@ -176,7 +211,7 @@ class LocalAudio {
       return;
     }
     if (ref.mounted) {
-      applyMicrophoneGate(open: ref.read(voiceMicrophoneGateOpenProvider));
+      refreshMicrophoneGate();
     }
   }
 
@@ -185,10 +220,13 @@ class LocalAudio {
         .voiceSettingsApplicator();
     await applicator.applySpeakerOutput(settings: settings);
     await applyAudioOutputDevice(settings.outputDeviceId);
+    await state.transport?.selectStreamOutput(settings.streamOutputDeviceId);
   }
 
-  Future<void> applyAudioOutputDevice(String outputDeviceId) =>
-      voiceDeviceSelection.applyOutput(outputDeviceId);
+  Future<void> applyAudioOutputDevice(String outputDeviceId) async {
+    await state.transport?.selectOutput(outputDeviceId);
+    await voiceDeviceSelection.applyOutput(outputDeviceId);
+  }
 
   Future<void> onVoiceSettingsChanged(
     VoiceSettingsState? previous,
@@ -205,7 +243,7 @@ class LocalAudio {
         previous.voiceProcessingMode != next.voiceProcessingMode ||
         previous.noiseSuppressionBackend != next.noiseSuppressionBackend;
     if (processingChanged) {
-      await _prepareNoiseFilter();
+      await _prepareCapture();
       if (!ref.mounted || !state.isInVoice) {
         return;
       }
@@ -215,6 +253,7 @@ class LocalAudio {
     final bool outputRoutingChanged =
         previous == null ||
         previous.outputDeviceId != next.outputDeviceId ||
+        previous.streamOutputDeviceId != next.streamOutputDeviceId ||
         ((previous.outputRoute != next.outputRoute ||
                 previous.outputRouteOverride != next.outputRouteOverride ||
                 previous.outputDeviceOverride != next.outputDeviceOverride) &&
@@ -223,8 +262,8 @@ class LocalAudio {
       await applyVoiceOutputRouting(next);
     }
     final Room? room = state.liveKitRoom;
-    final VoiceMeshTransport? mesh = state.mesh;
-    if ((room == null && mesh == null) || !state.isConnected) {
+    final VoiceTransport? transport = state.transport;
+    if ((room == null && transport == null) || !state.isConnected) {
       return;
     }
     final bool audioChanged =
@@ -249,15 +288,19 @@ class LocalAudio {
             previous.screenshareResolution != next.screenshareResolution ||
             previous.videoFrameRate != next.videoFrameRate ||
             previous.screenShareBitrate != next.screenShareBitrate);
-    if (mesh != null) {
-      await _ctx.mesh.applyMeshSettingsChange(
-        mesh,
+    if (transport != null) {
+      await _ctx.transports.applySettingsChange(
+        transport,
         next,
-        audioChanged: audioChanged,
+        audioChanged:
+            audioChanged ||
+            (state.engine != null &&
+                engineCapture(previous) != engineCapture(next)),
         inputVolumeChanged: inputVolumeChanged,
         cameraChanged: cameraChanged,
         screenShareQualityChanged: screenShareQualityChanged,
       );
+      refreshMicrophoneGate();
     } else if (room != null) {
       if (audioChanged) {
         if (shouldPublishMicrophone()) {
@@ -314,10 +357,14 @@ class LocalAudio {
     final bool participantLocalMutesChanged =
         previous == null ||
         previous.participantLocalMutes != next.participantLocalMutes;
+    final bool participantBalancesChanged =
+        previous == null ||
+        previous.participantBalances != next.participantBalances;
     final bool outputVolumeChanged =
         previous == null || previous.outputVolume != next.outputVolume;
     if (participantVolumesChanged ||
         participantLocalMutesChanged ||
+        participantBalancesChanged ||
         outputVolumeChanged) {
       await _ctx.remoteAudio.applyAllParticipantVolumes();
     }

@@ -1,11 +1,55 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/voice/domain/output_route.dart';
+import 'package:fluxer_app/features/voice/domain/screen_share_cursor.dart';
+import 'package:fluxer_app/features/voice/domain/screen_share_source.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
+import 'package:fluxer_voice_native/fluxer_voice_native.dart';
 
 void main() {
+  test('the cursor of a screen share follows the kind of source', () {
+    const ScreenShareSourceKind window = ScreenShareSourceKind.window;
+    const ScreenShareSourceKind screen = ScreenShareSourceKind.screen;
+    expect(ScreenShareCursor.automatic.isShownFor(window), isFalse);
+    expect(ScreenShareCursor.automatic.isShownFor(screen), isTrue);
+    expect(ScreenShareCursor.always.isShownFor(window), isTrue);
+    expect(ScreenShareCursor.never.isShownFor(screen), isFalse);
+  });
+
+  test('the cursor and software encoder choices are saved', () {
+    final VoiceSettingsState saved = VoiceSettingsState.fromJson(
+      const VoiceSettingsState(
+        screenShareCursor: ScreenShareCursor.never,
+        warnAboutSoftwareEncoder: false,
+      ).toJson(),
+    );
+    expect(saved.screenShareCursor, ScreenShareCursor.never);
+    expect(saved.warnAboutSoftwareEncoder, isFalse);
+    final VoiceSettingsState fresh = VoiceSettingsState.fromJson(
+      const <String, dynamic>{'screenShareCursor': 'sometimes'},
+    );
+    expect(fresh.screenShareCursor, ScreenShareCursor.automatic);
+    expect(fresh.warnAboutSoftwareEncoder, isTrue);
+  });
+
   group('VoiceSettingsState outputRoute', () {
     test('defaults to speaker', () {
       expect(const VoiceSettingsState().outputRoute, VoiceOutputRoute.speaker);
+    });
+
+    test('keeps the screen share encoder and defaults older data', () {
+      final VoiceSettingsState chosen = const VoiceSettingsState().copyWith(
+        screenShareEncoder: EngineEncoderPreference.software,
+      );
+      expect(
+        VoiceSettingsState.fromJson(chosen.toJson()).screenShareEncoder,
+        EngineEncoderPreference.software,
+      );
+      expect(
+        VoiceSettingsState.fromJson(
+          const <String, Object?>{},
+        ).screenShareEncoder,
+        EngineEncoderPreference.automatic,
+      );
     });
 
     test('fromJson defaults a missing route to speaker', () {

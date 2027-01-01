@@ -66,13 +66,13 @@ The same code builds [Fluxer Oxygen](https://fluxer.com/help/fluxer-oxygen), our
 
 ## Development
 
-You need Flutter 3.50.2 on the stable channel and [rustup](https://rustup.rs). This runs the canary app on Android:
+You need Flutter 3.50.4 on the stable channel, [rustup](https://rustup.rs), CMake, Perl, Make and libclang. Windows and Linux builds also need NASM. This runs the canary app on Android:
 
 ```sh
 git clone --recurse-submodules https://github.com/fluxerapp/flutter_client.git
 cd flutter_client
 flutter config --enable-native-assets
-rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+(cd fluxer && rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android)
 bash tool/install_hooks.sh
 dart tool/configure_build.dart && flutter pub get
 dart run build_runner build

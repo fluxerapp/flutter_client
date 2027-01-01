@@ -64,7 +64,7 @@ class DesktopAway extends _$DesktopAway {
     HardwareKeyboard.instance.addHandler(_handleKey);
     final Timer timer = Timer.periodic(
       _kCheckInterval,
-      (_) => unawaited(_check()),
+      (_) => unawaited(check()),
     );
     ref.onDispose(() {
       timer.cancel();
@@ -73,6 +73,10 @@ class DesktopAway extends _$DesktopAway {
     });
     return false;
   }
+
+  bool get knowsSystemIdle => _readerFailedAt == null;
+
+  Duration get inactiveFor => clock.now().difference(_lastActivityAt);
 
   void _recordActivity() {
     _lastActivityAt = clock.now();
@@ -99,7 +103,7 @@ class DesktopAway extends _$DesktopAway {
         connectionIsSpeaking(speakers.speakingKeys, connectionId);
   }
 
-  Future<void> _check() async {
+  Future<void> check() async {
     if (_isSpeaking(ref.read(voiceActiveSpeakersProvider))) {
       _recordActivity();
       return;
@@ -130,6 +134,7 @@ class DesktopAway extends _$DesktopAway {
       _readerFailedAt = now;
       return;
     }
+    _readerFailedAt = null;
     if (idle > Duration.zero) {
       _lastNonZeroIdleAt = now;
       final DateTime activeAt = now.subtract(idle);
