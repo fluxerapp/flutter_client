@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/theme/custom_theme_css.dart';
 import 'package:fluxer_app/core/theme/fluxer_color_theme.dart';
 import 'package:fluxer_app/core/theme/themes/coal.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
@@ -17,6 +18,21 @@ void main() {
     'coal': buildCoalColorTheme(),
     'light': buildLightColorTheme(),
   };
+  const Map<String, String> customThemes = <String, String>{
+    'neon':
+        '--background-secondary-alt: #0b0220; --status-online: #39ff14; '
+        '--status-danger: #ff2079; --text-primary: #f5e9ff;',
+    'pastel':
+        '--background-secondary-alt: #fff1e6; --status-online: #2e9e6b; '
+        '--status-danger: #c2455a; --text-primary: #3b2a2a;',
+  };
+  for (final MapEntry<String, String> entry in customThemes.entries) {
+    themes[entry.key] = applyCustomThemeCss(
+      buildDarkColorTheme(),
+      css: ':root { ${entry.value} }',
+      saturationFactor: 1,
+    );
+  }
   for (final MapEntry<String, FluxerColorTheme> entry in themes.entries) {
     final FluxerColorTheme colors = entry.value;
     final Color sheet = colors.backgroundSecondaryAlt;

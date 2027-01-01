@@ -172,6 +172,10 @@ class FluxerColorTheme extends ThemeExtension<FluxerColorTheme> {
   Color get onlineTintForeground =>
       fluxerCssColorMix(statusOnline, textPrimary, 0.55);
 
+  Color get mediaOverlayFill => const Color(0xB8000000);
+
+  Color get mediaOverlayForeground => const Color(0xFFFFFFFF);
+
   Color get floatingSurfaceRingColor => backgroundModifierAccent.withValues(
     alpha: backgroundModifierAccent.a * 0.2,
   );

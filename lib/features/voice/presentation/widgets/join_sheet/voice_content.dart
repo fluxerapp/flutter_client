@@ -49,7 +49,7 @@ class VoiceJoinSheetVoiceContent extends ConsumerWidget {
         VoiceJoinSheetPeopleCard(
           guildId: guildId,
           channelId: channelId,
-          full: eligibility?.blockReason == VoiceJoinBlockReason.userLimit,
+          eligibility: eligibility,
         ),
         if (privacy == JoinPrivacy.broken)
           VoiceJoinSheetWarning(message: l10n.voiceChannelE2eeBroken),

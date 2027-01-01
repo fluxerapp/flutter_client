@@ -40322,6 +40322,18 @@ abstract class FluxerLocalizations {
   /// **'{first}, {second} and {count, plural, one {{count} other} other {{count} others}}'**
   String voiceJoinSheetPeopleAndOthers(String first, String second, int count);
 
+  /// Button on a screen share preview. Joins the voice channel and opens that screen share.
+  ///
+  /// In en, this message translates to:
+  /// **'Join and watch'**
+  String get voiceJoinSheetWatch;
+
+  /// Screen reader label of the button that joins the voice channel and opens the screen share of {name}.
+  ///
+  /// In en, this message translates to:
+  /// **'Join and watch {name}'**
+  String voiceJoinSheetWatchPerson(String name);
+
   /// Shown under the topic of a live stage before joining it. {live} is the word Live, which is highlighted, and {channel} is the channel name.
   ///
   /// In en, this message translates to:

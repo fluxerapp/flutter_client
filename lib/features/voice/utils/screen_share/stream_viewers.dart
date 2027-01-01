@@ -31,6 +31,13 @@ bool isViewerOf(
     (localConnectionId == null || viewer.connectionId != localConnectionId) &&
     watchesStream(viewer, stream);
 
+int viewerCount(VoiceState stream, List<VoiceState> voices) => voices
+    .where(
+      (VoiceState viewer) =>
+          isViewerOf(viewer, stream, localConnectionId: null),
+    )
+    .length;
+
 FluxerSfxClip? viewerSound({
   required List<VoiceState> previous,
   required List<VoiceState> next,

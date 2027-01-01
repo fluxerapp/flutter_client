@@ -45,7 +45,7 @@ class VoiceJoinSheetChatButton extends ConsumerWidget {
                       child: PhosphorIcon(
                         PhosphorIconsFill.chatTeardrop,
                         size: _kIconSize,
-                        color: context.colors.textPrimary,
+                        color: context.colors.buttonSecondaryText,
                       ),
                     ),
                   ),

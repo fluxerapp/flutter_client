@@ -12,11 +12,13 @@ class VoiceStreamPreviewImage extends ConsumerStatefulWidget {
   const VoiceStreamPreviewImage({
     required this.previewUrl,
     required this.fallback,
+    this.dimmed = true,
     super.key,
   });
 
   final String previewUrl;
   final Widget fallback;
+  final bool dimmed;
 
   @override
   ConsumerState<VoiceStreamPreviewImage> createState() =>
@@ -134,10 +136,12 @@ class _VoiceStreamPreviewImageState
       onVisibilityChanged: _onVisibilityChanged,
       child: ColoredBox(
         color: const Color(0xFF000000),
-        child: ColorFiltered(
-          colorFilter: kStreamPreviewBrightnessFilter,
-          child: child,
-        ),
+        child: widget.dimmed
+            ? ColorFiltered(
+                colorFilter: kStreamPreviewBrightnessFilter,
+                child: child,
+              )
+            : child,
       ),
     );
   }

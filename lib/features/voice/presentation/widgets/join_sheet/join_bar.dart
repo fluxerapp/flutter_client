@@ -33,11 +33,13 @@ class VoiceJoinSheetBar extends ConsumerWidget {
     BuildContext context,
     JoinAudio audio, {
     bool asSpeaker = false,
+    String? watchTileId,
   }) => Navigator.of(context).pop(
     VoiceChannelJoinConnectResult(
       initialSelfMute: audio.deafened || audio.muted,
       initialSelfDeaf: audio.deafened,
       asSpeaker: asSpeaker,
+      watchTileId: watchTileId,
     ),
   );
 

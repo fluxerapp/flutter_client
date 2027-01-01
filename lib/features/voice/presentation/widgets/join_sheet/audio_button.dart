@@ -48,7 +48,7 @@ class VoiceJoinSheetAudioButton extends StatelessWidget {
                 size: _kIconSize,
                 color: off
                     ? context.colors.dangerTintForeground
-                    : context.colors.textPrimary,
+                    : context.colors.buttonSecondaryText,
               ),
             ),
       ),

@@ -4,22 +4,30 @@
 
 import 'dart:async';
 
+import 'package:dio/dio.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/api/fluxer_client_provider.dart';
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
 import 'package:fluxer_app/core/providers/gateway/performance_providers.dart';
+import 'package:fluxer_app/core/theme/custom_theme_css.dart';
 import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
+import 'package:fluxer_app/features/friends/providers/blocked_user_ids_provider.dart';
+import 'package:fluxer_app/features/mature_content/providers/agreements_provider.dart';
+import 'package:fluxer_app/features/ui/voice/stream_preview_image.dart';
 import 'package:fluxer_app/features/voice/domain/channel_join_sheet_result.dart';
 import 'package:fluxer_app/features/voice/domain/stage_instance.dart';
 import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/channel_join_bottom_sheet.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/join_sheet/header.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/join_sheet/share_preview.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/join_sheet/speaker_face.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/join_sheet/speakers_grid.dart';
 import 'package:fluxer_app/features/voice/providers/channel_e2ee_status_provider.dart';
@@ -40,6 +48,7 @@ import 'package:fluxer_dart/gateway.dart' show VoiceState;
 import 'package:fluxer_dart/models/channel_response.dart';
 import 'package:fluxer_dart/models/channel_type.dart' as wire;
 import 'package:riverpod/src/framework.dart' show Override;
+import 'package:visibility_detector/visibility_detector.dart';
 
 import '../../../../helpers/test_l10n.dart';
 
@@ -49,6 +58,15 @@ const String _channelName = 'General';
 const String _topic = 'Ask me anything';
 const int _listeners = 128;
 const int _userLimit = 2;
+const String _blocked = 'Blocked';
+
+Dio _offlineDio() => Dio()
+  ..interceptors.add(
+    InterceptorsWrapper(
+      onRequest: (RequestOptions options, RequestInterceptorHandler handler) =>
+          handler.reject(DioException(requestOptions: options)),
+    ),
+  );
 
 List<Override> _sheetOverrides({
   StagePermissions? stagePermissions,
@@ -56,6 +74,7 @@ List<Override> _sheetOverrides({
   StageInstance? instance,
   VoiceJoinEligibility eligibility = const VoiceJoinEligibility(canJoin: true),
   ChannelE2eeStatus encryption = ChannelE2eeStatus.none,
+  bool gated = false,
 }) {
   return <Override>[
     voiceChannelSidebarParticipantsProvider(
@@ -101,14 +120,25 @@ List<Override> _sheetOverrides({
       channelId: _channelId,
       emptyChannelStatus: ChannelE2eeStatus.encrypted,
     ).overrideWithValue(encryption),
+    blockedUserIdsProvider.overrideWithValue(const <String>{_blocked}),
+    fluxerBaseUrlProvider.overrideWithValue('https://api.example/v1'),
+    fluxerDioProvider.overrideWithValue(_offlineDio()),
+    shouldShowMatureContentGateProvider(
+      _channelId,
+    ).overrideWith((Ref ref) => gated),
   ];
 }
 
 Widget _buildTestApp({
   required Widget child,
   required List<Override> overrides,
+  String? themeCss,
 }) {
-  final colorTheme = buildDarkColorTheme();
+  final colorTheme = applyCustomThemeCss(
+    buildDarkColorTheme(),
+    css: themeCss,
+    saturationFactor: 1,
+  );
   return ProviderScope(
     overrides: overrides,
     child: MaterialApp(
@@ -133,17 +163,21 @@ _pumpSheetHost(
   StageInstance? instance,
   VoiceJoinEligibility eligibility = const VoiceJoinEligibility(canJoin: true),
   ChannelE2eeStatus encryption = ChannelE2eeStatus.none,
+  bool gated = false,
+  String? themeCss,
 }) async {
   final Completer<VoiceChannelJoinSheetResult?> result =
       Completer<VoiceChannelJoinSheetResult?>();
   await tester.pumpWidget(
     _buildTestApp(
+      themeCss: themeCss,
       overrides: _sheetOverrides(
         stagePermissions: stagePermissions,
         people: people,
         instance: instance,
         eligibility: eligibility,
         encryption: encryption,
+        gated: gated,
       ),
       child: Builder(
         builder: (BuildContext context) {
@@ -198,6 +232,16 @@ Future<VoiceChannelJoinSheetResult?> _openAndConnect(
   return await result.future;
 }
 
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.pump(VisibilityDetectorController.instance.updateInterval);
+}
+
+Future<void> _openSheet(WidgetTester tester) async {
+  await tester.tap(find.text('Open'));
+  await _settle(tester);
+}
+
 const StageInstance _instance = StageInstance(
   id: 'stage-1',
   guildId: _guildId,
@@ -209,6 +253,7 @@ VoiceSidebarParticipant _person(
   String name, {
   bool muted = false,
   bool streaming = false,
+  List<String> watches = const <String>[],
 }) => VoiceSidebarParticipant(
   userId: name,
   displayName: name,
@@ -220,6 +265,9 @@ VoiceSidebarParticipant _person(
     connectionId: name,
     selfMute: muted,
     selfStream: streaming,
+    viewerStreamKeys: <String>[
+      for (final String name in watches) '$_guildId:$_channelId:$name',
+    ],
   ),
 );
 
@@ -487,6 +535,189 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('joining from a share opens that share with the chosen mic', (
+      WidgetTester tester,
+    ) async {
+      final (
+        ProviderContainer container,
+        Completer<VoiceChannelJoinSheetResult?> result,
+      ) = await _pumpSheetHost(
+        tester,
+        people: <VoiceSidebarParticipant>[
+          _person('Ada'),
+          _person('Mara', streaming: true),
+        ],
+      );
+      await container.read(localVoiceStateProvider.notifier).toggleSelfMute();
+      await _openSheet(tester);
+      expect(
+        tester
+            .widget<VoiceStreamPreviewImage>(
+              find.byType(VoiceStreamPreviewImage),
+            )
+            .previewUrl,
+        'https://api.example/v1/streams/$_guildId:$_channelId:Mara/preview',
+      );
+      expect(
+        find.bySemanticsLabel('Mara, ${testL10n.stageJoinSheetSharingScreen}'),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.bySemanticsLabel(testL10n.voiceJoinSheetWatchPerson('Mara')),
+      );
+      await _settle(tester);
+      final VoiceChannelJoinConnectResult joined =
+          (await result.future)! as VoiceChannelJoinConnectResult;
+      expect(joined.watchTileId, 'Mara|screen');
+      expect(joined.initialSelfMute, isTrue);
+    });
+
+    testWidgets('joining voice next to a share does not open it', (
+      WidgetTester tester,
+    ) async {
+      final (
+        _,
+        Completer<VoiceChannelJoinSheetResult?> result,
+      ) = await _pumpSheetHost(
+        tester,
+        people: <VoiceSidebarParticipant>[_person('Mara', streaming: true)],
+      );
+      await _openSheet(tester);
+      await tester.tap(find.text(testL10n.userProfileVoiceJoin));
+      await _settle(tester);
+      final VoiceChannelJoinSheetResult? joined = await result.future;
+      expect((joined! as VoiceChannelJoinConnectResult).watchTileId, isNull);
+    });
+
+    testWidgets('several shares start with the most watched one', (
+      WidgetTester tester,
+    ) async {
+      await _pumpSheetHost(
+        tester,
+        people: <VoiceSidebarParticipant>[
+          _person('Ada', streaming: true),
+          _person(_blocked, streaming: true, watches: <String>['Mara']),
+          _person('Mara', streaming: true),
+          _person('Theo', watches: <String>['Mara']),
+        ],
+      );
+      await _openSheet(tester);
+      expect(
+        tester
+            .widgetList<VoiceJoinSheetSharePreview>(
+              find.byType(VoiceJoinSheetSharePreview, skipOffstage: false),
+            )
+            .map((VoiceJoinSheetSharePreview tile) => tile.share.person.userId),
+        <String>['Mara', 'Ada'],
+      );
+    });
+
+    testWidgets('a full channel shows the share without a way to watch', (
+      WidgetTester tester,
+    ) async {
+      await _pumpSheetHost(
+        tester,
+        people: <VoiceSidebarParticipant>[
+          _person('Ada'),
+          _person('Mara', streaming: true),
+        ],
+        eligibility: const VoiceJoinEligibility(
+          canJoin: false,
+          blockReason: VoiceJoinBlockReason.userLimit,
+        ),
+      );
+      await _openSheet(tester);
+      expect(find.byType(VoiceJoinSheetSharePreview), findsOneWidget);
+      expect(find.text(testL10n.voiceJoinSheetWatch), findsNothing);
+    });
+
+    testWidgets('people who cannot connect do not see shares', (
+      WidgetTester tester,
+    ) async {
+      await _pumpSheetHost(
+        tester,
+        people: <VoiceSidebarParticipant>[_person('Mara', streaming: true)],
+        eligibility: const VoiceJoinEligibility(
+          canJoin: false,
+          blockReason: VoiceJoinBlockReason.noPermission,
+        ),
+      );
+      await _openSheet(tester);
+      expect(find.byType(VoiceJoinSheetSharePreview), findsNothing);
+    });
+
+    testWidgets('an age restricted channel loads no preview', (
+      WidgetTester tester,
+    ) async {
+      await _pumpSheetHost(
+        tester,
+        gated: true,
+        people: <VoiceSidebarParticipant>[_person('Mara', streaming: true)],
+      );
+      await _openSheet(tester);
+      expect(find.byType(VoiceStreamPreviewImage), findsNothing);
+      expect(find.text(testL10n.userProfileVoiceNoPreview), findsOneWidget);
+      expect(find.text(testL10n.voiceJoinSheetWatch), findsOneWidget);
+    });
+
+    testWidgets('buttons stay readable in a custom theme', (
+      WidgetTester tester,
+    ) async {
+      await _pumpSheetHost(
+        tester,
+        themeCss:
+            ':root { --status-online: #ffff00; '
+            '--button-secondary-fill: #ffffff; '
+            '--button-secondary-text: #101010; }',
+      );
+      await _openSheet(tester);
+      expect(
+        tester
+            .renderObject<RenderParagraph>(
+              find.text(testL10n.userProfileVoiceJoin),
+            )
+            .text
+            .style
+            ?.color,
+        const Color(0xFF000000),
+      );
+      expect(
+        tester
+            .widget<PhosphorIcon>(
+              find.byWidgetPredicate(
+                (Widget widget) =>
+                    widget is PhosphorIcon &&
+                    widget.icon == PhosphorIconsFill.microphone,
+              ),
+            )
+            .color,
+        const Color(0xFF101010),
+      );
+    });
+
+    for (final (double, int) size in <(double, int)>[(2, 1), (3.1, 3)]) {
+      testWidgets(
+        '${size.$2} shares fit a small phone at text scale ${size.$1}',
+        (WidgetTester tester) async {
+          tester.view
+            ..physicalSize = const Size(320, 568)
+            ..devicePixelRatio = 1;
+          tester.platformDispatcher.textScaleFactorTestValue = size.$1;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearAllTestValues);
+          await _pumpSheetHost(
+            tester,
+            people: <VoiceSidebarParticipant>[
+              for (int index = 0; index < size.$2; index++)
+                _person('A rather long display name $index', streaming: true),
+            ],
+          );
+          await _openSheet(tester);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
 
     testWidgets('says nothing about encryption when there is none', (
       WidgetTester tester,

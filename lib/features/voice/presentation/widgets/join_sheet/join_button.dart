@@ -14,6 +14,7 @@ class VoiceJoinSheetJoinButton extends StatelessWidget {
 
   static const double _kHeight = 52;
   static const double _kFontSize = 16;
+  static const double _kDisabledTextAlpha = 0.65;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +49,9 @@ class VoiceJoinSheetJoinButton extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: context.textStyles.channelName.copyWith(
-              color: context.colors.textTertiary,
+              color: context.colors.buttonSecondaryText.withValues(
+                alpha: _kDisabledTextAlpha,
+              ),
               fontSize: _kFontSize,
               height: 1.25,
             ),

@@ -5,7 +5,10 @@ import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/join_sheet/empty_mark.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/join_sheet/row.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/join_sheet/shares.dart';
 import 'package:fluxer_app/features/voice/providers/channel_participants_provider.dart';
+import 'package:fluxer_app/features/voice/providers/channel_shares_provider.dart';
+import 'package:fluxer_app/features/voice/providers/join_eligibility_provider.dart';
 import 'package:fluxer_app/features/voice/utils/people_names.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -14,13 +17,13 @@ class VoiceJoinSheetPeopleCard extends ConsumerWidget {
   const VoiceJoinSheetPeopleCard({
     required this.guildId,
     required this.channelId,
-    required this.full,
+    required this.eligibility,
     super.key,
   });
 
   final String guildId;
   final String channelId;
-  final bool full;
+  final VoiceJoinEligibility? eligibility;
 
   static const int _kFaces = 3;
   static const double _kFaceSize = 36;
@@ -43,41 +46,57 @@ class VoiceJoinSheetPeopleCard extends ConsumerWidget {
         ],
       );
     }
+    final List<ChannelShare> shares =
+        eligibility?.blockReason == VoiceJoinBlockReason.noPermission
+        ? const <ChannelShare>[]
+        : ref.watch(channelSharesProvider(guildId, channelId));
     return FluxerMenuGroup(
       children: <Widget>[
-        MergeSemantics(
-          child: VoiceJoinSheetRow(
-            leading: FluxerAvatarStack(
-              size: _kFaceSize,
-              overlap: _kFaceOverlap,
-              outlineWidth: _kFaceOutline,
-              avatars: <Widget>[
-                for (final VoiceSidebarParticipant person in people.take(
-                  _kFaces,
-                ))
-                  FluxerAvatar.user(
-                    userId: person.userId,
-                    imageUrl: person.avatarUrl,
-                    fallbackText: person.displayName,
-                    avatarColor: person.avatarColor,
-                    size: _kFaceSize,
-                    showStatus: false,
-                  ),
-              ],
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (shares.isNotEmpty)
+              VoiceJoinSheetShares(
+                channelId: channelId,
+                shares: shares,
+                canWatch: eligibility?.canJoin ?? true,
+              ),
+            MergeSemantics(
+              child: VoiceJoinSheetRow(
+                leading: FluxerAvatarStack(
+                  size: _kFaceSize,
+                  overlap: _kFaceOverlap,
+                  outlineWidth: _kFaceOutline,
+                  avatars: <Widget>[
+                    for (final VoiceSidebarParticipant person in people.take(
+                      _kFaces,
+                    ))
+                      FluxerAvatar.user(
+                        userId: person.userId,
+                        imageUrl: person.avatarUrl,
+                        fallbackText: person.displayName,
+                        avatarColor: person.avatarColor,
+                        size: _kFaceSize,
+                        showStatus: false,
+                      ),
+                  ],
+                ),
+                title: joinedPeopleNames(l10n, <String>[
+                  for (final VoiceSidebarParticipant person in people)
+                    person.displayName,
+                ]),
+                subtitle: _status(ref, l10n),
+              ),
             ),
-            title: joinedPeopleNames(l10n, <String>[
-              for (final VoiceSidebarParticipant person in people)
-                person.displayName,
-            ]),
-            subtitle: _status(ref, l10n),
-          ),
+          ],
         ),
       ],
     );
   }
 
   String _status(WidgetRef ref, FluxerLocalizations l10n) {
-    if (!full) {
+    if (eligibility?.blockReason != VoiceJoinBlockReason.userLimit) {
       return l10n.voiceJoinSheetPeopleNow;
     }
     final Channel? channel = ref.watch(channelByIdProvider(channelId)).value;

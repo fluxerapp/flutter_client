@@ -41,6 +41,7 @@ class VoiceJoinSheetSeeAllFace extends StatelessWidget {
                     '+$remaining',
                     textScaler: kIconInitialsTextScaler,
                     style: context.textStyles.channelName.copyWith(
+                      color: context.colors.buttonSecondaryText,
                       fontSize: _kFontSize,
                     ),
                   ),

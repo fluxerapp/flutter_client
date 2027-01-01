@@ -25189,6 +25189,14 @@ class FluxerLocalizationsHe extends FluxerLocalizations {
   }
 
   @override
+  String get voiceJoinSheetWatch => 'Join and watch';
+
+  @override
+  String voiceJoinSheetWatchPerson(String name) {
+    return 'Join and watch $name';
+  }
+
+  @override
   String stageJoinSheetLiveIn(String live, String channel) {
     return '$live in $channel';
   }

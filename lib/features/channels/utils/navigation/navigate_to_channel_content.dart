@@ -17,6 +17,7 @@ import 'package:fluxer_app/features/voice/domain/channel_join_sheet_result.dart'
 import 'package:fluxer_app/features/voice/presentation/sheets/channel_chat_sheet.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/channel_join_bottom_sheet.dart';
 import 'package:fluxer_app/features/voice/providers/join_eligibility_provider.dart';
+import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/connection_actions.dart';
@@ -185,6 +186,7 @@ Future<void> openGuildChannelContent({
     bool initialSelfMute = false,
     bool initialSelfDeaf = false,
     bool asSpeaker = false,
+    String? watchTileId,
   }) => _joinGuildVoiceChannelAndOpen(
     context: context,
     ref: ref,
@@ -194,6 +196,7 @@ Future<void> openGuildChannelContent({
     initialSelfMute: initialSelfMute,
     initialSelfDeaf: initialSelfDeaf,
     asSpeaker: asSpeaker,
+    watchTileId: watchTileId,
   );
 
   if (shouldPresentVoiceChannelJoinSheet(
@@ -245,11 +248,13 @@ Future<void> openGuildChannelContent({
         :final initialSelfMute,
         :final initialSelfDeaf,
         :final asSpeaker,
+        :final watchTileId,
       ):
         await joinAndOpen(
           initialSelfMute: initialSelfMute,
           initialSelfDeaf: initialSelfDeaf,
           asSpeaker: asSpeaker,
+          watchTileId: watchTileId,
         );
     }
     return;
@@ -337,8 +342,12 @@ Future<void> _joinGuildVoiceChannelAndOpen({
   bool initialSelfDeaf = false,
   bool skipConfirmation = false,
   bool asSpeaker = false,
+  String? watchTileId,
 }) async {
   final StageCommands? stage = asSpeaker ? StageCommands(ref) : null;
+  final VoiceScreenShareWatchTile? watchTiles = watchTileId == null
+      ? null
+      : ref.read(voiceScreenShareWatchTileProvider.notifier);
   final VoiceJoinResult joinResult = await joinVoiceChannelWithConfirmation(
     ref: ref,
     context: context,
@@ -351,6 +360,9 @@ Future<void> _joinGuildVoiceChannelAndOpen({
   );
   if (stage != null && joinResult == VoiceJoinResult.succeeded) {
     unawaited(stage.speakOnStageOnceJoined(guildId, channel.id));
+  }
+  if (watchTileId != null && joinResult == VoiceJoinResult.succeeded) {
+    watchTiles?.watch(watchTileId);
   }
   if (joinResult.shouldOpenChannel) {
     _openGuildChannelRoute(

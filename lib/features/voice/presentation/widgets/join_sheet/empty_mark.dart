@@ -22,7 +22,7 @@ class VoiceJoinSheetEmptyMark extends StatelessWidget {
             child: PhosphorIcon(
               PhosphorIconsFill.usersThree,
               size: _kIconSize,
-              color: context.colors.textSecondary,
+              color: context.colors.buttonSecondaryText,
             ),
           ),
         ),

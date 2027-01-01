@@ -31357,6 +31357,19 @@
       }
     }
   },
+  "voiceJoinSheetWatch": "Join and watch",
+  "@voiceJoinSheetWatch": {
+    "description": "Button on a screen share preview. Joins the voice channel and opens that screen share."
+  },
+  "voiceJoinSheetWatchPerson": "Join and watch {name}",
+  "@voiceJoinSheetWatchPerson": {
+    "description": "Screen reader label of the button that joins the voice channel and opens the screen share of {name}.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "stageJoinSheetLiveIn": "{live} in {channel}",
   "@stageJoinSheetLiveIn": {
     "description": "Shown under the topic of a live stage before joining it. {live} is the word Live, which is highlighted, and {channel} is the channel name.",

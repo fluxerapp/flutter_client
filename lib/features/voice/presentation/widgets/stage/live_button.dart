@@ -1,3 +1,4 @@
+import 'package:fluxer_app/core/theme/color_utils.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/material_ui.dart';
@@ -99,10 +100,16 @@ class VoiceStageLiveButton extends StatelessWidget {
     if (secondary) {
       return context.colors.buttonSecondaryText;
     }
-    if (_disabled && !_action) {
-      return _kWhite.withValues(alpha: _kDisabledTextAlpha);
-    }
-    return _kWhite;
+    final Color text = ColorUtils.bestContrastColor(
+      fluxerCssColorMix(
+        context.colors.statusOnline,
+        _kBlack,
+        _kRest,
+      ).toARGB32(),
+    );
+    return _disabled && !_action
+        ? text.withValues(alpha: _kDisabledTextAlpha)
+        : text;
   }
 
   Border? _border(Color online, Set<WidgetState> states) {
