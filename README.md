@@ -66,7 +66,7 @@ The same code builds [Fluxer Oxygen](https://fluxer.com/help/fluxer-oxygen), our
 
 ## Development
 
-You need Flutter 3.50.4 on the stable channel, [rustup](https://rustup.rs), CMake, Perl, Make and libclang. Windows and Linux builds also need NASM. This runs the canary app on Android:
+You need Flutter 3.50.4 on the stable channel, [rustup](https://rustup.rs), CMake, Perl, Make and libclang. Windows and Linux builds also need NASM. Linux builds need PipeWire 0.3.65 or newer headers too; `tool/install_pipewire_headers.sh` adds them on Ubuntu 22.04. This runs the canary app on Android:
 
 ```sh
 git clone --recurse-submodules https://github.com/fluxerapp/flutter_client.git

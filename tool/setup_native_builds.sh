@@ -13,6 +13,7 @@ case "$(uname -s)" in
     "${sudo[@]}" apt-get install -y --no-install-recommends \
       clang cmake curl libasound2-dev libclang-dev libdrm-dev libpipewire-0.3-dev \
       libva-dev make nasm perl pkg-config xz-utils
+    bash "${ROOT}/tool/install_pipewire_headers.sh"
     ;;
   Darwin)
     for tool in cmake nasm; do

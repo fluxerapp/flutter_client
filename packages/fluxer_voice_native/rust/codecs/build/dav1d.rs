@@ -45,12 +45,7 @@ pub fn build(target: &Target) {
     let compiler = || {
         let mut build = target.compiler();
         build.includes(&includes).define("_GNU_SOURCE", None);
-        for flag in [
-            "-std=c11",
-            "/std:c11",
-            "-ffast-math",
-            "-fomit-frame-pointer",
-        ] {
+        for flag in ["-std=c11", "-ffast-math", "-fomit-frame-pointer"] {
             build.flag_if_supported(flag);
         }
         build
