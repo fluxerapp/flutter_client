@@ -111,6 +111,9 @@ class FakeHost implements EngineHost {
   }
 
   @override
+  Future<bool> capturesScreen() async => false;
+
+  @override
   Future<bool> requestScreen() async => true;
 
   @override

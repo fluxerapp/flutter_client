@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fluxer_voice_native/src/host_api.g.dart';
+import 'package:fluxer_voice_native/src/screen_picker_api.g.dart';
 
 export 'package:fluxer_voice_native/src/host_api.g.dart'
     show CaptureSettings, VideoSnapshot;
@@ -46,6 +47,8 @@ abstract interface class EngineHost {
     String trackId,
     CaptureSettings settings,
   );
+
+  Future<bool> capturesScreen();
 
   Future<bool> requestScreen();
 
@@ -105,6 +108,11 @@ class NativeHost implements EngineHost, EngineFlutterApi {
     String trackId,
     CaptureSettings settings,
   ) => _api.startTrack(connection, trackId, settings);
+
+  @override
+  Future<bool> capturesScreen() async =>
+      Platform.isAndroid ||
+      (Platform.isIOS && await ScreenPickerHostApi().isSupported());
 
   @override
   Future<bool> requestScreen() => _api.requestScreen();

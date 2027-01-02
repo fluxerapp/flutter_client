@@ -89,6 +89,7 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
     this._backend,
     this._host, {
     this.videoCodecs = const <EngineCodecSupport>[],
+    this.capturesScreen = false,
   }) {
     _host.setListener(this);
     _subscription = _backend.events.listen((Map<String, Object?> json) {
@@ -139,12 +140,18 @@ class EngineClient implements EngineHostListener, EngineVideoViews {
       engine.dispose();
       rethrow;
     }
-    return EngineClient(engine, host, videoCodecs: await deviceVideoCodecs());
+    return EngineClient(
+      engine,
+      host,
+      videoCodecs: await deviceVideoCodecs(),
+      capturesScreen: await host.capturesScreen(),
+    );
   }
 
   final EngineBackend _backend;
   final EngineHost _host;
   final List<EngineCodecSupport> videoCodecs;
+  final bool capturesScreen;
   EngineEncoderPreference screenEncoder = EngineEncoderPreference.automatic;
   final Map<int, EngineVideo> _views = <int, EngineVideo>{};
   final Map<int, (int, int)> _earlySizes = <int, (int, int)>{};

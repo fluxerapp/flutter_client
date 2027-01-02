@@ -27,6 +27,7 @@ public final class FluxerVoiceNativePlugin: NSObject, FlutterPlugin {
     private lazy var audioSession = CallAudioSession { [weak self] active in
       self?.events.onAudioActive(active: active) { _ in }
     }
+    private let deviceScreens: DeviceScreens
   #endif
 
   private init(textures: FlutterTextureRegistry, messenger: FlutterBinaryMessenger) {
@@ -36,6 +37,8 @@ public final class FluxerVoiceNativePlugin: NSObject, FlutterPlugin {
     microphoneModes = MicrophoneModes(messenger: messenger)
     #if os(macOS)
       screenCursor = ScreenCursor(messenger: messenger)
+    #else
+      deviceScreens = DeviceScreens(messenger: messenger)
     #endif
     super.init()
     _ = AppActivity.shared
@@ -126,6 +129,9 @@ extension FluxerVoiceNativePlugin: EngineHostApi {
     lock.unlock()
     streams.removeAll()
     stopped.forEach { $0.stop() }
+    #if os(iOS)
+      deviceScreens.close()
+    #endif
     closed.forEach {
       displayGrid.leave($0.id)
       textures.unregisterTexture($0.id)
@@ -196,12 +202,37 @@ extension FluxerVoiceNativePlugin: EngineHostApi {
   }
 
   func requestScreen(completion: @escaping (Result<Bool, Error>) -> Void) {
-    completion(.success(true))
+    #if os(iOS)
+      deviceScreens.request { completion(.success($0)) }
+    #else
+      completion(.success(true))
+    #endif
   }
 
   func startScreen(connection: Int64, settings: CaptureSettings) throws {
-    throw PigeonError(
-      code: "unsupported", message: "Apple platforms share a screen track", details: nil)
+    #if os(iOS)
+      let library = try attached()
+      try stopCapture(connection: connection)
+      let capture = ActiveCapture(
+        connection: connection, requested: EncoderLimits(settings), screen: true,
+        library: library)
+      lock.lock()
+      captures[connection] = capture
+      lock.unlock()
+      do {
+        try deviceScreens.start(capture, shareAudio: settings.shareAudio) { [weak self] ended in
+          DispatchQueue.main.async {
+            self?.events.onCaptureEnded(connection: ended) { _ in }
+          }
+        }
+      } catch {
+        try stopCapture(connection: connection)
+        throw error
+      }
+    #else
+      throw PigeonError(
+        code: "unsupported", message: "This platform shares a screen track", details: nil)
+    #endif
   }
 
   func updateCapture(connection: Int64, settings: CaptureSettings) throws {
@@ -222,6 +253,9 @@ extension FluxerVoiceNativePlugin: EngineHostApi {
     let capture = captures.removeValue(forKey: connection)
     lock.unlock()
     capture?.stop()
+    #if os(iOS)
+      deviceScreens.stopped(capture)
+    #endif
   }
 
   func snapshotTrack(
@@ -245,7 +279,13 @@ extension FluxerVoiceNativePlugin: EngineHostApi {
     connection: Int64, maxLongEdge: Int64,
     completion: @escaping (Result<VideoSnapshot?, Error>) -> Void
   ) {
-    completion(.success(nil))
+    let picture = capture(for: connection)?.picture
+    DispatchQueue.global(qos: .utility).async {
+      let snapshot = picture.flatMap { VideoSnapshot($0, maxLongEdge: Int(maxLongEdge)) }
+      DispatchQueue.main.async {
+        completion(.success(snapshot))
+      }
+    }
   }
 
   private func attached() throws -> EngineLibrary {

@@ -2,7 +2,7 @@ import Foundation
 import WebRTC
 import flutter_webrtc
 
-final class TrackCapture: NSObject, RTCVideoRenderer {
+final class TrackCapture: NSObject, CaptureSource, RTCVideoRenderer {
   private let track: LocalVideoTrack
   private let output: (CapturedImage) -> Void
   private let pixels = FramePixels()

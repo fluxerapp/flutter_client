@@ -1,5 +1,9 @@
 import Foundation
 
+#if os(iOS) && canImport(ScreenCaptureKit)
+  import ScreenCaptureKit
+#endif
+
 final class ActiveCapture {
   private let lock = NSLock()
   private let screen: Bool
@@ -10,7 +14,7 @@ final class ActiveCapture {
   private var encoders: [UInt8: VideoEncoder] = [:]
   private var latest: CapturedImage?
   private var stopped = false
-  private var track: TrackCapture?
+  private var source: CaptureSource?
   private var audio: SharedAudio?
 
   init(connection: Int64, requested: EncoderLimits, screen: Bool, library: EngineLibrary) {
@@ -30,22 +34,47 @@ final class ActiveCapture {
     else {
       return false
     }
-    self.track = track
+    source = track
     if shareAudio {
       audio = Self.sharedAudio { [weak self] samples, frames in
-        if let self {
-          library?.pushScreenAudio(
-            samples, frames: frames, channels: SharedAudioConverter.channels,
-            connection: connection)
-        }
+        self?.push(samples, frames: frames)
       }
       audio?.start()
     }
     return true
   }
 
+  #if os(iOS) && canImport(ScreenCaptureKit)
+    @available(iOS 27.0, *)
+    func start(
+      screen filter: SCContentFilter, shareAudio: Bool, ended: @escaping (Int64) -> Void
+    ) throws {
+      let screen = DeviceScreen(
+        filter: filter, shareAudio: shareAudio,
+        output: { [weak self] image in
+          self?.encode(image)
+        },
+        audio: { [weak self] samples, frames in
+          self?.push(samples, frames: frames)
+        },
+        ended: { [weak self] in
+          if let self {
+            ended(connection)
+          }
+        })
+      source = screen
+      try screen.start()
+    }
+  #endif
+
+  var picture: CapturedImage? {
+    lock.lock()
+    defer { lock.unlock() }
+    return latest
+  }
+
   func stop() {
-    track?.stop()
+    source?.stop()
     audio?.stop()
     lock.lock()
     defer { lock.unlock() }
@@ -86,6 +115,11 @@ final class ActiveCapture {
       encoders[next.layer] = encoder
       latest.map(encoder.encode)
     }
+  }
+
+  private func push(_ samples: UnsafePointer<Float>, frames: Int) {
+    library?.pushScreenAudio(
+      samples, frames: frames, channels: SharedAudioConverter.channels, connection: connection)
   }
 
   private func encode(_ image: CapturedImage) {

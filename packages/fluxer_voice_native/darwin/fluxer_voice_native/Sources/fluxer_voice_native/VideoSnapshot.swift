@@ -1,3 +1,4 @@
+import CoreVideo
 import Foundation
 import WebRTC
 
@@ -8,6 +9,25 @@ import WebRTC
 #endif
 
 extension VideoSnapshot {
+  private static let readableFormats: Set<OSType> = [
+    kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
+    kCVPixelFormatType_420YpCbCr8BiPlanarFullRange,
+    kCVPixelFormatType_32BGRA
+  ]
+
+  init?(_ image: CapturedImage, maxLongEdge: Int) {
+    guard let pixels = image.pixels,
+      Self.readableFormats.contains(CVPixelBufferGetPixelFormatType(pixels))
+    else {
+      return nil
+    }
+    self.init(
+      RTCVideoFrame(
+        buffer: RTCCVPixelBuffer(pixelBuffer: pixels), rotation: ._0,
+        timeStampNs: Int64(image.micros) * 1_000),
+      maxLongEdge: maxLongEdge)
+  }
+
   init?(_ frame: RTCVideoFrame, maxLongEdge: Int) {
     let buffer = frame.buffer
     guard buffer.width > 0, buffer.height > 0 else {

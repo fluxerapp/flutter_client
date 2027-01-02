@@ -346,11 +346,14 @@ class ScreenShare {
         liveProbe: true,
       );
     }
-    if (!Platform.isAndroid) {
+    final VoiceTransport? transport = state.transport;
+    final bool asksFirst =
+        Platform.isAndroid || (Platform.isIOS && transport != null);
+    if (!asksFirst) {
       return true;
     }
     final bool hasCapturePermission =
-        await (state.transport?.requestScreenCapture() ??
+        await (transport?.requestScreenCapture() ??
             Helper.requestCapturePermission());
     if (!hasCapturePermission) {
       talker.warning('[Voice] Screen-share capture permission denied by user.');

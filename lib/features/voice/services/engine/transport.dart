@@ -355,7 +355,9 @@ class EngineTransport implements VoiceTransport {
       options,
       _captureSettings(options.params, screen: true, shareAudio: shareAudio),
     );
-    if (Platform.isIOS && !BroadcastManager().isBroadcasting) {
+    if (Platform.isIOS &&
+        !_client.capturesScreen &&
+        !BroadcastManager().isBroadcasting) {
       await _publishWithBroadcast(capture, onBroadcastSettled);
       return true;
     }
@@ -455,7 +457,7 @@ class _ScreenCapture implements EngineScreenCapture {
 
   @override
   Future<void> start(int connection, {required VoidCallback onEnded}) async {
-    if (Platform.isAndroid) {
+    if (_client.capturesScreen) {
       await _client.startScreen(connection, _settings);
       return;
     }

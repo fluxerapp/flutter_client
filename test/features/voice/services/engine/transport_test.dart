@@ -331,6 +331,50 @@ void main() {
     expect(host.log, contains('startTrack:2:shared-video:shared-audio'));
   });
 
+  test('the host captures the screen and its audio where it can', () async {
+    final EngineClient client = EngineClient(
+      backend,
+      host,
+      videoCodecs: testVideoCodecs,
+      capturesScreen: true,
+    );
+    final EngineTransport transport = EngineTransport(
+      client: client,
+      grant: testGrant(),
+      observer: RecordingObserver(),
+      streamGateway: gateway,
+    )..call.connect();
+    addTearDown(() async {
+      await transport.close();
+      await client.dispose();
+    });
+    final Future<bool> shared = transport.setScreenShare(
+      const ScreenShareCaptureOptions(useiOSBroadcastExtension: true),
+      shareAudio: true,
+    );
+    await pumpEventQueue();
+    transport.streams.onServerUpdate(
+      streamKey: 'guild:1:2:3',
+      token: 'token',
+      endpoint: 'wss://voice.example.com',
+    );
+    backend.emit('state', <String, Object?>{
+      'connection': 2,
+      'state': 'connected',
+    });
+    expect(await shared, isFalse);
+    expect(host.log, contains('startScreen:2:true'));
+    expect(
+      host.log.where((String entry) => entry.startsWith('startTrack')),
+      isEmpty,
+    );
+
+    client.onCaptureEnded(2);
+    await pumpEventQueue();
+    expect(transport.hasScreenShare, isFalse);
+    expect(host.log, contains('stopCapture:2'));
+  });
+
   test('asks the host for a screen that is shared without a track', () async {
     host.snapshot = VideoSnapshot(
       width: 1,

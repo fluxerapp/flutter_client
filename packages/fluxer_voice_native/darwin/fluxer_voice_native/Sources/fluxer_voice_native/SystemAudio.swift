@@ -15,13 +15,18 @@
     }
 
     func start() {
-      SCShareableContent.getExcludingDesktopWindows(false, onScreenWindowsOnly: true) {
+      SCShareableContent.getExcludingDesktopWindows(false, onScreenWindowsOnly: false) {
         [self] content, _ in
-        guard let display = content?.displays.first else {
+        guard let content, let display = content.displays.first else {
           return
         }
+        let ownProcess = ProcessInfo.processInfo.processIdentifier
+        let filter = SCContentFilter(
+          display: display,
+          excludingApplications: content.applications.filter { $0.processID == ownProcess },
+          exceptingWindows: [])
         queue.async { [self] in
-          open(display)
+          open(filter)
         }
       }
     }
@@ -43,7 +48,7 @@
       }
     }
 
-    private func open(_ display: SCDisplay) {
+    private func open(_ filter: SCContentFilter) {
       guard !stopped else {
         return
       }
@@ -55,9 +60,7 @@
       configuration.width = 2
       configuration.height = 2
       configuration.minimumFrameInterval = CMTime(value: 1, timescale: 1)
-      let next = SCStream(
-        filter: SCContentFilter(display: display, excludingWindows: []),
-        configuration: configuration, delegate: nil)
+      let next = SCStream(filter: filter, configuration: configuration, delegate: nil)
       do {
         try next.addStreamOutput(self, type: .audio, sampleHandlerQueue: queue)
       } catch {

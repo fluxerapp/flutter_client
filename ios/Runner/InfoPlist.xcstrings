@@ -1254,6 +1254,17 @@
           }
         }
       }
+    },
+    "NSScreenCaptureUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fluxer captures your screen when you choose to share it in a call."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
