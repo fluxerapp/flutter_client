@@ -12385,10 +12385,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "Domyślnie animacje są włączone przy interakcji na urządzeniach mobilnych, aby oszczędzać baterię.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "Ruch",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."

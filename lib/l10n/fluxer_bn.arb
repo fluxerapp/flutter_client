@@ -970,5 +970,33 @@
     "inAppNotificationSemanticsHint": "দুবার টিপে নোটিফিকেশনটি খুলে দেখুন। পরের নোটিফিকেশনগুলি দেখতে বাঁদিকে সরান।",
     "@inAppNotificationSemanticsHint": {
         "description": "Screen reader hint for the in-app message notification banner shown at the top of the app."
+    },
+    "privacyDashboardProfilePrivacyTitle": "কারা কারা আপনার প্রোফাইল দেখতে পারবে",
+    "@privacyDashboardProfilePrivacyTitle": {
+        "description": "Privacy > Profile privacy: section title."
+    },
+    "privacyDashboardProfilePrivacyAllCommunities": "বন্ধুবান্ধবরা ও কমিউনিটির সদস্যরা",
+    "@privacyDashboardProfilePrivacyAllCommunities": {
+        "description": "Privacy > Profile privacy: radio option label."
+    },
+    "privacyDashboardProfilePrivacyAllCommunitiesDesc": "আপনার বন্ধুবান্ধবরা ও আপনি যে যে কমিউনিটিতে আছেন তার সদস্যরা আপনার পুরো প্রোফাইল দেখতে পারবে",
+    "@privacyDashboardProfilePrivacyAllCommunitiesDesc": {
+        "description": "Privacy > Profile privacy: helper text."
+    },
+    "privacyDashboardProfilePrivacySmallCommunities": "বন্ধুবান্ধবরা ও কিছু ছোট কমিউনিটির সদস্যরা",
+    "@privacyDashboardProfilePrivacySmallCommunities": {
+        "description": "Privacy > Profile privacy: radio option label."
+    },
+    "privacyDashboardProfilePrivacySmallCommunitiesDesc": "আপনার বন্ধুবান্ধবরা ও আপনি যে যে কমিউনিটিতে আছেন (যার সদস্যসংখ্যা ২০০ বা তার চেয়েও কম) তার সদস্যরাই আপনার পুরো প্রোফাইল দেখতে পারবে",
+    "@privacyDashboardProfilePrivacySmallCommunitiesDesc": {
+        "description": "Privacy > Profile privacy: helper text."
+    },
+    "privacyDashboardProfilePrivacyFriendsOnly": "শুধু বন্ধুবান্ধবরাই",
+    "@privacyDashboardProfilePrivacyFriendsOnly": {
+        "description": "Privacy > Profile privacy: radio option label."
+    },
+    "privacyDashboardProfilePrivacyFriendsOnlyDesc": "শুধু আপনার বন্ধুবান্ধবরাই আপনার পুরো প্রোফাইল দেখতে পারবে",
+    "@privacyDashboardProfilePrivacyFriendsOnlyDesc": {
+        "description": "Privacy > Profile privacy: helper text."
     }
 }

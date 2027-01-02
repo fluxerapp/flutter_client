@@ -5859,10 +5859,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "Implicit, se animă la interacțiune pe mobil pentru a conserva bateria.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "Mișcare",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."

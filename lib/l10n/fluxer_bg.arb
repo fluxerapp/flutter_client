@@ -5859,10 +5859,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "По подразбиране анимациите се възпроизвеждат при взаимодействие на мобилни устройства, за да се пести батерия.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "Движение",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."
