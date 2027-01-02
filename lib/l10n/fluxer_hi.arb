@@ -5859,10 +5859,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "बैटरी बचाने के लिए मोबाइल पर इंटरैक्शन पर डिफ़ॉल्ट रूप से ऐनिमेट होता है।",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "मोशन",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."

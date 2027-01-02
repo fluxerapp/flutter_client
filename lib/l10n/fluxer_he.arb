@@ -5859,10 +5859,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "ברירת המחדל היא אנימציה בעת אינטראקציה בנייד כדי לשמר את חיי הסוללה.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "תנועה",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."

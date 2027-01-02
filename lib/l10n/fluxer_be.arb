@@ -6996,10 +6996,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "Прадвызначана на мабільных прыладах анімацыя ўключаецца пры ўзаемадзеянні, каб берагчы зарад батарэі.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "Рух",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."

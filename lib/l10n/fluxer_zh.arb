@@ -12385,10 +12385,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "在移动设备上，默认仅在交互时播放动画，以节省电量。",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "动态效果",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."

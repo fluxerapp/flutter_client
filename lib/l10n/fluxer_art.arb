@@ -231,5 +231,57 @@
                 "type": "int"
             }
         }
+    },
+    "notificationsFilterUnreads": "toki sin",
+    "@notificationsFilterUnreads": {
+        "description": "Notifications tab segment: unread channel list."
+    },
+    "navHome": "sinpin open",
+    "@navHome": {
+        "description": "Bottom navigation label for the home tab."
+    },
+    "notificationsMentionsEndTitle": "sina tawa pini",
+    "@notificationsMentionsEndTitle": {
+        "description": "Footer title when mentions pagination is exhausted."
+    },
+    "notificationsMentionsEndBody": "sina lukin e toki ale pi mu sina. o monsuta ala, ona sin li kama lon tenpo poka.",
+    "@notificationsMentionsEndBody": {
+        "description": "Footer body when mentions pagination is exhausted."
+    },
+    "notificationsRecentActivity": "ijo pi tenpo pini poka",
+    "@notificationsRecentActivity": {
+        "description": "Section label above Notifications rows the user has already seen."
+    },
+    "dmAddFriends": "o kama e jan poka",
+    "@dmAddFriends": {
+        "description": "Mobile DM list header button to open the add friends sheet."
+    },
+    "channelDetailsSearchFilterMentions": "toki mu sina",
+    "@channelDetailsSearchFilterMentions": {
+        "description": "Mentions filter chip label in channel message search."
+    },
+    "channelDetailsPinsEndReached": "sina tawa pini",
+    "@channelDetailsPinsEndReached": {
+        "description": "Footer label when the user has scrolled through all pinned messages."
+    },
+    "personalNotesTitle": "toki pi sina taso",
+    "@personalNotesTitle": {
+        "description": "Title for the self-DM personal notes channel in the sidebar and chat header."
+    },
+    "statusIdle": "mi lape",
+    "@statusIdle": {
+        "description": "Idle presence status label."
+    },
+    "statusDnd": "mi wile toki ala",
+    "@statusDnd": {
+        "description": "Do not disturb presence status label."
+    },
+    "statusDndDescription": "toki li mu ala lon ilo suli",
+    "@statusDndDescription": {
+        "description": "Description shown for the do not disturb status option."
+    },
+    "statusInvisible": "mi lon ala",
+    "@statusInvisible": {
+        "description": "Invisible presence status label."
     }
 }

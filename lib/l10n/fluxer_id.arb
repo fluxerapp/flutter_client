@@ -5859,10 +5859,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "Defaultnya adalah animasi saat interaksi di perangkat seluler untuk menghemat baterai.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "Gerakan",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."

@@ -12038,10 +12038,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "Por defecto, las animaciones se activan al interactuar en dispositivos móviles para preservar la batería.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilitySyncReducedMotionWithSystemLabel": "Sincronizar la configuración de movimiento reducido con el sistema",
     "@accessibilitySyncReducedMotionWithSystemLabel": {
         "description": "Toggle label for syncing reduced motion with the operating system setting."

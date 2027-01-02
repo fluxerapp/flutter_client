@@ -224,7 +224,7 @@
     "@accountAdd": {
         "description": "Button to add a new account."
     },
-    "accountRemoveDescription": "Bu işlem, bu hesap için kayıtlı oturumu kaldıracaktır.",
+    "accountRemoveDescription": "Bu işlem, bu hesabın kayıtlı oturumunu kaldırır.",
     "@accountRemoveDescription": {
         "description": "Description for the remove account confirmation modal."
     },
@@ -232,7 +232,7 @@
     "@accountExpired": {
         "description": "Label shown on accounts with expired sessions."
     },
-    "accountSessionExpiredNotice": "{name} için oturumunun süresi doldu. Tekrar giriş yap.",
+    "accountSessionExpiredNotice": "{name} hesabının oturum süresi doldu. Tekrar giriş yap.",
     "@accountSessionExpiredNotice": {
         "description": "Notice above the sign-in form when a saved account's session expired. {name} is the account's username.",
         "placeholders": {
@@ -397,7 +397,7 @@
     "@forgotPasswordSentTitle": {
         "description": "Title after forgot password email is sent."
     },
-    "forgotPasswordSentDescription": "Şifre sıfırlama talimatlarını e-posta adresine gönderdik. Lütfen gelen kutunu kontrol et ve şifreni sıfırlamak için bağlantıyı takip et.",
+    "forgotPasswordSentDescription": "Şifre sıfırlama talimatlarını e-posta adresine gönderdik. Lütfen gelen kutunu kontrol et ve şifreni sıfırlamak için bağlantıyı aç.",
     "@forgotPasswordSentDescription": {
         "description": "Description after forgot password email is sent."
     },
@@ -644,7 +644,7 @@
     "@registerUsernameHint": {
         "description": "Hint for the username field."
     },
-    "registerUsernameTagHint": "Benzersizliği sağlamak için otomatik olarak 4 haneli bir etiket eklenecek",
+    "registerUsernameTagHint": "Kullanıcı adının benzersiz olması için sonuna otomatik olarak 4 haneli bir etiket eklenecek",
     "@registerUsernameTagHint": {
         "description": "Helper text shown below the username field explaining automatic tag generation."
     },
@@ -685,15 +685,15 @@
     "@passkeyDeviceNotSupported": {
         "description": "Error when device does not support passkeys."
     },
-    "passkeyDomainNotAssociated": "Bu uygulama için geçiş anahtarları yapılandırılmamış. Bunun yerine e-posta ve şifre ile giriş yap.",
+    "passkeyDomainNotAssociated": "Bu uygulamada geçiş anahtarıyla giriş ayarlanmamış. Bunun yerine e-posta ve şifreyle giriş yap.",
     "@passkeyDomainNotAssociated": {
         "description": "Error when passkey domain association is missing."
     },
-    "passkeyTimeout": "Geçiş anahtarı kimlik doğrulaması zaman aşımına uğradı. Lütfen tekrar dene.",
+    "passkeyTimeout": "Geçiş anahtarıyla doğrulama zaman aşımına uğradı. Lütfen tekrar dene.",
     "@passkeyTimeout": {
         "description": "Error when passkey authentication times out."
     },
-    "passkeyFailed": "Geçiş anahtarı kimlik doğrulaması başarısız oldu. Lütfen tekrar dene.",
+    "passkeyFailed": "Geçiş anahtarıyla doğrulama başarısız oldu. Lütfen tekrar dene.",
     "@passkeyFailed": {
         "description": "Generic fallback error for passkey authentication."
     },
@@ -851,7 +851,7 @@
     "@privacyBotDirectMessagesDescription": {
         "description": "Description for the bot DM toggle in guild privacy settings."
     },
-    "privacyMutualDmsDisabled": "Topluluk yöneticileri, yalnızca bu topluluğun ortak üyesi olan kişilerden direkt mesaj alınmasını devre dışı bıraktı.",
+    "privacyMutualDmsDisabled": "Topluluk yöneticileri, seninle tek ortak noktası bu topluluk olan kişilerden direkt mesaj almayı kapattı.",
     "@privacyMutualDmsDisabled": {
         "description": "Warning shown when guild has DISABLE_MUTUAL_DMS feature."
     },
@@ -1508,7 +1508,7 @@
     "@externalLinksSectionTitle": {
         "description": "Heading for the external links settings section."
     },
-    "externalLinksSectionDescription": "Harici bağlantı uyarılarının nasıl ele alınacağını yapılandır.",
+    "externalLinksSectionDescription": "Harici bağlantı uyarılarının nasıl çalışacağını ayarla.",
     "@externalLinksSectionDescription": {
         "description": "Description for the external links settings section."
     },
@@ -1540,7 +1540,7 @@
     "@externalLinkTrustAllConfirmTitle": {
         "description": "Title of the confirmation modal for trusting all external links."
     },
-    "externalLinkTrustAllConfirmDescription": "Bu işlem tüm harici bağlantılara güvenir ve hiçbir alan adı için uyarı göstermez. Mevcut güvenilir alan adların değiştirilecek. Bu daha az güvenlidir.",
+    "externalLinkTrustAllConfirmDescription": "Tüm harici bağlantılara güvenilecek ve hiçbir alan adı için uyarı gösterilmeyecek. Mevcut güvenilen alan adlarının yerine bu ayar geçecek. Bu daha az güvenlidir.",
     "@externalLinkTrustAllConfirmDescription": {
         "description": "Description of the confirmation modal for trusting all external links."
     },
@@ -1573,7 +1573,7 @@
             }
         }
     },
-    "externalLinkTrustAllDisabledDescription": "Etkinleştirildiğinde, harici bağlantı uyarısı gösterilmeyecektir. Bu daha az güvenlidir.",
+    "externalLinkTrustAllDisabledDescription": "Bunu açarsan harici bağlantı uyarısı gösterilmez. Bu daha az güvenlidir.",
     "@externalLinkTrustAllDisabledDescription": {
         "description": "Description shown when trust-all external links is disabled and no trusted domains exist."
     },
@@ -1581,11 +1581,11 @@
     "@imageFileTooLarge": {
         "description": "Error when a selected image exceeds the maximum file size."
     },
-    "animatedAvatarsRequirePlutonium": "Hareketli avatarlar Plutonium gerektirir",
+    "animatedAvatarsRequirePlutonium": "Hareketli avatarlar için Plutonium gerekir",
     "@animatedAvatarsRequirePlutonium": {
         "description": "Toast shown when non-premium user tries uploading animated avatar."
     },
-    "animatedBannersRequirePlutonium": "Hareketli afişler Plutonium gerektirir",
+    "animatedBannersRequirePlutonium": "Hareketli afişler için Plutonium gerekir",
     "@animatedBannersRequirePlutonium": {
         "description": "Toast shown when non-premium user tries uploading animated banner."
     },
@@ -1601,7 +1601,7 @@
     "@uploadAsIs": {
         "description": "Button to upload an animated image without cropping."
     },
-    "croppingAnimatedNotSupported": "Hareketli görselleri kırpma henüz desteklenmiyor. Orijinal yükleme kullanılacak.",
+    "croppingAnimatedNotSupported": "Hareketli görselleri kırpma henüz desteklenmiyor. Yüklediğin görsel olduğu gibi kullanılacak.",
     "@croppingAnimatedNotSupported": {
         "description": "Toast when premium user uploads animated image that can't be cropped."
     },
@@ -1659,7 +1659,7 @@
     "@fluxerTagAlreadyTaken": {
         "description": "Title for the tag-taken confirmation sheet."
     },
-    "fluxerTagAlreadyTakenBody": "{username}#{discriminator} kullanıcı adı zaten alınmış. Devam edersen etiketin otomatik olarak yeniden rastgele belirlenecek.",
+    "fluxerTagAlreadyTakenBody": "{username}#{discriminator} kullanıcı adı zaten alınmış. Devam edersen sana otomatik olarak yeni ve rastgele bir etiket verilecek.",
     "@fluxerTagAlreadyTakenBody": {
         "description": "Body text when the requested username is taken.",
         "placeholders": {
@@ -1827,7 +1827,7 @@
     "@plutoniumBadgePrivacyTitle": {
         "description": "Heading for the premium badge privacy settings section."
     },
-    "plutoniumBadgePrivacyDescription": "Plutonium rozetinin başkalarına nasıl gösterileceğini kontrol et",
+    "plutoniumBadgePrivacyDescription": "Plutonium rozetinin başkalarına nasıl gösterileceğini belirle",
     "@plutoniumBadgePrivacyDescription": {
         "description": "Subheading for the premium badge privacy settings section."
     },
@@ -1856,7 +1856,7 @@
     "@hidePurchaseDateDescription": {
         "description": "Description for the toggle to hide the Plutonium purchase date."
     },
-    "maskVisionaryAsSubscription": "Visionary'yi abonelik olarak maskele",
+    "maskVisionaryAsSubscription": "Visionary'yi abonelik olarak göster",
     "@maskVisionaryAsSubscription": {
         "description": "Label for the toggle to mask Visionary as a regular subscription."
     },
@@ -1881,11 +1881,11 @@
     "@hideVisionaryIdDescription": {
         "description": "Description for the toggle to hide the Visionary ID badge."
     },
-    "avatarDescriptionNonPremium": "JPEG, PNG, WebP. Maksimum 10MB. Önerilen: 512×512px. Hareketli avatarlar (GIF) Plutonium gerektirir.",
+    "avatarDescriptionNonPremium": "JPEG, PNG, WebP. Maksimum 10MB. Önerilen: 512×512px. Hareketli avatarlar (GIF) için Plutonium gerekir.",
     "@avatarDescriptionNonPremium": {
         "description": "Avatar helper text for non-premium users, mentioning Plutonium requirement for animated avatars."
     },
-    "bannerPlutoniumUpsell": "Profilini öne çıkarmak için statik veya hareketli bir afiş görseliyle özelleştir.",
+    "bannerPlutoniumUpsell": "Profilini öne çıkarmak için hareketsiz veya hareketli bir afiş görseliyle özelleştir.",
     "@bannerPlutoniumUpsell": {
         "description": "Upsell text shown in place of banner upload for non-premium users."
     },
@@ -1966,7 +1966,7 @@
     "@sudoTitle": {
         "description": "Title for the sudo verification bottom sheet shown for sensitive operations."
     },
-    "sudoDescription": "Bu işlem devam etmek için doğrulama gerektirir.",
+    "sudoDescription": "Bu işleme devam etmek için doğrulama gerekiyor.",
     "@sudoDescription": {
         "description": "Description text in the sudo verification bottom sheet."
     },
@@ -2413,7 +2413,7 @@
     "@dangerZoneSectionTitle": {
         "description": "Title for danger zone section."
     },
-    "dangerZoneSectionDescription": "Geri alınamaz ve yıkıcı eylemler",
+    "dangerZoneSectionDescription": "Geri alınamayan, kalıcı işlemler",
     "@dangerZoneSectionDescription": {
         "description": "Description for danger zone section heading."
     },
@@ -2706,7 +2706,7 @@
             }
         }
     },
-    "userProfilePremiumSubscriberSinceTooltip": "{premiumProductFullName} abonesi (başlangıç: {date})",
+    "userProfilePremiumSubscriberSinceTooltip": "{date} tarihinden beri {premiumProductFullName} abonesi",
     "@userProfilePremiumSubscriberSinceTooltip": {
         "description": "Badge label with a date in the user profile badges popout. Preserve {premiumProductFullName} and {date}; they are inserted by code. premiumProductFullName is the instance product name followed by its premium product name, for example Fluxer Plutonium. In English, keep \"subscriber since\" lowercase. Other locales should use natural local capitalization.",
         "placeholders": {
@@ -2727,7 +2727,7 @@
             }
         }
     },
-    "userProfileVisionaryBadgeSinceTooltip": "{date} tarihinden beri {productName} Visionary",
+    "userProfileVisionaryBadgeSinceTooltip": "{productName} Visionary ({date} tarihinden beri)",
     "@userProfileVisionaryBadgeSinceTooltip": {
         "description": "Badge title with a date in the user profile badges popout. Preserve {date}; it is inserted by code. English locales use Title Case for the badge title part; other locales should use natural local capitalization.",
         "placeholders": {
@@ -2974,7 +2974,7 @@
     "@userProfileTransferConfirmTitle": {
         "description": "Confirmation sheet title before transferring community ownership."
     },
-    "userProfileTransferConfirmDescription": "Bu topluluğun sahipliği {username} kişisine devredilsin mi? Bu işlem geri alınamaz ve tüm sahip ayrıcalıklarını kaybedersin.",
+    "userProfileTransferConfirmDescription": "Bu topluluğun sahipliği {username} kişisine devredilsin mi? Bu işlem geri alınamaz ve tüm sahiplik yetkilerini kaybedersin.",
     "@userProfileTransferConfirmDescription": {
         "description": "Confirmation sheet body before transferring community ownership.",
         "placeholders": {
@@ -3785,23 +3785,23 @@
     "@defaultContentWarningBody": {
         "description": "Default body text for content warning gates."
     },
-    "matureCommunityBody": "Bu topluluk yetişkinlere yönelik içerik olarak işaretlenmiştir ve bazı kullanıcılar için uygunsuz olabilecek materyaller içerebilir.",
+    "matureCommunityBody": "Bu topluluk yetişkinlere yönelik olarak işaretlendi ve bazı kullanıcılar için uygunsuz olabilecek içerikler barındırabilir.",
     "@matureCommunityBody": {
         "description": "Body for a mature community gate without custom warning text."
     },
-    "matureCategoryBody": "Bu kategori yetişkinlere yönelik içerik olarak işaretlenmiştir ve bazı kullanıcılar için uygunsuz olabilecek materyaller içerebilir.",
+    "matureCategoryBody": "Bu kategori yetişkinlere yönelik olarak işaretlendi ve bazı kullanıcılar için uygunsuz olabilecek içerikler barındırabilir.",
     "@matureCategoryBody": {
         "description": "Body for a mature category gate without custom warning text."
     },
-    "matureChannelBody": "Bu kanal yetişkinlere yönelik içerik olarak işaretlenmiştir ve bazı kullanıcılar için uygunsuz olabilecek materyaller içerebilir.",
+    "matureChannelBody": "Bu kanal yetişkinlere yönelik olarak işaretlendi ve bazı kullanıcılar için uygunsuz olabilecek içerikler barındırabilir.",
     "@matureChannelBody": {
         "description": "Body for a mature text channel gate without custom warning text."
     },
-    "matureVoiceChannelBody": "Bu ses kanalı yetişkinlere yönelik içerik olarak işaretlenmiştir ve bazı kullanıcılar için uygunsuz olabilecek materyaller içerebilir.",
+    "matureVoiceChannelBody": "Bu ses kanalı yetişkinlere yönelik olarak işaretlendi ve bazı kullanıcılar için uygunsuz olabilecek içerikler barındırabilir.",
     "@matureVoiceChannelBody": {
         "description": "Body for a mature voice channel gate without custom warning text."
     },
-    "matureLinkChannelBody": "Bu bağlantı kanalı yetişkinlere yönelik içerik olarak işaretlenmiştir ve bazı kullanıcılar için uygunsuz olabilecek içeriklere yönlendirebilir.",
+    "matureLinkChannelBody": "Bu bağlantı kanalı yetişkinlere yönelik olarak işaretlendi ve bazı kullanıcılar için uygunsuz olabilecek içeriklere yönlendirebilir.",
     "@matureLinkChannelBody": {
         "description": "Body for a mature link channel gate without custom warning text."
     },
@@ -4170,7 +4170,7 @@
     "@lookAndFeelSyncThemeAcrossDevicesDescription": {
         "description": "Default description for the sync-theme-across-devices toggle."
     },
-    "lookAndFeelSyncThemeAcrossDevicesSystemDescription": "Sistem teması, bu cihazdaki sistem tercihini izlemek için eşitlemeyi otomatik olarak devre dışı bırakır.",
+    "lookAndFeelSyncThemeAcrossDevicesSystemDescription": "Sistem teması, bu cihazın sistem ayarını kullandığı için eşitlemeyi otomatik olarak kapatır.",
     "@lookAndFeelSyncThemeAcrossDevicesSystemDescription": {
         "description": "Description shown under the sync toggle when System theme is active and the toggle is therefore disabled."
     },
@@ -4186,11 +4186,11 @@
     "@lookAndFeelInterfaceDescription": {
         "description": "Section description for interface customization."
     },
-    "lookAndFeelChannelTypingIndicatorsTitle": "Kanal listesi yazma göstergeleri",
+    "lookAndFeelChannelTypingIndicatorsTitle": "Kanal listesi yazıyor göstergeleri",
     "@lookAndFeelChannelTypingIndicatorsTitle": {
         "description": "Subsection title under Interface."
     },
-    "lookAndFeelChannelTypingIndicatorsDescription": "Bir kanalda biri yazarken kanal listesinde yazma göstergelerinin nasıl görüneceğini seç.",
+    "lookAndFeelChannelTypingIndicatorsDescription": "Bir kanalda biri yazarken kanal listesinde yazıyor göstergelerinin nasıl görüneceğini seç.",
     "@lookAndFeelChannelTypingIndicatorsDescription": {
         "description": "Subsection description for channel typing indicators."
     },
@@ -4222,7 +4222,7 @@
     "@lookAndFeelShowSelectedChannelTypingIndicatorLabel": {
         "description": "Toggle label — whether to also show the typing indicator on the currently viewed channel."
     },
-    "lookAndFeelShowSelectedChannelTypingIndicatorDescription": "Devre dışı bırakıldığında (varsayılan), yazma göstergeleri şu anda görüntülediğin kanalda görünmez.",
+    "lookAndFeelShowSelectedChannelTypingIndicatorDescription": "Devre dışı bırakıldığında (varsayılan), yazıyor göstergeleri şu anda görüntülediğin kanalda görünmez.",
     "@lookAndFeelShowSelectedChannelTypingIndicatorDescription": {
         "description": "Toggle description for show-typing-on-selected-channel."
     },
@@ -4234,7 +4234,7 @@
     "@lookAndFeelKeyboardHintsTitle": {
         "description": "Section title for keyboard shortcut hint visibility settings."
     },
-    "lookAndFeelKeyboardHintsDescription": "Klavye kısayolu ipuçlarının araç ipuçlarında görünüp görünmeyeceğini kontrol et.",
+    "lookAndFeelKeyboardHintsDescription": "Araç ipuçlarında klavye kısayollarının gösterilip gösterilmeyeceğini belirle.",
     "@lookAndFeelKeyboardHintsDescription": {
         "description": "Section description for keyboard shortcut hint visibility settings."
     },
@@ -4250,7 +4250,7 @@
     "@lookAndFeelGuildSidebarTitle": {
         "description": "Subsection title under Interface — guild sidebar config."
     },
-    "lookAndFeelGuildSidebarDescription": "Direkt mesajların ve toplulukların kenar çubuğunda nasıl davranacağını yapılandır.",
+    "lookAndFeelGuildSidebarDescription": "Direkt mesajların ve toplulukların kenar çubuğunda nasıl davranacağını ayarla.",
     "@lookAndFeelGuildSidebarDescription": {
         "description": "Subsection description for guild sidebar config."
     },
@@ -4280,7 +4280,7 @@
     "@lookAndFeelChannelListSectionTitle": {
         "description": "Section title for channel list options."
     },
-    "lookAndFeelChannelListSectionDescription": "Kanal listelerindeki sessize alınmış kanallar için okunmamış gösterge davranışını kontrol et.",
+    "lookAndFeelChannelListSectionDescription": "Sessize alınmış kanallarda okunmamış göstergesinin nasıl çalışacağını belirle.",
     "@lookAndFeelChannelListSectionDescription": {
         "description": "Section description for channel list options."
     },
@@ -4296,7 +4296,7 @@
     "@lookAndFeelActiveNowSectionTitle": {
         "description": "Section title for Active Now visibility."
     },
-    "lookAndFeelActiveNowSectionDescription": "Şu an aktif bölümünün uygulama genelinde nasıl görüneceğini kontrol et.",
+    "lookAndFeelActiveNowSectionDescription": "Şu an aktif bölümünün uygulama genelinde nasıl görüneceğini belirle.",
     "@lookAndFeelActiveNowSectionDescription": {
         "description": "Section description for Active Now visibility."
     },
@@ -4304,15 +4304,15 @@
     "@lookAndFeelShowActiveNowLabel": {
         "description": "Toggle label — show Active Now on the home screen."
     },
-    "lookAndFeelShowActiveNowDescription": "Sesli sohbette aktif olan arkadaşları öne çıkarmak için ana ekranda şu an aktif bölümünü göster. Bir önizleme, kanal bağlamı, kimlerin zaten orada olduğunu ve hızlıca katılmanın bir yolunu göreceksin.",
+    "lookAndFeelShowActiveNowDescription": "Sesli sohbetteki arkadaşlarını öne çıkarmak için ana ekranda şu an aktif bölümünü göster. Burada bir önizleme, kanal bilgisi ve sohbette kimlerin olduğu görünür, hızlıca katılabilirsin.",
     "@lookAndFeelShowActiveNowDescription": {
         "description": "Toggle description for show-active-now."
     },
-    "lookAndFeelFavoritesSectionDescription": "Uygulama genelinde favorilerin görünürlüğünü kontrol et.",
+    "lookAndFeelFavoritesSectionDescription": "Favorilerin uygulamada görünüp görünmeyeceğini belirle.",
     "@lookAndFeelFavoritesSectionDescription": {
         "description": "Section description for favorites visibility."
     },
-    "lookAndFeelEnableFavoritesDescription": "Etkinleştirildiğinde, kanalları favorilerine ekleyebilirsin ve bunlar favoriler bölümünde görünür. Devre dışı bırakıldığında, favorilerle ilgili tüm kullanıcı arayüzü öğeleri (düğmeler, menü öğeleri) gizlenir. Mevcut favorilerin korunur.",
+    "lookAndFeelEnableFavoritesDescription": "Açıkken kanalları favorilerine ekleyebilirsin ve bunlar favoriler bölümünde görünür. Kapalıyken favorilerle ilgili tüm düğmeler ve menü öğeleri gizlenir. Mevcut favorilerin korunur.",
     "@lookAndFeelEnableFavoritesDescription": {
         "description": "Toggle description for the Enable Favorites switch."
     },
@@ -4368,7 +4368,7 @@
     "@favoritesOtherCategory": {
         "description": "Label for favorites in deleted categories."
     },
-    "favoritesHideConfirmDescription": "Bu işlem, düğmeler ve menü öğeleri dahil olmak üzere favorilerle ilgili tüm kullanıcı arayüzü öğelerini gizler. Mevcut favorilerin korunur ve Ayarlar > Gelişmiş > Görünüm bölümünden istediğin zaman yeniden etkinleştirebilirsin.",
+    "favoritesHideConfirmDescription": "Bu işlem, favorilerle ilgili tüm düğmeleri ve menü öğelerini gizler. Mevcut favorilerin korunur ve Ayarlar > Gelişmiş > Görünüm bölümünden istediğin zaman yeniden etkinleştirebilirsin.",
     "@favoritesHideConfirmDescription": {
         "description": "Description for hide favorites confirmation."
     },
@@ -4380,7 +4380,7 @@
     "@messagesMediaDisplayGroupTitle": {
         "description": "Top-level section title for message display settings."
     },
-    "messagesMediaDisplayGroupDescription": "Mesajların, medyaların ve diğer içeriklerin nasıl görüntüleneceğini kontrol et.",
+    "messagesMediaDisplayGroupDescription": "Mesajların, medyaların ve diğer içeriklerin nasıl görüntüleneceğini belirle.",
     "@messagesMediaDisplayGroupDescription": {
         "description": "Top-level section description for message display settings."
     },
@@ -4404,7 +4404,7 @@
     "@messagesMediaSidebarGroupTitle": {
         "description": "Top-level section title for sidebar settings."
     },
-    "messagesMediaSidebarGroupDescription": "Topluluk kenar çubuğunun nasıl görüntüleneceğini yapılandır.",
+    "messagesMediaSidebarGroupDescription": "Topluluk kenar çubuğunun nasıl görüntüleneceğini ayarla.",
     "@messagesMediaSidebarGroupDescription": {
         "description": "Top-level section description for sidebar settings."
     },
@@ -4448,7 +4448,7 @@
     "@messagesMediaDisplaySectionTitle": {
         "description": "Section title for media display settings."
     },
-    "messagesMediaDisplaySectionDescription": "Görsellerin, videoların ve diğer medyaların nasıl gösterileceğini kontrol et. Tüm medya yeniden boyutlandırılır ve dönüştürülür. Önizlemeye sıkıştırılamayan aşırı büyük dosyalar, bu ayarlardan bağımsız olarak gömülü gösterilmez.",
+    "messagesMediaDisplaySectionDescription": "Görsellerin, videoların ve diğer medyaların nasıl gösterileceğini belirle. Tüm medya yeniden boyutlandırılır ve dönüştürülür. Önizleme için yeterince küçültülemeyen çok büyük dosyalar, bu ayarlar ne olursa olsun sohbette gösterilmez.",
     "@messagesMediaDisplaySectionDescription": {
         "description": "Section description for media display settings."
     },
@@ -4469,7 +4469,7 @@
     "@messagesMediaLinkPreviewsSectionTitle": {
         "description": "Section title for link preview settings."
     },
-    "messagesMediaLinkPreviewsSectionDescription": "Web sitesi bağlantılarının sohbet içinde nasıl önizleneceğini kontrol et",
+    "messagesMediaLinkPreviewsSectionDescription": "Web sitesi bağlantılarının sohbet içinde nasıl önizleneceğini belirle",
     "@messagesMediaLinkPreviewsSectionDescription": {
         "description": "Section description for link preview settings."
     },
@@ -4481,7 +4481,7 @@
     "@messagesMediaReactionsSectionTitle": {
         "description": "Section title for reactions settings."
     },
-    "messagesMediaReactionsSectionDescription": "Mesajlardaki emoji tepkilerini yapılandır",
+    "messagesMediaReactionsSectionDescription": "Mesajlardaki emoji tepkilerini ayarla",
     "@messagesMediaReactionsSectionDescription": {
         "description": "Section description for reactions settings."
     },
@@ -4493,7 +4493,7 @@
     "@messagesMediaSpoilersSectionTitle": {
         "description": "Section title for spoiler content settings."
     },
-    "messagesMediaSpoilersSectionDescription": "Spoiler içeriğin nasıl görüntüleneceğini kontrol et",
+    "messagesMediaSpoilersSectionDescription": "Spoiler içeriğin nasıl görüntüleneceğini belirle",
     "@messagesMediaSpoilersSectionDescription": {
         "description": "Section description for spoiler content settings."
     },
@@ -4561,7 +4561,7 @@
     "@messagesMediaGifsSectionTitle": {
         "description": "Section title for GIF behavior."
     },
-    "messagesMediaGifsSectionDescription": "Sohbete GIF'lerin nasıl ekleneceğini kontrol et",
+    "messagesMediaGifsSectionDescription": "Sohbete GIF'lerin nasıl ekleneceğini belirle",
     "@messagesMediaGifsSectionDescription": {
         "description": "Section description for GIF behavior."
     },
@@ -4573,7 +4573,7 @@
     "@messagesMediaAutocompleteSectionTitle": {
         "description": "Section title for expression autocomplete settings."
     },
-    "messagesMediaAutocompleteSectionDescription": "İki nokta üst üste yazdığında ifade otomatik tamamlamada neyin görüneceğini kontrol et. Hangi önerilerin görüneceğini tercihlerine göre özelleştir.",
+    "messagesMediaAutocompleteSectionDescription": "İki nokta üst üste yazdığında çıkan ifade önerilerinde nelerin görüneceğini belirle. Hangi önerilerin görüneceğini tercihlerine göre özelleştir.",
     "@messagesMediaAutocompleteSectionDescription": {
         "description": "Section description for expression autocomplete settings."
     },
@@ -4761,11 +4761,11 @@
     "@voiceChannelNoConnectPermission": {
         "description": "Tooltip on the disabled join voice channel button when the user lacks Connect permission."
     },
-    "voiceChannelE2eeEncrypted": "Mikrofon, kamera ve ekran paylaşımı içeriği uçtan uca şifrelenmiştir.",
+    "voiceChannelE2eeEncrypted": "Mikrofon, kamera ve ekran paylaşımı içeriği uçtan uca şifreli.",
     "@voiceChannelE2eeEncrypted": {
         "description": "Pre-join banner on a guild voice channel where every connected participant supports E2EE."
     },
-    "voiceCallE2eeEncrypted": "Mikrofon, kamera ve ekran paylaşımı içeriği uçtan uca şifrelenmiştir.",
+    "voiceCallE2eeEncrypted": "Mikrofon, kamera ve ekran paylaşımı içeriği uçtan uca şifreli.",
     "@voiceCallE2eeEncrypted": {
         "description": "Pre-join banner on a DM or group DM call where every connected participant supports E2EE."
     },
@@ -4777,7 +4777,7 @@
     "@voiceCallE2eeBroken": {
         "description": "Pre-join banner on a DM or group DM call where E2EE capability is mixed among participants."
     },
-    "voiceE2eeUpdateRequired": "Bu şifreli aramaya katılmadan önce bu istemci güncellenmelidir.",
+    "voiceE2eeUpdateRequired": "Bu şifreli aramaya katılmak için önce bu uygulamayı güncellemelisin.",
     "@voiceE2eeUpdateRequired": {
         "description": "Shown when the gateway rejects a voice join with VOICE_E2EE_REQUIRED."
     },
@@ -4884,7 +4884,7 @@
             }
         }
     },
-    "voiceCameraPermissionRequired": "Video için kamera izni gereklidir.",
+    "voiceCameraPermissionRequired": "Video için kamera izni gerekli.",
     "@voiceCameraPermissionRequired": {
         "description": "Error when the user enables video but camera access is denied."
     },
@@ -4916,7 +4916,7 @@
     "@voiceOwnScreenShareTitle": {
         "description": "Title on the participant's own screen-share tile when they are sharing their screen."
     },
-    "voiceOwnScreenShareSubtitle": "Yayının katılımcılar için canlı.",
+    "voiceOwnScreenShareSubtitle": "Katılımcılar yayınını izleyebiliyor.",
     "@voiceOwnScreenShareSubtitle": {
         "description": "Subtitle on the participant's own screen-share tile confirming the stream is live."
     },
@@ -5110,7 +5110,7 @@
     "@chatMessageFailedToSendTapForOptions": {
         "description": "Status label shown under a failed outgoing chat message on touch layouts, where tapping the message opens Retry and Delete."
     },
-    "chatSendFailureDmRestricted": "Mesajın teslim edilemedi. Bunun nedeni genellikle alıcıyla bir topluluğu paylaşmaman veya alıcının yalnızca arkadaşlardan gelen direkt mesajları kabul etmesidir. Ayrıca direkt mesaj gizlilik ayarlarını {settingsPath} konumunda düzenlemen gerekebilir.",
+    "chatSendFailureDmRestricted": "Mesajın teslim edilemedi. Bunun nedeni genellikle alıcıyla ortak bir topluluğunun olmaması veya alıcının yalnızca arkadaşlardan gelen direkt mesajları kabul etmesidir. Ayrıca kendi direkt mesaj gizlilik ayarlarını {settingsPath} bölümünden düzenlemen gerekebilir.",
     "@chatSendFailureDmRestricted": {
         "description": "Fluxerbot system message when a DM cannot be delivered due to privacy restrictions.",
         "placeholders": {
@@ -5135,7 +5135,7 @@
     "@chatSendFailureContentBlockedSelfHosted": {
         "description": "Fluxerbot system message on a self-hosted instance when message content is blocked by safety systems. Names no support mailbox."
     },
-    "chatSendFailureNsfwEmojiSticker": "Mesajın, bu bağlamda izin verilmeyen yetişkinlere yönelik emojiler veya çıkartmalar içerdiği için teslim edilemedi.",
+    "chatSendFailureNsfwEmojiSticker": "Mesajın, burada izin verilmeyen yetişkinlere yönelik emojiler veya çıkartmalar içerdiği için teslim edilemedi.",
     "@chatSendFailureNsfwEmojiSticker": {
         "description": "Fluxerbot system message when mature emoji or stickers are blocked."
     },
@@ -5532,7 +5532,7 @@
             }
         }
     },
-    "chatReplyMentionPrefersNoMentionBody": "{authorNickname}, yanıtlarda @bahsetme olmamasını tercih ediyor. Yine de bahsederek gönderilsin mi?",
+    "chatReplyMentionPrefersNoMentionBody": "{authorNickname}, yanıtlarda @bahsedilmemeyi tercih ediyor. Yine de bahsederek gönderilsin mi?",
     "@chatReplyMentionPrefersNoMentionBody": {
         "description": "Confirmation body when the recipient prefers no @mention on replies but the user enabled it.",
         "placeholders": {
@@ -5546,11 +5546,11 @@
     "@chatReplyMentionIgnorePreference": {
         "description": "Confirm button label on the override-mention-preference alert."
     },
-    "chatReplyMentionDisableTooltip": "Yanıtladığın kullanıcıya bildirim göndermeyi devre dışı bırakmak için tıkla.",
+    "chatReplyMentionDisableTooltip": "Yanıtladığın kullanıcıya bildirim gönderilmesini kapatmak için tıkla.",
     "@chatReplyMentionDisableTooltip": {
         "description": "Tooltip on the reply bar mention toggle when mention-on-reply is currently on."
     },
-    "chatReplyMentionEnableTooltip": "Yanıtladığın kullanıcıya bildirim göndermeyi etkinleştirmek için tıkla.",
+    "chatReplyMentionEnableTooltip": "Yanıtladığın kullanıcıya bildirim gönderilmesini açmak için tıkla.",
     "@chatReplyMentionEnableTooltip": {
         "description": "Tooltip on the reply bar mention toggle when mention-on-reply is currently off."
     },
@@ -5684,7 +5684,7 @@
     "@chatImageCouldNotLoad": {
         "description": "Shown when an attached, embedded, or viewed image fails to download or decode."
     },
-    "composerAutocompleteRoleMentionDescription": "Bu role sahip olup bu kanalı görüntüleme izni olan kullanıcıları bilgilendir.",
+    "composerAutocompleteRoleMentionDescription": "Bu role sahip olan ve bu kanalı görebilen kullanıcılara bildirim gönder.",
     "@composerAutocompleteRoleMentionDescription": {
         "description": "Secondary line in the @ mention autocomplete when the row is a mentionable guild role."
     },
@@ -5839,7 +5839,7 @@
     "@purgePersonalNotes": {
         "description": "Menu action to delete all messages in personal notes."
     },
-    "purgePersonalNotesConfirmDescription": "Bu işlem, kişisel notlarındaki her mesajı ve eki kalıcı olarak silecek. Bu geri alınamaz.",
+    "purgePersonalNotesConfirmDescription": "Kişisel notlarındaki her mesaj ve ek kalıcı olarak silinecek. Bu işlem geri alınamaz.",
     "@purgePersonalNotesConfirmDescription": {
         "description": "Body of the destructive purge personal notes confirmation dialog."
     },
@@ -5876,7 +5876,7 @@
     "@userSettingsGroupDeveloper": {
         "description": "Section heading for developer items in user settings navigation."
     },
-    "userSettingsGroupStaffOnly": "Yalnızca personel",
+    "userSettingsGroupStaffOnly": "Yalnızca ekip",
     "@userSettingsGroupStaffOnly": {
         "description": "Section heading for staff-only items in user settings navigation."
     },
@@ -6109,7 +6109,7 @@
     "@mentionConfirmTitle": {
         "description": "Title of the confirmation dialog shown before sending a message that mentions @everyone or @here in a large server."
     },
-    "mentionConfirmEveryoneBody": "{count} üye bilgilendirilecek. Devam edilsin mi?",
+    "mentionConfirmEveryoneBody": "{count} üyeye bildirim gidecek. Devam edilsin mi?",
     "@mentionConfirmEveryoneBody": {
         "description": "Body of the @everyone mention confirmation dialog.",
         "placeholders": {
@@ -6118,7 +6118,7 @@
             }
         }
     },
-    "mentionConfirmHereBody": "{count} çevrimiçi üye bilgilendirilecek. Devam edilsin mi?",
+    "mentionConfirmHereBody": "{count} çevrimiçi üyeye bildirim gidecek. Devam edilsin mi?",
     "@mentionConfirmHereBody": {
         "description": "Body of the @here mention confirmation dialog.",
         "placeholders": {
@@ -6515,7 +6515,7 @@
     "@guildNavbarGrantTemporaryMembership": {
         "description": "Toggle label for temporary membership on invite links."
     },
-    "guildNavbarTemporaryMembershipDescription": "Rol atanmadığı sürece üyeler çevrimdışı olduklarında kaldırılacaktır",
+    "guildNavbarTemporaryMembershipDescription": "Rol verilmezse üyeler çevrimdışı olduklarında topluluktan çıkarılır",
     "@guildNavbarTemporaryMembershipDescription": {
         "description": "Description for the temporary membership toggle."
     },
@@ -6547,7 +6547,7 @@
     "@guildNavbarDeleteMyMessagesTitle": {
         "description": "Title for the delete my messages confirmation dialog."
     },
-    "guildNavbarDeleteMyMessagesDescription": "Burada, her kanalda gönderdiğin tüm mesajları kalıcı olarak sil. Geri alınamaz.",
+    "guildNavbarDeleteMyMessagesDescription": "Burada, her kanalda gönderdiğin tüm mesajları kalıcı olarak sil. Bu işlem geri alınamaz.",
     "@guildNavbarDeleteMyMessagesDescription": {
         "description": "Description for the delete my messages confirmation dialog."
     },
@@ -6576,7 +6576,7 @@
             }
         }
     },
-    "guildNavbarStaffOnlyAccessible": "Yalnızca {productName} personeli tarafından erişilebilir",
+    "guildNavbarStaffOnlyAccessible": "Yalnızca {productName} ekibi erişebilir",
     "@guildNavbarStaffOnlyAccessible": {
         "description": "Guild tooltip when the community is staff-only.",
         "placeholders": {
@@ -6796,7 +6796,7 @@
     "@guildSettingsModerationMatureTitle": {
         "description": "Title for mature content settings."
     },
-    "guildSettingsModerationMatureSectionDescription": "Üyeler için yetişkin içerik etiketlemesini ve isteğe bağlı içerik uyarılarını yapılandır.",
+    "guildSettingsModerationMatureSectionDescription": "Üyeler için yetişkin içerik etiketlemesini ve isteğe bağlı içerik uyarılarını ayarla.",
     "@guildSettingsModerationMatureSectionDescription": {
         "description": "Section description for mature content and content warning settings."
     },
@@ -6824,7 +6824,7 @@
     "@guildSettingsAuditLogEmpty": {
         "description": "Empty-state title in the activity log tab when there are no log entries to show."
     },
-    "guildSettingsAuditLogEmptyDescription": "Moderasyon işlemleri ve topluluk değişiklikleri burada görünecektir.",
+    "guildSettingsAuditLogEmptyDescription": "Moderasyon işlemleri ve topluluk değişiklikleri burada görünecek.",
     "@guildSettingsAuditLogEmptyDescription": {
         "description": "Empty-state body in the activity log tab when there are no log entries to show."
     },
@@ -7008,7 +7008,7 @@
     "@auditLogActionMessageUnpin": {
         "description": "Audit log action filter label."
     },
-    "auditLogSummaryGuildUpdate": "{actor} topluluk ayarlarını güncelledi.",
+    "auditLogSummaryGuildUpdate": "{actor}, topluluk ayarlarını güncelledi.",
     "@auditLogSummaryGuildUpdate": {
         "description": "Activity log entry summary.",
         "placeholders": {
@@ -7491,7 +7491,7 @@
             }
         }
     },
-    "auditLogSummaryMessageDelete": "{actor} bir mesaj sildi.",
+    "auditLogSummaryMessageDelete": "{actor}, bir mesaj sildi.",
     "@auditLogSummaryMessageDelete": {
         "description": "Activity log entry summary.",
         "placeholders": {
@@ -7512,7 +7512,7 @@
             }
         }
     },
-    "auditLogSummaryMessageBulkDelete": "{actor} birden fazla mesaj sildi.",
+    "auditLogSummaryMessageBulkDelete": "{actor}, birden fazla mesaj sildi.",
     "@auditLogSummaryMessageBulkDelete": {
         "description": "Activity log entry summary.",
         "placeholders": {
@@ -7560,7 +7560,7 @@
             }
         }
     },
-    "auditLogSummaryMessagePin": "{actor} bir mesajı sabitledi.",
+    "auditLogSummaryMessagePin": "{actor}, bir mesajı sabitledi.",
     "@auditLogSummaryMessagePin": {
         "description": "Activity log entry summary.",
         "placeholders": {
@@ -7581,7 +7581,7 @@
             }
         }
     },
-    "auditLogSummaryMessageUnpin": "{actor} bir mesajın sabitlemesini kaldırdı.",
+    "auditLogSummaryMessageUnpin": "{actor}, bir mesajın sabitlemesini kaldırdı.",
     "@auditLogSummaryMessageUnpin": {
         "description": "Activity log entry summary.",
         "placeholders": {
@@ -7814,7 +7814,7 @@
     "@auditLogOptionPermanentMembership": {
         "description": "Audit log option detail sentence."
     },
-    "guildSettingsWebhooksDescription": "Topluluğunda yapılandırılmış tüm webhook'ları görüntüle ve yönet.",
+    "guildSettingsWebhooksDescription": "Topluluğundaki tüm webhook'ları görüntüle ve yönet.",
     "@guildSettingsWebhooksDescription": {
         "description": "Description for webhooks tab."
     },
@@ -7892,7 +7892,7 @@
     "@guildSettingsBansSearchHint": {
         "description": "Hint for ban search field."
     },
-    "guildSettingsBansEmpty": "Yasaklanmış kullanıcı yok.",
+    "guildSettingsBansEmpty": "Yasaklı kullanıcı yok.",
     "@guildSettingsBansEmpty": {
         "description": "Empty state for bans."
     },
@@ -7969,7 +7969,7 @@
     },
     "guildSettingsOverviewBannerUpload": "Afiş yükle",
     "guildSettingsOverviewIdleTitle": "Boşta kalma ayarları",
-    "guildSettingsOverviewIdleDescription": "AFK kanalını ve zaman aşımını yapılandır",
+    "guildSettingsOverviewIdleDescription": "AFK kanalını ve zaman aşımını ayarla",
     "@guildSettingsOverviewIdleDescription": {
         "description": "Description for the idle settings section."
     },
@@ -8034,7 +8034,7 @@
     "@guildSettingsOverviewOwnerCrownTitle": {
         "description": "Settings section for hiding the owner crown."
     },
-    "guildSettingsOverviewOwnerCrownDescription": "Topluluk sahibinin yanında taç simgesinin gösterilip gösterilmeyeceğini yapılandır",
+    "guildSettingsOverviewOwnerCrownDescription": "Topluluk sahibinin yanında taç simgesinin gösterilip gösterilmeyeceğini ayarla",
     "@guildSettingsOverviewOwnerCrownDescription": {
         "description": "Description for the community owner crown settings section."
     },
@@ -8108,15 +8108,15 @@
     "@guildSettingsOverviewFlexibleNamesHint": {
         "description": "Description for flexible channel names toggle."
     },
-    "guildSettingsOverviewHideOwnerCrownHint": "Topluluk sahibinin yanındaki taç simgesini tüm yüzeylerde gizler.",
+    "guildSettingsOverviewHideOwnerCrownHint": "Topluluk sahibinin yanındaki taç simgesini uygulamanın her yerinde gizler.",
     "@guildSettingsOverviewHideOwnerCrownHint": {
         "description": "Description for hide owner crown toggle."
     },
-    "guildSettingsAnimatedIconRequiresFeature": "Hareketli simgeler için hareketli simge topluluk özelliği gerekir.",
+    "guildSettingsAnimatedIconRequiresFeature": "Hareketli simgeler için topluluğun hareketli simge özelliğine sahip olması gerekir.",
     "@guildSettingsAnimatedIconRequiresFeature": {
         "description": "Error when uploading animated icon without feature."
     },
-    "guildSettingsAnimatedBannerRequiresFeature": "Hareketli afişler için hareketli afiş topluluk özelliği gerekir.",
+    "guildSettingsAnimatedBannerRequiresFeature": "Hareketli afişler için topluluğun hareketli afiş özelliğine sahip olması gerekir.",
     "@guildSettingsAnimatedBannerRequiresFeature": {
         "description": "Error when uploading animated banner without feature."
     },
@@ -8184,7 +8184,7 @@
     "@guildSettingsContentWarningToggle": {
         "description": "Switch label for the community content warning setting."
     },
-    "guildSettingsContentWarningToggleDescription": "Herhangi bir kanala girmeden önce bir onay istemini açıp kapatır.",
+    "guildSettingsContentWarningToggleDescription": "Herhangi bir kanala girmeden önce onay istenip istenmeyeceğini belirler.",
     "@guildSettingsContentWarningToggleDescription": {
         "description": "Subtitle for the content warning switch in moderation settings."
     },
@@ -8202,7 +8202,7 @@
     "guildSettingsModeration2faEnableFirstTooltip": "Bu ayarı değiştirmek için hesabında 2FA'yı etkinleştir",
     "guildSettingsEmojiSearchHint": "Emojileri ara",
     "guildSettingsEmojiUploadTitle": "Emoji yükle",
-    "guildSettingsNonAnimatedEmoji": "Hareketsiz emoji ({count})",
+    "guildSettingsNonAnimatedEmoji": "Hareketsiz emojiler ({count})",
     "@guildSettingsNonAnimatedEmoji": {
         "placeholders": {
             "count": {
@@ -8210,7 +8210,7 @@
             }
         }
     },
-    "guildSettingsAnimatedEmoji": "Hareketli emoji ({count})",
+    "guildSettingsAnimatedEmoji": "Hareketli emojiler ({count})",
     "@guildSettingsAnimatedEmoji": {
         "placeholders": {
             "count": {
@@ -8219,7 +8219,7 @@
         }
     },
     "guildSettingsStickersSearchHint": "Çıkartma ara",
-    "guildSettingsWebhooksInfo": "Webhook oluşturmak için {channelSettingsPath} bölümünü aç. Mevcut tüm webhook'ları buradan düzenleyebilir ve organize edebilirsin.",
+    "guildSettingsWebhooksInfo": "Webhook oluşturmak için {channelSettingsPath} bölümünü aç. Mevcut tüm webhook'ları buradan düzenleyebilir ve yönetebilirsin.",
     "guildSettingsBannedUsersTitle": "Yasaklı kullanıcılar",
     "guildSettingsInvitesTableInviter": "Davet eden",
     "guildSettingsInvitesTableChannel": "Kanal",
@@ -8247,7 +8247,7 @@
     "@profileLocalTimeSettingsTitle": {
         "description": "Profile settings row title for profile local time."
     },
-    "profileLocalTimeSettingsSummary": "Saat dilimini bir kez ayarla, böylece yaz saati uygulaması değiştiğinde {productName} UTC ofsetini güncel tutabilsin. Diğer kişiler yalnızca UTC ofsetini görebilir, tam saat dilimi tanımlayıcını değil.",
+    "profileLocalTimeSettingsSummary": "Saat dilimini bir kez ayarla, yaz saati değiştiğinde {productName} UTC farkını kendiliğinden güncellesin. Diğer kişiler tam saat dilimini değil, yalnızca UTC farkını görebilir.",
     "@profileLocalTimeSettingsSummary": {
         "description": "Description for the profile local time settings section.",
         "placeholders": {
@@ -8264,7 +8264,7 @@
     "@profileLocalTimeTimezoneLabel": {
         "description": "Field label for the profile timezone picker."
     },
-    "profileLocalTimeTimezoneHelp": "Profil yerel saatin için UTC farkını hesaplarken {productName} uygulamasının kullanacağı saat dilimini seç.",
+    "profileLocalTimeTimezoneHelp": "{productName} uygulamasının profilindeki yerel saati hesaplarken kullanacağı saat dilimini seç.",
     "@profileLocalTimeTimezoneHelp": {
         "description": "Helper text under the profile timezone picker.",
         "placeholders": {
@@ -8281,7 +8281,7 @@
     "@profileLocalTimeNotSet": {
         "description": "Profile timezone picker option when no timezone is selected."
     },
-    "profileLocalTimePrivacyNote": "Diğer kişiler, yalnızca profil yerel saatini paylaşmayı seçtiğinde mevcut UTC farkını görebilir. {timezoneIdentifierExample} gibi tam saat dilimi tanımlayıcını görmezler. {productName}, bu tanımlayıcıyı yalnızca yaz saati değiştiğinde farkın otomatik olarak güncellenebilmesi için saklar.",
+    "profileLocalTimePrivacyNote": "Diğer kişiler, yalnızca profilindeki yerel saati paylaşmayı seçersen mevcut UTC farkını görebilir. {timezoneIdentifierExample} gibi tam saat dilimini görmezler. {productName}, bu bilgiyi yalnızca yaz saati değiştiğinde farkı otomatik olarak güncellemek için saklar.",
     "@profileLocalTimePrivacyNote": {
         "description": "Privacy note in profile timezone settings.",
         "placeholders": {
@@ -8377,7 +8377,7 @@
     "@audioAndVideoAudioSectionTitle": {
         "description": "Settings section title for audio settings in the voice and video tab."
     },
-    "audioAndVideoAudioSectionDescription": "Mikrofonunu, hoparlörlerini ve ses işleme ayarlarını yapılandır.",
+    "audioAndVideoAudioSectionDescription": "Mikrofonunu, hoparlörlerini ve ses işlemeyi ayarla.",
     "@audioAndVideoAudioSectionDescription": {
         "description": "Settings section description for audio settings in the voice and video tab."
     },
@@ -8385,7 +8385,7 @@
     "@audioAndVideoVideoSectionTitle": {
         "description": "Settings section title for video settings in the voice and video tab."
     },
-    "audioAndVideoVideoSectionDescription": "Kameranı ve ekran paylaşımı kaliteni yapılandır.",
+    "audioAndVideoVideoSectionDescription": "Kamera ve ekran paylaşımı kalitesini ayarla.",
     "@audioAndVideoVideoSectionDescription": {
         "description": "Settings section description for video settings in the voice and video tab."
     },
@@ -8441,7 +8441,7 @@
     "@addGuildCreateVerifyDescription": {
         "description": "Gate description when the user must verify email before creating a community."
     },
-    "addGuildCreateAnimatedIconUnsupported": "Yeni bir topluluk oluştururken hareketli simgeler desteklenmez. Statik bir görsel kullan.",
+    "addGuildCreateAnimatedIconUnsupported": "Yeni bir topluluk oluştururken hareketli simgeler desteklenmez. Hareketsiz bir görsel kullan.",
     "@addGuildCreateAnimatedIconUnsupported": {
         "description": "Error when the user picks an animated image for a new community icon."
     },
@@ -8552,7 +8552,7 @@
     "@systemCallJoinTheCall": {
         "description": "Call-to-action button label on an in-progress call system message."
     },
-    "devMarkAsSpamLocally": "Spam olarak işaretle (yerel)",
+    "devMarkAsSpamLocally": "Yalnızca benim için spam olarak işaretle",
     "@devMarkAsSpamLocally": {
         "description": "Developer menu option to locally mark a user as spam."
     },
@@ -8645,7 +8645,7 @@
     "@channelSettingsInvitesLoadFailedDescription": {
         "description": "Error description when channel invites fail to load."
     },
-    "channelSettingsWebhooksEmptyDescription": "Bu kanal için yapılandırılmış webhook yok. Harici uygulamaların mesaj göndermesine izin vermek için bir webhook oluştur.",
+    "channelSettingsWebhooksEmptyDescription": "Bu kanalda webhook yok. Harici uygulamaların mesaj göndermesine izin vermek için bir webhook oluştur.",
     "@channelSettingsWebhooksEmptyDescription": {
         "description": "Empty state description for channel webhooks."
     },
@@ -8721,7 +8721,7 @@
     "@audioAndVideoAutomaticGainControlLabel": {
         "description": "Toggle label for automatic gain control."
     },
-    "notificationsPerSoundVolumeOverrideDescription": "Etkin özel ses düzeyi geçersiz kılmaları: {overrideCount}.",
+    "notificationsPerSoundVolumeOverrideDescription": "Özel ses düzeyi ayarlanmış ses sayısı: {overrideCount}.",
     "@notificationsPerSoundVolumeOverrideDescription": {
         "description": "Accordion description when per-sound volume overrides exist.",
         "placeholders": {
@@ -9310,7 +9310,7 @@
     "@channelSettingsVoiceQuality": {
         "description": "Voice channel setting label for voice bitrate preset."
     },
-    "channelSettingsConnectionLimitDescription": "Bu kanalda bir üyenin tutabileceği maksimum aktif bağlantı sayısı.",
+    "channelSettingsConnectionLimitDescription": "Bir üyenin bu kanalda aynı anda kullanabileceği en fazla bağlantı sayısı.",
     "@channelSettingsConnectionLimitDescription": {
         "description": "Helper text for voice channel connection limit."
     },
@@ -9331,7 +9331,7 @@
     "@channelSettingsVoiceRegionDescription": {
         "description": "Helper text for the voice region picker in channel settings."
     },
-    "channelSettingsMatureContentSectionDescription": "Bu kanal için {scopeLevel} düzeyindeki ayarı geçersiz kıl. Yetişkin içerik, kanala girmeden önce bir uyarı ekranının arkasında gösterilir.",
+    "channelSettingsMatureContentSectionDescription": "Bu kanal için {scopeLevel} düzeyindeki ayarı geçersiz kıl. Yetişkin içerik varsa kanala girmeden önce bir uyarı ekranı gösterilir.",
     "@channelSettingsMatureContentSectionDescription": {
         "description": "Section description for mature content settings in channel overview.",
         "placeholders": {
@@ -9438,7 +9438,7 @@
     "@groupDmUpdateFailed": {
         "description": "Error toast when group update fails."
     },
-    "groupDmAnimatedIconNotSupported": "Hareketli simgeler desteklenmez. Statik bir görsel kullan.",
+    "groupDmAnimatedIconNotSupported": "Hareketli simgeler desteklenmez. Hareketsiz bir görsel kullan.",
     "@groupDmAnimatedIconNotSupported": {
         "description": "Error when user selects an animated group icon."
     },
@@ -9463,7 +9463,7 @@
     "@groupDmCopyInviteFailed": {
         "description": "Error when copying a group DM invite link fails."
     },
-    "groupDmInvitesRevokeConfirm": "Bu davet iptal edilsin mi? Geri alınamaz.",
+    "groupDmInvitesRevokeConfirm": "Bu davet iptal edilsin mi? Bu işlem geri alınamaz.",
     "@groupDmInvitesRevokeConfirm": {
         "description": "Confirmation body when revoking a group DM invite."
     },
@@ -9535,7 +9535,7 @@
     "@guildSettingsRolesRoleColor": {
         "description": "Label for the role color picker."
     },
-    "guildSettingsRolesNeedManageRolesPermission": "Bu izinleri düzenlemek için \"{permission}\" iznine ihtiyacın var",
+    "guildSettingsRolesNeedManageRolesPermission": "Bu izinleri düzenlemek için \"{permission}\" iznine sahip olman gerekir",
     "@guildSettingsRolesNeedManageRolesPermission": {
         "description": "Tooltip when user lacks manage roles permission.",
         "placeholders": {
@@ -9729,7 +9729,7 @@
     "@channelSettingsContentWarningToggle": {
         "description": "Toggle for showing content warning in channel."
     },
-    "channelSettingsContentWarningToggleDescription": "Bu kanala girmeden önce bir onay istemi açar.",
+    "channelSettingsContentWarningToggleDescription": "Bu kanala girmeden önce onay ister.",
     "@channelSettingsContentWarningToggleDescription": {
         "description": "Description for the channel content warning toggle."
     },
@@ -9749,15 +9749,15 @@
     "@channelSettingsPermissionsAccessOverrides": {
         "description": "Sidebar title for channel permission overwrite list."
     },
-    "channelSettingsPermissionsConfigureBaseAccess": "Bu kanal için temel erişimi yapılandır",
+    "channelSettingsPermissionsConfigureBaseAccess": "Bu kanal için temel erişimi ayarla",
     "@channelSettingsPermissionsConfigureBaseAccess": {
         "description": "Subtitle when editing @everyone channel permissions."
     },
-    "channelSettingsPermissionsConfigureRoleOverrides": "Bu rol için geçersiz kılmaları yapılandır",
+    "channelSettingsPermissionsConfigureRoleOverrides": "Bu rol için geçersiz kılmaları ayarla",
     "@channelSettingsPermissionsConfigureRoleOverrides": {
         "description": "Subtitle when editing a role channel permission overwrite."
     },
-    "channelSettingsPermissionsConfigureMemberOverrides": "Bu üye için geçersiz kılmaları yapılandır",
+    "channelSettingsPermissionsConfigureMemberOverrides": "Bu üye için geçersiz kılmaları ayarla",
     "@channelSettingsPermissionsConfigureMemberOverrides": {
         "description": "Subtitle when editing a member channel permission overwrite."
     },
@@ -9845,7 +9845,7 @@
     "@permissionBypassSlowmode": {
         "description": "Permission name."
     },
-    "permissionBypassSlowmodeDescription": "Kanal başına mesaj gönderme hız limitlerini yok say.",
+    "permissionBypassSlowmodeDescription": "Kanallardaki mesaj gönderme hızı sınırlarını yok say.",
     "@permissionBypassSlowmodeDescription": {
         "description": "Permission description."
     },
@@ -9886,7 +9886,7 @@
             }
         }
     },
-    "guildSettingsRolesEditSubtitle": "Rol ayarlarını ve izinlerini yapılandır",
+    "guildSettingsRolesEditSubtitle": "Rol ayarlarını ve izinlerini düzenle",
     "@guildSettingsRolesEditSubtitle": {
         "description": "Subtitle for the role editor panel."
     },
@@ -9902,7 +9902,7 @@
     "@guildSettingsRolesAllowMentions": {
         "description": "Switch label for the mentionable toggle."
     },
-    "guildSettingsRolesAllowMentionsHelper": "Bu ayardan bağımsız olarak, \"{permission}\" iznine sahip üyeler rollerden her zaman bahsedebilir.",
+    "guildSettingsRolesAllowMentionsHelper": "\"{permission}\" iznine sahip üyeler, bu ayardan bağımsız olarak rollerden her zaman bahsedebilir.",
     "@guildSettingsRolesAllowMentionsHelper": {
         "description": "Helper text under the mentionable toggle.",
         "placeholders": {
@@ -9947,7 +9947,7 @@
     "@guildSettingsRolesCreateFailedTitle": {
         "description": "Error modal title when role creation fails."
     },
-    "permissionManageRolesDescription": "En yüksek rolünün altındaki rolleri oluştur, düzenle veya sil. Ayrıca kanal izin geçersiz kılmalarını düzenlemeye de olanak tanır.",
+    "permissionManageRolesDescription": "En yüksek rolünün altındaki rolleri oluştur, düzenle veya sil. Bu izinle kanallardaki izin geçersiz kılmaları da düzenlenebilir.",
     "@permissionManageRolesDescription": {
         "description": "Permission description."
     },
@@ -10061,7 +10061,7 @@
     "@channelSettingsWebhooksLoadFailedTitle": {
         "description": "Error title when channel webhooks fail to load."
     },
-    "channelSettingsWebhooksDeleteConfirm": "Bu webhook silinsin mi? Geri alınamaz.",
+    "channelSettingsWebhooksDeleteConfirm": "Bu webhook silinsin mi? Bu işlem geri alınamaz.",
     "@channelSettingsWebhooksDeleteConfirm": {
         "description": "Confirmation when deleting a webhook."
     },
@@ -10085,7 +10085,7 @@
     "@channelDetailsMembersEmptyTitle": {
         "description": "Empty state title when channel details has no members loaded."
     },
-    "channelDetailsMembersEmptyBody": "Üyeler, topluluk verileri yüklendikten sonra burada görünecektir.",
+    "channelDetailsMembersEmptyBody": "Üyeler, topluluk verileri yüklendikten sonra burada görünecek.",
     "@channelDetailsMembersEmptyBody": {
         "description": "Empty state body when channel details has no members loaded."
     },
@@ -10145,7 +10145,7 @@
     "@channelDetailsSearchContentImageDescription": {
         "description": "Description for the image content filter."
     },
-    "channelDetailsSearchContentEmbedDescription": "Yüklemeler değil, çözümlenmiş önizlemeler ve zengin gömülü içerikler",
+    "channelDetailsSearchContentEmbedDescription": "Yüklenen dosyalar değil, bağlantı önizlemeleri ve zengin gömülü içerikler",
     "@channelDetailsSearchContentEmbedDescription": {
         "description": "Description for the embed content filter."
     },
@@ -10228,7 +10228,7 @@
     "@languageAndTimeLanguageSectionTitle": {
         "description": "Settings section title for interface language preference."
     },
-    "mentionConfirmRoleBody": "Bu işlem, {roleName} rolüne sahip {count} üyeyi bilgilendirecek. Devam edilsin mi?",
+    "mentionConfirmRoleBody": "{roleName} rolüne sahip {count} üyeye bildirim gidecek. Devam edilsin mi?",
     "@mentionConfirmRoleBody": {
         "description": "Body of the large role mention confirmation dialog.",
         "placeholders": {
@@ -10906,7 +10906,7 @@
     "@nagbarLearnMore": {
         "description": "CTA on maintenance and other nagbars that open an external link."
     },
-    "nagbarMaintenanceScheduled": "Bakım {localizedTime} için planlanmıştır. Tahmini süre: {duration}.",
+    "nagbarMaintenanceScheduled": "Bakım {localizedTime} için planlandı. Tahmini süre: {duration}.",
     "@nagbarMaintenanceScheduled": {
         "description": "Maintenance nagbar before planned work begins.",
         "placeholders": {
@@ -11051,7 +11051,7 @@
     "@channelDetailsActionMute": {
         "description": "Mute action button label in channel details."
     },
-    "channelDetailsSearchIndexingBody": "Arama bu kapsamı indekslemeyi bitirdikten kısa süre sonra tekrar dene.",
+    "channelDetailsSearchIndexingBody": "Arama hazır olduğunda tekrar dene.",
     "@channelDetailsSearchIndexingBody": {
         "description": "Body when channel message search is still indexing."
     },
@@ -11063,7 +11063,7 @@
     "@channelDetailsSearchEmptyBody": {
         "description": "Empty state body before the user runs a channel message search."
     },
-    "channelDetailsSearchIndexingTitle": "Mesajlar indeksleniyor",
+    "channelDetailsSearchIndexingTitle": "Mesajlar aramaya hazırlanıyor",
     "@channelDetailsSearchIndexingTitle": {
         "description": "Title when channel message search is still indexing."
     },
@@ -11319,7 +11319,7 @@
             }
         }
     },
-    "notificationsEnableDesktopNotificationsDescription": "İşletim sistemi bildirim merkezini kullanır. Kanal/topluluk bazında denetimler için bir topluluk simgesine sağ tıkla ve bildirim ayarlarını aç.",
+    "notificationsEnableDesktopNotificationsDescription": "İşletim sisteminin bildirim merkezini kullanır. Kanal/topluluk bazında ayarlar için bir topluluk simgesine sağ tıkla ve bildirim ayarlarını aç.",
     "@notificationsEnableDesktopNotificationsDescription": {
         "description": "Description for the enable desktop notifications toggle."
     },
@@ -11345,7 +11345,7 @@
     "@notificationsMentionNoPreferenceName": {
         "description": "Mention preference option: no preference."
     },
-    "notificationsMasterVolumeDescription": "Tüm ses efektlerinin düzeyini ayarlar. Sese özel geçersiz kılmalar bunu yok sayar.",
+    "notificationsMasterVolumeDescription": "Tüm ses efektlerinin düzeyini ayarlar. Kendi düzeyi ayarlanmış sesler bundan etkilenmez.",
     "@notificationsMasterVolumeDescription": {
         "description": "Description for the master volume slider."
     },
@@ -11361,7 +11361,7 @@
     "@notificationsPerSoundVolumeTitle": {
         "description": "Accordion title for per-sound volume overrides."
     },
-    "notificationsPerSoundVolumeDescription": "Tek tek sesler için özel ses düzeyleri ayarla. Geçersiz kılma yapılmayan sesler ana ses düzeyini takip eder.",
+    "notificationsPerSoundVolumeDescription": "Tek tek sesler için özel ses düzeyleri ayarla. Ayarlamadığın sesler ana ses düzeyini kullanır.",
     "@notificationsPerSoundVolumeDescription": {
         "description": "Accordion description when no per-sound volume overrides exist."
     },
@@ -11477,7 +11477,7 @@
             }
         }
     },
-    "systemPermissionPhotosMessage": "{productName} fotoğraf kütüphanene erişemiyor. Bunu cihazının gizlilik ayarlarından etkinleştirebilirsin.",
+    "systemPermissionPhotosMessage": "{productName} fotoğraf kitaplığına erişemiyor. Bunu cihazının gizlilik ayarlarından etkinleştirebilirsin.",
     "@systemPermissionPhotosMessage": {
         "description": "Body text when photo library access must be enabled in system settings.",
         "placeholders": {
@@ -11507,7 +11507,7 @@
     "@registerClosed": {
         "description": "Notice shown on the register screen when the instance has registration closed."
     },
-    "errorServiceUnavailable": "Bu sunucu geçici olarak kullanılamıyor. Bir süre sonra tekrar dene.",
+    "errorServiceUnavailable": "Bu sunucu geçici olarak kullanılamıyor. Birazdan tekrar dene.",
     "@errorServiceUnavailable": {
         "description": "Login error when the API returns 502, 503, or 504."
     },
@@ -11527,7 +11527,7 @@
     "@embedInvitePaused": {
         "description": "Status message on a community invite embed when invites are paused by community admins."
     },
-    "embedInvitePausedRaid": "{productName} olası bir baskın tespit ettiğinden, yeni kullanıcılar şu anda katılamaz.",
+    "embedInvitePausedRaid": "{productName} olası bir baskın tespit ettiği için yeni kullanıcılar şu anda katılamaz.",
     "@embedInvitePausedRaid": {
         "description": "Anti-raid status message on a community invite embed.",
         "placeholders": {
@@ -11965,7 +11965,7 @@
     "@chatAttachmentDownloadFailedToast": {
         "description": "Toast shown when an attachment download fails."
     },
-    "chatAttachmentDownloadPhotosAccessToast": "Bu eki kaydetmek için {productName} uygulamasının fotoğraf kütüphanene erişmesi gerekiyor.",
+    "chatAttachmentDownloadPhotosAccessToast": "Bu eki kaydetmek için {productName} uygulamasının fotoğraf kitaplığına erişmesi gerekiyor.",
     "@chatAttachmentDownloadPhotosAccessToast": {
         "description": "Toast shown when saving an attachment to the photo library fails because the app has no photo library access. Shown with an \"Open settings\" action.",
         "placeholders": {
@@ -12056,7 +12056,7 @@
     "@chatTextualPreviewWrapText": {
         "description": "Toggle soft-wrapping in textual attachment previews."
     },
-    "chatTextualPreviewSizeError": "Dosya satır içi önizleme için çok büyük (sınır {previewLimitKb} KB).",
+    "chatTextualPreviewSizeError": "Dosya burada önizlenemeyecek kadar büyük (sınır {previewLimitKb} KB).",
     "@chatTextualPreviewSizeError": {
         "description": "Error when attachment exceeds textual preview size limit.",
         "placeholders": {
@@ -12081,7 +12081,7 @@
     "@lookAndFeelHdrSectionTitle": {
         "description": "Appearance section title for HDR image and video display."
     },
-    "lookAndFeelHdrSectionDescription": "HDR görsellerin HDR özellikli monitörlerde nasıl gösterileceğini kontrol et.",
+    "lookAndFeelHdrSectionDescription": "HDR görsellerin HDR özellikli monitörlerde nasıl gösterileceğini belirle.",
     "@lookAndFeelHdrSectionDescription": {
         "description": "Appearance section description for HDR display mode."
     },
@@ -12146,7 +12146,7 @@
     "@lookAndFeelMessageDisplayComfyName": {
         "description": "Comfy message display mode option name."
     },
-    "lookAndFeelMessageDisplayComfyDescription": "Mesajlar arasında net görsel ayrım sağlayan geniş düzen.",
+    "lookAndFeelMessageDisplayComfyDescription": "Mesajların birbirinden net şekilde ayrıldığı geniş düzen.",
     "@lookAndFeelMessageDisplayComfyDescription": {
         "description": "Comfy message display mode option description."
     },
@@ -12154,7 +12154,7 @@
     "@lookAndFeelMessageDisplayDenseName": {
         "description": "Dense message display mode option name."
     },
-    "lookAndFeelMessageDisplayDenseDescription": "Minimum boşlukla görünen mesaj sayısını en üst düzeye çıkarır.",
+    "lookAndFeelMessageDisplayDenseDescription": "Boşlukları azaltarak ekranda daha çok mesaj gösterir.",
     "@lookAndFeelMessageDisplayDenseDescription": {
         "description": "Dense message display mode option description."
     },
@@ -12178,7 +12178,7 @@
     "@guildNotFoundDescription": {
         "description": "Body shown when the active community is missing."
     },
-    "guildStaffOnlyAccessibleNagbar": "{communityName} şu anda yalnızca {productName} personeline açık",
+    "guildStaffOnlyAccessibleNagbar": "{communityName} şu anda yalnızca {productName} ekibine açık",
     "@guildStaffOnlyAccessibleNagbar": {
         "description": "Nagbar shown when a community is only accessible to staff.",
         "placeholders": {
@@ -12218,7 +12218,7 @@
     "@accessibilityShowAltTextOnImagesLabel": {
         "description": "Toggle label for showing image alternative text as a caption."
     },
-    "accessibilityShowAltTextOnImagesDescription": "Mevcut olduğunda görsellerin altında alternatif metni göster.",
+    "accessibilityShowAltTextOnImagesDescription": "Varsa görsellerin altında alternatif metni göster.",
     "@accessibilityShowAltTextOnImagesDescription": {
         "description": "Description for the show alternative text on images toggle."
     },
@@ -12230,7 +12230,7 @@
     "@accessibilityScreenReaderGroupTitle": {
         "description": "Section title for screen reader accessibility settings."
     },
-    "accessibilityScreenReaderGroupDescription": "{productName} uygulamasının ekran okuyucularla nasıl çalışacağını kontrol et.",
+    "accessibilityScreenReaderGroupDescription": "{productName} uygulamasının ekran okuyucularla nasıl çalışacağını belirle.",
     "@accessibilityScreenReaderGroupDescription": {
         "description": "Section description for screen reader accessibility settings.",
         "placeholders": {
@@ -12381,13 +12381,9 @@
     "@accessibilityStickersAlwaysDespiteReducedMotion": {
         "description": "Description when stickers always-animate overrides reduced motion."
     },
-    "accessibilityStickersReducedMotionHint": "Azaltılmış hareket, çıkartmaların yalnızca etkileşim üzerine canlanmasını sağlar. Geçersiz kılmak için her zaman canlandır seçeneğini belirle.",
+    "accessibilityStickersReducedMotionHint": "Azaltılmış hareket açıkken çıkartmalar yalnızca etkileşimde hareket eder. Bunu değiştirmek için \"Her zaman canlandır\" seçeneğini seç.",
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
-    },
-    "accessibilityStickersDefaultsOnMobile": "Pil ömrünü korumak için mobil cihazlarda etkileşimde animasyon varsayılan olarak açıktır.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
     },
     "accessibilityMotionGroupTitle": "Hareket",
     "@accessibilityMotionGroupTitle": {
@@ -12397,7 +12393,7 @@
     "@accessibilitySyncReducedMotionWithSystemLabel": {
         "description": "Toggle label for syncing reduced motion with the operating system setting."
     },
-    "accessibilitySyncReducedMotionWithSystemDescription": "Bu cihazın sistem azaltılmış hareket tercihini kullan veya aşağıdan özelleştir.",
+    "accessibilitySyncReducedMotionWithSystemDescription": "Bu cihazın sistemdeki azaltılmış hareket tercihini kullan veya aşağıdan özelleştir.",
     "@accessibilitySyncReducedMotionWithSystemDescription": {
         "description": "Toggle description for syncing reduced motion with the operating system setting."
     },
@@ -12405,7 +12401,7 @@
     "@accessibilityReducedMotionOverrideLabel": {
         "description": "Toggle label for reducing motion in Fluxer."
     },
-    "accessibilityReducedMotionOverrideSyncedDescription": "Animasyonları ve geçişleri devre dışı bırak. Şu anda sistem ayarın tarafından kontrol ediliyor.",
+    "accessibilityReducedMotionOverrideSyncedDescription": "Animasyonları ve geçişleri devre dışı bırak. Şu anda sistem ayarına göre belirleniyor.",
     "@accessibilityReducedMotionOverrideSyncedDescription": {
         "description": "Reduce motion description while synced with system."
     },
@@ -12836,7 +12832,7 @@
     "@privacyDashboardIncomingCallCustomDesc": {
         "description": "Privacy > Communication: select option description."
     },
-    "privacyDashboardIncomingCallEveryoneDesc": "Herkesin, yabancıların bile seni arayabilmesine izin ver",
+    "privacyDashboardIncomingCallEveryoneDesc": "Yabancılar dahil herkesin seni aramasına izin ver",
     "@privacyDashboardIncomingCallEveryoneDesc": {
         "description": "Privacy > Communication: select option description."
     },
@@ -13313,7 +13309,7 @@
             }
         }
     },
-    "chatAttachmentDropSlowmodeDisabled": "Yavaş mod sırasında direkt yükleme devre dışı bırakıldı.",
+    "chatAttachmentDropSlowmodeDisabled": "Yavaş moddayken doğrudan yükleme devre dışıdır.",
     "@chatAttachmentDropSlowmodeDisabled": {
         "description": "Overlay hint when shift-to-send is blocked because slowmode is active."
     },
@@ -13536,7 +13532,7 @@
     "@composerCommandUnknownUser": {
         "description": "Fallback name in local command system messages when the current user is unavailable."
     },
-    "composerCommandMsgFailed": "**{username}** kullanıcısına mesaj gönderilemedi. DM'leri kapalı olabilir veya seni engellemiş olabilir.",
+    "composerCommandMsgFailed": "**{username}** kişisine mesaj gönderilemedi. DM'leri kapalı olabilir veya seni engellemiş olabilir.",
     "@composerCommandMsgFailed": {
         "description": "Local system message when /msg cannot open a DM.",
         "placeholders": {
@@ -13977,7 +13973,7 @@
     "@userSettingsGroupBilling": {
         "description": "Section heading for billing items in user settings navigation."
     },
-    "userSettingsSearchPlaceholder": "Ayarlar arasında ara...",
+    "userSettingsSearchPlaceholder": "Ayarları ara...",
     "@userSettingsSearchPlaceholder": {
         "description": "Placeholder for the user settings search field."
     },
@@ -14180,7 +14176,7 @@
     "storePlutoniumCompareCustomEmoji": "Herhangi bir toplulukta özel emoji ve çıkartma kullan",
     "storePlutoniumCompareAvatar": "Hareketli avatar ve profil afişi",
     "storePlutoniumCompareThemes": "Uygulama için özel temalar",
-    "storePlutoniumLearnVisionary": "Visionary hakkında daha fazla bilgi al.",
+    "storePlutoniumLearnVisionary": "Visionary hakkında daha fazla bilgi.",
     "storePlutoniumHighlightEmoji": "Tüm sohbetlerde özel emojiler ve çıkartmalar",
     "storePlutoniumHighlightProfile": "Hareketli profil, rozet ve özel etiket numarası",
     "storePlutoniumHighlightCommunityProfile": "Her topluluk için ayrı bir profil",
@@ -14222,7 +14218,7 @@
     "@notificationsTtsAutoNarrationTitle": {
         "description": "Title for automatic TTS narration mode settings."
     },
-    "notificationsTtsAutoNarrationDescription": "/tts komutuyla gelip gelmediğine bakılmaksızın gelen içeriği konuşmaya dönüştürür.",
+    "notificationsTtsAutoNarrationDescription": "/tts ile gönderilmemiş olsa bile gelen mesajları sesli okur.",
     "@notificationsTtsAutoNarrationDescription": {
         "description": "Description for automatic TTS narration mode settings."
     },
@@ -14246,7 +14242,7 @@
     "@notificationsTtsModeNeverName": {
         "description": "TTS narration mode: never speak automatically."
     },
-    "notificationsTtsModeNeverDescription": "Birisi /tts komutunu manuel olarak çalıştırmadıkça sessiz kalır.",
+    "notificationsTtsModeNeverDescription": "Biri /tts komutunu manuel olarak çalıştırmadıkça sessiz kalır.",
     "@notificationsTtsModeNeverDescription": {
         "description": "Description for never speaking automatically."
     },
@@ -14290,7 +14286,7 @@
     "@appIconSectionDescription": {
         "description": "Description for the app icon settings section."
     },
-    "advancedSettingsConfigure": "Yapılandır",
+    "advancedSettingsConfigure": "Ayarla",
     "@advancedSettingsConfigure": {
         "description": "Button label that opens a dedicated advanced settings modal."
     },
@@ -14334,9 +14330,9 @@
     "advancedSettingStripTrackingDescription": "Gönderdiğin mesajlardaki URL'lerden izleme parametrelerini otomatik olarak kaldır",
     "advancedSettingTrustAllLinksLabel": "Tüm harici bağlantılara güven",
     "advancedSettingSearchEnginesLabel": "Arama motorları",
-    "advancedSettingSearchEnginesDescription": "Seçili metinden kullanılacak arama motorlarını yapılandır",
+    "advancedSettingSearchEnginesDescription": "Seçili metinden kullanılacak arama motorlarını ayarla",
     "advancedSettingTranslatorsLabel": "Çevirmenler",
-    "advancedSettingTranslatorsDescription": "Seçili metinden kullanılacak çeviri sağlayıcılarını yapılandır",
+    "advancedSettingTranslatorsDescription": "Seçili metinden kullanılacak çeviri sağlayıcılarını ayarla",
     "advancedSettingReverseImageSearchLabel": "Ters görsel arama",
     "advancedSettingReverseImageSearchDescription": "Ters görsel arama sağlayıcıları",
     "advancedSettingMessageActionBarLabel": "Mesaj işlem çubuğu",
@@ -14352,7 +14348,7 @@
     "advancedSettingHideMutedChannelsLabel": "Sessize alınmış kanalları varsayılan olarak gizle",
     "advancedSettingHideMutedChannelsDescription": "Sessize aldığın kanalları topluluk kenar çubuklarından gizle",
     "advancedSettingShowGifIndicatorLabel": "GIF göstergesini göster",
-    "advancedSettingShowAttachmentExpiryLabel": "Ek süresi dolma göstergesini göster",
+    "advancedSettingShowAttachmentExpiryLabel": "Ekin süresinin ne zaman dolacağını göster",
     "advancedSettingShowMediaDeleteLabel": "Silme düğmesini göster",
     "advancedSettingShowMediaDownloadLabel": "İndirme düğmesini göster",
     "advancedSettingShowSuppressEmbedsLabel": "Gömülü içerik gizleme düğmesini göster",
@@ -14427,9 +14423,9 @@
     "advancedSettingSearchProviderUrlImageHint": "Görsel URL'sinin eklenmesi gereken yere '{url}' ifadesini kullan.",
     "advancedSettingSearchProviderNameRequired": "Ad gerekli.",
     "advancedSettingSearchProviderUrlRequired": "URL deseni gerekli.",
-    "advancedSettingSearchProviderUrlMustContainQuery": "URL deseni '{query}' yer tutucusunu içermelidir.",
-    "advancedSettingSearchProviderUrlMustContainUrl": "URL deseni '{url}' yer tutucusunu içermelidir.",
-    "advancedSettingSearchProviderUrlMustBeValid": "URL deseni geçerli bir URL olmalıdır.",
+    "advancedSettingSearchProviderUrlMustContainQuery": "URL deseni '{query}' yer tutucusunu içermeli.",
+    "advancedSettingSearchProviderUrlMustContainUrl": "URL deseni '{url}' yer tutucusunu içermeli.",
+    "advancedSettingSearchProviderUrlMustBeValid": "URL deseni geçerli bir URL olmalı.",
     "advancedSettingAddSearchProviderAction": "Ekle",
     "advancedSettingEditSearchProviderAction": "Düzenle",
     "advancedSettingRemoveSearchProviderConfirmAction": "Kaldır",
@@ -14449,7 +14445,7 @@
     "@userSettingsNavAppLicenses": {
         "description": "User settings navigation item to open open-source app licenses."
     },
-    "userSettingsAppLicensesDescription": "Bu uygulamada kullanılan açık kaynaklı yazılımlar. Bu uygulama Flutter ile oluşturulmuştur.",
+    "userSettingsAppLicensesDescription": "Bu uygulamada kullanılan açık kaynaklı yazılımlar. Bu uygulama Flutter ile oluşturuldu.",
     "@userSettingsAppLicensesDescription": {
         "description": "Description shown at the top of the app licenses settings page."
     },
@@ -14765,7 +14761,7 @@
     "@guildSettingsDiscoveryStatusRemoved": {
         "description": "Status badge of the application to Explore when removed from Explore."
     },
-    "guildSettingsDiscoveryReason": "Sebep: {reason}",
+    "guildSettingsDiscoveryReason": "Neden: {reason}",
     "@guildSettingsDiscoveryReason": {
         "description": "Review or removal reason shown on the status card of the application to Explore.",
         "placeholders": {
@@ -14802,7 +14798,7 @@
     "@guildSettingsDiscoveryDescriptionRequired": {
         "description": "Validation error when the listing description for Explore is empty."
     },
-    "guildSettingsDiscoveryDescriptionMinLength": "Açıklama en az {minLength} karakter olmalıdır.",
+    "guildSettingsDiscoveryDescriptionMinLength": "Açıklama en az {minLength} karakter olmalı.",
     "@guildSettingsDiscoveryDescriptionMinLength": {
         "description": "Validation error when the listing description for Explore is too short.",
         "placeholders": {
@@ -14811,7 +14807,7 @@
             }
         }
     },
-    "guildSettingsDiscoveryDescriptionMaxLength": "Açıklama en fazla {maxLength} karakter olabilir.",
+    "guildSettingsDiscoveryDescriptionMaxLength": "Açıklama en fazla {maxLength} karakter olmalı.",
     "@guildSettingsDiscoveryDescriptionMaxLength": {
         "description": "Validation error when the listing description for Explore is too long.",
         "placeholders": {
@@ -14820,7 +14816,7 @@
             }
         }
     },
-    "guildSettingsDiscoveryTagsHelp": "En fazla {maxTags} etiket, insanların topluluğunu bulmasına yardımcı olur. İnsanlar Keşfet'te arama yaptığında görünürler.",
+    "guildSettingsDiscoveryTagsHelp": "En fazla {maxTags} etiket ekle. Etiketler, Keşfet'te arama yapan kişilerin topluluğunu bulmasına yardımcı olur.",
     "@guildSettingsDiscoveryTagsHelp": {
         "description": "Help text below the custom tags field.",
         "placeholders": {
@@ -14846,7 +14842,7 @@
     "@guildSettingsDiscoveryTagErrorTitle": {
         "description": "Error modal title when a custom tag for Explore cannot be added."
     },
-    "guildSettingsDiscoveryTagRequirements": "Etiketler 2 ila {maxLength} karakter uzunluğunda ve alfanümerik olmalıdır.",
+    "guildSettingsDiscoveryTagRequirements": "Etiketler 2 ila {maxLength} karakter uzunluğunda olmalı ve yalnızca harf ve rakam içermeli.",
     "@guildSettingsDiscoveryTagRequirements": {
         "description": "Validation error for invalid custom tags for Explore.",
         "placeholders": {
@@ -15106,7 +15102,7 @@
     "guildSettingsEmojiLoadFailed": "Emojiler yüklenemedi. Daha sonra tekrar dene.",
     "guildSettingsEmojiSearchEmpty": "Aramanla eşleşen emoji bulunamadı.",
     "guildSettingsEmojiSlotsFull": "Maksimum emoji sayısına ulaştın. Yer açmak için mevcut emojilerden bazılarını sil.",
-    "guildSettingsEmojiUploadRequirements": "Emoji adları en az 2 karakter olmalıdır ve harf, rakam ve alt çizgi içerebilir. Emojiler {maxSize} boyutunun altında olmalıdır. Statik görseller otomatik olarak 128x128 piksele yeniden boyutlandırılır ve sıkıştırılır. Hareketli emojiler ve SVG'ler bu sınıra baştan uymalıdır.",
+    "guildSettingsEmojiUploadRequirements": "Emoji adları en az 2 karakter olmalı ve harf, rakam ve alt çizgi içerebilir. Emojiler {maxSize} boyutundan küçük olmalı. Hareketsiz görseller otomatik olarak 128x128 piksele yeniden boyutlandırılır ve sıkıştırılır. Hareketli emojiler ve SVG'ler bu sınıra baştan uymalı.",
     "@guildSettingsEmojiUploadRequirements": {
         "placeholders": {
             "maxSize": {
@@ -15120,7 +15116,7 @@
     "guildSettingsEmojiColumnName": "Ad",
     "guildSettingsEmojiColumnUploader": "Yükleyen",
     "guildSettingsEmojiDeleteTitle": "Emojiyi sil",
-    "guildSettingsEmojiDeleteBody": ":{name}: silinsin mi? Geri alınamaz.",
+    "guildSettingsEmojiDeleteBody": ":{name}: silinsin mi? Bu işlem geri alınamaz.",
     "@guildSettingsEmojiDeleteBody": {
         "placeholders": {
             "name": {
@@ -15129,8 +15125,8 @@
         }
     },
     "guildSettingsEmojiPurgeLabel": "Bu emojiyi depolama alanından ve CDN'den temizle",
-    "guildSettingsEmojiNameTooShort": "Emoji adı en az 2 karakter uzunluğunda olmalıdır",
-    "guildSettingsEmojiNameTooLong": "Emoji adı en fazla 32 karakter uzunluğunda olmalıdır",
+    "guildSettingsEmojiNameTooShort": "Emoji adı en az 2 karakter olmalı",
+    "guildSettingsEmojiNameTooLong": "Emoji adı en fazla 32 karakter olmalı",
     "guildSettingsEmojiInvalidNameTitle": "Geçersiz emoji adı",
     "guildSettingsEmojiRenameFailedTitle": "Bu emojinin adı değiştirilemedi",
     "guildSettingsEmojiDeleteFailedTitle": "Bu emoji silinemedi",
@@ -15158,7 +15154,7 @@
     "guildSettingsStickersLoadFailedBody": "Çıkartmalar yüklenirken bir hata oluştu. Tekrar dene.",
     "guildSettingsStickersSearchEmpty": "Aramanla eşleşen çıkartma bulunamadı.",
     "guildSettingsStickerSlotsFull": "Maksimum çıkartma sayısına ulaştın. Yer açmak için mevcut çıkartmalardan bazılarını sil.",
-    "guildSettingsStickerUploadRequirements": "Çıkartmalar 320x320 piksel boyutunda kaydedilir ve {maxSize} boyutundan küçük olmalıdır. Statik görseller otomatik olarak yeniden boyutlandırılır ve sıkıştırılır. Hareketli çıkartmaların ve SVG'lerin zaten bu sınıra uyması gerekir.",
+    "guildSettingsStickerUploadRequirements": "Çıkartmalar 320x320 piksel boyutunda kaydedilir ve {maxSize} boyutundan küçük olmalı. Hareketsiz görseller otomatik olarak yeniden boyutlandırılır ve sıkıştırılır. Hareketli çıkartmaların ve SVG'lerin zaten bu sınıra uyması gerekir.",
     "@guildSettingsStickerUploadRequirements": {
         "placeholders": {
             "maxSize": {
@@ -15191,7 +15187,7 @@
     "guildSettingsStickerDescriptionTooLong": "Açıklama 500 karakter veya daha az olmalı",
     "guildSettingsStickerCreateFailedTitle": "Bu çıkartma oluşturulamadı",
     "guildSettingsStickerDeleteTitle": "Çıkartmayı sil",
-    "guildSettingsStickerDeleteBody": "\"{name}\" silinsin mi? Geri alınamaz.",
+    "guildSettingsStickerDeleteBody": "\"{name}\" silinsin mi? Bu işlem geri alınamaz.",
     "@guildSettingsStickerDeleteBody": {
         "placeholders": {
             "name": {
@@ -15262,7 +15258,7 @@
     "keybindActionAnswerCall": "Gelen aramayı yanıtla",
     "keybindActionDeclineCall": "Gelen aramayı reddet",
     "keybindActionStartDmCall": "DM'de veya grupta arama başlat",
-    "keybindActionToggleSoundboard": "Ses panosunu aç/kapat",
+    "keybindActionToggleSoundboard": "Ses panelini aç/kapat",
     "keybindActionToggleCompactCallView": "Kompakt arama görünümünü genişlet veya daralt",
     "keybindActionPushToTalkPriority": "Bas-konuş (öncelikli)",
     "keybindActionVoiceActivityPriority": "Ses etkinliği önceliği",
@@ -15407,7 +15403,7 @@
     "@applicationsSecretsTitle": {
         "description": "Section title for client secret and bot token."
     },
-    "applicationsSecretsDescription": "Bunları güvende tut. Yeniden oluşturmak mevcut entegrasyonları bozar.",
+    "applicationsSecretsDescription": "Bunları güvende tut. Yeniden oluşturursan mevcut entegrasyonlar çalışmaz.",
     "@applicationsSecretsDescription": {
         "description": "Section description for secrets and tokens."
     },
@@ -15535,7 +15531,7 @@
     "@applicationsFriendlyBot": {
         "description": "Switch label for allowing friend requests to the bot."
     },
-    "applicationsFriendlyBotDescription": "Kullanıcıların manuel onay için bu bota arkadaşlık isteği göndermesine izin ver.",
+    "applicationsFriendlyBotDescription": "Kullanıcıların bu bota arkadaşlık isteği göndermesine izin ver. İstekleri sen onaylarsın.",
     "@applicationsFriendlyBotDescription": {
         "description": "Switch description for friendly bot."
     },
@@ -15571,7 +15567,7 @@
     "@applicationsRedirectRequiredCodeGrant": {
         "description": "Validation shown when a redirect is required by code grant."
     },
-    "applicationsRedirectRequiredScopes": "Yalnızca bot kapsamı kullanılmadığında yönlendirme URI'si gereklidir.",
+    "applicationsRedirectRequiredScopes": "Yalnızca bot kapsamını kullanmıyorsan yönlendirme URI'si gerekli.",
     "@applicationsRedirectRequiredScopes": {
         "description": "Validation shown when a redirect is required by selected scopes."
     },
@@ -15603,7 +15599,7 @@
     "@applicationsDangerSubtitle": {
         "description": "Section subtitle for deleting an application."
     },
-    "applicationsDangerHelper": "Uygulama ve kimlik bilgileri silindikten sonra kalıcı olarak kaldırılır.",
+    "applicationsDangerHelper": "Silindiğinde uygulama ve kimlik bilgileri kalıcı olarak kaldırılır.",
     "@applicationsDangerHelper": {
         "description": "Helper text in the application danger zone."
     },
@@ -15817,7 +15813,7 @@
     "channelFollowAgeWarning": "Bu, yaş kısıtlamalı bir kanaldır. Güncellemeler yalnızca yaş kısıtlamalı kanallara gidebilir.",
     "channelFollowContentWarning": "Bu kanalda içerik uyarısı var. Güncellemeler yalnızca içerik uyarısı veya yaş kısıtlaması olan kanallara gidebilir.",
     "channelFollowHiddenHint": "Webhook'ları yönetemediğin topluluklar ve kanallar gizlenir.",
-    "channelFollowEmpty": "Hiçbir toplulukta webhook yönetme yetkin yok. Bu kanalı takip etmesi için bir yöneticiye sor.",
+    "channelFollowEmpty": "Hiçbir toplulukta webhook yönetme yetkin yok. Bu kanalı takip etmek için bir yöneticiden yardım iste.",
     "channelFollowSubmit": "Takip et",
     "channelFollowFailed": "Bu kanal takip edilemedi.",
     "channelFollowSuccessTitle": "Güncellemeler yolda!",
@@ -15869,7 +15865,7 @@
     "chatMessageEditLimitUnknown": "Bu yayınlanmış mesajı çok hızlı düzenliyorsun. Birazdan tekrar dene.",
     "chatMessageOriginalDeleted": "[Orijinal mesaj silindi]",
     "userTagCommunity": "Topluluk",
-    "systemFollowAdd": "{username}, bu kanalı {source} kanalını takip edecek şekilde ayarladı. Orada yayınlanan mesajlar burada görünecek.",
+    "systemFollowAdd": "{username}, {source} kanalını bu kanalda takip etmeye başladı. Orada yayınlanan mesajlar burada görünecek.",
     "@systemFollowAdd": {
         "placeholders": {
             "username": {
@@ -15880,7 +15876,7 @@
             }
         }
     },
-    "systemPreviewFollowAdd": "{username}, bu kanalı {source} kanalını takip edecek şekilde ayarladı.",
+    "systemPreviewFollowAdd": "{username}, {source} kanalını bu kanalda takip etmeye başladı.",
     "@systemPreviewFollowAdd": {
         "placeholders": {
             "username": {
@@ -15897,7 +15893,7 @@
     "channelSettingsFollowedChannels": "Takip edilen kanallar",
     "channelSettingsFollowedChannelsDescription": "Bu kanalın takip ettiği duyuru kanalları. Kopya almayı durdurmak için takibi bırak.",
     "guildSettingsFollowedChannelsDescription": "Bu topluluktaki kanallar tarafından takip edilen duyuru kanalları.",
-    "channelSettingsFollowedFrom": "Kaynak: {guildName} #{channelName}",
+    "channelSettingsFollowedFrom": "{guildName} topluluğundan #{channelName}",
     "@channelSettingsFollowedFrom": {
         "placeholders": {
             "guildName": {
@@ -15917,7 +15913,7 @@
             }
         }
     },
-    "channelSettingsUnfollowBody": "Bu kanal, o duyuru kanalından kopya almayı durduracak.",
+    "channelSettingsUnfollowBody": "Bu kanala artık o duyuru kanalından kopya gelmeyecek.",
     "channelSettingsUnfollow": "Takibi bırak",
     "crosspostCommunityTitle": "Topluluk",
     "crosspostGoToCommunity": "Topluluğa git",
@@ -16621,7 +16617,7 @@
     "@voiceP2pSwitchToStandard": {
         "description": "Action that moves a P2P call to the server for everyone."
     },
-    "voiceP2pUnavailableError": "P2P aramalar şu anda kullanılamıyor.",
+    "voiceP2pUnavailableError": "P2P aramaları şu anda kullanılamıyor.",
     "@voiceP2pUnavailableError": {
         "description": "Shown when the server rejects a P2P call."
     },
@@ -16629,7 +16625,7 @@
     "@channelMenuJoinP2p": {
         "description": "Voice channel menu item that starts a call in P2P mode."
     },
-    "channelSettingsRtcP2pLabel": "Yalnızca P2P aramalar",
+    "channelSettingsRtcP2pLabel": "Yalnızca P2P aramaları",
     "@channelSettingsRtcP2pLabel": {
         "description": "Channel setting that makes every call in the channel a P2P call."
     },
@@ -16794,7 +16790,7 @@
     "@inviteErrorPresenceTitle": {
         "description": "Title of the invite error dialog when a temporary invite needs a live connection."
     },
-    "inviteErrorPresenceMessage": "Geçici davetler canlı bağlantı gerektirir. Bağlantını kontrol edip tekrar dene.",
+    "inviteErrorPresenceMessage": "Geçici davetler için etkin bir bağlantı gerekir. Bağlantını kontrol edip tekrar dene.",
     "@inviteErrorPresenceMessage": {
         "description": "Body of the invite error dialog when a temporary invite needs a live connection."
     },
@@ -16871,7 +16867,7 @@
     "@chatFileTooLargeTitle": {
         "description": "Title of the dialog shown when an attachment is over the size limit."
     },
-    "chatFileTooLargeMessage": "Yüklemeye çalıştığın bir veya daha fazla dosya, dosya başına {maxSize} olan maksimum boyut sınırını aşıyor.",
+    "chatFileTooLargeMessage": "Yüklemeye çalıştığın dosyalardan en az biri {maxSize} olan dosya boyutu sınırını aşıyor.",
     "@chatFileTooLargeMessage": {
         "description": "Body of the dialog shown when an attachment is over the size limit. maxSize is a formatted size such as 25 MB.",
         "placeholders": {
@@ -17181,7 +17177,7 @@
     "@premiumNoSubscriptionTitle": {
         "description": "Title of the billing error dialog when there is no active subscription."
     },
-    "premiumNoSubscriptionMessage": "Bu hesapta etkin bir abonelik bulamadık. Yenileyip tekrar dene.",
+    "premiumNoSubscriptionMessage": "Bu hesapta aktif bir abonelik bulamadık. Yenileyip tekrar dene.",
     "@premiumNoSubscriptionMessage": {
         "description": "Body of the billing error dialog when there is no active subscription."
     },
@@ -17473,7 +17469,7 @@
     "@messagesMediaGesturesSectionTitle": {
         "description": "Title for message gesture settings on mobile."
     },
-    "messagesMediaGesturesSectionDescription": "Mesajlarda çift dokunma ve kaydırmayı yapılandır.",
+    "messagesMediaGesturesSectionDescription": "Mesajlarda çift dokunma ve kaydırmayı ayarla.",
     "@messagesMediaGesturesSectionDescription": {
         "description": "Description for message gesture settings on mobile."
     },
@@ -17837,7 +17833,7 @@
     "@threadErrorInvalidNotificationSettings": {
         "description": "Error shown when a thread or forum request is refused."
     },
-    "threadErrorSearchIndexNotReady": "Gönderiler hâlâ dizinleniyor. Birazdan tekrar dene.",
+    "threadErrorSearchIndexNotReady": "Gönderiler hâlâ aramaya hazırlanıyor. Birazdan tekrar dene.",
     "@threadErrorSearchIndexNotReady": {
         "description": "Error shown when a thread or forum request is refused."
     },
@@ -17870,7 +17866,7 @@
     "@threadBrowserPrivate": {
         "description": "Option in the closed thread list that shows private threads."
     },
-    "threadBrowserEmpty": "Hiç alt başlık yok. Geçici bir metin kanalı olan alt başlıkla bir sohbete odaklan.",
+    "threadBrowserEmpty": "Hiç alt başlık yok. Alt başlıklar geçici metin kanallarıdır ve tek bir sohbete odaklanmanı sağlar.",
     "@threadBrowserEmpty": {
         "description": "Empty state of the active threads list."
     },
@@ -18417,7 +18413,7 @@
             }
         }
     },
-    "animatedImageUseStatic": "Bunun yerine sabit bir görsel yükle.",
+    "animatedImageUseStatic": "Bunun yerine hareketsiz bir görsel yükle.",
     "@animatedImageUseStatic": {
         "description": "Body of the dialog shown when an animated image can't be used on this account."
     },
@@ -18711,7 +18707,7 @@
             }
         }
     },
-    "profileBadgesVisionaryNumberNote": "Yalnızca Visionary rozetin görünür olduğunda ve abonelik olarak maskelenmediğinde gösterilir.",
+    "profileBadgesVisionaryNumberNote": "Yalnızca Visionary rozetin görünür olduğunda ve abonelik olarak gösterilmediğinde görünür.",
     "@profileBadgesVisionaryNumberNote": {
         "description": "Note under the Visionary ID row when its visibility switch is disabled."
     },
@@ -18958,7 +18954,7 @@
     "@reportFlowAlreadyReportedCommunity": {
         "description": "Report sheet note when the reporter already reported this community."
     },
-    "chatReplyingTo": "{authorName} adlı kişiye yanıt veriliyor",
+    "chatReplyingTo": "{authorName} kişisine yanıt veriliyor",
     "@chatReplyingTo": {
         "description": "Text above the composer while replying to a message. {authorName} is the author of the message being replied to.",
         "placeholders": {
@@ -19271,7 +19267,7 @@
     "@guildSettingsRolesRoleIconRemove": {
         "description": "Button to remove the role icon."
     },
-    "guildSettingsRolesRoleIconAnimatedError": "Hareketli simgeler desteklenmez. Statik bir görsel kullan.",
+    "guildSettingsRolesRoleIconAnimatedError": "Hareketli simgeler desteklenmez. Hareketsiz bir görsel kullan.",
     "@guildSettingsRolesRoleIconAnimatedError": {
         "description": "Error when user picks an animated image for role icon."
     },
@@ -19317,7 +19313,7 @@
     "@roleIconCropFailed": {
         "description": "Toast when role icon crop fails."
     },
-    "roleIconCropDescription": "Rol simgeni yeniden konumlandırmak için sürükle ve yakınlaştırmak için kaydırma tekerleğini veya kıstırma hareketini kullan. Önerilen minimum boyut {minimumWidth}×{minimumHeight} pikseldir.",
+    "roleIconCropDescription": "Rol simgeni taşımak için sürükle, yakınlaştırmak için fare tekerleğini veya iki parmağını kullan. Önerilen en küçük boyut {minimumWidth}×{minimumHeight} piksel.",
     "@roleIconCropDescription": {
         "description": "Instructions on role icon crop sheet.",
         "placeholders": {
@@ -19588,7 +19584,7 @@
             }
         }
     },
-    "loginNewAccountPrompt": "{productName} platformunda yeni misin? ",
+    "loginNewAccountPrompt": "{productName} uygulamasında yeni misin? ",
     "@loginNewAccountPrompt": {
         "description": "Lead text before the create account link on the sign-in screen. The trailing space keeps spacing before the link.",
         "placeholders": {
@@ -19703,7 +19699,7 @@
     "@voiceScreenSharePickerPermissionWaiting": {
         "description": "Heading in the screen share picker after the user opened macOS screen recording settings and the permission is not active yet."
     },
-    "voiceScreenSharePickerPermissionRelaunchBody": "Sistem Ayarları'nda Ekran Kaydı altında {productName} uygulamasına izin ver. İzin zaten verilmişse macOS'in değişikliği uygulaması için {productName} uygulamasını yeniden başlat.",
+    "voiceScreenSharePickerPermissionRelaunchBody": "Sistem Ayarları'ndaki Ekran Kaydı bölümünde {productName} uygulamasına izin ver. İzin zaten verilmişse macOS'in değişikliği uygulaması için {productName} uygulamasını yeniden başlat.",
     "@voiceScreenSharePickerPermissionRelaunchBody": {
         "description": "Body in the screen share picker after the user opened macOS screen recording settings and the permission is not active yet. Keep Screen Recording and System Settings as macOS shows them in this language.",
         "placeholders": {
@@ -19732,7 +19728,7 @@
     "@voiceScreenShareEndTooltip": {
         "description": "Tooltip for the screen share button while sharing."
     },
-    "voiceScreenShareConfigureTooltip": "Ekran paylaşımını yapılandır veya sonlandır",
+    "voiceScreenShareConfigureTooltip": "Ekran paylaşımını ayarla veya sonlandır",
     "@voiceScreenShareConfigureTooltip": {
         "description": "Tooltip for the sidebar screen share button while sharing."
     },
@@ -19946,7 +19942,7 @@
             }
         }
     },
-    "audioAndVideoIosScreenShareLimit": "iOS üzerinde ekran paylaşımı 1080p ile sınırlandırılmıştır.",
+    "audioAndVideoIosScreenShareLimit": "iOS üzerinde ekran paylaşımı en fazla 1080p olabilir.",
     "@audioAndVideoIosScreenShareLimit": {
         "description": "Note in video settings on iOS, where the system broadcast sends at most 1080p."
     },
@@ -20186,7 +20182,7 @@
     "@forumPostHasNewMessagesShort": {
         "description": "Short label in the footer of a forum post card when it has new messages but the number is unknown. Keep it as short as possible."
     },
-    "appLockConfigure": "Yapılandır",
+    "appLockConfigure": "Ayarla",
     "@appLockConfigure": {
         "description": "App lock: appLockConfigure"
     },
@@ -20487,7 +20483,7 @@
             }
         }
     },
-    "voiceAnnounceSomeone": "Birisi",
+    "voiceAnnounceSomeone": "Biri",
     "@voiceAnnounceSomeone": {
         "description": "Fallback name in voice call announcements when the participant's name is not loaded yet."
     },
@@ -20540,7 +20536,7 @@
     "@voiceAnnounceServerUndeafened": {
         "description": "Screen reader announcement when a moderator removes your server deafen."
     },
-    "ageRangeUnlockDateOfBirthRequired": "Fluxer yaş aralığını kullanabilmeden önce hesabının bir doğum tarihine ihtiyacı var.",
+    "ageRangeUnlockDateOfBirthRequired": "Fluxer'ın yaş aralığını kullanabilmesi için önce hesabına bir doğum tarihi eklenmesi gerekiyor.",
     "@ageRangeUnlockDateOfBirthRequired": {
         "description": "Shown under the \"Unlock mature content\" button when the account has no date of birth, which Fluxer needs before it accepts an age range."
     },
@@ -20738,7 +20734,7 @@
     "@giftCommunityMembersOnlyUnknown": {
         "description": "Claim error when only members of one community can claim a gift and the community name is not known."
     },
-    "giftNonPremiumOnlyMessage": "Bu hediye henüz {productName} sahibi olmayan kişiler içindir.",
+    "giftNonPremiumOnlyMessage": "Bu hediye henüz {productName} aboneliği olmayan kişiler içindir.",
     "@giftNonPremiumOnlyMessage": {
         "description": "Shown on a gift and as a claim error when people who already have the paid plan cannot claim it.",
         "placeholders": {
@@ -20769,7 +20765,7 @@
     "@giftForAnyone": {
         "description": "Line or option that says anyone who has the gift link can claim it."
     },
-    "giftOnlyWithoutPremium": "Yalnızca {productName} sahibi olmayanlar",
+    "giftOnlyWithoutPremium": "Yalnızca {productName} aboneliği olmayanlar",
     "@giftOnlyWithoutPremium": {
         "description": "Gift claim rule label. When on, people who already have the paid plan cannot claim the gift.",
         "placeholders": {
@@ -21687,7 +21683,7 @@
     "@entranceSoundScopeGlobal": {
         "description": "Entrance sound scope option used everywhere unless overridden."
     },
-    "entranceSoundScopeGlobalDescription": "Bir topluluk veya DM sesi bunu geçersiz kılmadığı sürece varsayılan olarak kullanılır.",
+    "entranceSoundScopeGlobalDescription": "Bir topluluk veya DM için ayrı bir ses seçmediysen bu ses kullanılır.",
     "@entranceSoundScopeGlobalDescription": {
         "description": "Description of the global entrance sound scope."
     },
@@ -21984,7 +21980,7 @@
     "@chatInlineEditSaveAction": {
         "description": "Clickable word in the inline message editor footer that saves the edit."
     },
-    "chatReplyJumpToMessage": "{authorName} adlı kişinin mesajına git",
+    "chatReplyJumpToMessage": "{authorName} kişisinin mesajına git",
     "@chatReplyJumpToMessage": {
         "description": "Accessible label for the reply bar target that scrolls to the replied message.",
         "placeholders": {
@@ -22025,7 +22021,7 @@
     "@composerPendingStickerRemove": {
         "description": "Tooltip and label for the button that removes the sticker staged in the composer."
     },
-    "uploadDropTitle": "{destination} konumuna yükle",
+    "uploadDropTitle": "Şuraya yükle: {destination}",
     "@uploadDropTitle": {
         "description": "Title of the file drop overlay. {destination} is the channel or conversation name.",
         "placeholders": {
@@ -22034,7 +22030,7 @@
             }
         }
     },
-    "uploadDropDirectTitle": "Doğrudan {destination} konumuna yükle",
+    "uploadDropDirectTitle": "Doğrudan şuraya yükle: {destination}",
     "@uploadDropDirectTitle": {
         "description": "Title of the file drop overlay while Shift is held. {destination} is the channel or conversation name.",
         "placeholders": {
@@ -22244,7 +22240,7 @@
     "@operatorPassLabsDescription": {
         "description": "Description of the Fluxer Labs section. #operators is a channel name, keep it as is."
     },
-    "operatorPassShowOperatorsDescription": "Bunu kapatmak, tekrar açana kadar #operators kanalına erişimini kaldırır.",
+    "operatorPassShowOperatorsDescription": "Bunu kapatırsan tekrar açana kadar #operators kanalına erişemezsin.",
     "@operatorPassShowOperatorsDescription": {
         "description": "Description under the Show #operators toggle."
     },
@@ -22684,7 +22680,7 @@
     "@confirmShiftSkipTipLabel": {
         "description": "Bold green prefix before the tip explaining Shift skips this confirmation. Includes the trailing colon."
     },
-    "confirmShiftSkipTipBody": "Bu onayı atlamak için eylemi seçerken {key} tuşunu basılı tut.",
+    "confirmShiftSkipTipBody": "Bu onayı atlamak için bu eylemi seçerken {key} tuşunu basılı tut.",
     "@confirmShiftSkipTipBody": {
         "description": "Tip shown in confirmation dialogs for actions that run immediately when Shift is held. {key} is the Shift key label.",
         "placeholders": {
@@ -22900,7 +22896,7 @@
             }
         }
     },
-    "quickSwitcherAccountOnHost": "{host} üzerindeki {accountName}",
+    "quickSwitcherAccountOnHost": "{accountName} ({host})",
     "@quickSwitcherAccountOnHost": {
         "description": "Quick switcher row title for another signed-in account when accounts span several instances.",
         "placeholders": {
@@ -23136,7 +23132,7 @@
     "@voiceMenuEntranceSoundVolume": {
         "description": "Slider in a participant's entrance sound submenu."
     },
-    "voiceMenuDisableVideoLocally": "Videoyu yerel olarak devre dışı bırak",
+    "voiceMenuDisableVideoLocally": "Videoyu yalnızca benim için kapat",
     "@voiceMenuDisableVideoLocally": {
         "description": "Checkbox that stops showing a participant's camera on this device only."
     },
@@ -23268,7 +23264,7 @@
             }
         }
     },
-    "voiceScreenSharePreviewsPrivacyGuild": "Önizleme görselleri teslimat amacıyla {productName} tarafından geçici olarak depolanır ve uçtan uca şifrelenmez. Kişilerin bağlanmak için hâlâ izne ihtiyacı vardır ancak yayınını aktif olarak izlemeleri gerekmez.",
+    "voiceScreenSharePreviewsPrivacyGuild": "Önizleme görselleri, iletilebilmeleri için {productName} tarafından geçici olarak saklanır ve uçtan uca şifrelenmez. Kişilerin yine de bağlanma izni olması gerekir ancak yayınını izliyor olmaları gerekmez.",
     "@voiceScreenSharePreviewsPrivacyGuild": {
         "description": "Preview privacy note in a community voice channel.",
         "placeholders": {
@@ -23277,7 +23273,7 @@
             }
         }
     },
-    "voiceScreenSharePreviewsPrivacyGroupDm": "Önizleme görselleri teslimat amacıyla {productName} tarafından geçici olarak depolanır ve uçtan uca şifrelenmez. Bu grup DM'sindeki kişilerin küçük resmi görebilmesi için yayınını aktif olarak izlemesi gerekmez.",
+    "voiceScreenSharePreviewsPrivacyGroupDm": "Önizleme görselleri, iletilebilmeleri için {productName} tarafından geçici olarak saklanır ve uçtan uca şifrelenmez. Bu grup DM'sindeki kişilerin küçük resmi görebilmesi için yayınını izliyor olması gerekmez.",
     "@voiceScreenSharePreviewsPrivacyGroupDm": {
         "description": "Preview privacy note in a group DM call.",
         "placeholders": {
@@ -23286,7 +23282,7 @@
             }
         }
     },
-    "voiceScreenSharePreviewsDisableBody": "Önizlemeleri devre dışı bırakmak, gelecekteki önizleme yüklemelerini durdurur. Mevcut önizleme görselleri, yayın sona erene veya önizleme yenilenene kadar görünür kalabilir.",
+    "voiceScreenSharePreviewsDisableBody": "Önizlemeleri devre dışı bırakırsan artık yeni önizleme yüklenmez. Mevcut önizleme görselleri, yayın sona erene veya önizleme yenilenene kadar görünür kalabilir.",
     "@voiceScreenSharePreviewsDisableBody": {
         "description": "Explains what happens after disabling screen share previews."
     },
@@ -23403,7 +23399,7 @@
     "@stageJoinFull": {
         "description": "Error shown when a stage channel is full."
     },
-    "stageJoinClientUnsupported": "Bu bağlantıdan henüz bu sahneye katılınamıyor. Fluxer'ı yeniden başlat ve tekrar dene.",
+    "stageJoinClientUnsupported": "Bu bağlantıyla bu sahneye henüz katılınamıyor. Fluxer'ı yeniden başlat ve tekrar dene.",
     "@stageJoinClientUnsupported": {
         "description": "Error shown when the gateway does not support stage channels yet."
     },
@@ -23427,7 +23423,7 @@
     "@channelA11yStageLive": {
         "description": "Lowercase state used in channel list accessibility text for a stage that is live."
     },
-    "duplicateChannelStageHelper": "Yeni sahne kanalı {channel} kanalındaki izinleri, katılımcı sınırını ve bit hızını yeniden kullanacaktır.",
+    "duplicateChannelStageHelper": "Yeni sahne kanalı {channel} kanalındaki izinleri, katılımcı sınırını ve bit hızını kullanacak.",
     "@duplicateChannelStageHelper": {
         "description": "Helper text when duplicating a stage channel.",
         "placeholders": {
@@ -23933,7 +23929,7 @@
     "@stageCantJoin": {
         "description": "Tooltip when you cannot join a stage."
     },
-    "stageOtherDevicesPrompt": "{count, plural, one{Bu sahnede zaten {count} diğer cihazda bulunuyorsun. Ne yapmak istersin?} other{Bu sahnede zaten {count} diğer cihazda bulunuyorsun. Ne yapmak istersin?}}",
+    "stageOtherDevicesPrompt": "{count, plural, one{Bu sahneye zaten {count} başka cihazdan bağlısın. Ne yapmak istersin?} other{Bu sahneye zaten {count} başka cihazdan bağlısın. Ne yapmak istersin?}}",
     "@stageOtherDevicesPrompt": {
         "description": "Asked when you join a stage you are already in on other devices.",
         "placeholders": {
@@ -24134,7 +24130,7 @@
             }
         }
     },
-    "voiceScreenSharePreviewsPrivacyDm": "Önizleme görselleri teslimat amacıyla {productName} tarafından geçici olarak depolanır ve uçtan uca şifrelenmez. Küçük resimler için ekran paylaşımı karelerinin yüklenmesini istemiyorsan önizlemeleri devre dışı bırak.",
+    "voiceScreenSharePreviewsPrivacyDm": "Önizleme görselleri, iletilebilmeleri için {productName} tarafından geçici olarak saklanır ve uçtan uca şifrelenmez. Küçük resimler için ekran paylaşımı karelerinin yüklenmesini istemiyorsan önizlemeleri devre dışı bırak.",
     "@voiceScreenSharePreviewsPrivacyDm": {
         "description": "Preview privacy note in a DM call.",
         "placeholders": {
@@ -24420,7 +24416,7 @@
     "@settingsA11yColorDarker": {
         "description": "Screen reader action on the color area."
     },
-    "pickerA11ySkinToneDefault": "Varsayılan cilt tonu",
+    "pickerA11ySkinToneDefault": "Varsayılan ten rengi",
     "@pickerA11ySkinToneDefault": {
         "description": "Screen reader name of the default (yellow) emoji skin tone option."
     },
@@ -25756,7 +25752,7 @@
     "@matureMediaBlurSkipBodyGoogle": {
         "description": "Helper text under \"Show images and videos in 18+ channels without the blur\" in the sensitive content settings on Android."
     },
-    "matureMediaBlurSkipHelpLink": "18+ içerik hakkında daha fazla bilgi al",
+    "matureMediaBlurSkipHelpLink": "18+ içerik hakkında daha fazla bilgi",
     "@matureMediaBlurSkipHelpLink": {
         "description": "Link to the help article about 18+ content, shown in the sensitive content settings."
     },
@@ -25768,7 +25764,7 @@
     "@matureMediaBlurSkipFailed": {
         "description": "Hint under the \"Share age range\" button when sending the age range failed."
     },
-    "matureMediaBlurSkipSourceNotVerified": "Google, Google Hesabındaki yaşı doğrulamadığı için Fluxer bu yaşı bulanıklığı kaldırmak için kullanamıyor. Yine de her görsele veya videoya dokunarak gösterebilirsin.",
+    "matureMediaBlurSkipSourceNotVerified": "Google, Google Hesabındaki yaşı doğrulamadığı için Fluxer bulanıklığı bu yaşa göre kaldıramıyor. Yine de her görsele veya videoya dokunarak gösterebilirsin.",
     "@matureMediaBlurSkipSourceNotVerified": {
         "description": "Hint under the \"Share age range\" button on Android when the age on the Google Account was only typed in by the user."
     },
@@ -25793,7 +25789,7 @@
             }
         }
     },
-    "stageOtherDevicesLimitPrompt": "{limit, plural, =1{Bu sahnede zaten başka bir cihazda bulunuyorsun. Bu cihaza geç veya iptal et.} other{Bu sahnede izin verilen {limit} bağlantının hepsini zaten kullanıyorsun. Bu cihaza geç veya iptal et.}}",
+    "stageOtherDevicesLimitPrompt": "{limit, plural, =1{Bu sahneye zaten başka bir cihazdan bağlısın. Bu cihaza geç veya iptal et.} other{Bu sahnede izin verilen {limit} bağlantının hepsini zaten kullanıyorsun. Bu cihaza geç veya iptal et.}}",
     "@stageOtherDevicesLimitPrompt": {
         "description": "Asked when you join a stage while at its connection limit, so you can only switch devices or cancel.",
         "placeholders": {
@@ -27653,7 +27649,7 @@
     "@pollPrivacyModerators": {
         "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel where moderators with the See votes on anonymous polls permission can see who voted. Other members only see the counts."
     },
-    "pollPrivacyAnonymous": "Anonim anket. Başka hiç kimse nasıl oy verdiğini göremez.",
+    "pollPrivacyAnonymous": "Anonim anket. Nasıl oy verdiğini başka kimse göremez.",
     "@pollPrivacyAnonymous": {
         "description": "Line on a poll, and in the poll composer, for an anonymous poll in a community channel. Other members, moderators and the author of the poll only see the counts."
     },
@@ -27783,7 +27779,7 @@
     "@premiumPageTagFootnoteTags": {
         "description": "Footnote on the premium page about custom username tags. Keep Mina#4821 and mina#4821 unchanged."
     },
-    "premiumPageTagFootnoteVisionary": "#0000 etiketi {productName} Visionary üyelerine ayrılmıştır.",
+    "premiumPageTagFootnoteVisionary": "#0000 etiketi {productName} Visionary üyelerine ayrıldı.",
     "@premiumPageTagFootnoteVisionary": {
         "description": "Second sentence of the premium page footnote about custom username tags, followed by a link to learn more about Visionary. Keep #0000 unchanged. productName is the app name.",
         "placeholders": {
@@ -28945,7 +28941,7 @@
             }
         }
     },
-    "inboxMarkChannelRead": "{channelName} kanalını {accountName} hesabında okunmuş olarak işaretle",
+    "inboxMarkChannelRead": "{channelName} kanalını {accountName} hesabında okundu olarak işaretle",
     "@inboxMarkChannelRead": {
         "description": "Accessible label of the button that marks a channel on another account as read.",
         "placeholders": {
@@ -28988,7 +28984,7 @@
     "@inboxRecentMentions": {
         "description": "Small heading above the newest mentions of another account in the inbox."
     },
-    "inboxMentionFrom": "{accountName} hesabında, {channelName} kanalında {authorName} kullanıcısından gelen bahsetme",
+    "inboxMentionFrom": "{accountName} hesabında, {channelName} kanalında {authorName} kişisinden gelen bahsetme",
     "@inboxMentionFrom": {
         "description": "Accessible label of an inbox row that opens a mention on another account.",
         "placeholders": {
@@ -29571,5 +29567,915 @@
     "navigationButtonsSettingScreenDescription": "Ekranın üst kısmında, ziyaret ettiğin yerler arasında geçiş yapmanı sağlayan geri ve ileri düğmelerini göster.",
     "@navigationButtonsSettingScreenDescription": {
         "description": "Description of the back and forward buttons setting on tablets and other large touch screens, which have no title bar."
+    },
+    "errorNoConnection": "Bağlantı yok. İnternet bağlantını kontrol edip tekrar dene.",
+    "@errorNoConnection": {
+        "description": "Toast shown when any action failed because the device is offline or the connection dropped before the server answered."
+    },
+    "gatewayUnreachableToast": "{domain} adresine ulaşılamıyor. Tekrar deneniyor…",
+    "@gatewayUnreachableToast": {
+        "description": "Banner shown instead of the reconnecting message when the device is online but the instance has not answered for a while. The app keeps showing cached content and reconnects on its own. domain is the instance host, for example fluxer.com.",
+        "placeholders": {
+            "domain": {
+                "type": "String",
+                "example": "fluxer.com"
+            }
+        }
+    },
+    "signInOrCreateHeading": "Giriş yap veya hesap oluştur",
+    "@signInOrCreateHeading": {
+        "description": "Heading of the single sign-in screen. The same screen signs people in and creates new accounts."
+    },
+    "signInCreateAccountHeading": "Hesabını oluştur",
+    "@signInCreateAccountHeading": {
+        "description": "Heading of the sign-up step where a new person confirms their email with a code."
+    },
+    "signInPasswordHeading": "Şifreni gir",
+    "@signInPasswordHeading": {
+        "description": "Heading of the password sign-in step."
+    },
+    "signInCodeSentTo": "{email} adresine gönderdiğimiz kodu gir.",
+    "@signInCodeSentTo": {
+        "description": "Text under the heading of the email code step. email is the address the code went to.",
+        "placeholders": {
+            "email": {
+                "type": "String"
+            }
+        }
+    },
+    "signInCodeHint": "6 haneli kod",
+    "@signInCodeHint": {
+        "description": "Placeholder in the field where people type the code we emailed them."
+    },
+    "signInCodeResendIn": "{seconds} sn sonra yeni kod gönder",
+    "@signInCodeResendIn": {
+        "description": "Disabled text button while a new sign-in code cannot be sent yet. seconds counts down.",
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "signInCodeResent": "Yeni bir kod gönderdik.",
+    "@signInCodeResent": {
+        "description": "Status on the email code step after another sign-in code was emailed."
+    },
+    "signInUseDifferentEmail": "Farklı bir e-posta kullan",
+    "@signInUseDifferentEmail": {
+        "description": "Quiet text button that goes back to the email step of sign-in."
+    },
+    "signInRegistrationClosed": "Bu e-posta adresini kullanan bir hesap yok ve bu sunucu şu anda yeni hesap kabul etmiyor.",
+    "@signInRegistrationClosed": {
+        "description": "Error under the email field when the address is new and the instance does not allow sign-ups."
+    },
+    "signUpProfileHeading": "Hoş geldin! Haydi profilini ayarlayalım",
+    "@signUpProfileHeading": {
+        "description": "Heading of the sign-up step where a new person picks their display name and username, before their account is created."
+    },
+    "signUpProfileDescription": "Diğer kişiler seni böyle görecek.",
+    "@signUpProfileDescription": {
+        "description": "Text under the heading of the sign-up step where a new person picks their display name and username."
+    },
+    "signUpUsernameTagHint": "Kullanıcı adının sonuna {example} gibi bir sayı eklenir. İkisini de daha sonra değiştirebilirsin.",
+    "@signUpUsernameTagHint": {
+        "description": "Hint under the username field at sign-up on instances where usernames get a number tag. example is the username the person typed followed by a sample tag, such as anna#1234.",
+        "placeholders": {
+            "example": {
+                "type": "String"
+            }
+        }
+    },
+    "signUpUsernameUniqueHint": "Başka kimsenin kullanmadığı bir kullanıcı adı seç. Daha sonra değiştirebilirsin.",
+    "@signUpUsernameUniqueHint": {
+        "description": "Hint under the username field at sign-up on instances where every username is unique."
+    },
+    "signUpUsernameSample": "ad",
+    "@signUpUsernameSample": {
+        "description": "Placeholder username used in the tag example on the sign-up profile step before the person types one."
+    },
+    "signUpCodeNote": "{email} adresine gönderdiğimiz bir kodla giriş yaparsın. Daha sonra \"Ayarlar > Hesap\" bölümünden bir şifre belirleyebilirsin.",
+    "@signUpCodeNote": {
+        "description": "Note at the bottom of the sign-up profile step. Tells a new person how they sign in next time and where to add a password. email is their address.",
+        "placeholders": {
+            "email": {
+                "type": "String"
+            }
+        }
+    },
+    "signUpNameNotAllowed": "Farklı bir ad dene.",
+    "@signUpNameNotAllowed": {
+        "description": "Error under the username field at sign-up when the server does not allow the name."
+    },
+    "signUpLegalNotice": "{links, select, both{Hesap oluşturarak <terms>hizmet şartlarını</terms> kabul etmiş olursun. Verilerini nasıl işlediğimizi <privacy>gizlilik politikası</privacy> açıklar.} terms{Hesap oluşturarak <terms>hizmet şartlarını</terms> kabul etmiş olursun.} other{Verilerini nasıl işlediğimizi <privacy>gizlilik politikası</privacy> açıklar.}}",
+    "@signUpLegalNotice": {
+        "description": "Notice right above the Create account button. Keep the <terms> and <privacy> tags around the words that open each document, and inflect those words to fit the sentence. Creating the account accepts the terms of service. The privacy policy is only explained, people never agree to it. 'both' shows both links, 'terms' only the terms of service, 'other' only the privacy policy.",
+        "placeholders": {
+            "links": {
+                "type": "String"
+            }
+        }
+    },
+    "signUpBuiltInRulesNotice": "Hesap oluşturarak bu Fluxer sunucusunun uygunsuz içeriğe ve kötü niyetli kullanıcılara hiç tolerans göstermediğini ve yöneticilerinin bu kuralları ihlal eden içerikleri ve hesapları kaldırabileceğini kabul etmiş olursun.",
+    "@signUpBuiltInRulesNotice": {
+        "description": "Notice right above the Create account button on an instance that has no terms or privacy policy links."
+    },
+    "signInWithoutEmail": "E-posta olmadan devam et",
+    "@signInWithoutEmail": {
+        "description": "Quiet text button on the sign-in screen that creates an account without an email address."
+    },
+    "signInUseEmailInstead": "Bunun yerine e-posta kullan",
+    "@signInUseEmailInstead": {
+        "description": "Quiet text button that goes back from the sign-up step without an email to the email field."
+    },
+    "signUpNameHeading": "Sana nasıl hitap edelim?",
+    "@signUpNameHeading": {
+        "description": "Heading of the sign-up step without an email. The person types the name other people will see."
+    },
+    "signUpNameDescription": "Diğer cihazlarda giriş yapmak için daha sonra bir e-posta adresi ekleyebilirsin.",
+    "@signUpNameDescription": {
+        "description": "Text under the heading of the sign-up step without an email."
+    },
+    "ageBlockedHeading": "{productName} uygulamasını henüz kullanamazsın",
+    "@ageBlockedHeading": {
+        "description": "Heading shown after someone enters a date of birth below the minimum age. Calm and neutral. productName is the app name.",
+        "placeholders": {
+            "productName": {
+                "type": "String"
+            }
+        }
+    },
+    "ageBlockedDescription": "Hesap sahibi olmak için biraz daha büyük olman gerekiyor.",
+    "@ageBlockedDescription": {
+        "description": "Text shown instead of account creation for a day after someone entered a date of birth below the minimum age."
+    },
+    "ageBlockedAccountDeletedDescription": "Hesap sahibi olmak için biraz daha büyük olman gerekiyor. Oturumunu kapattık. Bu hesap ve girdiğin tarih silinecek.",
+    "@ageBlockedAccountDeletedDescription": {
+        "description": "Text under the heading shown right after someone enters a date of birth below the minimum age. Calm and neutral."
+    },
+    "ageBlockedSignInExisting": "Mevcut bir hesaba giriş yap",
+    "@ageBlockedSignInExisting": {
+        "description": "Quiet text button under the age notice that goes to sign-in for an account that already exists."
+    },
+    "missingFieldsTooltip": "Şu alanları doldur: {fields}",
+    "@missingFieldsTooltip": {
+        "description": "Tooltip on a disabled submit button. fields is a list of field labels, such as Display name and Username. Keep the tone plain and specific.",
+        "placeholders": {
+            "fields": {
+                "type": "String"
+            }
+        }
+    },
+    "listConjunctionPair": "{first} ve {second}",
+    "@listConjunctionPair": {
+        "description": "Joins a list of exactly two items.",
+        "placeholders": {
+            "first": {
+                "type": "String"
+            },
+            "second": {
+                "type": "String"
+            }
+        }
+    },
+    "listConjunctionMiddle": "{items}, {next}",
+    "@listConjunctionMiddle": {
+        "description": "Adds an item to a list that is not finished yet. items is the list so far.",
+        "placeholders": {
+            "items": {
+                "type": "String"
+            },
+            "next": {
+                "type": "String"
+            }
+        }
+    },
+    "listConjunctionLast": "{items} ve {last}",
+    "@listConjunctionLast": {
+        "description": "Adds the last item to a list of three or more. items is the list so far.",
+        "placeholders": {
+            "items": {
+                "type": "String"
+            },
+            "last": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceErrorGatewayReconnecting": "Fluxer yeniden bağlanıyor. Çevrimiçi olana kadar bekle, ardından tekrar dene.",
+    "@voiceErrorGatewayReconnecting": {
+        "description": "Error shown when joining a voice call fails because the connection to the server was lost."
+    },
+    "auditLogActionSoundboardSoundCreate": "Ses eklendi",
+    "@auditLogActionSoundboardSoundCreate": {
+        "description": "Audit log action filter label."
+    },
+    "auditLogActionSoundboardSoundUpdate": "Ses güncellendi",
+    "@auditLogActionSoundboardSoundUpdate": {
+        "description": "Audit log action filter label."
+    },
+    "auditLogActionSoundboardSoundDelete": "Ses silindi",
+    "@auditLogActionSoundboardSoundDelete": {
+        "description": "Audit log action filter label."
+    },
+    "auditLogSummarySoundboardSoundCreate": "{actor}, {target} adlı sesi ekledi.",
+    "@auditLogSummarySoundboardSoundCreate": {
+        "description": "Activity log entry summary for a soundboard sound.",
+        "placeholders": {
+            "actor": {
+                "type": "String"
+            },
+            "target": {
+                "type": "String"
+            }
+        }
+    },
+    "auditLogSummarySoundboardSoundUpdate": "{actor}, {target} adlı sesi güncelledi.",
+    "@auditLogSummarySoundboardSoundUpdate": {
+        "description": "Activity log entry summary for a soundboard sound.",
+        "placeholders": {
+            "actor": {
+                "type": "String"
+            },
+            "target": {
+                "type": "String"
+            }
+        }
+    },
+    "auditLogSummarySoundboardSoundDelete": "{actor}, {target} adlı sesi sildi.",
+    "@auditLogSummarySoundboardSoundDelete": {
+        "description": "Activity log entry summary for a soundboard sound.",
+        "placeholders": {
+            "actor": {
+                "type": "String"
+            },
+            "target": {
+                "type": "String"
+            }
+        }
+    },
+    "stageResizeChat": "Sohbeti yeniden boyutlandır",
+    "@stageResizeChat": {
+        "description": "Accessible label for the draggable handle that resizes the chat beside a stage. The arrow keys move it."
+    },
+    "voiceEngineUnsupportedError": "Bu arama, Fluxer'ın bu uygulamada henüz kullanılamayan yeni ses sistemini kullanıyor.",
+    "@voiceEngineUnsupportedError": {
+        "description": "Shown when the gateway refuses a join because the call runs on the new voice system and this app can't join it."
+    },
+    "voiceEngineUnavailableError": "Yeni ses sistemi şu anda kullanılamıyor. Birazdan tekrar dene.",
+    "@voiceEngineUnavailableError": {
+        "description": "Shown when no server of the new voice system can take the call."
+    },
+    "voiceUdpBlockedError": "İnternet ağın, sesli sohbet için gereken bağlantıyı (UDP) engelliyor.",
+    "@voiceUdpBlockedError": {
+        "description": "Shown when a call fails because the network blocks UDP."
+    },
+    "voiceOverLimitError": "Kameran veya ekran paylaşımın sınırı aştığı için arama bağlantın kesildi.",
+    "@voiceOverLimitError": {
+        "description": "Shown when the voice server ends the connection for sending above its media limits."
+    },
+    "voiceDirectNoticeFailed": "Doğrudan bağlantı kurulamadı. Uygulama tekrar deneyecek.",
+    "@voiceDirectNoticeFailed": {
+        "description": "Explains why a call goes through the voice server: connecting directly did not work."
+    },
+    "voiceDirectNoticeGrant": "Bir moderatör ayarı nedeniyle bu arama ses sunucusu üzerinden yürütülüyor.",
+    "@voiceDirectNoticeGrant": {
+        "description": "Explains why a call goes through the voice server: a moderator muted, deafened or stopped the video of someone in it."
+    },
+    "voiceDirectUnreachable": "{name} ile doğrudan bağlantı kurulamıyor.",
+    "@voiceDirectUnreachable": {
+        "description": "Shown when this app cannot connect to one person in a channel that connects everyone directly. The name is that person.",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceDirectConnectedStatus": "Doğrudan",
+    "@voiceDirectConnectedStatus": {
+        "description": "Short status in a call whose sound and video go straight to the other people instead of through the voice server. Shown as a small badge."
+    },
+    "voiceDirectNoticeDisabled": "Doğrudan aramalar şu anda kapalı.",
+    "@voiceDirectNoticeDisabled": {
+        "description": "Explains why a call goes through the voice server: the service has turned direct calls off for now."
+    },
+    "voiceDirectRelayOnlyDescription": "Doğrudan aramalar aktarıcı bir sunucu üzerinden geçer. Bu, biraz gecikmeye neden olabilir.",
+    "@voiceDirectRelayOnlyDescription": {
+        "description": "Description under the switch that hides your IP address in direct calls."
+    },
+    "voiceDirectConnectionLabel": "Doğrudan bağlantı",
+    "@voiceDirectConnectionLabel": {
+        "description": "Label of a switch in the call details. When on, sound and video go straight to the other people."
+    },
+    "voiceDirectNoticeConsent": "Doğrudan bağlantı kapalı.",
+    "@voiceDirectNoticeConsent": {
+        "description": "Explains why a call goes through the voice server: one of the people turned direct connection off."
+    },
+    "voiceDirectRelayStatus": "Aktarıcı üzerinden doğrudan",
+    "@voiceDirectRelayStatus": {
+        "description": "Short status in a direct call that goes through a relay server hiding both IP addresses. Shown as a small badge."
+    },
+    "voiceDirectRelayOnlyLabel": "Doğrudan aramalarda IP adresimi gizle",
+    "@voiceDirectRelayOnlyLabel": {
+        "description": "Label of a switch in the call details. When on, direct calls go through a relay server."
+    },
+    "voiceDirectMeshOffLeave": "Kanaldan ayrıl",
+    "@voiceDirectMeshOffLeave": {
+        "description": "Button that leaves the channel after turning direct connection off."
+    },
+    "voiceDirectHostedStatus": "Ses sunucusunda",
+    "@voiceDirectHostedStatus": {
+        "description": "Short status in a call that could connect people directly but goes through the voice server right now. Shown as a small badge."
+    },
+    "voiceDirectScreenHosted": "Bu aramadaki ekran paylaşımları ses sunucusu üzerinden geçer.",
+    "@voiceDirectScreenHosted": {
+        "description": "Shown in a direct call whose screen shares still go through the voice server."
+    },
+    "voiceDirectNoticeThirdMember": "Başka biri katılıyor.",
+    "@voiceDirectNoticeThirdMember": {
+        "description": "Explains why a direct call moved back to the voice server: a third person is joining."
+    },
+    "voiceDirectNoticeMoving": "Arama başka bir ses sunucusuna taşınıyor.",
+    "@voiceDirectNoticeMoving": {
+        "description": "Explains why a direct call goes through the voice server for a moment."
+    },
+    "voiceDirectNoticeLost": "Doğrudan bağlantı koptu. Uygulama tekrar deneyecek.",
+    "@voiceDirectNoticeLost": {
+        "description": "Explains why a call moved back to the voice server: the direct connection stopped working."
+    },
+    "voiceDirectConnectionDescription": "Gizlemediğin sürece karşındaki kişi doğrudan aramada IP adresini görebilir.",
+    "@voiceDirectConnectionDescription": {
+        "description": "Description under the direct connection switch."
+    },
+    "voiceDirectNoticePeerUnsupported": "Karşındaki kişinin uygulaması doğrudan bağlanamıyor.",
+    "@voiceDirectNoticePeerUnsupported": {
+        "description": "Explains why a call goes through the voice server: the other person uses an app without direct calls."
+    },
+    "voiceDirectMeshOffDescription": "Bu kanal kişileri doğrudan birbirine bağlar. Doğrudan bağlantılar kapalıyken kanalda kalırsın ancak doğrudan bağlantıları yeniden açana veya kanaldan ayrılana kadar kimse seni duyamaz veya göremez, sen de kimseyi duyamaz veya göremezsin.",
+    "@voiceDirectMeshOffDescription": {
+        "description": "Text of the sheet shown after turning direct connection off in a channel that connects everyone directly."
+    },
+    "voiceDirectMeshOffRestore": "Doğrudan bağlantıları yeniden aç",
+    "@voiceDirectMeshOffRestore": {
+        "description": "Button that turns direct connection on again so you can hear people."
+    },
+    "voiceDirectMeshOffTitle": "Şu anda kimseyi duyamıyorsun",
+    "@voiceDirectMeshOffTitle": {
+        "description": "Title of the sheet shown after turning direct connection off in a channel that connects everyone directly."
+    },
+    "voiceDirectMeshConsentOff": "Doğrudan bağlantıyı yeniden açana veya kanaldan ayrılana kadar bu kanalda kimseyi duyamazsın.",
+    "@voiceDirectMeshConsentOff": {
+        "description": "Shown in a channel that connects everyone directly after you turned direct connection off."
+    },
+    "voiceDirectUnavailableError": "Kişileri doğrudan bağlayan aramalar şu anda kapalı olduğu için bu kanaldan ayrıldın. Bu aramalar yeniden açıldığında tekrar katılabilirsin.",
+    "@voiceDirectUnavailableError": {
+        "description": "Shown when the voice server ends a call in a channel that connects people directly because that kind of call was turned off."
+    },
+    "voiceDirectNoticeUnsupported": "Bu uygulama henüz doğrudan bağlanamıyor.",
+    "@voiceDirectNoticeUnsupported": {
+        "description": "Explains why a call goes through the voice server: direct calls are not available in this app."
+    },
+    "voiceDirectMeshOffStay": "Kal",
+    "@voiceDirectMeshOffStay": {
+        "description": "Button that keeps you in a channel without sound or video after turning direct connection off."
+    },
+    "voiceP2pNativeRequiredError": "Bu kanal kişileri doğrudan birbirine bağlar, bu uygulama ise bunu henüz yapamıyor.",
+    "@voiceP2pNativeRequiredError": {
+        "description": "Shown when joining a voice channel fails because everyone in it connects directly to each other on the new voice system, which this app does not support yet."
+    },
+    "soundboardTitle": "Ses paneli",
+    "@soundboardTitle": {
+        "description": "Title of the soundboard that plays short sounds for everyone in the voice channel."
+    },
+    "soundboardDefaultSounds": "Varsayılan sesler",
+    "@soundboardDefaultSounds": {
+        "description": "Heading of the soundboard section with the sounds every user can play."
+    },
+    "soundboardPreview": "Önizle",
+    "@soundboardPreview": {
+        "description": "Button that plays a soundboard sound only for you, without sending it to the channel."
+    },
+    "soundboardPreviewSound": "Önizle: {name}",
+    "@soundboardPreviewSound": {
+        "description": "Screen reader label of the button that plays a soundboard sound only for you.",
+        "placeholders": {
+            "name": {
+                "type": "String",
+                "example": "Horn"
+            }
+        }
+    },
+    "soundboardPlayHint": "Aramadaki herkes için çal",
+    "@soundboardPlayHint": {
+        "description": "Screen reader hint of a sound in the soundboard that plays when it is activated."
+    },
+    "soundboardHoldHint": "Dokunursan herkes için çalar. Basılı tutarsan yalnızca sen duyarsın.",
+    "@soundboardHoldHint": {
+        "description": "Short explanation at the top of the soundboard on phones and tablets."
+    },
+    "soundboardNoPermission": "Burada ses panelini kullanma iznin yok.",
+    "@soundboardNoPermission": {
+        "description": "Notice in the soundboard when the user cannot play sounds in this voice channel."
+    },
+    "soundboardVoiceBlocked": "Sağırlaştırılmışken veya bir moderatör tarafından susturulmuşken ses çalamazsın.",
+    "@soundboardVoiceBlocked": {
+        "description": "Notice in the soundboard when the user is deafened, server muted or suppressed and so cannot play sounds."
+    },
+    "soundboardEmpty": "Burada henüz ses yok.",
+    "@soundboardEmpty": {
+        "description": "Empty state of the soundboard when no community or default sounds are available."
+    },
+    "soundboardSearch": "Ses ara",
+    "@soundboardSearch": {
+        "description": "Placeholder of the search field in the soundboard."
+    },
+    "soundboardNoResults": "Aramanla eşleşen ses yok.",
+    "@soundboardNoResults": {
+        "description": "Shown in the soundboard when no sound name matches the search text."
+    },
+    "soundboardSendFailed": "Bu ses çalınamadı.",
+    "@soundboardSendFailed": {
+        "description": "Error toast when sending a soundboard sound to the voice channel fails."
+    },
+    "soundboardUnavailable": "Bu ses burada çalınamaz.",
+    "@soundboardUnavailable": {
+        "description": "Shown for a greyed-out soundboard sound that the user cannot play in the current voice channel."
+    },
+    "soundboardMuteUser": "Ses panelinin sesini kapat",
+    "@soundboardMuteUser": {
+        "description": "Voice menu checkbox label that locally silences a user's soundboard and entrance sounds."
+    },
+    "soundboardVolume": "Ses paneli ses düzeyi",
+    "@soundboardVolume": {
+        "description": "Slider label for how loud soundboard and entrance sounds play for you."
+    },
+    "soundboardSlots": "Ses paneli sesleri",
+    "@soundboardSlots": {
+        "description": "Heading of the slot counter in the community soundboard settings."
+    },
+    "soundboardUpload": "Ses yükle",
+    "@soundboardUpload": {
+        "description": "Button that uploads a new sound in the community soundboard settings."
+    },
+    "soundboardUploadRequirements": "Sesler en fazla 5,2 saniye uzunluğunda olabilir. Daha uzun dosyalar yüklemeden önce kırpılabilir ve her ses küçük bir Ogg dosyası olarak kaydedilir.",
+    "@soundboardUploadRequirements": {
+        "description": "Description of the upload limits in the community soundboard settings."
+    },
+    "soundboardNoSlotsTitle": "Kullanılabilir ses yuvası yok",
+    "@soundboardNoSlotsTitle": {
+        "description": "Title of the error shown when the community has no free soundboard slots."
+    },
+    "soundboardNoSlotsDescription": "Daha fazla ses ekleyemezsin. Yer açmak için bir sesi sil.",
+    "@soundboardNoSlotsDescription": {
+        "description": "Body of the error shown when the community has no free soundboard slots. Do not suggest upgrades."
+    },
+    "soundboardLoadFailed": "Sesler yüklenemedi. Daha sonra tekrar dene.",
+    "@soundboardLoadFailed": {
+        "description": "Error text in the community soundboard settings when the sound list fails to load."
+    },
+    "soundboardGuildEmpty": "Bu toplulukta henüz ses yok.",
+    "@soundboardGuildEmpty": {
+        "description": "Empty state of the community soundboard settings."
+    },
+    "soundboardAddedBy": "Ekleyen: {username}",
+    "@soundboardAddedBy": {
+        "description": "Secondary text under a soundboard sound name showing the person who uploaded it.",
+        "placeholders": {
+            "username": {
+                "type": "String",
+                "example": "robin"
+            }
+        }
+    },
+    "soundboardOverSlots": "Mevcut yuva sayısıyla kullanılamaz",
+    "@soundboardOverSlots": {
+        "description": "Secondary text for a soundboard sound past the slot limit of the community, so it cannot be played."
+    },
+    "soundboardEditSoundLabel": "Düzenle: {name}",
+    "@soundboardEditSoundLabel": {
+        "description": "Screen reader label of the button that edits a soundboard sound.",
+        "placeholders": {
+            "name": {
+                "type": "String",
+                "example": "Horn"
+            }
+        }
+    },
+    "soundboardDeleteSoundLabel": "Sil: {name}",
+    "@soundboardDeleteSoundLabel": {
+        "description": "Screen reader label of the button that deletes a soundboard sound.",
+        "placeholders": {
+            "name": {
+                "type": "String",
+                "example": "Horn"
+            }
+        }
+    },
+    "soundboardDeleteTitle": "Sesi sil",
+    "@soundboardDeleteTitle": {
+        "description": "Title of the confirmation for deleting a sound."
+    },
+    "soundboardDeleteDescription": "{name} silinsin mi? Bu ses artık kimse için çalmaz ve onu giriş sesi olarak kullananlar giriş sesini kaybeder.",
+    "@soundboardDeleteDescription": {
+        "description": "Body of the confirmation for deleting a community soundboard sound. {name} is the sound name.",
+        "placeholders": {
+            "name": {
+                "type": "String",
+                "example": "Horn"
+            }
+        }
+    },
+    "soundboardDeleteFailed": "Ses silinemedi. {detail}",
+    "@soundboardDeleteFailed": {
+        "description": "Error toast when deleting a community soundboard sound fails. {detail} is the reason from the server.",
+        "placeholders": {
+            "detail": {
+                "type": "String",
+                "example": "Missing permissions"
+            }
+        }
+    },
+    "soundboardAddTitle": "Ses ekle",
+    "@soundboardAddTitle": {
+        "description": "Title of the form that uploads a new soundboard sound for a community and sets its name."
+    },
+    "soundboardEditTitle": "Sesi düzenle",
+    "@soundboardEditTitle": {
+        "description": "Title of the form that edits an existing soundboard sound of a community."
+    },
+    "soundboardNameLabel": "Ad",
+    "@soundboardNameLabel": {
+        "description": "Label of the soundboard sound name field."
+    },
+    "soundboardEmojiLabel": "Emoji",
+    "@soundboardEmojiLabel": {
+        "description": "Label of the soundboard sound emoji picker."
+    },
+    "soundboardPickEmoji": "Bir emoji seç",
+    "@soundboardPickEmoji": {
+        "description": "Screen reader label of the button that opens the emoji picker for a soundboard sound."
+    },
+    "soundboardRemoveEmoji": "Kaldır",
+    "@soundboardRemoveEmoji": {
+        "description": "Button that clears the emoji of a soundboard sound."
+    },
+    "soundboardVolumeLabel": "Ses düzeyi",
+    "@soundboardVolumeLabel": {
+        "description": "Label of the slider that sets how loud a soundboard sound plays for everyone."
+    },
+    "soundboardUploadAction": "Yükle",
+    "@soundboardUploadAction": {
+        "description": "Primary button that uploads a new soundboard sound."
+    },
+    "soundboardSaveFailed": "Ses kaydedilemedi. {detail}",
+    "@soundboardSaveFailed": {
+        "description": "Error toast when creating or editing a soundboard sound fails. {detail} is the reason from the server.",
+        "placeholders": {
+            "detail": {
+                "type": "String",
+                "example": "Missing permissions"
+            }
+        }
+    },
+    "soundboardTrimTitle": "Sesi kırp",
+    "@soundboardTrimTitle": {
+        "description": "Title of the form that crops an audio file down to the soundboard sound length limit."
+    },
+    "soundboardTrimHelp": "5,2 saniyeye kadar ses seçmek için tutamaçları sürükle. Yalnızca seçtiğin kısım yüklenir.",
+    "@soundboardTrimHelp": {
+        "description": "Help text in the soundboard sound trimmer."
+    },
+    "soundboardTrimUse": "Seçimi kullan",
+    "@soundboardTrimUse": {
+        "description": "Primary button that accepts the selected part of the audio in the soundboard sound trimmer."
+    },
+    "soundboardTrimPlay": "Seçimi çal",
+    "@soundboardTrimPlay": {
+        "description": "Button that plays the selected part of the audio in the soundboard sound trimmer."
+    },
+    "soundboardTrimSelection": "Seçim: {length} (en fazla {limit})",
+    "@soundboardTrimSelection": {
+        "description": "Length of the selected part of the audio in the soundboard sound trimmer. Both values are durations such as 2.50s.",
+        "placeholders": {
+            "length": {
+                "type": "String",
+                "example": "2.50s"
+            },
+            "limit": {
+                "type": "String",
+                "example": "5.20s"
+            }
+        }
+    },
+    "soundboardTrimRange": "{start} → {end}",
+    "@soundboardTrimRange": {
+        "description": "Start and end of the selected part of the audio in the soundboard sound trimmer. Both values are durations such as 2.50s.",
+        "placeholders": {
+            "start": {
+                "type": "String",
+                "example": "0.00s"
+            },
+            "end": {
+                "type": "String",
+                "example": "5.20s"
+            }
+        }
+    },
+    "soundboardTrimSeconds": "{seconds} sn",
+    "@soundboardTrimSeconds": {
+        "description": "A duration in seconds, written as short as possible. {seconds} is a formatted number such as 2.50.",
+        "placeholders": {
+            "seconds": {
+                "type": "String",
+                "example": "2.50"
+            }
+        }
+    },
+    "soundboardTrimTooLarge": "Kırpılan klip {limit} boyut sınırını aşıyor. Daha kısa bir seçim dene.",
+    "@soundboardTrimTooLarge": {
+        "description": "Error in the soundboard sound trimmer when the converted sound is too large. {limit} is a file size.",
+        "placeholders": {
+            "limit": {
+                "type": "String",
+                "example": "512.0 KB"
+            }
+        }
+    },
+    "soundboardTrimDecodeFailed": "Bu ses dosyası okunamadı.",
+    "@soundboardTrimDecodeFailed": {
+        "description": "Error in the soundboard sound trimmer when the chosen file is not readable audio."
+    },
+    "soundboardTrimStart": "Seçim başlangıcı",
+    "@soundboardTrimStart": {
+        "description": "Screen reader label for the draggable start handle in the audio waveform."
+    },
+    "soundboardTrimEnd": "Seçim sonu",
+    "@soundboardTrimEnd": {
+        "description": "Screen reader label for the draggable end handle in the audio waveform."
+    },
+    "permissionUseSoundboard": "Ses panelini kullan",
+    "@permissionUseSoundboard": {
+        "description": "Permission name: allows playing soundboard sounds in voice channels."
+    },
+    "permissionUseSoundboardDescription": "Ses kanallarında ses panelinden ses çal.",
+    "@permissionUseSoundboardDescription": {
+        "description": "Permission description for Use soundboard at community scope."
+    },
+    "permissionUseSoundboardChannelDescription": "Bu ses kanalında ses panelinden ses çal.",
+    "@permissionUseSoundboardChannelDescription": {
+        "description": "Permission description for Use soundboard at channel scope."
+    },
+    "permissionUseExternalSounds": "Harici sesleri kullan",
+    "@permissionUseExternalSounds": {
+        "description": "Permission name: allows playing soundboard sounds from other communities."
+    },
+    "permissionUseExternalSoundsDescription": "Ses kanallarında diğer toplulukların ses paneli seslerini çal.",
+    "@permissionUseExternalSoundsDescription": {
+        "description": "Permission description for Use external sounds at community scope."
+    },
+    "permissionUseExternalSoundsChannelDescription": "Bu ses kanalında diğer toplulukların ses paneli seslerini çal.",
+    "@permissionUseExternalSoundsChannelDescription": {
+        "description": "Permission description for Use external sounds at channel scope."
+    },
+    "premiumPagePerkSoundboard": "Topluluklarının ses paneli seslerini herhangi bir ses kanalında veya aramada kullan",
+    "@premiumPagePerkSoundboard": {
+        "description": "Premium perk about soundboard sounds."
+    },
+    "joinSoundPlayOthers": "Başkalarının giriş seslerini çal",
+    "@joinSoundPlayOthers": {
+        "description": "Switch label in the entrance sound settings. Turns custom entrance sounds of other people in your voice channel on or off."
+    },
+    "joinSoundPlayOthersDescription": "Bu kapalıyken yalnızca normal katılma sesini duyarsın.",
+    "@joinSoundPlayOthersDescription": {
+        "description": "Description of the switch for other people's entrance sounds."
+    },
+    "joinSoundLabel": "Ses",
+    "@joinSoundLabel": {
+        "description": "Label of the select that chooses your entrance sound."
+    },
+    "joinSoundNone": "Yok",
+    "@joinSoundNone": {
+        "description": "Option that turns the entrance sound off."
+    },
+    "joinSoundMissing": "Ses kullanılamıyor",
+    "@joinSoundMissing": {
+        "description": "Option shown when the chosen entrance sound no longer exists."
+    },
+    "joinSoundDefault": "Varsayılan ses",
+    "@joinSoundDefault": {
+        "description": "Description of an entrance sound option every user can use."
+    },
+    "joinSoundEarlier": "Önceki giriş sesin",
+    "@joinSoundEarlier": {
+        "description": "Description of an entrance sound option uploaded before entrance sounds moved to the soundboard."
+    },
+    "joinSoundAllHint": "Ayrı bir giriş sesi seçmediğin topluluklarda bir ses kanalına katıldığında çalar.",
+    "@joinSoundAllHint": {
+        "description": "Hint under the entrance sound for all communities."
+    },
+    "joinSoundGuildHint": "Bu toplulukta bir ses kanalına katıldığında çalar.",
+    "@joinSoundGuildHint": {
+        "description": "Hint under the entrance sound of one community."
+    },
+    "joinSoundInheritedHint": "Bu topluluk, tüm topluluklar için seçtiğin giriş sesini kullanıyor.",
+    "@joinSoundInheritedHint": {
+        "description": "Hint when the selected community has no entrance sound of its own and the one for all communities applies."
+    },
+    "joinSoundEarlierTitle": "Önceki giriş seslerin",
+    "@joinSoundEarlierTitle": {
+        "description": "Heading of the list of entrance sounds uploaded before entrance sounds moved to the soundboard."
+    },
+    "joinSoundEarlierHint": "Bu sesleri yalnızca sen kullanabilirsin ve yalnızca giriş sesi olarak ayarlayabilirsin.",
+    "@joinSoundEarlierHint": {
+        "description": "Hint under the heading of the earlier entrance sounds."
+    },
+    "joinSoundUse": "Kullan",
+    "@joinSoundUse": {
+        "description": "Button that makes an earlier entrance sound your entrance sound."
+    },
+    "joinSoundUseLabel": "Kullan: {name}",
+    "@joinSoundUseLabel": {
+        "description": "Screen reader label of the button that makes an earlier entrance sound your entrance sound.",
+        "placeholders": {
+            "name": {
+                "type": "String",
+                "example": "Horn"
+            }
+        }
+    },
+    "joinSoundDeleteDescription": "{name} silinsin mi? Bu işlem geri alınamaz ve önceki giriş sesleri tekrar eklenemez.",
+    "@joinSoundDeleteDescription": {
+        "description": "Body of the confirmation for deleting an earlier entrance sound.",
+        "placeholders": {
+            "name": {
+                "type": "String",
+                "example": "Horn"
+            }
+        }
+    },
+    "joinSoundSaved": "Giriş sesi kaydedildi",
+    "@joinSoundSaved": {
+        "description": "Toast after choosing an entrance sound."
+    },
+    "joinSoundSaveFailed": "Giriş sesin kaydedilemedi.",
+    "@joinSoundSaveFailed": {
+        "description": "Error toast when choosing an entrance sound fails."
+    },
+    "joinSoundDeleted": "Ses silindi",
+    "@joinSoundDeleted": {
+        "description": "Toast after deleting an earlier entrance sound."
+    },
+    "joinSoundDeleteFailed": "Bu ses silinemedi.",
+    "@joinSoundDeleteFailed": {
+        "description": "Error toast when deleting an earlier entrance sound fails."
+    },
+    "joinSoundPremiumTitle": "{premiumProductName} ile giriş sesleri",
+    "@joinSoundPremiumTitle": {
+        "description": "Title of the card that explains entrance sounds need the premium plan. {premiumProductName} is the plan name.",
+        "placeholders": {
+            "premiumProductName": {
+                "type": "String",
+                "example": "Plutonium"
+            }
+        }
+    },
+    "joinSoundPremiumDescription": "Bir ses kanalına katıldığında herkes için çalacak bir ses paneli sesi seç.",
+    "@joinSoundPremiumDescription": {
+        "description": "Body of the card that explains entrance sounds need the premium plan."
+    },
+    "joinSoundDisabled": "Bu sunucuda giriş sesleri etkin değil.",
+    "@joinSoundDisabled": {
+        "description": "Shown in the entrance sound settings when the instance has no entrance sounds."
+    },
+    "voiceParticipantMenuUserBalance": "Kullanıcı ses dengesi",
+    "@voiceParticipantMenuUserBalance": {
+        "description": "Slider in a voice participant's menu that moves their voice to the left or right speaker."
+    },
+    "voiceBalanceCenter": "Orta",
+    "@voiceBalanceCenter": {
+        "description": "Value of the user balance slider when a voice plays equally from both speakers."
+    },
+    "voiceBalanceLeft": "Sol {percent}",
+    "@voiceBalanceLeft": {
+        "description": "Value of the user balance slider when a voice is moved to the left speaker. {percent} is a percentage such as 40%.",
+        "placeholders": {
+            "percent": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceBalanceRight": "Sağ {percent}",
+    "@voiceBalanceRight": {
+        "description": "Value of the user balance slider when a voice is moved to the right speaker. {percent} is a percentage such as 40%.",
+        "placeholders": {
+            "percent": {
+                "type": "String"
+            }
+        }
+    },
+    "voiceParticipantMenuConnectionVolume": "Bağlantı sesi düzeyi",
+    "@voiceParticipantMenuConnectionVolume": {
+        "description": "Slider in a voice participant's menu that sets the volume of one of their devices."
+    },
+    "audioAndVideoStreamOutputLabel": "Yayın sesi çıkışı",
+    "@audioAndVideoStreamOutputLabel": {
+        "description": "Label for the device that plays the sound of streams, apart from voices."
+    },
+    "audioAndVideoStreamOutputDescription": "Yayınların sesini sesli sohbetten ayrı duymak için başka bir cihaz seç.",
+    "@audioAndVideoStreamOutputDescription": {
+        "description": "Help text under the stream output device picker."
+    },
+    "audioAndVideoStreamOutputSameAsVoice": "Sesli sohbetle aynı",
+    "@audioAndVideoStreamOutputSameAsVoice": {
+        "description": "Option that plays streams on the same device as voices."
+    },
+    "audioAndVideoInputChannelsLabel": "Giriş kanalları",
+    "@audioAndVideoInputChannelsLabel": {
+        "description": "Label of the picker for which channels of an audio interface are sent."
+    },
+    "audioAndVideoInputChannelsDescription": "Yalnızca bu kanallar gönderilir. Ses arabiriminin geri döngü (loopback) kanalı gibi diğer kanallar mikrofonuna karışmaz.",
+    "@audioAndVideoInputChannelsDescription": {
+        "description": "Help text under the input channels picker."
+    },
+    "audioAndVideoInputChannelFirst": "Kanal 1",
+    "@audioAndVideoInputChannelFirst": {
+        "description": "Input channels option that sends only the first channel."
+    },
+    "audioAndVideoInputChannelSecond": "Kanal 2",
+    "@audioAndVideoInputChannelSecond": {
+        "description": "Input channels option that sends only the second channel."
+    },
+    "audioAndVideoInputChannelFirstTwo": "Kanal 1 ve 2",
+    "@audioAndVideoInputChannelFirstTwo": {
+        "description": "Input channels option that sends the first two channels."
+    },
+    "audioAndVideoWindowsEffectsLabel": "Windows ses efektlerini kullan",
+    "@audioAndVideoWindowsEffectsLabel": {
+        "description": "Switch that lets Windows and microphone driver effects process the microphone."
+    },
+    "audioAndVideoWindowsEffectsDescription": "Windows'un ve mikrofon yazılımının eklediği ekolayzır, gürültü giderme veya güçlendirme gibi efektleri korur. Yalnızca bu mikrofon için geçerlidir.",
+    "@audioAndVideoWindowsEffectsDescription": {
+        "description": "Help text under the Windows audio effects switch."
+    },
+    "audioAndVideoStereoMicrophoneLabel": "Stereo mikrofon",
+    "@audioAndVideoStereoMicrophoneLabel": {
+        "description": "Switch that sends both channels of a stereo microphone."
+    },
+    "audioAndVideoStereoMicrophoneDescription": "Stereo mikrofonun her iki kanalını da gönderir. Tüm ses işlemelerinin kapalı, ses kanalının bit hızının da en az 64 kbps olması gerekir.",
+    "@audioAndVideoStereoMicrophoneDescription": {
+        "description": "Help text under the stereo microphone switch."
+    },
+    "audioAndVideoNoiseSuppressionStereo": "Stereo girişle kullanılamaz",
+    "@audioAndVideoNoiseSuppressionStereo": {
+        "description": "Shown under the noise suppression picker while the stereo microphone is on."
+    },
+    "audioAndVideoNoiseSuppressionWindowsActive": "Windows ses efektleri bu mikrofonda gürültüyü zaten azaltıyor. “Yok” seçeneği önerilir.",
+    "@audioAndVideoNoiseSuppressionWindowsActive": {
+        "description": "Shown under the noise suppression picker when Windows already removes noise. None is the option that turns noise suppression off."
+    },
+    "audioAndVideoMutedSpeechLabel": "Mikrofonum kapalıyken konuşursam beni uyar",
+    "@audioAndVideoMutedSpeechLabel": {
+        "description": "Toggle label for the reminder shown when the user talks with a muted microphone."
+    },
+    "audioAndVideoMutedSpeechDescription": "Aramalarda, üzerinde mikrofonu açma düğmesi olan bir hatırlatma gösterir.",
+    "@audioAndVideoMutedSpeechDescription": {
+        "description": "Description for the toggle that warns the user when they talk while muted."
+    },
+    "audioAndVideoNoiseSuppressionRnnoiseAlternativeDescription": "Konuşurken klavye sesi ve fan uğultusu gibi gürültüleri kaldırır.",
+    "@audioAndVideoNoiseSuppressionRnnoiseAlternativeDescription": {
+        "description": "Explains the RNNoise noise suppression option on Apple devices, where the Apple option is recommended instead."
+    },
+    "audioAndVideoNoiseSuppressionAppleDescription": "Önerilen. Gürültüyü cihazın kaldırır. Aramalarda mikrofon modunu da seçebilirsin.",
+    "@audioAndVideoNoiseSuppressionAppleDescription": {
+        "description": "Explains the Apple noise suppression option. Mic mode is the system feature with Standard, Voice Isolation and Wide Spectrum."
+    },
+    "audioAndVideoNoiseSuppressionAppleNeedsEcho": "Apple gürültü engelleme yalnızca yankı engelleme açıkken çalışır. Bunun yerine RNNoise kullanılıyor.",
+    "@audioAndVideoNoiseSuppressionAppleNeedsEcho": {
+        "description": "Shown when Apple noise suppression is selected while echo cancellation is off. RNNoise is another noise suppression option."
+    },
+    "advancedSettingScreenShareEncoderLabel": "Kodlayıcı yolu",
+    "advancedSettingScreenShareEncoderDescription": "Ekran paylaşımları için kodlayıcı tercihi. Sesli sohbete bir sonraki katılışında geçerli olur.",
+    "advancedSettingScreenShareEncoderNoHardware": "Bu cihazda donanım kodlayıcı bulunamadı, bu nedenle “Donanımı tercih et” seçeneği “Otomatik” gibi çalışır.",
+    "advancedSettingScreenShareEncoderAutomatic": "Otomatik",
+    "advancedSettingScreenShareEncoderHardware": "Donanımı tercih et",
+    "advancedSettingScreenShareEncoderSoftware": "Yazılımı tercih et",
+    "voiceMicrophoneMode": "Mikrofon modu",
+    "@voiceMicrophoneMode": {
+        "description": "Name of the system microphone mode setting on iPhone, iPad and Mac. Opens the system picker."
+    },
+    "voiceMicrophoneModeStandard": "Standart",
+    "@voiceMicrophoneModeStandard": {
+        "description": "Apple microphone mode: standard voice processing. Use the name Apple uses in Control Center."
+    },
+    "voiceMicrophoneModeVoiceIsolation": "Ses İzolasyonu",
+    "@voiceMicrophoneModeVoiceIsolation": {
+        "description": "Apple microphone mode that removes everything but the voice. Use the name Apple uses in Control Center."
+    },
+    "voiceMicrophoneModeWideSpectrum": "Geniş Spektrum",
+    "@voiceMicrophoneModeWideSpectrum": {
+        "description": "Apple microphone mode that keeps the sounds around the user. Use the name Apple uses in Control Center."
+    },
+    "voiceMutedSpeech": "Konuşuyorsun ama mikrofonun kapalı.",
+    "@voiceMutedSpeech": {
+        "description": "Reminder shown during a call when the user talks while muted. Has an Unmute button."
     }
 }

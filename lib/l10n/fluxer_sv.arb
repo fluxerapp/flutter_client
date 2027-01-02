@@ -12385,10 +12385,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "Standardinställningen är att animera vid interaktion på mobilen för att spara batteri.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "Rörelse",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."

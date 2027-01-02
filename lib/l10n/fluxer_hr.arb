@@ -5859,10 +5859,6 @@
     "@accessibilityStickersReducedMotionHint": {
         "description": "Description for stickers while reduced motion is active."
     },
-    "accessibilityStickersDefaultsOnMobile": "Zadano je animiranje pri interakciji na mobilnom uređaju radi očuvanja trajanja baterije.",
-    "@accessibilityStickersDefaultsOnMobile": {
-        "description": "Helper text for sticker animation default on mobile."
-    },
     "accessibilityMotionGroupTitle": "Kretanje",
     "@accessibilityMotionGroupTitle": {
         "description": "Section title for motion accessibility settings."
