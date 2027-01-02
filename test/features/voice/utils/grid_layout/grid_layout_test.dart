@@ -1,7 +1,9 @@
-import 'dart:ui' show Offset, Rect;
+import 'dart:math' as math;
+import 'dart:ui' show Offset, Rect, Size;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_layout.dart';
+import 'package:fluxer_app/features/voice/utils/grid_layout/shares_first.dart';
 
 const double _epsilon = 0.001;
 
@@ -308,7 +310,7 @@ void main() {
       expect(second.left, closeTo(first.left, 0.51));
       expect(second.top, greaterThan(first.bottom));
       expect(first.width, lessThan(366));
-      expect(layout.contentHeight, lessThanOrEqualTo(700 + _epsilon));
+      expect(layout.fits, isTrue);
     });
 
     test('uses two columns of squares for four and five people', () {
@@ -338,31 +340,28 @@ void main() {
       expect(five.rects[4].top, greaterThan(five.rects[2].top));
     });
 
-    test('shrinks squares when screens are shared', () {
-      final VoiceGridCompactLayout people = resolveVoiceGridCompactLayout(
-        cameraCount: 5,
-        screenShareCount: 0,
+    test('puts a wide first stream above smaller streams and cameras', () {
+      final VoiceGridCompactLayout layout = resolveVoiceGridCompactLayout(
+        cameraCount: 4,
+        screenShareCount: 3,
         containerWidth: 390,
         containerHeight: 700,
       );
-      final VoiceGridCompactLayout shared = resolveVoiceGridCompactLayout(
-        cameraCount: 5,
-        screenShareCount: 2,
-        containerWidth: 390,
-        containerHeight: 700,
-      );
-      expect(shared.rects, hasLength(7));
-      for (int i = 0; i < 5; i++) {
-        expect(shared.rects[i].width, closeTo(shared.rects[i].height, 0.51));
-      }
-      expect(shared.rects[0].width, lessThan(people.rects[0].width));
-      for (final Rect share in shared.rects.skip(5)) {
+      expect(layout.fits, isTrue);
+      expect(layout.rects, hasLength(7));
+      final List<Rect> shares = layout.rects.take(3).toList();
+      final List<Rect> cameras = layout.rects.skip(3).toList();
+      for (final Rect share in shares) {
         expect(share.width / share.height, closeTo(16 / 9, 0.05));
-        expect(share.width, greaterThan(share.height));
-        expect(share.width, closeTo(366, 1));
-        expect(share.left, closeTo(12, 1));
       }
-      expect(shared.rects[6].top, greaterThan(shared.rects[5].bottom));
+      expect(shares[0].width, closeTo(366, 1));
+      expect(shares[1].top, greaterThan(shares[0].bottom));
+      expect(shares[2].top, shares[1].top);
+      expect(shares[1].width, lessThan(shares[0].width / 2 + _epsilon));
+      for (final Rect camera in cameras) {
+        expect(camera.top, greaterThan(shares[1].bottom));
+        expect(camera.bottom, lessThanOrEqualTo(700));
+      }
     });
 
     test('uses three columns once seven people are in the call', () {
@@ -384,20 +383,133 @@ void main() {
       expect(layout.rects[0].width, closeTo(layout.rects[0].height, 0.51));
     });
 
-    test('scrolls instead of squashing a tall stack', () {
+    test('uses more columns before it gives up on a short screen', () {
       final VoiceGridCompactLayout layout = resolveVoiceGridCompactLayout(
-        cameraCount: 30,
+        cameraCount: 5,
         screenShareCount: 0,
-        containerWidth: 390,
-        containerHeight: 700,
+        containerWidth: 320,
+        containerHeight: 400,
       );
-      expect(layout.contentHeight, greaterThan(700));
+      expect(layout.fits, isTrue);
+      expect(layout.rects[2].top, layout.rects[0].top);
+    });
+  });
+
+  group('resolveVoiceGridCompactPages', () {
+    List<VoiceGridCompactPage> pages(int cameras, int shares, double height) =>
+        resolveVoiceGridCompactPages(
+          cameraCount: cameras,
+          screenShareCount: shares,
+          containerWidth: 390,
+          containerHeight: height,
+          pagerHeight: 24,
+        );
+
+    test('keeps a call that fits on one page', () {
+      expect(pages(5, 0, 640), hasLength(1));
+      expect(pages(4, 3, 700), hasLength(1));
+    });
+
+    test('pages a big call without dropping or squashing anyone', () {
+      for (final (int cameras, int shares) in <(int, int)>[
+        (20, 0),
+        (50, 0),
+        (20, 2),
+        (9, 4),
+      ]) {
+        final List<VoiceGridCompactPage> result = pages(cameras, shares, 600);
+        expect(result.length, greaterThan(1));
+        expect(
+          result.fold(0, (int n, VoiceGridCompactPage p) => n + p.cameraCount),
+          cameras,
+        );
+        expect(
+          result.fold(
+            0,
+            (int n, VoiceGridCompactPage p) => n + p.screenShareCount,
+          ),
+          shares,
+        );
+        for (final VoiceGridCompactPage page in result) {
+          expect(page.layout.fits, isTrue);
+          for (final Rect rect in page.layout.rects) {
+            expect(rect.height, greaterThanOrEqualTo(80));
+            expect(rect.bottom, lessThanOrEqualTo(577));
+          }
+        }
+      }
+    });
+
+    for (final Size size in const <Size>[
+      Size(320, 400),
+      Size(375, 560),
+      Size(390, 660),
+      Size(392, 640),
+      Size(430, 740),
+    ]) {
+      test('two streams match each other and the cameras at $size', () {
+        final List<Rect> rects = resolveVoiceGridCompactLayout(
+          cameraCount: 4,
+          screenShareCount: 2,
+          containerWidth: size.width,
+          containerHeight: size.height,
+        ).rects;
+        expect(rects[1].size, rects[0].size);
+        expect(rects[1].left, rects[0].left);
+        expect(rects[0].left, closeTo(rects[2].left, 1));
+        expect(rects[0].right, closeTo(rects[3].right, 1));
+      });
+    }
+
+    for (final Size size in const <Size>[Size(834, 1050), Size(1194, 680)]) {
+      test('tablet streams line up with the cameras at $size', () {
+        final List<Rect> rects = resolveVoiceGridSharesFirstRects(
+          screenShareCount: 2,
+          cameraCount: 4,
+          size: size,
+        );
+        double left(Iterable<Rect> tiles) =>
+            tiles.map((Rect r) => r.left).reduce(math.min);
+        double right(Iterable<Rect> tiles) =>
+            tiles.map((Rect r) => r.right).reduce(math.max);
+        final Iterable<Rect> streams = rects.take(2);
+        final Iterable<Rect> cameras = rects.skip(2);
+        expect(left(streams), closeTo(left(cameras), 0.01));
+        expect(right(streams), closeTo(right(cameras), 0.01));
+        expect(right(cameras), lessThanOrEqualTo(size.width));
+        expect(rects.last.bottom, lessThanOrEqualTo(size.height));
+      });
+    }
+
+    test('an open Duo uses its width for the streams and one camera row', () {
+      const Size stage = Size(867, 467);
+      final List<Rect> rects = resolveVoiceGridSharesFirstRects(
+        screenShareCount: 2,
+        cameraCount: 4,
+        size: stage,
+      );
+      expect(rects.take(2).map((Rect r) => r.top).toSet(), hasLength(1));
+      expect(rects.skip(2).map((Rect r) => r.top).toSet(), hasLength(1));
       expect(
-        layout.rects.first.width,
-        closeTo(layout.rects.first.height, 0.51),
+        rects.last.right - rects.first.left,
+        greaterThan(stage.width * 0.9),
       );
-      expect(layout.rects.first.width, greaterThan(100));
-      expect(layout.rects.first.left, greaterThanOrEqualTo(0));
+    });
+
+    test('one stream on a wide short stage has the cameras beside it', () {
+      const Size stage = Size(867, 467);
+      final List<Rect> rects = resolveVoiceGridSharesFirstRects(
+        screenShareCount: 1,
+        cameraCount: 4,
+        size: stage,
+      );
+      expect(rects.first.width, greaterThan(stage.width * 0.7));
+      for (final Rect camera in rects.skip(1)) {
+        expect(camera.left, greaterThan(rects.first.right));
+        expect(camera.right, lessThanOrEqualTo(stage.width));
+      }
+      expect(rects[1].top, closeTo(rects.first.top, 0.01));
+      expect(rects.last.bottom, closeTo(rects.first.bottom, 0.01));
     });
   });
 }

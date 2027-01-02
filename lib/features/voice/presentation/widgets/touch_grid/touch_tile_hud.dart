@@ -25,9 +25,10 @@ class VoiceTouchTileHud extends StatelessWidget {
   final VoiceParticipantCardData data;
   final VoiceGridTileActions actions;
 
-  static const double _kNameplateInset = 8;
+  static const double _kInset = 8;
   static const double _kCompactWidth = 240;
-  static const double _kBadgeGap = 4;
+  static const double _kControlsWidthMin = 132;
+  static const double _kGap = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +38,9 @@ class VoiceTouchTileHud extends StatelessWidget {
           data.slot.fillContainer &&
           (data.embedded
               ? data.isScreenShare
-              : data.isScreenShare || data.voice.selfVideo),
+              : data.isScreenShare
+              ? data.isFullscreen
+              : data.voice.selfVideo),
       useStreamAspectRatio:
           data.isScreenShare && (data.isFullscreen || data.embedded),
       refreshStats: data.isWatching,
@@ -56,7 +59,12 @@ class VoiceTouchTileHud extends StatelessWidget {
                 rect: frame,
                 child: _buildHud(
                   context,
-                  inset: voiceTileMetricsForSize(frame.size).inset,
+                  inset: frame.width >= _kControlsWidthMin
+                      ? _kInset
+                      : voiceTileMetricsForSize(frame.size).inset,
+                  showsControls:
+                      !data.opensStreamView &&
+                      frame.width >= _kControlsWidthMin,
                   compact:
                       data.embedded &&
                       !data.isFullscreen &&
@@ -73,7 +81,7 @@ class VoiceTouchTileHud extends StatelessWidget {
   Widget _buildBadges(Widget status) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.end,
-    spacing: _kBadgeGap,
+    spacing: _kGap,
     children: <Widget>[
       status,
       VoiceStreamViewersPill(stream: data.voice, dense: true),
@@ -84,6 +92,7 @@ class VoiceTouchTileHud extends StatelessWidget {
     BuildContext context, {
     required double inset,
     required bool compact,
+    required bool showsControls,
   }) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
     return Stack(
@@ -110,11 +119,12 @@ class VoiceTouchTileHud extends StatelessWidget {
                   ),
           ),
         Positioned.fill(
-          child: VoiceHudVisibility(
+          child: _HudLabels(
+            staysVisible: data.slot.isFilmstrip && !data.slot.size.isEmpty,
             child: Stack(
               clipBehavior: Clip.none,
               children: <Widget>[
-                if (data.canStopWatching)
+                if (data.canStopWatching && !data.opensStreamView)
                   PositionedDirectional(
                     top: inset,
                     start: inset,
@@ -138,17 +148,19 @@ class VoiceTouchTileHud extends StatelessWidget {
                   ),
                 if (!compact)
                   PositionedDirectional(
-                    start: _kNameplateInset,
+                    start: _kInset,
                     end:
-                        _kNameplateInset +
-                        VoiceTouchTileControls.widthFor(data),
-                    bottom: _kNameplateInset,
+                        _kInset +
+                        (showsControls
+                            ? VoiceTouchTileControls.widthFor(data) + _kGap
+                            : 0),
+                    bottom: _kInset,
                     child: VoiceTouchTileNameplate(
                       voice: data.voice,
                       display: data.display,
                     ),
                   ),
-                if (!data.slot.isFilmstrip)
+                if (!data.slot.isFilmstrip && showsControls)
                   PositionedDirectional(
                     end: inset,
                     bottom: inset,
@@ -161,4 +173,15 @@ class VoiceTouchTileHud extends StatelessWidget {
       ],
     );
   }
+}
+
+class _HudLabels extends StatelessWidget {
+  const _HudLabels({required this.staysVisible, required this.child});
+
+  final bool staysVisible;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      staysVisible ? child : VoiceHudVisibility(child: child);
 }

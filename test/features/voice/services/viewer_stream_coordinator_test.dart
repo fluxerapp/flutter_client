@@ -10,6 +10,7 @@ import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/providers/stream_view_provider.dart';
 import 'package:fluxer_app/features/voice/services/mesh/mesh_transport.dart';
 import 'package:fluxer_app/features/voice/services/viewer_stream_coordinator.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -128,6 +129,29 @@ void main() {
     expect(container.read(voiceCallLayoutProvider).pinnedTileId, isNull);
     expect(session.sent.last, isEmpty);
     expect(session.sent, hasLength(2));
+  });
+
+  test('tells a stream the streamer ended from one you stopped', () async {
+    start();
+    container.listen(streamViewProvider, (_, _) {});
+    container.read(streamViewProvider.notifier).attachScreen();
+    voiceStates().updateBulk(<VoiceState>[_self, _streamer]);
+    await pumpEventQueue();
+
+    watch('theirs|screen');
+    container
+        .read(voiceScreenShareWatchTileProvider.notifier)
+        .unwatch('theirs|screen');
+    await pumpEventQueue();
+    expect(container.read(streamViewProvider).ended, isNull);
+
+    watch('theirs|screen');
+    voiceStates().update(_stoppedStreamer);
+    await pumpEventQueue();
+    expect(container.read(streamViewProvider).ended, (
+      tileId: 'theirs|screen',
+      userId: 'u1',
+    ));
   });
 
   test('works for the last speaker of a stage', () async {

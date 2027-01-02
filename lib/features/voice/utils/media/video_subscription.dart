@@ -19,8 +19,9 @@ bool shouldSubscribeRemoteScreenShare({required bool isActiveScreenShare}) {
 bool shouldPauseRemoteCamerasForScreenShareFullscreen({
   required bool isWatchingScreenShare,
   required bool screenShareExpanded,
+  bool participantsShown = false,
 }) {
-  return isWatchingScreenShare && screenShareExpanded;
+  return isWatchingScreenShare && screenShareExpanded && !participantsShown;
 }
 
 VideoQuality voiceCameraSubscribeQuality({

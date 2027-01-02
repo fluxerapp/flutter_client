@@ -24,7 +24,7 @@ import 'package:fluxer_app/features/guilds/domain/guild.dart';
 import 'package:fluxer_app/features/guilds/providers/guild_list_view_model.dart';
 import 'package:fluxer_app/features/mature_content/providers/mature_geo_provider.dart';
 import 'package:fluxer_app/features/ui/voice/call_avatar.dart';
-import 'package:fluxer_app/features/ui/voice/channel_control_expandable_sheet.dart';
+import 'package:fluxer_app/features/ui/voice/call_page_layout.dart';
 import 'package:fluxer_app/features/ui/voice/channel_join_button.dart';
 import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
 import 'package:fluxer_app/features/voice/presentation/channel_page_view.dart';

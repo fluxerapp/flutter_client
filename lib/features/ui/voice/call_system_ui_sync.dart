@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
@@ -68,20 +68,12 @@ class _VoiceCallSystemUiSyncState extends ConsumerState<VoiceCallSystemUiSync> {
     final bool isInVoice = ref.watch(
       voiceSessionProvider.select((VoiceSessionState s) => s.isInVoice),
     );
-    final bool showsOverlay = ref.watch(
-      voiceCallOverlayProvider.select(
-        (VoiceCallOverlayState state) => state.showsOverlay,
-      ),
-    );
-    final bool isLandscape =
-        MediaQuery.orientationOf(context) == Orientation.landscape;
     final bool screenShareExpanded = resolveVoiceScreenShareExpanded(
       watchedTileIds: ref.watch(voiceScreenShareWatchTileProvider),
-      landscape: isLandscape,
+      landscape: isSidewaysPhone(context),
       prefs: ref.watch(voiceScreenShareFullscreenProvider),
     );
-    final bool hideStatusBar =
-        isInVoice && !showsOverlay && (isLandscape || screenShareExpanded);
+    final bool hideStatusBar = isInVoice && screenShareExpanded;
 
     if (hideStatusBar != _statusBarHidden) {
       final bool next = hideStatusBar;

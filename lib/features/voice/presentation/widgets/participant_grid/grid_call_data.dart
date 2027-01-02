@@ -17,6 +17,8 @@ class VoiceGridCallData {
     required this.featuredTileId,
     required this.pipPhase,
     this.embedded = false,
+    this.hostsStream = false,
+    this.participantsBesideStream = false,
   });
 
   final String? guildId;
@@ -31,6 +33,8 @@ class VoiceGridCallData {
   final String? featuredTileId;
   final VoicePipOverlayPhase pipPhase;
   final bool embedded;
+  final bool hostsStream;
+  final bool participantsBesideStream;
 
   bool isWatching(VoiceGridTile tile) => watchedTileIds.contains(tile.tileId);
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_card_slot.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_menu/participant_menu.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
@@ -8,6 +9,7 @@ import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stream_view_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/call_visual_layout.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';
 import 'package:fluxer_app/features/voice/utils/media/watched_video_tile.dart';
@@ -20,11 +22,13 @@ class VoiceGridTileActions {
     required this.ref,
     required this.guildId,
     required this.channelId,
+    this.hostsStream = false,
   });
 
   final WidgetRef ref;
   final String? guildId;
   final String channelId;
+  final bool hostsStream;
 
   BuildContext get _context => ref.context;
 
@@ -33,6 +37,10 @@ class VoiceGridTileActions {
   void tap(VoiceGridTile tile, VoiceGridCardSlot slot) {
     if (slot.isDesktop) {
       _tapDesktop(tile, slot);
+      return;
+    }
+    if (_opensStreamView(tile)) {
+      _openStreamView(tile);
       return;
     }
     if (_opensFullscreen(tile)) {
@@ -62,7 +70,22 @@ class VoiceGridTileActions {
       _watchDesktop(tile);
       return;
     }
+    if (_opensStreamView(tile)) {
+      _openStreamView(tile);
+      return;
+    }
     openFullscreen(tile, slot);
+  }
+
+  bool _opensStreamView(VoiceGridTile tile) =>
+      hostsStream && tile.isScreenShare && !_isOwnScreenShare(tile);
+
+  void _openStreamView(VoiceGridTile tile) {
+    ref
+        .read(voiceScreenShareWatchTileProvider.notifier)
+        .setActiveTileId(tile.tileId);
+    ref.read(voiceScreenShareFullscreenProvider.notifier).reset();
+    ref.read(streamViewProvider.notifier).open();
   }
 
   void watchInline(VoiceGridTile tile) => _watchStream(tile);
@@ -178,7 +201,7 @@ class VoiceGridTileActions {
     );
     if (!resolveVoiceScreenShareExpanded(
       watchedTileIds: ref.read(voiceScreenShareWatchTileProvider),
-      landscape: MediaQuery.orientationOf(_context) == Orientation.landscape,
+      landscape: isSidewaysPhone(_context),
       prefs: prefs,
     )) {
       return false;

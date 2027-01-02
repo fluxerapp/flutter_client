@@ -9,13 +9,18 @@ import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/profile/providers/user_presence_provider.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
+import 'package:fluxer_app/features/voice/domain/stream_view_mode.dart';
+import 'package:fluxer_app/features/voice/domain/stream_view_panel.dart';
+import 'package:fluxer_app/features/voice/domain/stream_view_state.dart';
 import 'package:fluxer_app/features/voice/domain/voice_settings_state.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/desktop_grid/desktop_layout.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_call_data.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_card_slot.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_tile_actions.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/grid_tile_keys.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/participant_card.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/participant_grid/speaking_ordered_tiles.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/stream_view/host.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_layout.dart';
 import 'package:fluxer_app/features/voice/providers/call_display_preferences_provider.dart';
 import 'package:fluxer_app/features/voice/providers/call_layout_provider.dart';
@@ -26,9 +31,11 @@ import 'package:fluxer_app/features/voice/providers/screen_share_fullscreen_prov
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/providers/stream_view_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/grid_tile_builder.dart';
 import 'package:fluxer_app/features/voice/utils/pip/pip_morph.dart';
+import 'package:fluxer_app/features/voice/utils/stream_view/mode.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
@@ -39,6 +46,7 @@ class VoiceParticipantGrid extends ConsumerStatefulWidget {
     this.guildId,
     this.compact = false,
     this.embedded = false,
+    this.hostsStream,
     super.key,
   });
 
@@ -46,6 +54,7 @@ class VoiceParticipantGrid extends ConsumerStatefulWidget {
   final String channelId;
   final bool compact;
   final bool embedded;
+  final bool? hostsStream;
 
   @override
   ConsumerState<VoiceParticipantGrid> createState() =>
@@ -65,6 +74,9 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
       }
     });
   }
+
+  bool get _hostsStream =>
+      widget.hostsStream ?? (!widget.embedded && !widget.compact);
 
   void _onPointerHover(PointerHoverEvent event) {
     ref
@@ -149,6 +161,21 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
     );
   }
 
+  bool _watchScreenShareExpanded(Set<String> watchedTileIds) {
+    final StreamViewMode mode = _hostsStream
+        ? watchStreamViewMode(context, ref)
+        : StreamViewMode.call;
+    return switch (mode) {
+      StreamViewMode.full => true,
+      StreamViewMode.beside => false,
+      StreamViewMode.call => resolveVoiceScreenShareExpanded(
+        watchedTileIds: watchedTileIds,
+        landscape: isSidewaysPhone(context),
+        prefs: ref.watch(voiceScreenShareFullscreenProvider),
+      ),
+    };
+  }
+
   VoiceGridCallData _watchCall({required bool handheld}) {
     final Set<String> watchedTileIds = ref.watch(
       voiceScreenShareWatchTileProvider,
@@ -161,6 +188,12 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
     }
     return VoiceGridCallData(
       embedded: widget.embedded,
+      hostsStream: handheld && _hostsStream,
+      participantsBesideStream: ref.watch(
+        streamViewProvider.select(
+          (StreamViewState s) => s.panel == StreamViewPanel.participants,
+        ),
+      ),
       guildId: widget.guildId,
       channelId: widget.channelId,
       media: ref.watch(
@@ -178,13 +211,7 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
       ),
       watchedTileIds: watchedTileIds,
       screenShareExpanded:
-          handheld &&
-          resolveVoiceScreenShareExpanded(
-            watchedTileIds: watchedTileIds,
-            landscape:
-                MediaQuery.orientationOf(context) == Orientation.landscape,
-            prefs: ref.watch(voiceScreenShareFullscreenProvider),
-          ),
+          handheld && _watchScreenShareExpanded(watchedTileIds),
       featuredTileId: _featuredTileId,
       pipPhase: pipPhase,
     );
@@ -281,6 +308,7 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
       ref: ref,
       guildId: widget.guildId,
       channelId: widget.channelId,
+      hostsStream: handheld && _hostsStream,
     );
     Widget cardBuilder(VoiceGridTile tile, VoiceGridCardSlot slot) =>
         VoiceParticipantCard(
@@ -290,15 +318,30 @@ class _VoiceParticipantGridState extends ConsumerState<VoiceParticipantGrid> {
           actions: actions,
         );
     if (handheld) {
-      return VoiceTouchLayout(
+      Widget grid({
+        required VoiceGridCardBuilder cardBuilder,
+        VoiceGridTileKeys? tileKeys,
+        bool streamShown = false,
+      }) => VoiceTouchLayout(
         size: size,
         tiles: tiles,
         layout: layout,
         call: call,
         cardBuilder: cardBuilder,
+        tileKeys: tileKeys,
         onBackgroundTap: actions.toggleOverlay,
         embedded: widget.embedded,
+        streamShown: streamShown,
       );
+      return _hostsStream
+          ? VoiceStreamHost(
+              size: size,
+              tiles: tiles,
+              call: call,
+              cardBuilder: cardBuilder,
+              gridBuilder: grid,
+            )
+          : grid(cardBuilder: cardBuilder);
     }
     return VoiceDesktopLayout(
       size: size,

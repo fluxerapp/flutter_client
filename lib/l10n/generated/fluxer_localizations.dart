@@ -39728,6 +39728,60 @@ abstract class FluxerLocalizations {
   /// **'Your camera turned off because your device couldn\'t encode its video. Try turning it on again.'**
   String get voiceCameraEncodeFailedPhone;
 
+  /// Short button next to a stream's name on narrow phones. Stops watching that stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get voiceStreamStop;
+
+  /// Toast with an Undo button after someone stops watching a stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped watching {name}'**
+  String voiceStreamStoppedWatching(String name);
+
+  /// Screen reader label for the button that lists live streams in a call.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch stream'**
+  String get voiceStreamSwitch;
+
+  /// Label on the tile of the stream you are watching.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching'**
+  String get voiceStreamWatching;
+
+  /// Shown in the list of live streams under the one you are watching.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching now'**
+  String get voiceStreamWatchingNow;
+
+  /// Title shown in place of a stream after the person sharing it stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} stopped sharing'**
+  String voiceStreamEnded(String name);
+
+  /// Shown under the title after a stream ended, when other people still share.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other stream is live} other{{count} other streams are live}}'**
+  String voiceStreamOthersLive(int count);
+
+  /// Button to watch another live stream after the one you watched ended.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch {name}\'s screen'**
+  String voiceStreamWatchPerson(String name);
+
+  /// Button that closes the chat next to a stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide chat'**
+  String get voiceStreamHideChat;
+
   /// Error toast when encryption of a watched screen share fails.
   ///
   /// In en, this message translates to:

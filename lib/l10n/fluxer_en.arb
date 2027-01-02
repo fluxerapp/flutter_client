@@ -30872,6 +30872,62 @@
   "@voiceCameraEncodeFailedPhone": {
     "description": "Error toast on phones and tablets when the camera stops because of the video encoder."
   },
+  "voiceStreamStop": "Stop",
+  "@voiceStreamStop": {
+    "description": "Short button next to a stream's name on narrow phones. Stops watching that stream."
+  },
+  "voiceStreamStoppedWatching": "Stopped watching {name}",
+  "@voiceStreamStoppedWatching": {
+    "description": "Toast with an Undo button after someone stops watching a stream.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceStreamSwitch": "Switch stream",
+  "@voiceStreamSwitch": {
+    "description": "Screen reader label for the button that lists live streams in a call."
+  },
+  "voiceStreamWatching": "Watching",
+  "@voiceStreamWatching": {
+    "description": "Label on the tile of the stream you are watching."
+  },
+  "voiceStreamWatchingNow": "Watching now",
+  "@voiceStreamWatchingNow": {
+    "description": "Shown in the list of live streams under the one you are watching."
+  },
+  "voiceStreamEnded": "{name} stopped sharing",
+  "@voiceStreamEnded": {
+    "description": "Title shown in place of a stream after the person sharing it stopped.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceStreamOthersLive": "{count, plural, =1{1 other stream is live} other{{count} other streams are live}}",
+  "@voiceStreamOthersLive": {
+    "description": "Shown under the title after a stream ended, when other people still share.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceStreamWatchPerson": "Watch {name}'s screen",
+  "@voiceStreamWatchPerson": {
+    "description": "Button to watch another live stream after the one you watched ended.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceStreamHideChat": "Hide chat",
+  "@voiceStreamHideChat": {
+    "description": "Button that closes the chat next to a stream."
+  },
   "voiceWatchNotSecured": "Couldn't secure this stream. Try watching again.",
   "@voiceWatchNotSecured": {
     "description": "Error toast when encryption of a watched screen share fails."

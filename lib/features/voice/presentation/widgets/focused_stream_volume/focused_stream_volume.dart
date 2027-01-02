@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -17,11 +16,11 @@ import 'package:fluxer_app/features/voice/providers/remote_volume_max_provider.d
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stream_audio_provider.dart';
+import 'package:fluxer_app/features/voice/utils/audio/stream_volume.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
-import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/guild_user_display_provider.dart';
 import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -91,16 +90,6 @@ String? _watchStreamOwnerName(WidgetRef ref) {
   return display?.displayName;
 }
 
-PhosphorIconData _volumeIcon(int volume, {required bool muted}) {
-  if (muted || volume == 0) {
-    return PhosphorIconsFill.speakerX;
-  }
-  if (volume < 50) {
-    return PhosphorIconsFill.speakerLow;
-  }
-  return PhosphorIconsFill.speakerHigh;
-}
-
 class VoiceFocusedStreamVolumeControl extends ConsumerStatefulWidget {
   const VoiceFocusedStreamVolumeControl({required this.streamKey, super.key});
 
@@ -116,27 +105,10 @@ class _VoiceFocusedStreamVolumeControlState
   bool _dragging = false;
   bool _focused = false;
 
-  void _setVolume(double value) {
-    final VoiceStreamAudio notifier = ref.read(
-      voiceStreamAudioProvider.notifier,
-    );
-    unawaited(notifier.setVolume(widget.streamKey, value.round()));
-    if (value > 0 &&
-        ref.read(voiceStreamAudioProvider).isMuted(widget.streamKey)) {
-      unawaited(notifier.setMuted(widget.streamKey, muted: false));
-    }
-  }
+  void _setVolume(double value) =>
+      setStreamVolume(ref, widget.streamKey, value);
 
-  void _toggleMute() {
-    final bool muted = ref
-        .read(voiceStreamAudioProvider)
-        .isMuted(widget.streamKey);
-    unawaited(
-      ref
-          .read(voiceStreamAudioProvider.notifier)
-          .setMuted(widget.streamKey, muted: !muted),
-    );
-  }
+  void _toggleMute() => toggleStreamMute(ref, widget.streamKey);
 
   KeyEventResult _onKey(FocusNode _, KeyEvent event) {
     if (event is KeyUpEvent) {
@@ -168,12 +140,10 @@ class _VoiceFocusedStreamVolumeControlState
   @override
   Widget build(BuildContext context) {
     final FluxerLocalizations l10n = FluxerLocalizations.of(context);
-    final VoiceStreamAudioPrefsState prefs = ref.watch(
-      voiceStreamAudioProvider,
+    final (:int volume, :int maxVolume, :bool muted) = watchStreamVolume(
+      ref,
+      widget.streamKey,
     );
-    final bool muted = prefs.isMuted(widget.streamKey);
-    final int maxVolume = ref.watch(remoteVolumeMaxProvider);
-    final int volume = math.min(prefs.volumeFor(widget.streamKey), maxVolume);
     final colors = context.colors;
     final String? ownerName = ref.watch(semanticsEnabledProvider)
         ? _watchStreamOwnerName(ref)
@@ -228,7 +198,7 @@ class _VoiceFocusedStreamVolumeControlState
           onIncrease: () => _setVolume(increased.toDouble()),
           onDecrease: () => _setVolume(decreased.toDouble()),
           child: VoiceDesktopCornerButton(
-            icon: _volumeIcon(volume, muted: muted),
+            icon: streamVolumeIcon(volume, muted: muted),
             tooltip: muted ? l10n.voiceControlUnmute : l10n.voiceControlMute,
             semanticLabel: muteLabel,
             toggled: muted,

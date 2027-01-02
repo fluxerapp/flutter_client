@@ -13,12 +13,22 @@ double voiceCallHandheldControlBottomReserve(BuildContext context) {
 
 bool voiceCallReserveHandheldControls(
   BuildContext context, {
-  required bool showsOverlay,
   required bool screenShareExpanded,
 }) {
-  return showsOverlay &&
-      !screenShareExpanded &&
-      isHandheldVoiceOverlay(context);
+  return !screenShareExpanded && isHandheldVoiceOverlay(context);
+}
+
+double voiceCallHiddenControlsShift(BuildContext context) {
+  final EdgeInsets viewPadding = MediaQuery.viewPaddingOf(context);
+  final double header = math.max(
+    0,
+    MediaQuery.paddingOf(context).top - viewPadding.top,
+  );
+  final double freed =
+      voiceCallHandheldControlBottomReserve(context) -
+      viewPadding.bottom -
+      header;
+  return math.max(0, freed) / 2;
 }
 
 EdgeInsets voiceCallGridStageInsets(

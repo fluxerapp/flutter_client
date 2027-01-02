@@ -1,11 +1,9 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/semantics.dart' show OrdinalSortKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
-import 'package:fluxer_app/features/ui/voice/call_system_ui_sync.dart';
 import 'package:fluxer_app/features/ui/voice/channel_control_bar.dart';
 import 'package:fluxer_app/features/ui/voice/channel_control_panel_settings.dart';
 import 'package:fluxer_app/features/voice/domain/stage_permissions.dart';
@@ -13,12 +11,7 @@ import 'package:fluxer_app/features/voice/domain/stage_role.dart';
 import 'package:fluxer_app/features/voice/domain/stage_session_channel.dart';
 import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/capability_providers.dart';
-import 'package:fluxer_app/features/voice/providers/screen_share_fullscreen_provider.dart';
-import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
-import 'package:fluxer_app/features/voice/providers/session_provider.dart';
-import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
-import 'package:fluxer_app/features/voice/utils/grid_layout/call_grid_stage_insets.dart';
 import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/gestures/expandable_sheet_gestures.dart';
@@ -33,229 +26,6 @@ const Key kVoiceControlSheetDragHeaderKey = Key(
 );
 const Key kVoiceControlMorphingBarKey = Key('voice-control-morphing-bar');
 
-class VoiceCallMobilePageLayout extends ConsumerWidget {
-  const VoiceCallMobilePageLayout({
-    required this.channelId,
-    required this.child,
-    this.topBanner,
-    this.persistentControls = false,
-    super.key,
-  });
-
-  final String? channelId;
-  final Widget child;
-  final Widget? topBanner;
-  final bool persistentControls;
-
-  static const Duration _kOverlayFade = Duration(milliseconds: 240);
-  static const Duration _kControlsSlide = Duration(milliseconds: 320);
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final (
-      bool isInVoice,
-      bool isConnected,
-      String? connectionId,
-      String? sessionChannelId,
-      String? sessionGuildId,
-    ) = ref.watch(
-      voiceSessionProvider.select(
-        (VoiceSessionState s) => (
-          s.isInVoice,
-          s.isConnected,
-          s.activeConnectionId,
-          s.channelId,
-          s.guildId,
-        ),
-      ),
-    );
-    if (!isInVoice) {
-      return VoiceCallSystemUiSync(child: child);
-    }
-    final bool showsOverlay =
-        persistentControls ||
-        ref.watch(
-          voiceCallOverlayProvider.select(
-            (VoiceCallOverlayState state) => state.showsOverlay,
-          ),
-        );
-    final MediaQueryData mediaQuery = MediaQuery.of(context);
-    final Duration overlayFade = mediaQuery.disableAnimations
-        ? Duration.zero
-        : _kOverlayFade;
-    final bool landscape = mediaQuery.orientation == Orientation.landscape;
-    final Set<String> watchedScreenShares = ref.watch(
-      voiceScreenShareWatchTileProvider,
-    );
-    final bool screenShareExpanded = resolveVoiceScreenShareExpanded(
-      watchedTileIds: watchedScreenShares,
-      landscape: landscape,
-      prefs: ref.watch(voiceScreenShareFullscreenProvider),
-    );
-    final bool reserveHandheldControls = voiceCallReserveHandheldControls(
-      context,
-      showsOverlay: showsOverlay,
-      screenShareExpanded: screenShareExpanded,
-    );
-    final EdgeInsets gridStageInsets = voiceCallGridStageInsets(
-      context,
-      screenShareExpanded: screenShareExpanded,
-      reserveHandheldControls: reserveHandheldControls,
-    );
-    return VoiceScreenShareOverlaySync(
-      child: VoiceCallSystemUiSync(
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            return Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                MediaQuery(
-                  data: mediaQuery.copyWith(padding: gridStageInsets),
-                  child: Semantics(
-                    container: true,
-                    sortKey: const OrdinalSortKey(1),
-                    child: child,
-                  ),
-                ),
-                if (!persistentControls)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    height: 88,
-                    child: IgnorePointer(
-                      child: AnimatedOpacity(
-                        duration: overlayFade,
-                        opacity: showsOverlay ? 1 : 0,
-                        child: const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: <Color>[
-                                Color(0x99000000),
-                                Color(0x00000000),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                if (!persistentControls)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: 140,
-                    child: IgnorePointer(
-                      child: AnimatedOpacity(
-                        duration: overlayFade,
-                        opacity: showsOverlay ? 1 : 0,
-                        child: const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.bottomCenter,
-                              end: Alignment.topCenter,
-                              colors: <Color>[
-                                Color(0x99000000),
-                                Color(0x00000000),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                if (topBanner != null)
-                  Positioned(
-                    top: context.layout.headerHeight + context.layout.s4,
-                    left: 0,
-                    right: 0,
-                    child: topBanner!,
-                  ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: AnimatedSlide(
-                    duration: mediaQuery.disableAnimations
-                        ? Duration.zero
-                        : _kControlsSlide,
-                    curve: Curves.easeOutCubic,
-                    offset: showsOverlay ? Offset.zero : const Offset(0, 1.2),
-                    child: AnimatedOpacity(
-                      duration: overlayFade,
-                      opacity: showsOverlay ? 1 : 0,
-                      child: IgnorePointer(
-                        ignoring: !showsOverlay,
-                        child: Semantics(
-                          container: true,
-                          sortKey: const OrdinalSortKey(0),
-                          child: VoiceChannelControlExpandableSheet(
-                            channelId: channelId ?? sessionChannelId,
-                            isConnected: isConnected,
-                            connectionId: connectionId,
-                            parentHeight: constraints.maxHeight,
-                            parentWidth: constraints.maxWidth,
-                            positioned: false,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class VoiceScreenShareOverlaySync extends ConsumerStatefulWidget {
-  const VoiceScreenShareOverlaySync({required this.child, super.key});
-
-  final Widget child;
-
-  @override
-  ConsumerState<VoiceScreenShareOverlaySync> createState() =>
-      _VoiceScreenShareOverlaySyncState();
-}
-
-class _VoiceScreenShareOverlaySyncState
-    extends ConsumerState<VoiceScreenShareOverlaySync> {
-  bool _wasExpanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool expanded = resolveVoiceScreenShareExpanded(
-      watchedTileIds: ref.watch(voiceScreenShareWatchTileProvider),
-      landscape: MediaQuery.orientationOf(context) == Orientation.landscape,
-      prefs: ref.watch(voiceScreenShareFullscreenProvider),
-    );
-    if (expanded != _wasExpanded) {
-      final bool entered = expanded;
-      _wasExpanded = expanded;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
-          return;
-        }
-        final VoiceCallOverlay overlay = ref.read(
-          voiceCallOverlayProvider.notifier,
-        );
-        if (entered) {
-          overlay.hide();
-        } else {
-          overlay.reveal();
-        }
-      });
-    }
-    return widget.child;
-  }
-}
-
 class VoiceChannelControlExpandableSheet extends ConsumerStatefulWidget {
   const VoiceChannelControlExpandableSheet({
     required this.parentHeight,
@@ -264,6 +34,7 @@ class VoiceChannelControlExpandableSheet extends ConsumerStatefulWidget {
     this.channelId,
     this.connectionId,
     this.positioned = true,
+    this.atStart = false,
     super.key,
   });
 
@@ -273,6 +44,7 @@ class VoiceChannelControlExpandableSheet extends ConsumerStatefulWidget {
   final double parentHeight;
   final double parentWidth;
   final bool positioned;
+  final bool atStart;
 
   @override
   ConsumerState<VoiceChannelControlExpandableSheet> createState() =>
@@ -557,7 +329,14 @@ class _VoiceChannelControlExpandableSheetState
           ),
     );
     final bool useNarrowControls =
-        widget.parentWidth < _kNarrowVoiceControlBarWidth;
+        widget.parentWidth < _kNarrowVoiceControlBarWidth ||
+        voiceChannelControlMorphingCollapsedWidth(
+              buttonCount: buttonCount,
+              buttonSize: voiceChannelControlCircleSize(
+                buttonCount: buttonCount,
+              ),
+            ) >
+            maxBarWidth;
     final double collapsedWidth = voiceChannelControlMorphingCollapsedWidth(
       buttonCount: buttonCount,
       buttonSize: voiceChannelControlCircleSize(
@@ -583,7 +362,9 @@ class _VoiceChannelControlExpandableSheetState
               vertical: kVoiceControlBarVerticalPadding,
             ),
             child: Align(
-              alignment: Alignment.bottomCenter,
+              alignment: widget.atStart
+                  ? AlignmentDirectional.bottomStart
+                  : Alignment.bottomCenter,
               child: DecoratedBox(
                 decoration: const BoxDecoration(
                   boxShadow: kVoiceControlFloatingBarShadow,
@@ -726,11 +507,7 @@ class _VoiceChannelControlExpandableSheetState
             ),
           ),
         ),
-        if (homeIndicatorInset > 0)
-          ColoredBox(
-            color: context.colors.chatBackground,
-            child: SizedBox(height: homeIndicatorInset),
-          ),
+        SizedBox(height: homeIndicatorInset),
       ],
     );
     if (!widget.positioned) {

@@ -103,7 +103,7 @@ class VoiceParticipantCard extends ConsumerWidget {
       },
       child: _buildTile(context, ref, data),
     );
-    if (!featured) {
+    if (!featured || slot.mediaIsElsewhere) {
       return card;
     }
     return VoicePipFeaturedSlot(phase: call.pipPhase, child: card);
@@ -141,6 +141,7 @@ class VoiceParticipantCard extends ConsumerWidget {
         shouldPauseRemoteCamerasForScreenShareFullscreen(
           isWatchingScreenShare: call.watchedTileIds.isNotEmpty,
           screenShareExpanded: call.screenShareExpanded,
+          participantsShown: call.participantsBesideStream,
         );
     return VoiceParticipantCardData(
       tile: tile,
@@ -163,6 +164,8 @@ class VoiceParticipantCard extends ConsumerWidget {
       isWatching: isWatching,
       isFullscreen: isFullscreen,
       embedded: call.embedded,
+      opensStreamView:
+          call.hostsStream && tile.isScreenShare && !isOwnScreenShare,
       omitVideoTrack:
           !call.isConnected ||
           pausedForFullscreen ||
@@ -201,11 +204,13 @@ class VoiceParticipantCard extends ConsumerWidget {
   ) {
     final Color surfaceColor = _surfaceColor(context, data);
     final VoiceMediaParticipant? participant = data.participant;
-    final Widget media = VoiceParticipantCardMedia(
-      data: data,
-      call: call,
-      surfaceColor: surfaceColor,
-    );
+    final Widget media = slot.mediaIsElsewhere
+        ? ColoredBox(color: surfaceColor)
+        : VoiceParticipantCardMedia(
+            data: data,
+            call: call,
+            surfaceColor: surfaceColor,
+          );
     final Widget? overlay = participant != null && !data.isScreenShare
         ? VoiceDirectConnectionFailedOverlay(
             participant: participant,
@@ -231,6 +236,9 @@ class VoiceParticipantCard extends ConsumerWidget {
             end: SoundboardTileEffect.kInset,
             child: SoundboardTileEffect(userId: tile.data.userId),
           );
+    if (slot.isStream) {
+      return Stack(fit: StackFit.expand, children: <Widget>[media, ?status]);
+    }
     final VoiceDesktopTilePresentation? desktop = slot.desktopPresentation;
     if (desktop == null) {
       return VoiceTouchTile(

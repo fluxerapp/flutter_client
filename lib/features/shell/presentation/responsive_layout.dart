@@ -86,6 +86,10 @@ bool isPhoneVoiceOverlay(BuildContext context) {
       Breakpoints.mobile;
 }
 
+bool isSidewaysPhone(BuildContext context) =>
+    isPhoneVoiceOverlay(context) &&
+    MediaQuery.orientationOf(context) == Orientation.landscape;
+
 bool isHandheldVoiceOverlay(BuildContext context) =>
     !usesDesktopPointerUi(context);
 

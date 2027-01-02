@@ -28,7 +28,6 @@ class _VoiceTouchTilePresenceState extends State<VoiceTouchTilePresence>
   late final AnimationController _controller;
   late final CurvedAnimation _curve;
   late final Animation<double> _scale;
-  final GlobalKey _childKey = GlobalKey();
   bool _leaveNotified = false;
 
   @override
@@ -40,7 +39,6 @@ class _VoiceTouchTilePresenceState extends State<VoiceTouchTilePresence>
     if (widget.duration == Duration.zero || widget.departing) {
       _controller.value = 1;
     }
-    _controller.addStatusListener(_onStatus);
     if (widget.departing) {
       _leave();
     } else if (widget.duration != Duration.zero) {
@@ -68,16 +66,9 @@ class _VoiceTouchTilePresenceState extends State<VoiceTouchTilePresence>
 
   @override
   void dispose() {
-    _controller.removeStatusListener(_onStatus);
     _curve.dispose();
     _controller.dispose();
     super.dispose();
-  }
-
-  void _onStatus(AnimationStatus status) {
-    if (mounted && status == AnimationStatus.completed && !widget.departing) {
-      setState(() {});
-    }
   }
 
   void _leave() {
@@ -98,16 +89,9 @@ class _VoiceTouchTilePresenceState extends State<VoiceTouchTilePresence>
 
   @override
   Widget build(BuildContext context) {
-    final Widget child = KeyedSubtree(key: _childKey, child: widget.child);
-    final bool settled =
-        widget.duration == Duration.zero ||
-        (_controller.isCompleted && !widget.departing);
-    if (settled) {
-      return child;
-    }
     return FadeTransition(
       opacity: _curve,
-      child: ScaleTransition(scale: _scale, child: child),
+      child: ScaleTransition(scale: _scale, child: widget.child),
     );
   }
 }

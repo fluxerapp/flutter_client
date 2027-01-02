@@ -25338,6 +25338,47 @@ class FluxerLocalizationsEl extends FluxerLocalizations {
       'Your camera turned off because your device couldn\'t encode its video. Try turning it on again.';
 
   @override
+  String get voiceStreamStop => 'Stop';
+
+  @override
+  String voiceStreamStoppedWatching(String name) {
+    return 'Stopped watching $name';
+  }
+
+  @override
+  String get voiceStreamSwitch => 'Switch stream';
+
+  @override
+  String get voiceStreamWatching => 'Watching';
+
+  @override
+  String get voiceStreamWatchingNow => 'Watching now';
+
+  @override
+  String voiceStreamEnded(String name) {
+    return '$name stopped sharing';
+  }
+
+  @override
+  String voiceStreamOthersLive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count other streams are live',
+      one: '1 other stream is live',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceStreamWatchPerson(String name) {
+    return 'Watch $name\'s screen';
+  }
+
+  @override
+  String get voiceStreamHideChat => 'Hide chat';
+
+  @override
   String get voiceWatchNotSecured =>
       'Couldn\'t secure this stream. Try watching again.';
 

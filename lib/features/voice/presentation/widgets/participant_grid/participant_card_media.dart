@@ -61,8 +61,11 @@ class VoiceParticipantCardMedia extends ConsumerWidget {
           ),
         );
     return VoiceFullscreenVideoZoom(
-      key: ValueKey<String>('voice-fullscreen-zoom-${data.tile.tileId}'),
+      key:
+          data.slot.mediaKey ??
+          ValueKey<String>('voice-fullscreen-zoom-${data.tile.tileId}'),
       enabled: data.isFullscreen,
+      keepsState: data.slot.mediaKey != null,
       child: VoiceParticipantMediaTile(
         media: call.media,
         userId: data.userId,
@@ -96,7 +99,7 @@ class VoiceParticipantCardMedia extends ConsumerWidget {
         omitVideoTrack: data.omitVideoTrack,
         videoDisabledLocally: videoDisabledLocally,
         subscribeQuality: voiceCameraSubscribeQuality(
-          isFilmstrip: data.slot.isFilmstrip,
+          isFilmstrip: data.slot.isFilmstrip && data.slot.size.isEmpty,
           isFocusMain:
               data.slot.isFocusMain ||
               (data.isWatching && !data.slot.isFilmstrip),

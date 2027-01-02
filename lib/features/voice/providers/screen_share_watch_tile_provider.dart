@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 
 const int kVoiceMaxWatchedStreams = 256;
 
@@ -7,6 +8,10 @@ class VoiceScreenShareWatchTile extends Notifier<Set<String>> {
   Set<String> build() => const <String>{};
 
   void watch(String tileId) {
+    if (isFluxerMobileOs) {
+      setActiveTileId(tileId);
+      return;
+    }
     if (state.contains(tileId) || state.length >= kVoiceMaxWatchedStreams) {
       return;
     }

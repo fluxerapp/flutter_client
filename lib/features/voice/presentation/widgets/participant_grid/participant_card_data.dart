@@ -20,6 +20,7 @@ class VoiceParticipantCardData {
     required this.isFullscreen,
     required this.omitVideoTrack,
     this.embedded = false,
+    this.opensStreamView = false,
   });
 
   final VoiceGridTile tile;
@@ -33,6 +34,7 @@ class VoiceParticipantCardData {
   final bool isFullscreen;
   final bool omitVideoTrack;
   final bool embedded;
+  final bool opensStreamView;
 
   String get userId => tile.data.userId;
 

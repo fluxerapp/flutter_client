@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/physics.dart';
 import 'package:flutter/semantics.dart';
@@ -17,9 +18,11 @@ import 'package:fluxer_app/features/voice/presentation/widgets/pip/context_menu.
 import 'package:fluxer_app/features/voice/presentation/widgets/pip/pip_desktop.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/pip/pip_video.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/pip/resize_handles.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/pip/stream_controls.dart';
 import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pending_incoming_calls_provider.dart';
 import 'package:fluxer_app/features/voice/providers/pip_providers.dart';
+import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/utils/connection/session_navigation.dart';
@@ -190,6 +193,26 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
       bottom += layout.userAreaHeight;
     }
     return EdgeInsets.fromLTRB(left, top, right, bottom);
+  }
+
+  bool _hasStreamControls(String? tileId, Set<String> watchedTileIds) =>
+      !_desktop && watchedTileIds.contains(tileId);
+
+  Rect _safeRect(Size viewport, {required bool hasControls}) {
+    final Rect safe = voicePipSafeRect(
+      viewport: viewport,
+      insets: _safeInsets(context),
+      margin: _desktop ? kVoicePipDesktopEdgeMargin : kVoicePipEdgeMargin,
+    );
+    if (!hasControls) {
+      return safe;
+    }
+    return Rect.fromLTRB(
+      safe.left,
+      safe.top,
+      safe.right,
+      math.max(safe.top, safe.bottom - VoicePipStreamControls.kHeight),
+    );
   }
 
   void _animateOriginTo(Offset target, {Offset velocity = Offset.zero}) {
@@ -542,11 +565,11 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
         !_desktop && _phase == VoicePipOverlayPhase.pip && _pipCardSize != null
         ? _pipCardSize!
         : measured;
-    final Rect safe = voicePipSafeRect(
-      viewport: viewport,
-      insets: _safeInsets(context),
-      margin: _desktop ? kVoicePipDesktopEdgeMargin : kVoicePipEdgeMargin,
+    final bool hasControls = _hasStreamControls(
+      tileId,
+      ref.watch(voiceScreenShareWatchTileProvider),
     );
+    final Rect safe = _safeRect(viewport, hasControls: hasControls);
     final Offset stored =
         storedOrigin ?? voicePipDefaultOrigin(safeRect: safe, cardSize: card);
     final Offset origin = voicePipClampOrigin(
@@ -838,7 +861,26 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
       ),
     );
     if (!_desktop) {
-      return pip;
+      if (!hasControls) {
+        return pip;
+      }
+      return Positioned.fromRect(
+        rect: Rect.fromLTWH(
+          pipRect.left,
+          pipRect.top,
+          pipRect.width,
+          pipRect.height + VoicePipStreamControls.kHeight,
+        ),
+        child: Column(
+          children: <Widget>[
+            Expanded(child: pip.child),
+            SizedBox(
+              height: VoicePipStreamControls.kHeight,
+              child: VoicePipStreamControls(tileId: tileId),
+            ),
+          ],
+        ),
+      );
     }
     return Positioned.fromRect(
       rect: pipRect,
@@ -900,10 +942,12 @@ class _VoicePipLayerState extends ConsumerState<VoicePipLayer>
         !_desktop && _phase == VoicePipOverlayPhase.pip && _pipCardSize != null
         ? _pipCardSize!
         : measured;
-    final Rect safe = voicePipSafeRect(
-      viewport: viewport,
-      insets: _safeInsets(context),
-      margin: _desktop ? kVoicePipDesktopEdgeMargin : kVoicePipEdgeMargin,
+    final Rect safe = _safeRect(
+      viewport,
+      hasControls: _hasStreamControls(
+        featuredTileId,
+        ref.read(voiceScreenShareWatchTileProvider),
+      ),
     );
     final Offset stored =
         ref.read(voicePipPlacementProvider) ??

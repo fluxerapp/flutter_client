@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_provider.dart';
 
 void main() {
@@ -11,6 +12,7 @@ void main() {
 
   tearDown(() {
     container.dispose();
+    debugSetFluxerRuntimeMobileFormFactor(value: null);
   });
 
   Set<String> state() => container.read(voiceScreenShareWatchTileProvider);
@@ -22,6 +24,13 @@ void main() {
     notifier().watch('b|screen');
     expect(state(), <String>{'a|screen', 'b|screen'});
     expect(state().first, 'a|screen');
+  });
+
+  test('watching another stream on a phone or tablet replaces the first', () {
+    debugSetFluxerRuntimeMobileFormFactor(value: true);
+    notifier().watch('a|screen');
+    notifier().watch('b|screen');
+    expect(state(), <String>{'b|screen'});
   });
 
   test('watch is a no-op at the stream cap', () {

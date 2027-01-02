@@ -10,10 +10,16 @@ class VoiceScreenShareFullscreen
       Set<String>? previous,
       Set<String> next,
     ) {
-      if (next.isNotEmpty || previous == null || previous.isEmpty) {
+      if (previous == null || previous.isEmpty) {
         return;
       }
       final String? tileId = state.expandedTileId;
+      if (next.isNotEmpty) {
+        if (previous.contains(tileId) && !next.contains(tileId)) {
+          state = state.copyWith(expandedTileId: next.last);
+        }
+        return;
+      }
       if (tileId == null || previous.contains(tileId)) {
         state = const VoiceScreenShareFullscreenPrefs();
       }
@@ -39,6 +45,12 @@ class VoiceScreenShareFullscreen
       blockLandscapeAutoExpand: false,
       expandedTileId: tileId,
     );
+  }
+
+  void leave() {
+    if (state.userExpanded) {
+      toggle(currentlyExpanded: true);
+    }
   }
 
   void reset() {

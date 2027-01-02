@@ -13,6 +13,7 @@ import 'package:fluxer_app/features/voice/providers/screen_share_watch_tile_prov
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
 import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart';
+import 'package:fluxer_app/features/voice/providers/stream_view_provider.dart';
 import 'package:fluxer_app/features/voice/utils/grid_layout/participant_tile_id.dart';
 import 'package:fluxer_app/features/voice/utils/media/participant_track_resolver.dart';
 import 'package:fluxer_dart/gateway.dart';
@@ -94,6 +95,7 @@ class ViewerStreamCoordinator {
   late final ProviderSubscription<SessionStreamSources?> _sources;
   Set<VoiceMediaParticipant> _observed = const <VoiceMediaParticipant>{};
   List<String> _sentKeys = const <String>[];
+  Map<String, String> _streamers = const <String, String>{};
   String? _sentConnectionId;
   bool _syncScheduled = false;
   bool _pruneScheduled = false;
@@ -111,6 +113,10 @@ class ViewerStreamCoordinator {
       return;
     }
     final Map<String, VoiceState> live = _liveStreams(sources, watched);
+    _streamers = <String, String>{
+      for (final String tileId in watched)
+        tileId: ?live[tileId]?.userId ?? _streamers[tileId],
+    };
     if (live.length < watched.length) {
       _schedulePrune();
     }
@@ -218,6 +224,16 @@ class ViewerStreamCoordinator {
         .difference(live)
         .contains(_ref.read(voiceCallLayoutProvider).pinnedTileId)) {
       _ref.read(voiceCallLayoutProvider.notifier).clearStalePin();
+    }
+    if (watched.isNotEmpty && live.isEmpty) {
+      final String tileId = watched.last;
+      final String? userId = _streamers[tileId];
+      if (userId != null) {
+        _ref.read(streamViewProvider.notifier).streamEnded((
+          tileId: tileId,
+          userId: userId,
+        ));
+      }
     }
     _ref.read(voiceScreenShareWatchTileProvider.notifier).retainTileIds(live);
   }

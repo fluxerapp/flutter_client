@@ -30,8 +30,6 @@ class VoiceTouchCompactGrid extends StatefulWidget {
 }
 
 class _VoiceTouchCompactGridState extends State<VoiceTouchCompactGrid> {
-  static const double _kScrollTolerance = 0.5;
-
   Map<String, _PlacedTile> _placed = <String, _PlacedTile>{};
   final Map<String, _PlacedTile> _departing = <String, _PlacedTile>{};
 
@@ -87,25 +85,15 @@ class _VoiceTouchCompactGridState extends State<VoiceTouchCompactGrid> {
 
   @override
   Widget build(BuildContext context) {
-    final Size size = widget.size;
-    final Widget stack = Stack(
-      children: <Widget>[
-        for (final _PlacedTile placed in _placed.values) _tile(placed),
-        for (final _PlacedTile placed in _departing.values)
-          _tile(placed, departing: true),
-      ],
-    );
-    double extent = math.max(size.height, widget.layout.contentHeight);
-    for (final _PlacedTile placed in _departing.values) {
-      extent = math.max(extent, placed.rect.bottom);
-    }
-    if (extent <= size.height + _kScrollTolerance) {
-      return SizedBox.fromSize(size: size, child: stack);
-    }
-    return SingleChildScrollView(
-      primary: false,
-      physics: const ClampingScrollPhysics(),
-      child: SizedBox(width: size.width, height: extent, child: stack),
+    return SizedBox.fromSize(
+      size: widget.size,
+      child: Stack(
+        children: <Widget>[
+          for (final _PlacedTile placed in _placed.values) _tile(placed),
+          for (final _PlacedTile placed in _departing.values)
+            _tile(placed, departing: true),
+        ],
+      ),
     );
   }
 }

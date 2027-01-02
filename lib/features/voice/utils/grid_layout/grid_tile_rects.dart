@@ -10,10 +10,13 @@ List<Rect> voiceGridTileRects({
   required VoiceGridLayoutMetrics metrics,
   required List<VoiceGridTile> tiles,
 }) {
-  return fitVoiceGridScreenShareRects(
-    tiles: tiles,
-    cells: voiceGridCellRects(metrics: metrics, tiles: tiles),
+  final List<Rect> cells = voiceGridCellRects(metrics: metrics, tiles: tiles);
+  final bool hasCameras = tiles.any(
+    (VoiceGridTile tile) => !tile.isScreenShare,
   );
+  return hasCameras
+      ? cells
+      : fitVoiceGridScreenShareRects(tiles: tiles, cells: cells);
 }
 
 List<Rect> voiceGridCellRects({

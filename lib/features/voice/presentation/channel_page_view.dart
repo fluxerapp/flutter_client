@@ -15,7 +15,7 @@ import 'package:fluxer_app/features/chat/utils/route_sync_guard.dart';
 import 'package:fluxer_app/features/shell/navigation/chat_back.dart';
 import 'package:fluxer_app/features/shell/navigation/invoke_shell_back.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
-import 'package:fluxer_app/features/ui/voice/channel_control_expandable_sheet.dart';
+import 'package:fluxer_app/features/ui/voice/call_page_layout.dart';
 import 'package:fluxer_app/features/ui/voice/local_camera_orientation_sync.dart';
 import 'package:fluxer_app/features/voice/domain/stage_panel_kind.dart';
 import 'package:fluxer_app/features/voice/presentation/sheets/channel_chat_sheet.dart';
@@ -401,7 +401,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
         connected &&
         resolveVoiceScreenShareExpanded(
           watchedTileIds: ref.watch(voiceScreenShareWatchTileProvider),
-          landscape: MediaQuery.orientationOf(context) == Orientation.landscape,
+          landscape: isSidewaysPhone(context),
           prefs: ref.watch(voiceScreenShareFullscreenProvider),
         );
     final Widget content = !connected
@@ -410,6 +410,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
         ? LocalCameraOrientationSync(
             child: VoiceCallMobilePageLayout(
               channelId: widget.channelId,
+              hostsStream: streamExpanded,
               persistentControls: !streamExpanded,
               child: streamExpanded
                   ? RepaintBoundary(
@@ -418,6 +419,7 @@ class _VoiceChannelPageViewState extends ConsumerState<VoiceChannelPageView> {
                         guildId: widget.guildId,
                         channelId: widget.channelId,
                         embedded: true,
+                        hostsStream: true,
                       ),
                     )
                   : surface,

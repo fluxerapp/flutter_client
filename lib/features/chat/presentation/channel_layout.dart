@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/permissions/permission.dart';
 import 'package:fluxer_app/core/router/route_state_providers.dart';
+import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/category_channel_route_handler.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/link_channel_route_handler.dart';
@@ -15,6 +16,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/wallpaper/wallpape
 import 'package:fluxer_app/features/chat/providers/panes/open_chats_provider.dart';
 import 'package:fluxer_app/features/chat/providers/pickers/bottom_input_slot_provider.dart';
 import 'package:fluxer_app/features/chat/utils/composer/bottom_input_slot_layout.dart';
+import 'package:fluxer_app/features/chat/utils/composer/inline_expression_panel_layout.dart';
 import 'package:fluxer_app/features/chat/utils/shell_layout.dart';
 import 'package:fluxer_app/features/forum/presentation/channel_view.dart';
 import 'package:fluxer_app/features/forum/providers/header_search_provider.dart';
@@ -36,14 +38,17 @@ import 'package:fluxer_app/features/search/providers/header_provider.dart';
 import 'package:fluxer_app/features/search/providers/results_provider.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/background_bleed.dart';
 import 'package:fluxer_app/features/shell/hosted_ui/chat_scaffold.dart';
+import 'package:fluxer_app/features/shell/navigation/chat_back.dart';
 import 'package:fluxer_app/features/shell/presentation/mobile_chat_back_scope.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/threads/presentation/members_sheet.dart';
+import 'package:fluxer_app/features/ui/voice/call_header_fade.dart';
+import 'package:fluxer_app/features/voice/domain/stream_view_mode.dart';
 import 'package:fluxer_app/features/voice/presentation/channel_page_view.dart';
-import 'package:fluxer_app/features/voice/providers/call_overlay_provider.dart';
 import 'package:fluxer_app/features/voice/providers/desktop_fullscreen_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_provider.dart';
 import 'package:fluxer_app/features/voice/providers/session_state.dart';
+import 'package:fluxer_app/features/voice/utils/stream_view/mode.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 
@@ -253,13 +258,12 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
         isHandheldVoiceOverlay(context);
     final bool fullScreenStream =
         isVoiceChannel && ref.watch(voiceDesktopFullscreenProvider);
-    final bool showsVoiceOverlay =
-        !hideableVoiceHeader ||
-        ref.watch(
-          voiceCallOverlayProvider.select(
-            (VoiceCallOverlayState state) => state.showsOverlay,
-          ),
-        );
+    final bool callFillsScreen =
+        hideableVoiceHeader &&
+        isMobile &&
+        !isSearchActive &&
+        !isGuildStaffOnlyAccessible(guild) &&
+        guild?.mfaLevel != guildMfaLevelElevated;
     final bool reserveBottomSafeArea = chatLayoutReservesBottomSafeArea(
       isMobile: isMobile,
       keyboardSlotOccupied:
@@ -277,109 +281,175 @@ class _ChannelLayoutState extends ConsumerState<ChannelLayout> {
     return HostedUiChatScaffold(
       channelId: widget.channelId,
       child: MobileChatBackScope(
-        child: HostedUiBackgroundBleed(
-          color: channelChatHostedUiBleedColor(context),
-          child: ColoredBox(
-            color: channelChatShellBackgroundColor(context),
-            child: SafeArea(
-              bottom: reserveBottomSafeArea,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final bool showMemberList =
-                          isWide &&
-                          !isStageChannel &&
-                          !fullScreenStream &&
-                          isMemberListVisible &&
-                          !isSearchActive &&
-                          !splitOpen &&
-                          constraints.maxWidth >=
-                              ChannelLayout._minWidthForMemberList;
-                      return Column(
-                        children: [
-                          if (!fullScreenStream &&
-                              isGuildStaffOnlyAccessible(guild))
-                            StaffOnlyGuildNagbar(guildId: widget.guildId),
-                          if (!fullScreenStream &&
-                              guild != null &&
-                              guild.mfaLevel == guildMfaLevelElevated)
-                            GuildMfaRequirementNagbar(guild: guild),
-                          if (!forceVoiceCallStyle && !isStageChannel)
-                            ChannelMemberListAvailability(
-                              available:
-                                  !splitOpen &&
-                                  constraints.maxWidth >=
-                                      ChannelLayout._minWidthForMemberList,
-                              child: header,
-                            ),
-                          Expanded(
-                            child: Stack(
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(child: primaryContent),
-                                    if (isSearchActive)
-                                      ChannelSearchResultsPanel(
-                                        channelId: widget.channelId,
-                                        guildId: widget.guildId,
-                                        onClose: () => ref
-                                            .read(
-                                              channelHeaderSearchProvider
-                                                  .notifier,
-                                            )
-                                            .closeSearch(),
+        child: _ShellBackground(
+          hostsCall: hideableVoiceHeader,
+          child: SafeArea(
+            left: !callFillsScreen,
+            top: !callFillsScreen,
+            right: !callFillsScreen,
+            bottom: reserveBottomSafeArea,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final bool showMemberList =
+                        isWide &&
+                        !isStageChannel &&
+                        !fullScreenStream &&
+                        isMemberListVisible &&
+                        !isSearchActive &&
+                        !splitOpen &&
+                        constraints.maxWidth >=
+                            ChannelLayout._minWidthForMemberList;
+                    return Column(
+                      children: [
+                        if (!fullScreenStream &&
+                            isGuildStaffOnlyAccessible(guild))
+                          StaffOnlyGuildNagbar(guildId: widget.guildId),
+                        if (!fullScreenStream &&
+                            guild != null &&
+                            guild.mfaLevel == guildMfaLevelElevated)
+                          GuildMfaRequirementNagbar(guild: guild),
+                        if (!forceVoiceCallStyle && !isStageChannel)
+                          ChannelMemberListAvailability(
+                            available:
+                                !splitOpen &&
+                                constraints.maxWidth >=
+                                    ChannelLayout._minWidthForMemberList,
+                            child: header,
+                          ),
+                        Expanded(
+                          child: Stack(
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _BelowHeader(
+                                      active: hideableVoiceHeader,
+                                      child: primaryContent,
+                                    ),
+                                  ),
+                                  if (isSearchActive)
+                                    ChannelSearchResultsPanel(
+                                      channelId: widget.channelId,
+                                      guildId: widget.guildId,
+                                      onClose: () => ref
+                                          .read(
+                                            channelHeaderSearchProvider
+                                                .notifier,
+                                          )
+                                          .closeSearch(),
+                                    ),
+                                  if (showMemberList &&
+                                      channel != null &&
+                                      channel.isThread)
+                                    ThreadMembersPanel(
+                                      key: ValueKey<String>(widget.channelId),
+                                      thread: channel,
+                                    )
+                                  else if (showMemberList)
+                                    ChannelMembers(
+                                      key: ValueKey<String>(widget.channelId),
+                                      guildId: widget.guildId,
+                                      channelId: widget.channelId,
+                                    ),
+                                ],
+                              ),
+                              if (hideableVoiceHeader)
+                                Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: VoiceCallHeaderFade(
+                                    child: ColoredBox(
+                                      color: shellChannelHeaderBackgroundColor(
+                                        context,
                                       ),
-                                    if (showMemberList &&
-                                        channel != null &&
-                                        channel.isThread)
-                                      ThreadMembersPanel(
-                                        key: ValueKey<String>(widget.channelId),
-                                        thread: channel,
-                                      )
-                                    else if (showMemberList)
-                                      ChannelMembers(
-                                        key: ValueKey<String>(widget.channelId),
-                                        guildId: widget.guildId,
-                                        channelId: widget.channelId,
-                                      ),
-                                  ],
-                                ),
-                                if (hideableVoiceHeader)
-                                  Positioned(
-                                    top: 0,
-                                    left: 0,
-                                    right: 0,
-                                    child: IgnorePointer(
-                                      ignoring: !showsVoiceOverlay,
-                                      child: AnimatedOpacity(
-                                        duration: const Duration(
-                                          milliseconds: 240,
-                                        ),
-                                        opacity: showsVoiceOverlay ? 1 : 0,
+                                      child: SafeArea(
+                                        bottom: false,
                                         child: header,
                                       ),
                                     ),
                                   ),
-                              ],
-                            ),
+                                ),
+                            ],
                           ),
-                        ],
-                      );
-                    },
-                  ),
-                  Positioned.fill(
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                Positioned.fill(
+                  child: SafeArea(
+                    left: callFillsScreen,
+                    top: callFillsScreen,
+                    right: callFillsScreen,
+                    bottom: false,
                     child: ChannelDetailsDrawerOverlay(
                       channelId: widget.channelId,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ShellBackground extends ConsumerWidget {
+  const _ShellBackground({required this.hostsCall, required this.child});
+
+  final bool hostsCall;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final StreamViewMode mode = hostsCall
+        ? watchStreamViewMode(context, ref)
+        : StreamViewMode.call;
+    return HostedUiBackgroundBleed(
+      color: mode == StreamViewMode.full
+          ? Colors.black
+          : channelChatHostedUiBleedColor(context),
+      child: ColoredBox(
+        color: switch (mode) {
+          StreamViewMode.full => Colors.black,
+          StreamViewMode.beside => context.colors.chatBackground,
+          StreamViewMode.call => channelChatShellBackgroundColor(context),
+        },
+        child: child,
+      ),
+    );
+  }
+}
+
+class _BelowHeader extends StatelessWidget {
+  const _BelowHeader({required this.active, required this.child});
+
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final MediaQueryData media = MediaQuery.of(context);
+    final EdgeInsets padding = media.padding;
+    return MediaQuery(
+      data: !active
+          ? media
+          : media.copyWith(
+              padding: padding.copyWith(
+                top:
+                    padding.top +
+                    (isMobileLayout(context)
+                        ? kMobileChannelHeaderHeight
+                        : context.layout.headerHeight),
+              ),
+            ),
+      child: child,
     );
   }
 }

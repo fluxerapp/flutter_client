@@ -13,8 +13,8 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/ui/voice/call_page_layout.dart';
 import 'package:fluxer_app/features/ui/voice/channel_control_bar.dart';
-import 'package:fluxer_app/features/ui/voice/channel_control_expandable_sheet.dart';
 import 'package:fluxer_app/features/ui/voice/participant_media_tile.dart';
 import 'package:fluxer_app/features/voice/domain/desktop_tile_presentation.dart';
 import 'package:fluxer_app/features/voice/domain/local_voice_state_data.dart';
@@ -129,7 +129,7 @@ void main() {
     );
     expect(streamRect.width, _phone.width);
     expect(streamRect.width / streamRect.height, closeTo(16 / 9, 0.01));
-    expect(avatarRect.width, lessThan(streamRect.width / 2));
+    expect(avatarRect.width, lessThan(streamRect.width * 0.75));
 
     final double controlsTop =
         _phone.height -
@@ -282,6 +282,77 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await releaseTestWidgetTree(tester);
   });
+
+  for (final Size size in const <Size>[
+    Size(320, 568),
+    Size(390, 844),
+    Size(844, 390),
+    Size(669, 951),
+    kTabletLandscapeTestViewportSize,
+  ]) {
+    for (final (int others, int streams) in const <(int, int)>[
+      (1, 0),
+      (4, 0),
+      (8, 0),
+      (19, 0),
+      (4, 2),
+      (19, 1),
+    ]) {
+      testWidgets('controls never turn the grid into focus: '
+          '${size.width.round()}x${size.height.round()}, '
+          '${others + 1} people, $streams streams', (
+        WidgetTester tester,
+      ) async {
+        final ProviderContainer container = await _pumpTabletGridCall(
+          tester,
+          size: size,
+          others: others,
+          streams: streams,
+        );
+        Map<(String, VoiceParticipantTileSource), Size> tileSizes() =>
+            <(String, VoiceParticipantTileSource), Size>{
+              for (final Element element
+                  in find.byType(VoiceParticipantMediaTile).evaluate())
+                (
+                  (element.widget as VoiceParticipantMediaTile).userId,
+                  (element.widget as VoiceParticipantMediaTile).tileSource,
+                ): element.size!,
+            };
+        void expectGrid() {
+          for (final VoiceParticipantMediaTile tile
+              in tester.widgetList<VoiceParticipantMediaTile>(
+                find.byType(VoiceParticipantMediaTile),
+              )) {
+            expect(tile.isTileFocused, isFalse);
+          }
+        }
+
+        final VoiceCallOverlay overlay = container.read(
+          voiceCallOverlayProvider.notifier,
+        )..reveal();
+        await tester.pump(const Duration(milliseconds: 400));
+        final Map<(String, VoiceParticipantTileSource), Size> shown =
+            tileSizes();
+        expect(shown, isNotEmpty);
+        expectGrid();
+
+        overlay.hide();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(tileSizes(), shown);
+        expectGrid();
+
+        overlay.reveal();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(tileSizes(), shown);
+        expect(tester.takeException(), isNull);
+
+        await tester.pump(const Duration(seconds: 4));
+        await releaseTestWidgetTree(tester);
+      });
+    }
+  }
 
   testWidgets('mouse grid uses equal 16:9 cards without touch controls', (
     WidgetTester tester,
@@ -569,8 +640,13 @@ Finder _mediaFinder(VoiceParticipantTileSource source) {
   );
 }
 
-Future<ProviderContainer> _pumpTabletGridCall(WidgetTester tester) async {
-  tester.view.physicalSize = kTabletLandscapeTestViewportSize;
+Future<ProviderContainer> _pumpTabletGridCall(
+  WidgetTester tester, {
+  Size size = kTabletLandscapeTestViewportSize,
+  int others = 0,
+  int streams = 0,
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -601,8 +677,19 @@ Future<ProviderContainer> _pumpTabletGridCall(WidgetTester tester) async {
         participantKey,
       ).overrideWith((Ref ref) => 'tablet'),
       voiceChannelParticipantsProvider(participantKey).overrideWith(
-        (Ref ref) => const <VoiceChannelParticipantData>[
-          VoiceChannelParticipantData(userId: _me, voice: soloVoice),
+        (Ref ref) => <VoiceChannelParticipantData>[
+          const VoiceChannelParticipantData(userId: _me, voice: soloVoice),
+          for (int i = 0; i < others; i++)
+            VoiceChannelParticipantData(
+              userId: 'other-$i',
+              voice: VoiceState(
+                userId: 'other-$i',
+                guildId: _guildId,
+                channelId: _channelId,
+                connectionId: 'other-$i',
+                selfStream: i < streams,
+              ),
+            ),
         ],
       ),
     ],

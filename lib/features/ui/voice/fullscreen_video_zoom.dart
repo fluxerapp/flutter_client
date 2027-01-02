@@ -22,24 +22,30 @@ class VoiceFullscreenVideoZoom extends StatelessWidget {
   const VoiceFullscreenVideoZoom({
     required this.enabled,
     required this.child,
+    this.keepsState = false,
     super.key,
   });
 
   final bool enabled;
+  final bool keepsState;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    if (!enabled) {
+    if (!enabled && !keepsState) {
       return child;
     }
-    return _VoiceFullscreenVideoZoomBody(child: child);
+    return _VoiceFullscreenVideoZoomBody(enabled: enabled, child: child);
   }
 }
 
 class _VoiceFullscreenVideoZoomBody extends StatefulWidget {
-  const _VoiceFullscreenVideoZoomBody({required this.child});
+  const _VoiceFullscreenVideoZoomBody({
+    required this.enabled,
+    required this.child,
+  });
 
+  final bool enabled;
   final Widget child;
 
   @override
@@ -60,6 +66,18 @@ class _VoiceFullscreenVideoZoomBodyState
   void initState() {
     super.initState();
     _controller = TransformationController();
+  }
+
+  @override
+  void didUpdateWidget(_VoiceFullscreenVideoZoomBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.enabled && !widget.enabled) {
+      _hideLabelTimer?.cancel();
+      _interacting = false;
+      _showLabel.value = false;
+      _panEnabled.value = false;
+      _controller.value = Matrix4.identity();
+    }
   }
 
   @override
@@ -119,15 +137,18 @@ class _VoiceFullscreenVideoZoomBodyState
           child: ValueListenableBuilder<bool>(
             valueListenable: _panEnabled,
             builder: (BuildContext context, bool panEnabled, Widget? child) {
-              return InteractiveViewer(
-                transformationController: _controller,
-                minScale: voiceVideoZoomMinScale,
-                maxScale: voiceVideoZoomMaxScale,
-                panEnabled: panEnabled,
-                onInteractionStart: _onInteractionStart,
-                onInteractionUpdate: _onInteractionUpdate,
-                onInteractionEnd: _onInteractionEnd,
-                child: child!,
+              return IgnorePointer(
+                ignoring: !widget.enabled,
+                child: InteractiveViewer(
+                  transformationController: _controller,
+                  minScale: voiceVideoZoomMinScale,
+                  maxScale: voiceVideoZoomMaxScale,
+                  panEnabled: panEnabled,
+                  onInteractionStart: _onInteractionStart,
+                  onInteractionUpdate: _onInteractionUpdate,
+                  onInteractionEnd: _onInteractionEnd,
+                  child: child!,
+                ),
               );
             },
             child: widget.child,

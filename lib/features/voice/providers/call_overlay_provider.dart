@@ -250,7 +250,7 @@ class VoiceCallOverlay extends _$VoiceCallOverlay {
   }
 
   void _setPinned({bool? isMenuPinned, bool? isKeyboardPinned}) {
-    if (state.isExiting) {
+    if (!ref.mounted || state.isExiting) {
       return;
     }
     final bool nextMenu = isMenuPinned ?? state.isMenuPinned;
