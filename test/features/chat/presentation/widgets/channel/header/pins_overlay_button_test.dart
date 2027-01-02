@@ -12,6 +12,7 @@ import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/pin
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/pins_overlay_button.dart';
 import 'package:fluxer_app/features/chat/providers/channel/details_providers.dart';
 import 'package:fluxer_app/features/chat/providers/channel/pins_open_request_provider.dart';
+import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_dart/export.dart';
 
@@ -31,6 +32,11 @@ class _EmptyPins extends ChannelPins {
   }
 }
 
+class _Chat extends ChatViewModel {
+  @override
+  ChatViewState build() => ChatViewState.empty.copyWith(channelId: _channelId);
+}
+
 void main() {
   testWidgets('open request shows the desktop pins overlay', (tester) async {
     tester.view.physicalSize = const Size(1200, 800);
@@ -45,6 +51,7 @@ void main() {
           FluxerClient(Dio(BaseOptions(baseUrl: 'https://api.fluxer.app/v1'))),
         ),
         channelPinsProvider(_channelId).overrideWith(_EmptyPins.new),
+        chatViewModelProvider.overrideWith(_Chat.new),
         inputModalityOverride(touch: false),
       ],
     );

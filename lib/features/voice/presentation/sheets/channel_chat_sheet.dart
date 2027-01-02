@@ -9,6 +9,8 @@ import 'package:fluxer_app/features/chat/providers/pickers/expression_panel_prov
 import 'package:fluxer_app/features/shell/navigation/drawer_navigation_coordinator.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/channel_chat_surface.dart';
+import 'package:fluxer_app/features/voice/presentation/widgets/chat_actions.dart';
+import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 
 const double _kChatSheetMaxHeight = 0.92;
@@ -26,7 +28,15 @@ Future<void> showVoiceChannelChatSheet(
       .channelId;
   return FluxerBottomSheet.show<void>(
     context,
-    title: channelName,
+    title: channelName == null || channelName.isEmpty
+        ? FluxerLocalizations.of(context).voiceControlChat
+        : channelName,
+    trailing: Builder(
+      builder: (BuildContext headerContext) => VoiceChatActions(
+        channelId: channelId,
+        onClose: () => Navigator.of(headerContext).pop(),
+      ),
+    ),
     maxHeight: _kChatSheetMaxHeight,
     useRootNavigator: useRootNavigator,
     reserveBottomInset: false,

@@ -4,10 +4,12 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_motion_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
+import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_pins_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/header_icon_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/pins_content.dart';
 import 'package:fluxer_app/features/chat/providers/channel/pins_open_request_provider.dart';
+import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/input/domain/keybind_action.dart';
 import 'package:fluxer_app/features/shell/presentation/responsive_layout.dart';
 import 'package:fluxer_app/features/ui/desktop_surface/fluxer_desktop_surface.dart';
@@ -17,6 +19,7 @@ import 'package:fluxer_app/l10n/generated/fluxer_localizations.dart';
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:fluxer_app/shared/providers/input_modality_provider.dart';
+import 'package:fluxer_app/shared/utils/chat_context_utils.dart';
 
 typedef ChannelPinsAnchorBuilder =
     Widget Function(
@@ -86,6 +89,17 @@ class _ChannelPinsOverlayButtonState
       return;
     }
     _open();
+  }
+
+  void _openRequested() {
+    final bool fromThisChat =
+        ref.read(chatViewModelProvider).channelId == widget.channelId;
+    final bool chatHasOwnPins =
+        !usesDesktopPointerUi(context) &&
+        (resolveGuildChannel(ref, widget.channelId)?.type.isVoiceLike ?? false);
+    if (fromThisChat && !chatHasOwnPins) {
+      _open();
+    }
   }
 
   void _open() {
@@ -191,7 +205,7 @@ class _ChannelPinsOverlayButtonState
   @override
   Widget build(BuildContext context) {
     ref.listen<int>(channelPinsOpenRequestProvider, (int? _, int _) {
-      _open();
+      _openRequested();
     });
     final bool isOpen = _overlayController.isShowing;
     if (isMobileLayout(context)) {

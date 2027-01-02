@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fluxer_app/core/database/fluxer_database.dart'
+    show FluxerDatabase;
 import 'package:fluxer_app/core/gateway/providers/event_providers.dart';
 import 'package:fluxer_app/core/platform/fluxer_platform.dart';
 import 'package:fluxer_app/core/providers/app/account_user_id.dart';
@@ -40,6 +42,7 @@ import 'package:fluxer_app/shared/utils/guild_user_display.dart';
 import 'package:fluxer_dart/gateway.dart';
 import 'package:livekit_client/livekit_client.dart'
     show AudioTrack, TrackSource, VideoDimensions, VideoQuality;
+import 'package:riverpod/src/framework.dart' show Override;
 
 import 'input_modality_override.dart';
 import 'open_test_database.dart';
@@ -193,10 +196,16 @@ class _Call extends Notifier<List<VoiceState>> {
 }
 
 class CallPage {
-  CallPage(this.tester, this.container);
+  CallPage(this.tester, this.container, this._keyboard);
 
   final WidgetTester tester;
   final ProviderContainer container;
+  final ValueNotifier<double> _keyboard;
+
+  Future<void> setKeyboard(double height) async {
+    _keyboard.value = height;
+    await settle();
+  }
 
   Future<void> settle() async {
     await tester.pump();
@@ -240,6 +249,9 @@ Future<CallPage> pumpCallPage(
   double keyboard = 0,
   TextDirection? direction,
   Widget? body,
+  FluxerDatabase? database,
+  bool gated = false,
+  List<Override> overrides = const <Override>[],
 }) async {
   debugSetFluxerRuntimeMobileFormFactor(value: true);
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -256,7 +268,7 @@ Future<CallPage> pumpCallPage(
   );
   final ProviderContainer container = ProviderContainer(
     overrides: [
-      fluxerDatabaseProvider.overrideWithValue(openTestDatabase()),
+      fluxerDatabaseProvider.overrideWithValue(database ?? openTestDatabase()),
       inputModalityOverride(touch: true),
       voiceSessionProvider.overrideWith(_Session.new),
       currentUserIdProvider.overrideWithValue('me'),
@@ -270,7 +282,7 @@ Future<CallPage> pumpCallPage(
       ),
       shouldShowMatureContentGateProvider(
         kCallChannel,
-      ).overrideWith((Ref ref) => false),
+      ).overrideWith((Ref ref) => gated),
       voiceChannelTextChatSupportedProvider(
         kCallChannel,
       ).overrideWith((Ref ref) => chat),
@@ -295,6 +307,7 @@ Future<CallPage> pumpCallPage(
             VoiceChannelParticipantData(userId: voice.userId, voice: voice),
         ],
       ),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);
@@ -303,11 +316,12 @@ Future<CallPage> pumpCallPage(
       .updateBulk(container.read(_callProvider));
   container.read(viewerStreamCoordinatorProvider);
   final FluxerColorTheme colors = buildDarkColorTheme();
+  final ValueNotifier<double> keyboardHeight = ValueNotifier<double>(keyboard);
+  addTearDown(keyboardHeight.dispose);
   final MediaQueryData media = MediaQueryData(
     size: size,
     padding: padding,
     viewPadding: padding,
-    viewInsets: EdgeInsets.only(bottom: keyboard),
     disableAnimations: reduceMotion,
     textScaler: TextScaler.linear(textScale),
     displayFeatures: <ui.DisplayFeature>[
@@ -332,12 +346,18 @@ Future<CallPage> pumpCallPage(
           textTheme: FluxerTextTheme.fromColors(colors),
           layoutTheme: FluxerLayoutTheme.scaled(),
         ),
-        builder: (BuildContext context, Widget? child) => MediaQuery(
-          data: media,
-          child: direction == null
-              ? child!
-              : Directionality(textDirection: direction, child: child!),
-        ),
+        builder: (BuildContext context, Widget? child) =>
+            ValueListenableBuilder<double>(
+              valueListenable: keyboardHeight,
+              builder: (BuildContext context, double height, _) => MediaQuery(
+                data: media.copyWith(
+                  viewInsets: EdgeInsets.only(bottom: height),
+                ),
+                child: direction == null
+                    ? child!
+                    : Directionality(textDirection: direction, child: child!),
+              ),
+            ),
         home: Scaffold(
           resizeToAvoidBottomInset: false,
           backgroundColor: colors.chatBackground,
@@ -356,7 +376,7 @@ Future<CallPage> pumpCallPage(
       ),
     ),
   );
-  final CallPage page = CallPage(tester, container);
+  final CallPage page = CallPage(tester, container, keyboardHeight);
   await page.settle();
   return page;
 }

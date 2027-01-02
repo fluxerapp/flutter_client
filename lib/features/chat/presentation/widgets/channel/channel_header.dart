@@ -13,10 +13,12 @@ import 'package:fluxer_app/features/channels/domain/channel.dart';
 import 'package:fluxer_app/features/channels/presentation/widgets/channel_icon.dart';
 import 'package:fluxer_app/features/channels/providers/channel_list_view_model.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
+import 'package:fluxer_app/features/chat/presentation/sheets/channel_details_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/back_button.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/dm_header_avatar.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/header_left_section.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/header/header_toolbar.dart';
+import 'package:fluxer_app/features/chat/providers/channel/pins_open_request_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/back_button_unread_provider.dart';
 import 'package:fluxer_app/features/chat/providers/core/chat_view_model.dart';
 import 'package:fluxer_app/features/chat/utils/channel_details_handheld.dart';
@@ -95,6 +97,15 @@ class ChannelHeader extends ConsumerWidget {
             channelId,
           )
         : null;
+    ref.listen<int>(channelPinsOpenRequestProvider, (int? _, int _) {
+      _openRequestedPins(
+        context,
+        ref,
+        channelId: channelId,
+        channel: channel,
+        dm: dm,
+      );
+    });
     final bool isPersonalNotes = isPersonalNotesHeader(
       dm: dm,
       channelId: channelId,
@@ -662,6 +673,33 @@ class ChannelHeader extends ConsumerWidget {
         container: ref.container,
         channel: channel,
         dm: dm,
+      ),
+    );
+  }
+
+  void _openRequestedPins(
+    BuildContext context,
+    WidgetRef ref, {
+    required String channelId,
+    required Channel? channel,
+    required DmConversation? dm,
+  }) {
+    final bool fromThisChat =
+        ref.read(chatViewModelProvider).channelId == channelId;
+    if (!isMobileLayout(context) ||
+        !fromThisChat ||
+        (channel?.type.isVoiceLike ?? false) ||
+        !shouldShowPinsForContext(channel: channel, dm: dm)) {
+      return;
+    }
+    unawaited(
+      openHandheldChannelDetailsAndJump(
+        context,
+        ref: ref,
+        container: ref.container,
+        channel: channel,
+        dm: dm,
+        initialTab: ChannelDetailsInitialTab.pins,
       ),
     );
   }
