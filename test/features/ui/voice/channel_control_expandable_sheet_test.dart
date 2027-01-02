@@ -258,6 +258,134 @@ void main() {
       expect(collapsedHeight, lessThan(expandedHeight));
       expect(find.byKey(kVoiceControlPanelSettingsKey), findsNothing);
     });
+
+    group('closing', () {
+      final Finder bar = find.byKey(kVoiceControlMorphingBarKey);
+      final Finder body = find.byKey(kVoiceControlPanelSettingsKey);
+      final Finder header = find.byKey(kVoiceControlSheetDragHeaderKey);
+
+      Future<void> pumpExpanded(WidgetTester tester) async {
+        await _pumpExpandableSheet(tester, colorTheme: colorTheme);
+        await tester.drag(header, const Offset(0, -500));
+        await tester.pumpAndSettle();
+        expect(body, findsOneWidget);
+      }
+
+      Offset inList(WidgetTester tester) =>
+          tester.getTopLeft(body) + const Offset(40, 40);
+
+      testWidgets('a short flick on the list closes', (tester) async {
+        await pumpExpanded(tester);
+        await tester.flingFrom(inList(tester), const Offset(0, 90), 900);
+        await tester.pumpAndSettle();
+        expect(body, findsNothing);
+      });
+
+      testWidgets('a slow pull part of the way closes', (tester) async {
+        for (final bool fromList in <bool>[true, false]) {
+          await pumpExpanded(tester);
+          await tester.timedDragFrom(
+            fromList ? inList(tester) : tester.getCenter(header),
+            const Offset(0, 240),
+            const Duration(seconds: 2),
+          );
+          await tester.pumpAndSettle();
+          expect(body, findsNothing, reason: 'fromList: $fromList');
+        }
+      });
+
+      testWidgets('a flick closes when the finger twitches up at the end', (
+        tester,
+      ) async {
+        await pumpExpanded(tester);
+        final TestGesture gesture = await tester.startGesture(
+          tester.getCenter(header),
+        );
+        Duration time = Duration.zero;
+        for (final double dy in <double>[20, 20, 20, 20, 20, -1]) {
+          time += const Duration(milliseconds: 12);
+          await gesture.moveBy(Offset(0, dy), timeStamp: time);
+          await tester.pump(const Duration(milliseconds: 12));
+        }
+        await gesture.up(timeStamp: time);
+        await tester.pumpAndSettle();
+        expect(body, findsNothing);
+      });
+
+      testWidgets('the sheet follows the finger down and back up', (
+        tester,
+      ) async {
+        await pumpExpanded(tester);
+        final double expanded = tester.getSize(bar).height;
+        final TestGesture gesture = await tester.startGesture(inList(tester));
+        await gesture.moveBy(const Offset(0, 30));
+        await gesture.moveBy(const Offset(0, 200));
+        await tester.pump();
+        final double lowered = tester.getSize(bar).height;
+        expect(lowered, lessThan(expanded - 150));
+        await gesture.moveBy(const Offset(0, -100));
+        await tester.pump();
+        expect(tester.getSize(bar).height, closeTo(lowered + 100, 1));
+        await gesture.moveBy(const Offset(0, -130));
+        await tester.pump(const Duration(seconds: 1));
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(tester.getSize(bar).height, closeTo(expanded, 1));
+        expect(body, findsOneWidget);
+      });
+
+      testWidgets('a scrolled list scrolls back before the sheet moves', (
+        tester,
+      ) async {
+        await pumpExpanded(tester);
+        final double expanded = tester.getSize(bar).height;
+        final Offset start = tester.getCenter(bar);
+        await tester.timedDragFrom(
+          start,
+          const Offset(0, -200),
+          const Duration(seconds: 1),
+        );
+        await tester.pumpAndSettle();
+        await tester.timedDragFrom(
+          start,
+          const Offset(0, 100),
+          const Duration(seconds: 1),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.getSize(bar).height, closeTo(expanded, 1));
+      });
+
+      testWidgets('a small nudge keeps it open', (tester) async {
+        await pumpExpanded(tester);
+        final double expanded = tester.getSize(bar).height;
+        await tester.timedDragFrom(
+          inList(tester),
+          const Offset(0, 60),
+          const Duration(seconds: 1),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.getSize(bar).height, closeTo(expanded, 1));
+      });
+    });
+
+    testWidgets('an open sheet fits again after the screen turns and back', (
+      tester,
+    ) async {
+      await _pumpExpandableSheet(tester, colorTheme: colorTheme);
+      final Finder bar = find.byKey(kVoiceControlMorphingBarKey);
+      await tester.drag(
+        find.byKey(kVoiceControlSheetDragHeaderKey),
+        const Offset(0, -500),
+      );
+      await tester.pumpAndSettle();
+      final double expanded = tester.getSize(bar).height;
+      await tester.binding.setSurfaceSize(_kMobileViewport.flipped);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(bar).height, lessThan(_kMobileViewport.width));
+      await tester.binding.setSurfaceSize(_kMobileViewport);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(bar).height, closeTo(expanded, 1));
+    });
   });
 
   group('VoiceCallMobilePageLayout', () {

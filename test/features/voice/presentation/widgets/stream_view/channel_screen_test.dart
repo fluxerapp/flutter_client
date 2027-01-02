@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fluxer_app/features/chat/presentation/channel_layout.dart';
 import 'package:fluxer_app/features/chat/presentation/sheets/channel_details_sheet.dart';
 import 'package:fluxer_app/features/chat/presentation/widgets/channel/channel_header.dart';
+import 'package:fluxer_app/features/ui/voice/channel_control_expandable_sheet.dart';
+import 'package:fluxer_app/features/ui/voice/channel_control_panel_settings.dart';
 import 'package:fluxer_app/features/ui/voice/participant_media_tile.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/stream_view/view.dart';
 import 'package:fluxer_app/features/voice/presentation/widgets/touch_grid/touch_tile_nameplate.dart';
@@ -69,6 +71,46 @@ void main() {
     );
     await page.end();
   });
+
+  for (final (String name, Size size, EdgeInsets padding)
+      in <(String, Size, EdgeInsets)>[
+        ('a phone', kPhone, const EdgeInsets.only(top: 62, bottom: 34)),
+        ('a short phone', const Size(375, 667), const EdgeInsets.only(top: 20)),
+        (
+          'a phone on its side',
+          kPhoneSideways,
+          const EdgeInsets.only(left: 59, right: 59, bottom: 21),
+        ),
+      ]) {
+    testWidgets('expanded call controls stay below the header on $name', (
+      WidgetTester tester,
+    ) async {
+      final CallPage page = await pumpChannel(
+        tester,
+        size: size,
+        padding: padding,
+      );
+      page.container.read(voiceCallOverlayProvider.notifier).reveal();
+      await page.settle();
+      await tester.drag(
+        find.byKey(kVoiceControlSheetDragHeaderKey),
+        Offset(0, -size.height),
+      );
+      await page.settle();
+      expect(
+        tester.getRect(find.byKey(kVoiceControlMorphingBarKey)).top,
+        greaterThanOrEqualTo(tester.getRect(find.byType(ChannelHeader)).bottom),
+      );
+      expect(find.byKey(kVoiceControlPanelSettingsKey), findsOne);
+      await tester.dragFrom(
+        tester.getCenter(find.byKey(kVoiceControlSheetDragHandleKey)),
+        Offset(0, size.height / 2),
+      );
+      await page.settle();
+      expect(find.byKey(kVoiceControlPanelSettingsKey), findsNothing);
+      await page.end();
+    });
+  }
 
   testWidgets('a phone on its side plays from edge to edge', (
     WidgetTester tester,

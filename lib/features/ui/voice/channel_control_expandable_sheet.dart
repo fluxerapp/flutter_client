@@ -1,6 +1,6 @@
+import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
@@ -54,14 +54,12 @@ class VoiceChannelControlExpandableSheet extends ConsumerStatefulWidget {
 const ScrollPhysics _kVoicePanelScrollPhysics = AlwaysScrollableScrollPhysics(
   parent: ClampingScrollPhysics(),
 );
-const ScrollPhysics _kVoicePanelHiddenScrollPhysics =
-    NeverScrollableScrollPhysics();
 
 class _VoiceChannelControlExpandableSheetState
     extends ConsumerState<VoiceChannelControlExpandableSheet> {
-  final ScrollController _scrollController = ScrollController();
-  final VelocityTracker _headerVelocityTracker = VelocityTracker.withKind(
-    PointerDeviceKind.touch,
+  late final _PanelScrollController _scrollController = _PanelScrollController(
+    onDrag: _dragFromList,
+    onDragEnd: _settle,
   );
   late final ValueNotifier<double> _heightNotifier;
   late final ValueNotifier<bool> _isDraggingNotifier;
@@ -69,9 +67,8 @@ class _VoiceChannelControlExpandableSheetState
   double _expandedHeightCache = 0;
   bool _canScreenShare = false;
   bool? _dragWasPastCollapsed;
-  bool _initialized = false;
   bool _panelBodyVisible = false;
-  int _lastDragDirection = 0;
+  double _dragStartHeight = 0;
 
   @override
   void initState() {
@@ -83,15 +80,8 @@ class _VoiceChannelControlExpandableSheetState
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _refreshLayoutMetrics();
+    _fitToParent();
     _refreshScreenShareCapability();
-    if (!_initialized) {
-      updateExpandableSheetHeight(
-        heightNotifier: _heightNotifier,
-        nextHeight: _collapsedHeightCache,
-      );
-      _initialized = true;
-    }
   }
 
   @override
@@ -99,18 +89,7 @@ class _VoiceChannelControlExpandableSheetState
     super.didUpdateWidget(oldWidget);
     if (oldWidget.parentHeight != widget.parentHeight ||
         oldWidget.parentWidth != widget.parentWidth) {
-      _refreshLayoutMetrics();
-      final double clamped = _heightNotifier.value.clamp(
-        _collapsedHeightCache,
-        _expandedHeightCache,
-      );
-      if (clamped != _heightNotifier.value) {
-        updateExpandableSheetHeight(
-          heightNotifier: _heightNotifier,
-          nextHeight: clamped,
-        );
-        _syncPanelBodyVisibility(clamped);
-      }
+      _fitToParent();
     }
   }
 
@@ -124,14 +103,26 @@ class _VoiceChannelControlExpandableSheetState
 
   double get _height => _heightNotifier.value;
 
-  void _refreshLayoutMetrics() {
+  void _fitToParent() {
     _collapsedHeightCache = voiceChannelControlMorphingHeaderHeight();
-    final double bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-    const double outerPadding = kVoiceControlBarVerticalPadding * 2;
-    final double available = widget.parentHeight - bottomInset - outerPadding;
-    _expandedHeightCache = (available * _kExpandedSheetHeightFraction).clamp(
+    final double available =
+        widget.parentHeight -
+        MediaQuery.viewPaddingOf(context).bottom -
+        kVoiceControlBarVerticalPadding * 2;
+    _expandedHeightCache = math.max(
       _collapsedHeightCache,
-      available,
+      math.min(
+        available * _kExpandedSheetHeightFraction,
+        available - MediaQuery.paddingOf(context).top,
+      ),
+    );
+    updateExpandableSheetHeight(
+      heightNotifier: _heightNotifier,
+      nextHeight: _isDraggingNotifier.value
+          ? _height.clamp(_collapsedHeightCache, _expandedHeightCache)
+          : _panelBodyVisible
+          ? _expandedHeightCache
+          : _collapsedHeightCache,
     );
   }
 
@@ -158,6 +149,9 @@ class _VoiceChannelControlExpandableSheetState
       currentHeight: height,
       collapsedHeight: _collapsedHeightCache,
     );
+    if (!shouldShow && _isDraggingNotifier.value) {
+      return;
+    }
     ref
         .read(voiceCallOverlayProvider.notifier)
         .setSheetExpanded(value: shouldShow);
@@ -168,9 +162,6 @@ class _VoiceChannelControlExpandableSheetState
   }
 
   void _adjustSheetHeight(double deltaDy) {
-    if (deltaDy != 0) {
-      _lastDragDirection = deltaDy > 0 ? 1 : -1;
-    }
     final double collapsed = _collapsedHeightCache;
     final double expanded = _expandedHeightCache;
     final double previousHeight = _height;
@@ -181,7 +172,10 @@ class _VoiceChannelControlExpandableSheetState
     if (nextHeight == previousHeight && _isDraggingNotifier.value) {
       return;
     }
-    _isDraggingNotifier.value = true;
+    if (!_isDraggingNotifier.value) {
+      _dragStartHeight = previousHeight;
+      _isDraggingNotifier.value = true;
+    }
     updateExpandableSheetHeight(
       heightNotifier: _heightNotifier,
       nextHeight: nextHeight,
@@ -201,61 +195,40 @@ class _VoiceChannelControlExpandableSheetState
 
   void _onVerticalDragStart(DragStartDetails details) {
     ref.read(voiceCallOverlayProvider.notifier).reveal();
-    _headerVelocityTracker.addPosition(
-      details.sourceTimeStamp ?? Duration.zero,
-      details.globalPosition,
-    );
   }
 
   void _onVerticalDragUpdate(DragUpdateDetails details) {
-    _headerVelocityTracker.addPosition(
-      details.sourceTimeStamp ?? Duration.zero,
-      details.globalPosition,
-    );
     _adjustSheetHeight(details.delta.dy);
   }
 
-  double _resolveHeaderDragVelocity(DragEndDetails details) {
-    final double? primary = details.primaryVelocity;
-    if (primary != null && primary != 0 && _lastDragDirection != 0) {
-      return primary.abs() * _lastDragDirection;
-    }
-    final double trackedVelocity = _headerVelocityTracker
-        .getVelocity()
-        .pixelsPerSecond
-        .dy;
-    if (trackedVelocity != 0) {
-      return trackedVelocity;
-    }
-    final double velocityY = details.velocity.pixelsPerSecond.dy;
-    if (velocityY != 0) {
-      return velocityY;
-    }
-    return primary ?? 0;
+  void _onVerticalDragEnd(DragEndDetails details) {
+    _settle(details.primaryVelocity ?? 0);
   }
 
-  void _onVerticalDragEnd(DragEndDetails details) {
-    final double collapsed = _collapsedHeightCache;
-    final double expanded = _expandedHeightCache;
-    final double velocity = _resolveHeaderDragVelocity(details);
-    final double target = expandableSheetBinarySnapHeight(
+  bool _dragFromList(double deltaDy) {
+    if (deltaDy < 0 && _height >= _expandedHeightCache) {
+      return false;
+    }
+    _adjustSheetHeight(deltaDy);
+    return true;
+  }
+
+  void _settle(double velocity) {
+    if (!_isDraggingNotifier.value) {
+      return;
+    }
+    final double target = expandableSheetSettleHeight(
+      startHeight: _dragStartHeight,
       currentHeight: _height,
       velocity: velocity,
-      collapsedHeight: collapsed,
-      expandedHeight: expanded,
+      collapsedHeight: _collapsedHeightCache,
+      expandedHeight: _expandedHeightCache,
     );
     updateExpandableSheetHeight(
       heightNotifier: _heightNotifier,
       nextHeight: target,
     );
     _isDraggingNotifier.value = false;
-    _lastDragDirection = 0;
-    setState(() {
-      _panelBodyVisible = expandableSheetIsPastCollapsedHeight(
-        currentHeight: target,
-        collapsedHeight: collapsed,
-      );
-    });
     _syncPanelBodyVisibility(target);
     _resetDragHaptics();
   }
@@ -272,26 +245,6 @@ class _VoiceChannelControlExpandableSheetState
       nextHeight: target,
     );
     _syncPanelBodyVisibility(target);
-  }
-
-  bool _isPanelListAtTop() {
-    return !_scrollController.hasClients || _scrollController.offset <= 0;
-  }
-
-  void _onPanelPointerMove(PointerMoveEvent event) {
-    if (!_panelBodyVisible || !_isPanelListAtTop()) {
-      return;
-    }
-    if (event.delta.dy > 0) {
-      _adjustSheetHeight(event.delta.dy);
-    }
-  }
-
-  void _onPanelPointerEnd(PointerEvent event) {
-    if (!_isDraggingNotifier.value) {
-      return;
-    }
-    _onVerticalDragEnd(DragEndDetails());
   }
 
   @override
@@ -494,12 +447,15 @@ class _VoiceChannelControlExpandableSheetState
                         );
                       },
                   child: RepaintBoundary(
-                    child: _VoiceControlPanelSettingsBody(
-                      scrollController: _scrollController,
-                      channelId: widget.channelId,
-                      panelBodyVisible: _panelBodyVisible,
-                      onPointerMove: _onPanelPointerMove,
-                      onPointerEnd: _onPanelPointerEnd,
+                    child: ListView(
+                      controller: _scrollController,
+                      physics: _kVoicePanelScrollPhysics,
+                      padding: EdgeInsets.zero,
+                      children: <Widget>[
+                        VoiceChannelControlPanelSettings(
+                          channelId: widget.channelId,
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -517,39 +473,60 @@ class _VoiceChannelControlExpandableSheetState
   }
 }
 
-class _VoiceControlPanelSettingsBody extends StatelessWidget {
-  const _VoiceControlPanelSettingsBody({
-    required this.scrollController,
-    required this.channelId,
-    required this.panelBodyVisible,
-    required this.onPointerMove,
-    required this.onPointerEnd,
-  });
+class _PanelScrollController extends ScrollController {
+  _PanelScrollController({required this.onDrag, required this.onDragEnd});
 
-  final ScrollController scrollController;
-  final String? channelId;
-  final bool panelBodyVisible;
-  final void Function(PointerMoveEvent event) onPointerMove;
-  final void Function(PointerEvent event) onPointerEnd;
+  final bool Function(double deltaDy) onDrag;
+  final ValueChanged<double> onDragEnd;
 
   @override
-  Widget build(BuildContext context) {
-    return Listener(
-      behavior: HitTestBehavior.translucent,
-      onPointerMove: onPointerMove,
-      onPointerUp: onPointerEnd,
-      onPointerCancel: onPointerEnd,
-      child: ListView(
-        controller: scrollController,
-        physics: panelBodyVisible
-            ? _kVoicePanelScrollPhysics
-            : _kVoicePanelHiddenScrollPhysics,
-        padding: EdgeInsets.zero,
-        children: <Widget>[
-          VoiceChannelControlPanelSettings(channelId: channelId),
-        ],
-      ),
-    );
+  ScrollPosition createScrollPosition(
+    ScrollPhysics physics,
+    ScrollContext context,
+    ScrollPosition? oldPosition,
+  ) => _PanelScrollPosition(
+    physics: physics,
+    context: context,
+    oldPosition: oldPosition,
+    onDrag: onDrag,
+    onDragEnd: onDragEnd,
+  );
+}
+
+class _PanelScrollPosition extends ScrollPositionWithSingleContext {
+  _PanelScrollPosition({
+    required super.physics,
+    required super.context,
+    required super.oldPosition,
+    required this.onDrag,
+    required this.onDragEnd,
+  });
+
+  final bool Function(double deltaDy) onDrag;
+  final ValueChanged<double> onDragEnd;
+  bool _movedSheet = false;
+
+  bool get _isAtTop => pixels <= minScrollExtent;
+
+  @override
+  void applyUserOffset(double delta) {
+    if (_isAtTop && onDrag(delta)) {
+      _movedSheet = true;
+      return;
+    }
+    super.applyUserOffset(delta);
+  }
+
+  @override
+  void goBallistic(double velocity) {
+    if (!_movedSheet) {
+      super.goBallistic(velocity);
+      return;
+    }
+    _movedSheet = false;
+    final bool scrolled = !_isAtTop;
+    super.goBallistic(scrolled ? velocity : 0);
+    onDragEnd(scrolled ? 0 : -velocity);
   }
 }
 

@@ -79,6 +79,7 @@ class VoiceCallBarSlot extends ConsumerWidget {
           child: _BarInsets(
             atStart: atStart,
             aboveEdge: bottom > 0,
+            belowHeader: layout == null,
             child: builder(Size(width, size.height - bottom), atStart: atStart),
           ),
         ),
@@ -148,11 +149,13 @@ class _BarInsets extends StatelessWidget {
   const _BarInsets({
     required this.atStart,
     required this.aboveEdge,
+    required this.belowHeader,
     required this.child,
   });
 
   final bool atStart;
   final bool aboveEdge;
+  final bool belowHeader;
   final Widget child;
 
   @override
@@ -161,6 +164,7 @@ class _BarInsets extends StatelessWidget {
     return MediaQuery(
       data: media.copyWith(
         padding: media.padding.copyWith(
+          top: belowHeader ? null : media.viewPadding.top,
           left: atStart ? 0 : null,
           right: atStart ? 0 : null,
           bottom: aboveEdge ? 0 : null,

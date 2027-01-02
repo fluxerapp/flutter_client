@@ -7,6 +7,8 @@ import 'package:fluxer_app/shared/utils/fluxer_haptics.dart';
 
 const double kExpandableSheetSnapMidpointFraction = 0.42;
 const double kExpandableSheetFlingVelocityThreshold = 650;
+const double kExpandableSheetSettleVelocity = 400;
+const double kExpandableSheetSettleTravelFraction = 0.25;
 
 Duration expandableSheetSnapDuration(
   BuildContext context, {
@@ -18,23 +20,23 @@ Duration expandableSheetSnapDuration(
   return context.motion.slow;
 }
 
-double expandableSheetBinarySnapHeight({
+double expandableSheetSettleHeight({
+  required double startHeight,
   required double currentHeight,
   required double velocity,
   required double collapsedHeight,
   required double expandedHeight,
 }) {
-  final double midpoint =
-      collapsedHeight +
-      ((expandedHeight - collapsedHeight) *
-          kExpandableSheetSnapMidpointFraction);
-  if (velocity < -kExpandableSheetFlingVelocityThreshold) {
-    return expandedHeight;
+  if (velocity.abs() > kExpandableSheetSettleVelocity) {
+    return velocity < 0 ? expandedHeight : collapsedHeight;
   }
-  if (velocity > kExpandableSheetFlingVelocityThreshold) {
-    return collapsedHeight;
+  final double range = expandedHeight - collapsedHeight;
+  final double moved = currentHeight - startHeight;
+  final bool startedExpanded = startHeight - collapsedHeight > range / 2;
+  if (moved.abs() < range * kExpandableSheetSettleTravelFraction) {
+    return startedExpanded ? expandedHeight : collapsedHeight;
   }
-  return currentHeight >= midpoint ? expandedHeight : collapsedHeight;
+  return moved > 0 ? expandedHeight : collapsedHeight;
 }
 
 void playExpandableSheetSnapHaptic({
