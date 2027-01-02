@@ -234,7 +234,7 @@ class MessageItem extends ConsumerStatefulWidget {
 
 class _MessageItemState extends ConsumerState<MessageItem> {
   final _hovered = ValueNotifier<bool>(false);
-  final _pressHighlight = ValueNotifier<bool>(false);
+  final _pressHighlight = MessagePressHighlightController();
   final _reactionPickerKey = GlobalKey<FluxerEmojiPickerPopoutState>();
   final _reactionPickerOpen = ValueNotifier<bool>(false);
   final _actionBarHovered = ValueNotifier<bool>(false);
@@ -935,27 +935,35 @@ class _MessageItemState extends ConsumerState<MessageItem> {
           canEditOwnMessage: canEditOwnMessage,
           onEdit: widget.onEdit,
         );
+    final bool touchActions = !desktop && !widget.inboxPreviewMode;
+    final bool desktopActions = desktop && !widget.inboxPreviewMode;
     final rowGestures = FluxerGestureDetector(
-      onTapUp: isFailed && !desktop && !widget.inboxPreviewMode
+      onTapUp: isFailed && touchActions
           ? (details) =>
                 unawaited(_showActions(context, details.globalPosition))
           : null,
-      onLongPressStart: !desktop && !widget.inboxPreviewMode
+      onLongPressStart: touchActions
           ? (details) {
-              _pressHighlight.value = true;
+              _pressHighlight.showForActions();
               unawaited(_showActions(context, details.globalPosition));
             }
           : null,
-      onSecondaryTapUp: desktop && !widget.inboxPreviewMode
+      onSecondaryTapUp: desktopActions
           ? (details) => _showContextMenu(context, details.globalPosition)
           : null,
       child: Listener(
-        onPointerDown: desktop && !widget.inboxPreviewMode
+        onPointerDown: desktopActions
             ? _handleAltPointerDown
+            : touchActions
+            ? (event) => _pressHighlight.start(context, event)
             : null,
-        onPointerUp: desktop && !widget.inboxPreviewMode
+        onPointerMove: touchActions ? _pressHighlight.cancelIfNeeded : null,
+        onPointerUp: desktopActions
             ? _handleAltPointerUp
+            : touchActions
+            ? _pressHighlight.cancelIfNeeded
             : null,
+        onPointerCancel: touchActions ? _pressHighlight.cancelIfNeeded : null,
         child: MouseRegion(
           onEnter: (_) => _hovered.value = true,
           onExit: (_) {
