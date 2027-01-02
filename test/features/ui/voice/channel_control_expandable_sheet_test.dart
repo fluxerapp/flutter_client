@@ -9,6 +9,9 @@ import 'package:fluxer_app/core/theme/fluxer_layout_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_text_theme.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme.dart';
 import 'package:fluxer_app/core/theme/themes/dark.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/settings/volume_slider.dart';
+import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
+import 'package:fluxer_app/features/soundboard/providers/listener_prefs_provider.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/ui/voice/call_page_layout.dart';
 import 'package:fluxer_app/features/ui/voice/channel_control_expandable_sheet.dart';
@@ -25,6 +28,7 @@ import 'package:fluxer_app/features/voice/providers/stage_channels_provider.dart
 import 'package:fluxer_app/material_ui.dart';
 import 'package:fluxer_app/shared/icons/phosphor.dart';
 import 'package:riverpod/src/framework.dart' show Override, Ref;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/open_test_database.dart';
 import '../../../helpers/test_l10n.dart';
@@ -236,6 +240,79 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.byKey(kVoiceControlPanelShowChatKey), findsOneWidget);
+    });
+
+    group('soundboard volume', () {
+      final Finder row = find.byKey(kVoiceControlPanelSoundboardVolumeKey);
+      final Finder slider = find.byType(SoundboardVolumeSlider);
+
+      Future<void> pumpExpanded(
+        WidgetTester tester, {
+        required String? soundboardCall,
+      }) async {
+        SharedPreferences.setMockInitialValues(<String, Object>{});
+        await _pumpExpandableSheet(
+          tester,
+          colorTheme: colorTheme,
+          extraOverrides: <Override>[
+            soundboardCallProvider.overrideWithValue(soundboardCall),
+          ],
+        );
+        await tester.drag(
+          find.byKey(kVoiceControlSheetDragHeaderKey),
+          const Offset(0, -500),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      int volume(WidgetTester tester) => ProviderScope.containerOf(
+        tester.element(slider),
+      ).read(soundboardListenerPrefsProvider).volume;
+
+      testWidgets('is hidden when the call has no soundboard', (tester) async {
+        await pumpExpanded(tester, soundboardCall: null);
+        expect(find.byKey(kVoiceControlPanelSettingsKey), findsOneWidget);
+        expect(row, findsNothing);
+      });
+
+      testWidgets('dragging changes and saves it without moving the sheet', (
+        tester,
+      ) async {
+        await pumpExpanded(tester, soundboardCall: 'voice-1');
+        expect(row, findsOneWidget);
+        expect(find.text(testL10n.soundboardVolume), findsOneWidget);
+        expect(volume(tester), kSoundboardVolumeDefault);
+        final Finder bar = find.byKey(kVoiceControlMorphingBarKey);
+        final double expanded = tester.getSize(bar).height;
+        final Rect track = tester.getRect(slider);
+        await tester.dragFrom(
+          track.centerRight - const Offset(8, 0),
+          Offset(-track.width / 2, 0),
+        );
+        await tester.pumpAndSettle();
+        expect(volume(tester), closeTo(50, 5));
+        final SharedPreferences store = await SharedPreferences.getInstance();
+        expect(store.getInt(kSoundboardVolumeKey), volume(tester));
+        expect(tester.getSize(bar).height, closeTo(expanded, 1));
+      });
+
+      testWidgets('screen readers get one adjustable control', (tester) async {
+        final SemanticsHandle handle = tester.ensureSemantics();
+        await pumpExpanded(tester, soundboardCall: 'voice-1');
+        final Finder control = find.bySemanticsLabel(testL10n.soundboardVolume);
+        expect(control, findsOneWidget);
+        expect(
+          tester.getSemantics(control).value,
+          testL10n.settingsA11yPercent(kSoundboardVolumeDefault),
+        );
+        tester.semantics.performAction(
+          find.semantics.byLabel(testL10n.soundboardVolume),
+          SemanticsAction.decrease,
+        );
+        await tester.pumpAndSettle();
+        expect(volume(tester), lessThan(kSoundboardVolumeDefault));
+        handle.dispose();
+      });
     });
 
     testWidgets('pull down on panel list collapses the bar', (tester) async {

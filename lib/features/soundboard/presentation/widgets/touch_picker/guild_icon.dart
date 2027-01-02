@@ -42,7 +42,7 @@ class SoundGuildIcon extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(size * _kCornerRatio),
               ),
               child: PhosphorIcon(
-                PhosphorIconsBold.waveform,
+                PhosphorIconsFill.confetti,
                 size: size * _kGlyphRatio,
                 color: context.colors.textTertiary,
               ),

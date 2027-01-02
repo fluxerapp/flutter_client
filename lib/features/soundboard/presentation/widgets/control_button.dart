@@ -14,7 +14,7 @@ class SoundboardControlButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => VoiceHudControlButton(
-    icon: PhosphorIconsBold.waveform,
+    icon: PhosphorIconsFill.confetti,
     tone: ref.watch(openSoundboardProvider) == null
         ? VoiceHudTone.neutral
         : VoiceHudTone.success,

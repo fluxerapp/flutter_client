@@ -416,7 +416,7 @@ const List<_SettingsTabDef> _settingsTabDefs = <_SettingsTabDef>[
   (
     action: GuildAction.settingsSoundboard,
     perms: [PermissionBits.createExpressions, PermissionBits.manageExpressions],
-    icon: PhosphorIconsBold.waveform,
+    icon: PhosphorIconsFill.confetti,
   ),
   (
     action: GuildAction.settingsWebhooks,

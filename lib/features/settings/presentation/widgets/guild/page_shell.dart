@@ -148,7 +148,7 @@ IconData guildSettingsTabIcon(GuildSettingsTab tab) {
     GuildSettingsTab.roles => PhosphorIconsFill.shield,
     GuildSettingsTab.emoji => PhosphorIconsFill.smiley,
     GuildSettingsTab.stickers => PhosphorIconsFill.sticker,
-    GuildSettingsTab.soundboard => PhosphorIconsBold.waveform,
+    GuildSettingsTab.soundboard => PhosphorIconsFill.confetti,
     GuildSettingsTab.moderation => PhosphorIconsFill.hammer,
     GuildSettingsTab.auditLog => PhosphorIconsFill.bookOpen,
     GuildSettingsTab.webhooks => PhosphorIconsFill.webhooksLogo,

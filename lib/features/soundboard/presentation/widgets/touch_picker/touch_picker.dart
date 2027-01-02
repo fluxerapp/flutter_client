@@ -197,7 +197,7 @@ class _SoundboardTouchPickerState extends ConsumerState<SoundboardTouchPicker> {
           : ref.watch(soundPickerLoadingProvider)
           ? const Center(child: FluxerLoadingSpinner())
           : SoundPickerStatus(
-              icon: PhosphorIconsBold.waveform,
+              icon: PhosphorIconsFill.confetti,
               text: l10n.soundboardEmpty,
             ),
     );

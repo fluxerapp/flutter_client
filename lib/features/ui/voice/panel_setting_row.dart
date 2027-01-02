@@ -91,3 +91,46 @@ class VoicePanelSettingSwitchRow extends StatelessWidget {
     );
   }
 }
+
+class VoicePanelSettingSliderRow extends StatelessWidget {
+  const VoicePanelSettingSliderRow({
+    required this.icon,
+    required this.label,
+    required this.slider,
+    super.key,
+  });
+
+  final PhosphorIconData icon;
+  final String label;
+  final Widget slider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: <Widget>[
+          VoicePanelListIcon(icon: icon),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ExcludeSemantics(
+                  child: Text(
+                    label,
+                    style: context.textStyles.username.copyWith(
+                      color: context.colors.textPrimary,
+                    ),
+                  ),
+                ),
+                slider,
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

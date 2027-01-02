@@ -140,7 +140,7 @@ List<PremiumPerkRow> premiumPerkRows({
     if (soundboard)
       ?feature(
         PremiumPerk.soundboard,
-        PhosphorIconsBold.waveform,
+        PhosphorIconsFill.confetti,
         l10n.premiumPagePerkSoundboard,
         LimitKeys.featureGlobalExpressions,
       ),

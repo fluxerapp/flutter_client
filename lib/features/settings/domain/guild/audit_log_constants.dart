@@ -256,7 +256,7 @@ class GuildAuditLogConstants {
         AuditLogTargetType.webhook: PhosphorIconsFill.plugs,
         AuditLogTargetType.emoji: PhosphorIconsFill.smiley,
         AuditLogTargetType.sticker: PhosphorIconsFill.stamp,
-        AuditLogTargetType.soundboardSound: PhosphorIconsFill.waveform,
+        AuditLogTargetType.soundboardSound: PhosphorIconsFill.confetti,
         AuditLogTargetType.message: PhosphorIconsFill.pencilSimple,
       };
 

@@ -390,7 +390,7 @@ class VoiceChannelControlBarContent extends ConsumerWidget {
       size: buttonSize,
       color: context.colors.backgroundTertiary,
       tooltip: l10n.soundboardTitle,
-      icon: PhosphorIconsBold.waveform,
+      icon: PhosphorIconsFill.confetti,
       onPressed: () =>
           onControlPressed(() => unawaited(showSoundboardSheet(context))),
     );

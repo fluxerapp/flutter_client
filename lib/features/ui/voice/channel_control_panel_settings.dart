@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluxer_app/core/theme/fluxer_theme_extension.dart';
 import 'package:fluxer_app/features/channels/providers/channel_providers.dart';
 import 'package:fluxer_app/features/settings/providers/preferences/voice_settings_provider.dart';
+import 'package:fluxer_app/features/soundboard/presentation/widgets/settings/volume_slider.dart';
+import 'package:fluxer_app/features/soundboard/providers/activation_provider.dart';
 import 'package:fluxer_app/features/ui/action_menu/context_menu_widgets.dart';
 import 'package:fluxer_app/features/ui/ui.dart';
 import 'package:fluxer_app/features/ui/voice/panel_setting_row.dart';
@@ -43,6 +45,9 @@ const Key kVoiceControlPanelShowOwnCameraKey = Key(
 );
 const Key kVoiceControlPanelPrioritizeSpeakersKey = Key(
   'voice-control-panel-prioritize-speakers',
+);
+const Key kVoiceControlPanelSoundboardVolumeKey = Key(
+  'voice-control-panel-soundboard-volume',
 );
 const Key kVoiceControlPanelViewModeKey = Key('voice-control-panel-view-mode');
 const Key kVoiceControlPanelSwitchToStandardKey = Key(
@@ -230,6 +235,13 @@ class VoiceChannelControlPanelSettings extends ConsumerWidget {
                   ),
                 ),
               ),
+              if (ref.watch(soundboardCallProvider) != null)
+                VoicePanelSettingSliderRow(
+                  key: kVoiceControlPanelSoundboardVolumeKey,
+                  icon: PhosphorIconsFill.confetti,
+                  label: l10n.soundboardVolume,
+                  slider: const SoundboardVolumeSlider(),
+                ),
               if (isDmCall)
                 Builder(
                   builder: (BuildContext anchor) => FluxerListRow(
